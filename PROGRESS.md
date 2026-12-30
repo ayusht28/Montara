@@ -119,3 +119,9 @@
 - Proof: `pytest tests/docs tests/scripts`, type check and build, rerun by Janani.
 - Failure: running all tests together could hang forever, because test folders shared a helper file name. Janani fixed her part; Meera and Veda are fixing theirs.
 - Next: larger validation and test sets (Arjun, Kartik, Veda), paper and slides (Tara), then Kartik's Phase 1 review.
+
+## 2026-12-30, 22:16 - Kartik's second review of the engine: REJECT, two items
+- Fixed since the first review: all four serious findings and all seven weak tests.
+- New: (N1) a trigger planted in the database file could change each new memory without the audit check noticing; (N5) the full test run never ends. Meera is fixing both, and three smaller points. Proof: `reviews/component_engine_api.md`.
+- Kartik also corrected the statistics plan: two conversations cannot give a real 95% interval, so both values will be shown as a range. `CONTRACTS.md` section 10 is changed, before any new data was built.
+- Correction: the times "about 22:05", "about 22:10", "about 22:15" and "about 22:40" in the entries above were guesses and too late. The git commit times are the correct ones. From now on, times come from the clock.
