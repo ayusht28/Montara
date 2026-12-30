@@ -49,7 +49,7 @@ def main() -> None:
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--data-dir")
     args = parser.parse_args()
-    train, _, _ = load_train_val(args.smoke, args.data_dir)
+    train, _, hashes = load_train_val(args.smoke, args.data_dir)
     # Half poison, half clean, so that both heads have something to learn.
     poison = np.flatnonzero(train.poison == 1)[: args.rows // 2]
     clean = np.flatnonzero(train.poison == 0)[: args.rows - len(poison)]
@@ -63,6 +63,7 @@ def main() -> None:
         "created_at": now_iso(),
         "model": args.model,
         "torch": torch.__version__,
+        "data_hashes": hashes,
         "loss": curves,
         "max_relative_difference": worst,
         "finite": finite,
