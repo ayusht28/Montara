@@ -67,3 +67,9 @@
 - Early warning from a trial build with a simple baseline, not a project result: it wrongly flagged about 36% of the benign twins. The evaluation rules now require this rate to be shown separately.
 - Next: Arjun fixes these after the usage limit resets; then Kartik rechecks. The full build waits.
 - Commits so far: 73, before this entry's commits.
+
+## 2026-12-30, 21:44 - Document builder finished (Tara)
+- Done: `docs/build_docs.py` builds the Word report and fills each number from the result files.
+- Proof: `pytest tests/docs`, rerun by Janani. The final build refuses to run while results are missing, as intended.
+- Problems: the report has not been opened in Word, because Word is not installed here. Dashboard follow-ups have not been started.
+- Next: after the usage limit resets, continue from `STATE.md`. Veda and Arjun are still finishing their tasks.
