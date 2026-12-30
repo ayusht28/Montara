@@ -3,5 +3,9 @@
     "type": "command",
     "command": "python3 \"${CLAUDE_PROJECT_DIR:-.}/scripts/statusline.py\"",
     "refreshInterval": 30
+  },
+  "attribution": {
+    "commit": "",
+    "pr": ""
   }
 }
