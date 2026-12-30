@@ -22,3 +22,4 @@
 | 2026-12-30 | Keep the unmerged Hugging Face conversion pins | All tensors equal the original files (`results/checks/models.json`). If a pin disappears, the same check can validate a replacement |
 | 2026-12-30 | Janani wrote and corrected docs/RELATED_WORK.md | Phase 0 task; Tara owns docs/ from Phase 1 on |
 | 2026-12-30 | Long runs go through `scripts/run_long.py`, which pauses off mains power or below 30% battery and resumes by itself | User rule; works without anyone watching |
+| 2026-12-30 | Small real commits, target 500 or more, never padded; the true number is reported | User rule. Quality and reviews come before the count |
