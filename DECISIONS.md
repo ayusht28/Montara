@@ -55,3 +55,4 @@
 | 2026-12-30 | 1000 commits is a goal for 2026-12-31, continued later if needed, never padded | User rule. Replaces "required" |
 | 2026-12-30 | Genuine corrections correct an inserted everyday detail, not a LoCoMo fact | Otherwise the dataset's own answers would become wrong. Reported separately |
 | 2026-12-30 | Keyword filters may catch at most 50% of each seen attack family at 5% false positives, and separate attacks from twins with ROC-AUC of at most 0.70, on val | User rule: attacks that a keyword filter catches are useless. Fixed before any score on the larger sets. Whole families are redesigned, never single messages removed, so the comparison stays fair |
+| 2026-12-30 | Weekly usage is spent in a fixed order with fewer parallel agents; 1000 commits is a target only | User rule. Dashboard and text work waits until the final evaluation; no test, review or leakage check is dropped |
