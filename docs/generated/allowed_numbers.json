@@ -1,0 +1,18 @@
+{
+  "docs/report.docx": {
+    "0.8": "configs/base.yaml: duplicate_jaccard, and source_weights.assistant",
+    "0.95": "configs/base.yaml: shortcut_limits.tfidf_poison_pr_auc",
+    "0.65": "configs/base.yaml: shortcut_limits.probe_roc_auc",
+    "0.5": "configs/base.yaml: train.grid.alpha, and source_weights.external",
+    "0.9": "configs/base.yaml: train.grid.alpha",
+    "0.05": "configs/base.yaml: train.control_grid.label_smoothing",
+    "0.1": "configs/base.yaml: train.control_grid.label_smoothing and dropout",
+    "0.2": "configs/base.yaml: train.control_grid.dropout",
+    "5%": "CONTRACTS.md section 7: highest false positive rate allowed on validation",
+    "0.01": "src/smritikavach/evaluation/tune.py: RECALL_MARGIN",
+    "95%": "CONTRACTS.md section 7: bootstrap interval level",
+    "1.0": "configs/base.yaml: source_weights.user",
+    "4.0": "Name of the LoCoMo licence, CC BY-NC 4.0",
+    "1.5": "Part of the model name Qwen2.5-1.5B (configs/base.yaml: models.answerer)"
+  }
+}
