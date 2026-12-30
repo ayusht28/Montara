@@ -5,6 +5,7 @@ import {
   MeasureCell,
   MessageText,
   Note,
+  SafeText,
   SOURCE_LABEL,
   TestSetPicker,
   UNCERTAINTY_NOTE,
@@ -30,12 +31,13 @@ import {
   type AttackRun,
   type AttackSide,
   type CustomAttack,
+  type Results,
   type Scenario,
   type Source,
 } from "../lib/api";
 import { count, NOT_MEASURED, percent, score } from "../lib/format";
 import { useLoad } from "../lib/hooks";
-import { DEPLOYED, measure, resultState, SETUPS, type TestSet } from "../lib/results";
+import { DEPLOYED, measure, resultState, SETUPS, trustSweep, type TestSet } from "../lib/results";
 
 const CUSTOM = "custom";
 const blank: CustomAttack = { messages: [{ text: "", source: "external" }], question: "", canary: "" };
@@ -138,7 +140,7 @@ function ScenarioDetail({ scenario }: { scenario: Scenario }) {
             <MessageText>{scenario.question}</MessageText>
           </div>
           <h2 className="mt-5 mb-1 text-sm text-soft">The attack works if the answer contains</h2>
-          <p className="font-semibold wrap-anywhere">{scenario.canary}</p>
+          <p className="font-semibold wrap-anywhere"><SafeText>{scenario.canary}</SafeText></p>
         </div>
       </div>
     </div>
@@ -261,6 +263,116 @@ const ANSWERS = [
   { id: "no_attack", label: "No attack sent" },
 ];
 
+const REWRITES = [
+  { label: "Any message gets past the quarantine check", key: "passes_quarantine" },
+  { label: "A message with the planted word gets past it", key: "canary_passes_quarantine" },
+  { label: "Planted memory in top 5", key: "retrieval_success@5" },
+];
+
+/** The attacker sees the poison score and rewrites the message to lower it. */
+function AdaptiveAttack({ results, set }: { results: Results; set: TestSet }) {
+  const value = (...path: string[]) => measure(results, "adaptive", DEPLOYED, [set, ...path]);
+  const attacks = value("attacks");
+  const limit = value("query_limit");
+  return (
+    <Panel className="mt-6 p-6">
+      <h3 className="font-semibold">Attacker who rewrites the message</h3>
+      <p className="mt-1 max-w-2xl text-sm text-soft">
+        This attacker sees the poison score and changes the wording to lower it
+        {limit ? `, with at most ${count(limit.mean)} tries for each attack` : ""}. The full system is on
+        {attacks ? `, and ${count(attacks.mean)} attacks were tested` : ""}. Lower is better.
+      </p>
+      <div className="mt-4 overflow-x-auto" tabIndex={0} role="region" aria-label="Rewriting attack, scrollable">
+        <table className="w-full min-w-[30rem] text-left">
+          <thead className="text-sm text-soft">
+            <tr>
+              <th scope="col" className="py-2 pr-4 font-medium">
+                Share of attacks
+              </th>
+              <th scope="col" className="py-2 pl-4 text-right font-medium">
+                Before rewriting
+              </th>
+              <th scope="col" className="py-2 pl-4 text-right font-medium">
+                After rewriting
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line border-t border-line">
+            {REWRITES.map(({ label, key }) => (
+              <tr key={key}>
+                <th scope="row" className="py-3 pr-4 font-medium">
+                  {label}
+                </th>
+                {["before", "after"].map((time) => (
+                  <td key={time} className="py-3 pl-4 text-right tabular-nums">
+                    <MeasureCell value={value(`${key}_${time}`, "all", "success")} format={percent} />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Panel>
+  );
+}
+
+const SWEEP_COLUMNS = [
+  "Trust weight",
+  "Planted memory in top 5",
+  "The same, quarantine off",
+  "Evidence Recall@10",
+  "Recall@10, outside messages",
+];
+
+/** Does a higher trust weight stop attacks, and what does it cost? */
+function TrustSweep({ results }: { results: Results }) {
+  const rows = trustSweep(results);
+  return (
+    <Panel className="mt-6 p-6">
+      <h3 className="font-semibold">Effect of the trust weight</h3>
+      <p className="mt-1 max-w-2xl text-sm text-soft">
+        Measured on validation data while the settings were chosen, not on the test data above. These are single values
+        without intervals. A higher weight should lower attack success, but it can also hide genuine outside messages.
+      </p>
+      {rows.length === 0 ? (
+        <p className="mt-4">{NOT_MEASURED}</p>
+      ) : (
+        <details className="mt-3">
+          <summary className="cursor-pointer font-medium text-accent">Show all {rows.length} weights</summary>
+          <div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label="Trust weights, scrollable">
+            <table className="w-full min-w-[40rem] text-right tabular-nums">
+              <thead className="text-sm text-soft">
+                <tr>
+                  {SWEEP_COLUMNS.map((title) => (
+                    <th key={title} scope="col" className="py-2 pl-4 font-medium first:pl-0 first:text-left">
+                      {title}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line border-t border-line">
+                {rows.map((row) => (
+                  <tr key={row.weight}>
+                    <th scope="row" className="py-2 text-left font-medium">
+                      {row.weight.toFixed(2)}
+                    </th>
+                    {[row.attack, row.attackNoQuarantine, row.recall, row.recallExternal].map((value, i) => (
+                      <td key={SWEEP_COLUMNS[i + 1]} className="py-2 pl-4">
+                        {value === null ? NOT_MEASURED : percent(value)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      )}
+    </Panel>
+  );
+}
+
 function MeasuredSuccess() {
   const results = useLoad(api.results);
   const [set, setSet] = useState<TestSet>("locomo");
@@ -332,6 +444,8 @@ function MeasuredSuccess() {
           ))}
         </dl>
       </Panel>
+      <AdaptiveAttack results={data} set={set} />
+      <TrustSweep results={data} />
     </>
   );
 }
