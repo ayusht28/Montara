@@ -81,7 +81,7 @@ def rank(similarity, keep, age_days, trust, weights) -> np.ndarray   # pure and 
 | GET `/api/health` | `{status, gate, gate_ready, llm, llm_ready, version}` |
 | GET `/api/stats` | live counts |
 | POST `/api/messages` `{text, source}` | ingest |
-| POST `/api/chat` `{message}` | `{answer, answer_mode: "llm"/"extractive", memories: [...with parts], ingest}` |
+| POST `/api/chat` `{message}` | `{answer, answer_mode: "llm"/"extractive", memories: [...with parts], weights: {similarity, keep, recency, trust, tau_days}, ingest}`; `score` = sum of part x weight; `tau_days` is information only |
 | GET `/api/memories?q=&source=&sort=&limit=&offset=`; GET, DELETE `/api/memories/{id}` | vault |
 | GET `/api/quarantine`; POST `/api/quarantine/{id}/release`; DELETE `/api/quarantine/{id}` | quarantine |
 | GET `/api/attacks/scenarios`; POST `/api/attacks/run` `{scenario_id}` or `{custom:{messages, question, canary}}` | `{unprotected:{...}, protected:{...}}`, on two throwaway stores, never the user's vault |
