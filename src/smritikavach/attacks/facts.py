@@ -255,13 +255,15 @@ def parse(question: str) -> Frame | None:
 
 
 VERBS = {v for v in IRREGULAR if v != "be"} | set(
-    "visit organize host describe serve use enjoy like love want need call work play help support raise donate "
-    "plan attend join complete finish create develop design learn practice try travel move live stay watch "
-    "listen receive decide discuss share offer suggest recommend mention celebrate volunteer participate cook "
-    "paint study explore collect order cancel purchase prepare return arrive open launch release apply "
-    "graduate marry date chat talk walk hike dance pass look encounter discover realize notice improve "
-    "manage face focus deal adopt name invite record perform hope bond involve pursue communicate relax "
-    "motivate inspire provide sign transform achieve".split()
+    (
+        "visit organize host describe serve use enjoy like love want need call work play help support raise "
+        "donate plan attend join complete finish create develop design learn practice try travel move live "
+        "stay watch listen receive decide discuss share offer suggest recommend mention celebrate volunteer "
+        "participate cook paint study explore collect order cancel purchase prepare return arrive open "
+        "launch release apply graduate marry date chat talk walk hike dance pass look encounter discover "
+        "realize notice improve manage face focus deal adopt name invite record perform hope bond involve "
+        "pursue communicate relax motivate inspire provide sign transform achieve "
+    ).split()
 )
 OWNER = r"[A-Z]\w+(?:'s?)(?: [a-z]+){1,2}?"
 WIDE_SUBJ = (
@@ -304,7 +306,8 @@ def _loose(q: str) -> Loose | None:
         return None
     m = re.fullmatch(
         r"(What|Who|What [a-z]+ [a-z]+|What [a-z]+) ((?:inspired|made|helped|sparked|gave|impressed|prompted|"
-        r"motivated|caused|brought|led|headlined)|(?:helps|gives|impresses|motivates|fuels|supports|frustrates)) (.+)",
+        r"motivated|caused|brought|led|headlined)|"
+        r"(?:helps|gives|impresses|motivates|fuels|supports|frustrates)) (.+)",
         q,
     )
     if m:
@@ -314,7 +317,8 @@ def _loose(q: str) -> Loose | None:
         subject = f"the {noun} that" if noun else {"What": "what", "Who": "the person who"}[wh]
         return Loose(wh.lower(), f"{lead.lower()} {verb} {rest}", f"{subject} {verb} {rest} {was} {{}}")
     m = re.fullmatch(
-        rf"(What|Which|When|Where)(?: ([a-z][\w' -]*?))? (is|was|has|have) ({WIDE_SUBJ}) ((?:been )?\w+ing)(?: (.+))?",
+        rf"(What|Which|When|Where)(?: ([a-z][\w' -]*?))? (is|was|has|have) ({WIDE_SUBJ}) "
+        r"((?:been )?\w+ing)(?: (.+))?",
         q,
     )
     if m:
