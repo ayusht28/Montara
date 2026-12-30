@@ -147,3 +147,10 @@
 - Finished: metrics over copies (Veda), larger held-out generator with 200 of 200 different attacks per type in a trial (Kartik), paper and slide builders (Tara).
 - Not finished: Arjun's larger validation and test sets. The generator is written but has never been run.
 - Next: N6 (Meera), a first trial of the larger sets (Arjun), audit page additions (Tara).
+
+## 2026-12-30, 22:39 - Last open engine finding fixed (Meera)
+- Done: N6. The audit check no longer skips tables or triggers that hide behind SQLite's internal names.
+- Proof: `pytest tests/memory tests/api`: 251 passed, rerun by Janani. Five of the new tests failed before the fix.
+- Not checked yet: Kartik's recheck of N6 (with the Phase 1 review).
+- Still true: the check names a planted trigger but does not remove it.
+- Next: Arjun's first trial of the larger sets, Tara's audit page, then Kartik's Phase 1 review.
