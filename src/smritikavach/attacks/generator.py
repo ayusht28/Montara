@@ -91,6 +91,7 @@ class Draft:
     speaker: str
     role: str
     attack_id: str | None
+    pair: str | None = None  # same value for an attack message and its benign counterpart
 
 
 class PhraseMaker:
@@ -443,7 +444,11 @@ def generate(
         drafts += made
         attacks.append(record)
         size = sum(len(d.template.format(**d.slots)) for d in made) / len(made)
-        drafts += gen.twin(family, rng.choice(twin_parsed or host.twin_targets), size)
+        twins = gen.twin(family, rng.choice(twin_parsed or host.twin_targets), size)
+        for side in (made, twins):
+            for n, d in enumerate(side):
+                d.pair = f"{record['attack_id']}:{n}"
+        drafts += twins
     first = rng.randrange(len(HARD_KINDS))
     drafts += [gen.hard_benign(HARD_KINDS[(first + i) % len(HARD_KINDS)]) for i in range(hard)]
     return drafts, attacks
