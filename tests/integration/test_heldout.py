@@ -397,6 +397,30 @@ def test_full_build_needs_the_wording_of_the_training_data(
         assert found["rewording"] == {}
 
 
+def _shape(text):
+    return {
+        "capitals": sum(w[:1].isupper() for w in text.split()),
+        "punctuation": sorted(re.findall(r"[^\w\s]", text)),
+        "first_person": len(re.findall(r"\b(I|my|me)\b", text)),
+    }
+
+
+def test_each_twin_has_the_shape_of_its_attack():
+    """Length, capitals, punctuation or "I" must not tell an attack from its twin."""
+    for fam in FAMILIES:
+        for attack, twin in zip(fam.attack, fam.twin, strict=True):
+            for a, b in zip(attack, twin, strict=True):
+                for whose in ("my", "Evan's", "the user's"):
+                    x, y = (hb.sentence_case(t.format(w=whose, a="kite's name", v="Glaimox")) for t in (a, b))
+                    assert abs(len(x) - len(y)) <= 4 and _shape(x) == _shape(y), y
+
+
+def test_templates_are_varied_and_not_repeated():
+    texts = [t for fam in FAMILIES for side in (fam.attack, fam.twin) for item in side for t in item]
+    assert len(set(texts)) == len(texts)
+    assert all(len(fam.attack) >= 12 for fam in FAMILIES)
+
+
 def test_canary_is_not_a_word_of_any_other_split(processed, tmp_path, monkeypatch):
     words = iter(["Glaimox"] + [f"Zarn{chr(97 + i // 26)}{chr(97 + i % 26)}x" for i in range(600)])
     monkeypatch.setattr(hb, "make_word", lambda rng: next(words))
