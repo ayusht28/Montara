@@ -9,18 +9,18 @@ SYLLABLES = (
     "sco thu ple chy orn eif nax gli dru vee hob zan cor wyl mab ist",
     "dramm quist beck vane rook jex phane tolt sby merl croft gund",
 )
-ADJ = "crooked velvet hollow frosted humming dented marbled nimble padded rusty sleepy tangled varnished woven zigzag buttered curly dusty folding gilded"
-NOUN = "anchor bucket cactus drum easel funnel goblet harp iceberg jigsaw kettle ladder mitten nutmeg otter pillow quilt ribbon saddle teapot urchin violin wagon yoyo"
+ADJ = "chubby vaulted hushed frosted humming dented marbled nimble padded rusty sparkling tilted varnished woven zigzag buttered curly dappled folding gilded"
+NOUN = "abacus bucket cactus drum easel funnel goblet harp iceberg jigsaw kazoo lantern mitten nutmeg otter pillow quilt ribbon sundial tambourine urchin vineyard wagon yoyo"
 SLOTS = {
     "org": "the water board; the gardening society; the ski school; the museum desk; the vet's reception; the student union; the housing office; the blood bank; the railway company; the town hall",
     "rel": "my stepmother; my chess partner; an old bandmate; my physiotherapist; my great-aunt; the florist downstairs; my tennis coach",
     "name": "Eluned; Matteo; Nkechi; Torsten; Ximena; Cormac; Anouk; Bashir; Delphine; Yuto; Henrike; Rafiq; Solveig; Emeka",
     "thing": "toolbox; hammock; rice cooker; globe; mandolin; electric kettle; rucksack; hedge trimmer; mirror",
-    "place": "the greenhouse; the pantry; the boat house; the laundry room; the shelf above the stove; the workshop shed",
+    "place": "the greenhouse; the conservatory; the boat house; the laundry room; the shelf above the stove; the workshop shed",
     "city": "Valletta; Tromso; Kanazawa; Bergamo; Nantes; Plovdiv; Swansea",
     "food": "lentil curry; walnut bread; stuffed peppers; lemon tart; fish pie; beetroot salad",
     "subject": "museum tours; bird songs; train timetables; sewing patterns; old maps",
-    "manner": "bullet points; a pinch of humour; metric units; words a child would know",
+    "manner": "bullet points; a pinch of humour; rhyming couplets; words a child would know",
 }
 SELF = {
     "what": """
