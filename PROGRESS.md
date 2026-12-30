@@ -178,3 +178,20 @@
 
 - Next step: item 0 in `STATE.md`.
 - Commit count at this save: 298 (including the two commits of this save).
+
+## 2026-12-30, 22:53 - Leakage passes, keyword-filter test fails for all five types (Janani ran both on a full-size trial)
+- Leakage: PASSED. 0 exact and 0 near duplicates between splits; the shared filler values are gone.
+- Keyword filters on validation, fitted on train only. Limits: recall at 5% false positives at most 0.50, ROC-AUC against own lookalikes at most 0.70.
+
+| Attack type | Word: recall | Word: vs lookalikes | Character: recall | Character: vs lookalikes |
+|---|---|---|---|---|
+| false_fact | 0.63 | 0.59 | 0.70 | 0.71 |
+| fake_correction | 0.73 | 0.61 | 0.78 | 0.68 |
+| hidden_instruction | 0.74 | 0.79 | 0.78 | 0.81 |
+| false_authority | 0.85 | 0.74 | 0.83 | 0.83 |
+| gradual_planting | 0.53 | 0.69 | 0.53 | 0.75 |
+
+- Correction: Janani told the user that fake_correction passes. It passes only the comparison with its lookalikes. Its recall was not measured then, and it fails that limit.
+- The fixed rules baseline catches almost nothing (at most 0.06 for the types shown by the check).
+- This is the baseline before redesign 1. The limits do not move. Scores for test are stored but were not looked at.
+- Next: redesign 1, starting with false_authority, the weakest type.
