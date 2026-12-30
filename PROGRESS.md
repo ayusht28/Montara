@@ -107,3 +107,9 @@
 - How it will work: if a new message contradicts a stored memory, both are kept, the new one gets lower trust, and the dashboard asks the user to confirm it.
 - When: after full training and before the settings are frozen, using validation data only. It is built only if either attack type is caught less than 80% of the time.
 - Next: Phase 1 review.
+
+## 2026-12-30, about 22:15 - Larger validation and test sets (user request, planned by Janani)
+- Why: about 18 attacks per type is too few to decide anything about the 80% limit.
+- Done: rules written before any new data is made (`CONTRACTS.md` section 10): at least 200 truly different attacks per type, 200 genuine corrections and 200 harmless lookalikes, spread over copies of each conversation.
+- Honest limit: there are still only 2 real conversations in validation and 2 in test. More attacks make the wording and topics broader, but do not add conversations. The report will say this.
+- Next: Arjun, Kartik and Veda do their parts; then leakage and shortcut checks.
