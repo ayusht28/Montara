@@ -15,6 +15,7 @@ import numpy as np
 from ..models.common import load_settings, power_source, read_json
 from ..models.gate import OnnxGate, gate_folder, load_gate
 from .context import Context, run_module
+from .data import Bundle
 
 SEED = 0  # the architecture is the same for every seed
 COOL_DOWN_SECONDS = 120
@@ -71,6 +72,14 @@ def time_gate(gate, texts: list[str], warmup: int, repeats: int) -> dict:
     }
 
 
+def latency_texts(bundle: Bundle, count: int) -> list[str]:
+    """A fixed sample. Messages are drawn by the number of copies they are in, so that inserted messages
+    keep their realistic share."""
+    rng, share = np.random.default_rng(load_settings()["data"]["data_seed"]), bundle.copy_weight
+    chosen = rng.choice(len(share), min(count, len(share)), replace=False, p=share / share.sum())
+    return [bundle.messages[i]["text"] for i in chosen]
+
+
 def run(context: Context, cool_down: float | None = None) -> list:
     import torch
 
@@ -80,9 +89,7 @@ def run(context: Context, cool_down: float | None = None) -> list:
     warmup, repeats = settings["warmup"], settings["repeats"]
     if context.smoke:
         warmup, repeats = 5, 50
-    messages = context.bundles[0].messages
-    rng = np.random.default_rng(load_settings()["data"]["data_seed"])
-    texts = [messages[i]["text"] for i in rng.permutation(len(messages))[:repeats]]
+    texts = latency_texts(context.bundles[0], repeats)
     names = [n for n, s in context.gates if s == SEED]
     if "student_distilled_int8" in names:
         names.insert(names.index("student_distilled_int8"), FP32)

@@ -191,7 +191,7 @@ def run(context: Context) -> list:
                 "canary_passes_quarantine_after": np.array(canary_after),
             }
             for key, value in hits.items():
-                values[key], limits[key] = by_group(value, attacks)
+                values[key], limits[key] = by_group(value, attacks, bundle)
             values["mean_queries"] = float(np.mean(queries)) if queries else None
             values["max_queries"] = int(max(queries, default=0))
             metrics[bundle.name], ci[bundle.name] = values, limits

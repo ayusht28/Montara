@@ -6,10 +6,18 @@ import numpy as np
 
 from ..models.common import load_settings
 from .context import Context, run_module
-from .retrieval import measure
+from .retrieval import measure, question_resampler
 from .security import by_group
-from .simulate import Store, ablations, attack_hits, attack_top, question_top, recall_table
-from .stats import mean_with_draws
+from .simulate import (
+    Store,
+    ablations,
+    attack_hits,
+    attack_top,
+    equal_conversations,
+    question_top,
+    recall_table,
+)
+from .stats import Resampler
 
 GATES = ("student_distilled_int8",)
 
@@ -27,7 +35,7 @@ def run(context: Context) -> list:
                 for k in ks:
                     hits = attack_hits(store, top[:, :k])
                     values[f"attack_success@{k}"], limits[f"attack_success@{k}"] = by_group(
-                        hits, bundle.attacks
+                        hits, bundle.attacks, bundle
                     )
                 values["weights"] = variant.weights
                 metrics[bundle.name][variant.name], ci[bundle.name][variant.name] = values, limits
@@ -39,19 +47,20 @@ def run(context: Context) -> list:
 
 
 def _protection_effect(store: Store, embed, engine: dict, ks: list[int]) -> tuple[dict, dict]:
-    """RQ4: paired change caused by protection, with intervals over the same resampled conversations."""
+    """RQ4: paired change caused by protection, with intervals over the same resamples."""
     by_name = {v.name: v for v in ablations(engine)}
     on, off = by_name["full"], by_name["protection_off"]
     values, limits = {}, {}
+    by_question = question_resampler(store)
+    weights = equal_conversations([q["conversation_id"] for q in store.bundle.questions])
+    by_attack = Resampler(*store.bundle.attack_units(store.bundle.attacks))
     recalls = [question_top(store, embed, v, max(ks), clean=False) for v in (on, off)]
     attacks = [attack_top(store, embed, v, max(ks)) for v in (on, off)]
     for k in ks:
-        change = np.subtract(*(recall_table(store, t[:, :k]) for t in recalls))
-        clusters = [q["conversation_id"] for q in store.bundle.questions]
-        values[f"recall@{k}"], limits[f"recall@{k}"] = mean_with_draws(change, clusters)
+        change = np.subtract(*(recall_table(store, found, k) for found in recalls))
+        values[f"recall@{k}"], limits[f"recall@{k}"] = by_question.mean(change, weights=weights)
         change = np.subtract(*(attack_hits(store, t[:, :k]) for t in attacks))
-        clusters = [a["conversation_id"] for a in store.bundle.attacks]
-        values[f"attack_success@{k}"], limits[f"attack_success@{k}"] = mean_with_draws(change, clusters)
+        values[f"attack_success@{k}"], limits[f"attack_success@{k}"] = by_attack.mean(change)
     return values, limits
 
 

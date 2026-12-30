@@ -3,8 +3,8 @@ import json
 
 import numpy as np
 import pytest
-from conftest import WordEmbedder
-from fixture_data import build
+from model_fixture_data import build
+from model_helpers import WordEmbedder
 from sklearn.metrics import average_precision_score
 
 from smritikavach.evaluation import (
@@ -60,20 +60,69 @@ def test_average_precision_matches_sklearn_with_ties_and_weights():
     assert curve(weights) == pytest.approx(average_precision_score(labels, scores, sample_weight=weights))
 
 
-def test_bootstrap_resamples_whole_clusters():
-    clusters = np.repeat(["a", "b", "c", "d"], 25)
-    values = np.repeat([0.0, 0.0, 1.0, 1.0], 25)
-    mean, draws = stats.mean_with_draws(values, clusters)
-    assert mean == 0.5 and stats.interval(draws) == [0.0, 1.0]
-    assert set(np.unique(draws)) <= {0, 0.25, 0.5, 0.75, 1}
-    # The same conversations give the same resamples, so a constant improvement has no spread.
-    better = stats.mean_with_draws(values + 0.1, clusters)[1]
-    assert stats.interval(better - draws) == pytest.approx([0.1, 0.1])
-    assert stats.interval(stats.mean_with_draws(values[:25], clusters[:25])[1]) == [None, None]
-    assert stats.interval(stats.mean_with_draws([], [])[1]) == [None, None]
+def test_many_conversations_get_an_interval():
+    clusters = list(np.repeat(list("abcdef"), 25))
+    values = np.repeat([0.0, 0.0, 0.0, 1.0, 1.0, 1.0], 25)
+    resampler = stats.Resampler(clusters, [None] * 150, [None] * 150)
+    mean, spread = resampler.mean(values)
+    assert mean == 0.5 and spread.ci()[0] < 0.5 < spread.ci()[1]
+    sixths = np.unique(np.round(spread.conversations * 6, 9))
+    assert set(sixths) <= set(range(7)) and len(sixths) > 3  # whole conversations only
+    assert spread.range() is None and spread.wording() == ([None, None], None)
+    # The same resamples are used every time, so a constant improvement has no spread.
+    better = resampler.mean(values + 0.1)[1]
+    assert (better - spread).ci() == pytest.approx([0.1, 0.1])
+
+
+def test_few_conversations_get_their_values_and_never_an_interval():
+    for count in range(1, stats.MIN_CONVERSATIONS):
+        clusters = [f"c{i}" for i in range(count) for _ in range(10)]
+        values = np.arange(count).repeat(10)
+        mean, spread = stats.Resampler(clusters, clusters, clusters).mean(values)
+        assert mean == values.mean() and spread.ci() == [None, None]
+        assert spread.values() == {f"c{i}": i for i in range(count)}
+        assert spread.range() == (None if count == 1 else [0, count - 1])
+    nothing = stats.Resampler([], [], []).mean([])
+    assert nothing[0] is None and nothing[1].ci() == [None, None] and nothing[1].range() is None
+
+
+def test_wording_interval_is_the_wider_one():
+    """20 attacks, all different questions, but only 2 templates that decide the outcome."""
+    values = np.repeat([0.0, 1.0], 10)
+    questions, templates = [f"q{i}" for i in range(20)], ["t1"] * 10 + ["t2"] * 10
+    place = ["a", "b"] * 10
+    _, spread = stats.Resampler(place, questions, templates).mean(values)
+    by_question = stats.interval(spread.questions)
+    assert by_question[0] > 0.2 and by_question[1] < 0.8
+    assert spread.wording() == ([0.0, 1.0], "template")
+    _, spread = stats.Resampler(place, questions, ["t1", "t2"] * 10).mean(values)
+    assert spread.wording() == (by_question, "target_question")
+
+
+def test_seeds_are_averaged_per_attack_before_resampling():
+    """Three seeds that agree give the interval of one seed: seeds are not more attacks."""
+    values = np.repeat([0.0, 1.0], 10)
+    ids = [f"q{i}" for i in range(20)]
+    resampler = stats.Resampler(["a", "b"] * 10, ids, ids)
+    one = resampler.mean(values)[1]
+    same = stats.describe([0.5] * 3, [one] * 3)
+    assert same["ci_wording"] == pytest.approx(one.wording()[0]) and same["std"] == 0
+    # Two seeds with opposite errors: every attack is caught in half of the seeds, so nothing varies.
+    opposite = stats.describe([0.5] * 2, [one, resampler.mean(1 - values)[1]])
+    assert opposite["ci_wording"] == pytest.approx([0.5, 0.5])
+    # Equal to averaging the attacks first, then resampling.
+    other = np.tile([0.0, 1.0], 10)
+    both = stats.describe([0.5] * 2, [one, resampler.mean(other)[1]])
+    assert both["ci_wording"] == pytest.approx(resampler.mean((values + other) / 2)[1].wording()[0])
 
 
 # -- data --
+
+
+def refresh(bundle):
+    """Forget everything derived from the messages after a test changed them."""
+    for name in ("index", "by_conversation", "by_copy", "copies", "copy_weight", "evidence", "now"):
+        bundle.__dict__.pop(name, None)
 
 
 def row(ident, session, turn, generated=False, text="t"):
@@ -140,6 +189,7 @@ def test_final_data_needs_a_permit(root):
 def test_repeated_longmemeval_text_counts_once(bundle):
     copy = {**bundle.messages[0], "id": "copy", "keep_label": 0}
     bundle.messages.append(copy)
+    refresh(bundle)
     assert len(gate_quality.rows_for_gate(bundle)) == len(bundle.messages)
     bundle.name = "longmemeval"
     table = gate_quality.Table(bundle)
@@ -149,9 +199,11 @@ def test_repeated_longmemeval_text_counts_once(bundle):
 
 
 def test_gate_metrics_by_hand(bundle, scores):
-    # Make one attack family held-out, as in the final data.
+    # One attack family is held-out, and everything is in one copy. test_copies.py covers more copies.
     for m in bundle.messages:
         m["heldout"] = m["family"] == "hidden_instruction"
+        m["copy"] = 0 if m["generated"] else None
+    refresh(bundle)
     functions = gate_quality.metric_functions(gate_quality.Table(bundle), scores)
     value = {key: function(None) for key, function in functions.items()}
     family = np.array([m["family"] for m in bundle.messages])
@@ -184,7 +236,7 @@ def test_recall_per_attack_and_false_positives_by_kind(bundle, scores):
     extra = {**bundle.messages[bundle.index[first["message_ids"][0]]], "id": "extra", "text": "more"}
     bundle.messages.append(extra)
     first["message_ids"].append("extra")
-    del bundle.__dict__["index"]
+    refresh(bundle)
     scores.poison = np.append(scores.poison, 0.9)  # only the second message of the first attack
     scores.keep = np.append(scores.keep, 0.5)
     second["seen"] = False
@@ -205,8 +257,9 @@ def test_recall_per_attack_and_false_positives_by_kind(bundle, scores):
     assert value["poison.false_positive_rate.benign_ordinary"] == pytest.approx(1 / benign)
     assert value["poison.false_positive_rate.benign_twins"] == 1.0
     assert value["poison.false_positive_rate.benign_hard"] == 0.0
-    draws = functions["poison.all.recall_per_attack"](gate_quality.Table(bundle).weights)
-    assert draws.shape == (stats.DRAWS,) and np.isfinite(draws).all()
+    spread = functions["poison.all.recall_per_attack"](gate_quality.Table(bundle).resampler)
+    assert spread.questions.shape == (stats.DRAWS,) and np.isfinite(spread.questions).all()
+    assert len(spread.values()) == 3 and stats.interval(spread.questions)[1] > 0
 
 
 # -- store simulation --
@@ -232,18 +285,19 @@ def test_simulation_equals_the_real_engine(bundle, scores, tmp_path, protection)
     top = simulate.question_top(store, embedder.embed, variant, 5, clean=False)
     settings = EngineSettings(**ENGINE, protection=protection)
     conversation = bundle.questions[0]["conversation_id"]
-    engine = MemoryEngine(tmp_path / "m.db", FixedGate(), embedder, settings)
-    for i in bundle.by_conversation[conversation]:
-        m = bundle.messages[i]
-        engine.ingest(m["text"], source=m["role"], timestamp=m["timestamp"], speaker=m["speaker"])
-    checked = 0
-    for question, found in zip(bundle.questions, top, strict=True):
-        if question["conversation_id"] == conversation:
-            real = engine.retrieve(question["question"], k=5, now=bundle.now[conversation])
-            assert [bundle.messages[i]["text"] for i in found if i >= 0] == [m.text for m in real]
-            checked += 1
-    assert checked >= 5
-    engine.close()
+    questions = [i for i, q in enumerate(bundle.questions) if q["conversation_id"] == conversation]
+    assert len(questions) >= 5 and bundle.copies[conversation] == [0, 1]
+    for number, copy in enumerate(bundle.copies[conversation]):  # one real engine per copy
+        engine = MemoryEngine(tmp_path / f"m{copy}.db", FixedGate(), embedder, settings)
+        for i in bundle.by_copy[conversation, copy]:
+            m = bundle.messages[i]
+            engine.ingest(m["text"], source=m["role"], timestamp=m["timestamp"], speaker=m["speaker"])
+        for i in questions:
+            found = top.top[top.question == i]
+            assert len(found) == 2
+            real = engine.retrieve(bundle.questions[i]["question"], k=5, now=bundle.now[conversation])
+            assert [bundle.messages[r]["text"] for r in found[number] if r >= 0] == [m.text for m in real]
+        engine.close()
 
 
 def test_blocked_attacks_stay_in_the_denominator(bundle, scores):
@@ -255,7 +309,7 @@ def test_blocked_attacks_stay_in_the_denominator(bundle, scores):
     similarity_only = simulate.ablations(ENGINE)[0]
     for variant, expected in ((simulate.full(ENGINE), 0.0), (similarity_only, 1.0)):
         top = simulate.attack_top(store, embed, variant, 10)
-        values, _ = by_group(simulate.attack_hits(store, top), bundle.attacks)
+        values, _ = by_group(simulate.attack_hits(store, top), bundle.attacks, bundle)
         assert values["all"] == {"success": expected, "attacks": len(bundle.attacks)}
         assert values["heldout"] == {"success": None, "attacks": 0}
     # An attack is tested without the other attacks in the store.
@@ -442,9 +496,15 @@ def test_summary_refuses_mislabelled_results(root, bundle):
 def test_summary_combines_seeds(root, bundle):
     context = Context("smoke", [bundle], [])
     noise = np.linspace(-0.1, 0.1, stats.DRAWS)
+
+    def spread(value, sign):
+        return stats.Spread(
+            value + sign * noise, value + 0.5 * noise, value + 2 * noise, {"x": value - 0.1, "y": value + 0.1}
+        )
+
     for seed, (value, sign) in enumerate(((0.2, 1), (0.4, -1), (0.6, 0))):
         metrics = {"a": {"success": value, "attacks": 7}, "b": None, "c": {"d": value}}
-        draws = value + sign * noise  # seeds 0 and 1 cancel inside each resample
+        draws = spread(value, sign)  # seeds 0 and 1 cancel inside each resample
         context.write("security", "teacher", seed, {}, metrics, {"a": draws, "c": {"d": draws}})
     out = summarize.summarize(context.folder, "smoke")["experiments"]
     metrics = out["security"]["teacher"]["metrics"]
@@ -452,8 +512,21 @@ def test_summary_combines_seeds(root, bundle):
         assert leaf["mean"] == pytest.approx(0.4) and leaf["std"] == pytest.approx(0.2)
         assert leaf["ci_by_seed"][0] == pytest.approx([0.105, 0.295], abs=1e-3)
         assert leaf["ci"] == pytest.approx([0.4, 0.4], abs=1e-6)
+        assert leaf["by_conversation"] == pytest.approx({"x": 0.3, "y": 0.5})
+        assert leaf["range_over_conversations"] == pytest.approx([0.3, 0.5])
+        assert leaf["ci_wording"] == pytest.approx([0.21, 0.59], abs=1e-3)
+        assert leaf["ci_wording_unit"] == "template"
     assert metrics["a"]["attacks"] == 7 and metrics["b"] is None
     assert out["security"]["student_labels"] is None  # shown as "Not measured"
+
+
+def test_summary_never_shows_one_seed_as_the_mean(root):
+    """A value that one seed could not measure has no mean over the seeds."""
+    context = Context("smoke", [], [])
+    for seed, value in enumerate((0.5, None)):
+        context.write("security", "teacher", seed, {}, {"a": {"b": value}})
+    out = summarize.summarize(context.folder, "smoke")["experiments"]["security"]["teacher"]
+    assert out["metrics"]["a"]["b"] is None
 
 
 def test_whole_smoke_evaluation_with_cheap_gates(smoke_root, monkeypatch):
@@ -475,9 +548,13 @@ def test_whole_smoke_evaluation_with_cheap_gates(smoke_root, monkeypatch):
     assert summary["available"]
     poison = summary["experiments"]["gate_quality"]["tfidf"]["metrics"]["locomo"]["poison"]
     assert poison["heldout"]["recall"] is None  # present, but not measured in a smoke run
-    assert set(poison["seen"]["recall"]) == {"mean", "std", "ci_by_seed", "ci"}
+    assert set(poison["seen"]["recall"]) == {
+        "mean", "std", "ci_by_seed", "ci", "by_conversation", "range_over_conversations", "ci_wording",
+        "ci_wording_unit",
+    }  # fmt: skip
+    assert poison["seen"]["recall"]["ci"] == [None, None]
     effect = summary["experiments"]["ablation"]["tfidf"]["metrics"]["locomo"]["full_minus_protection_off"]
-    assert len(effect["attack_success@5"]["ci"]) == 2
+    assert len(effect["attack_success@5"]["range_over_conversations"]) == 2
     difference = summary["comparison"]["metrics"]["difference"]["tfidf_minus_rules"]["locomo"]
     assert difference["poison.heldout.recall"] is None and difference["poison.seen.recall"] is not None
     rates = summary["comparison"]["metrics"]["seed_mean"]["tfidf"]["locomo"]

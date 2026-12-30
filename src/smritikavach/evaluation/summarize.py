@@ -1,9 +1,10 @@
 """Build summary.json from the result files: python -m smritikavach.evaluation.summarize [--smoke]
 
 Dashboard and documents read only this file. Each measured value becomes
-{mean, std, ci_by_seed, ci}. std is the sample standard deviation over seeds (null for one seed),
-ci_by_seed holds the bootstrap interval of each seed, and ci is one combined interval for the mean:
-conversations or questions are resampled, and the seeds are averaged inside each resample.
+{mean, std, ci_by_seed, ci, by_conversation, range_over_conversations, ci_wording, ci_wording_unit}.
+std is the sample standard deviation over seeds (null for one seed). `ci_note` explains the others; all of
+them are for the mean over seeds, except ci_by_seed. With fewer than 5 conversations (LoCoMo) ci is
+[null, null], and by_conversation and range_over_conversations are given instead.
 A value that was not measured is null.
 """
 
@@ -15,9 +16,9 @@ from pathlib import Path
 import numpy as np
 
 from ..models.common import git_state, now_iso, read_json, stage_dir, write_json
-from .context import draws_path
+from .context import read_spreads
 from .efficiency import FP32
-from .stats import interval
+from .stats import NOTE, describe
 
 EXPERIMENTS = ("gate_quality", "efficiency", "retrieval", "security", "ablation", "adaptive")
 MODELS = (
@@ -54,26 +55,16 @@ def combine(nodes: list, limits: list, draws: list, path: str = ""):
     if isinstance(first, int) and not isinstance(first, bool) and all(n == first for n in nodes):
         return first  # counts
     numbers = [n for n in nodes if isinstance(n, int | float) and not isinstance(n, bool)]
+    if None in nodes:  # not measured for at least one seed, so there is no mean over the seeds
+        return None
     if len(numbers) != len(nodes):
-        return None if not numbers and first is None else first
-    out = {
+        return first  # text
+    if any(node is not None for node in limits):
+        return describe(numbers, [d[path] for d in draws])
+    return {
         "mean": float(np.mean(numbers)),
         "std": float(np.std(numbers, ddof=1)) if len(numbers) > 1 else None,
     }
-    if any(node is not None for node in limits):
-        out["ci_by_seed"] = limits
-        out["ci"] = interval(np.mean([d[path] for d in draws], axis=0))
-    return out
-
-
-def _draws(folder: Path, experiment: str, model: str, result: dict) -> dict:
-    if not result["ci"]:
-        return {}
-    path = draws_path(folder, experiment, model, result["seed"])
-    if not path.exists():
-        raise FileNotFoundError(f"bootstrap samples are missing: {path}")
-    with np.load(path) as saved:
-        return dict(saved)
 
 
 def summarize(folder: Path, kind: str) -> dict:
@@ -97,7 +88,7 @@ def summarize(folder: Path, kind: str) -> dict:
                 "metrics": combine(
                     [r["metrics"] for r in results],
                     [r["ci"] for r in results],
-                    [_draws(folder, experiment, model, r) for r in results],
+                    [read_spreads(folder, r) for r in results],
                 ),
                 "config": results[0]["config"],
                 "files": [str(p.relative_to(folder)) for p in files],
@@ -116,6 +107,7 @@ def summarize(folder: Path, kind: str) -> dict:
         "kind": kind,
         "generated_at": now_iso(),
         "generated_by": git_state(),
+        "ci_note": NOTE,
         "result_commits": [{"git_commit": c, "git_dirty": d} for c, d in sorted(states, key=str)],
         "experiments": experiments,
         "comparison": read_json(comparison) if comparison.exists() else None,

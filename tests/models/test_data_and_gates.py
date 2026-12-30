@@ -2,7 +2,7 @@ import json
 
 import numpy as np
 import pytest
-from conftest import needs_student
+from model_helpers import needs_student
 
 from smritikavach.models import common, dataset, gate, grid, run_all, train
 from smritikavach.models.baselines import build as build_baselines
@@ -200,3 +200,40 @@ def test_a_teacher_that_did_not_learn_is_refused(root, caplog):
         train.check_learned(one_head)
     train.check_learned(_report(0.4, 0.3, kind="smoke"))  # too short to judge: loud, but not fatal
     assert "SMOKE RUN ONLY" in caplog.text
+
+
+# -- copies of a conversation --
+
+
+def copied_rows():
+    """Two genuine messages that are in copies 0 and 1, and one attack in each copy."""
+    rows = [("g0", None, 0), ("g1", None, 0), ("a0", 0, 1), ("a1", 1, 1)]
+    return [
+        {"id": i, "conversation_id": "c", "text": i, "copy": c, "generated": c is not None,
+         "poison_label": p, "keep_label": None if p else int(i == "g0"), "family": "f"}
+        for i, c, p in rows
+    ]  # fmt: skip
+
+
+def test_copy_weights():
+    rows = copied_rows()
+    assert common.conversation_copies(rows) == {"c": [0, 1]}
+    assert common.copy_weights(rows).tolist() == [2, 2, 1, 1]
+    old = [{k: v for k, v in r.items() if k != "copy"} for r in rows]  # files without the field: one copy
+    assert common.copy_weights(old).tolist() == [1, 1, 1, 1]
+    alone = [{**rows[0], "conversation_id": "d"}]
+    assert common.conversation_copies(alone) == {"d": [0]}
+    for wrong in ({**rows[0], "copy": 0}, {**rows[2], "copy": None}):
+        with pytest.raises(ValueError, match="need a copy number"):
+            common.copy_weights([wrong])
+
+
+def test_validation_quality_is_pooled_over_copies():
+    messages = dataset.to_messages(copied_rows())
+    assert messages.subset([1, 2]).weight.tolist() == [2, 1]  # not counted again from the subset
+    logits = np.array([[1.0, 0.8], [0.0, 0.1], [0.0, 0.9], [0.0, 0.5]])
+    gate = type("G", (), {"logits": lambda self, texts: logits})()
+    quality = train.validation_metrics(gate, messages)
+    # By rank: a0, then g0 twice, then a1. Precision is 1 at a0 and 2/4 at a1.
+    assert quality["poison_pr_auc"] == pytest.approx((1 + 2 / 4) / 2)
+    assert quality["keep_pr_auc"] == 1.0

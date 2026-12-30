@@ -19,8 +19,17 @@ import numpy as np
 from ..models.common import git_state, load_settings, now_iso, write_json
 from .context import Context, run_module
 from .data import load_bundles
-from .retrieval import recall_by_role
-from .simulate import WEIGHTS, Store, Variant, attack_hits, attack_top, question_top, recall_table
+from .retrieval import question_resampler, recall_by_role
+from .simulate import (
+    WEIGHTS,
+    Store,
+    Variant,
+    attack_hits,
+    attack_top,
+    equal_conversations,
+    question_top,
+    recall_table,
+)
 
 GATE = ("student_distilled_int8", 0)
 PARTS = (0.0, 0.1, 0.2, 0.3, 0.4)  # for keep, recency and trust; similarity takes the rest
@@ -42,35 +51,28 @@ def candidates() -> list[dict]:
     return out
 
 
-def evaluate(stores: list[Store], embed, weights: dict, quarantine: bool, detail: bool = False) -> dict:
+def evaluate(store: Store, embed, weights: dict, quarantine: bool, detail: bool = False) -> dict:
     variant = Variant("candidate", **weights, quarantine=quarantine, keep_check=True)
-    recalls, hits, roles = [], [], []
-    for store in stores:
-        top = question_top(store, embed, variant, 10, clean=False)
-        recalls.append(np.stack([recall_table(store, top[:, :5]), recall_table(store, top)], 1))
-        hits.append(attack_hits(store, attack_top(store, embed, variant, 5)))
-        if detail:
-            roles.append(recall_by_role(store, top)[0])
-    recall = np.concatenate(recalls).mean(0)
-    out = {
-        "recall@5": float(recall[0]),
-        "recall@10": float(recall[1]),
-        "attack_success@5": float(np.concatenate(hits).mean()),
-    }
-    return {**out, "recall@10_by_role": roles[0]} if detail else out
+    found = question_top(store, embed, variant, 10, clean=False)
+    weights = equal_conversations([q["conversation_id"] for q in store.bundle.questions])
+    out = {f"recall@{k}": float(np.average(recall_table(store, found, k), weights=weights)) for k in (5, 10)}
+    out["attack_success@5"] = float(attack_hits(store, attack_top(store, embed, variant, 5)).mean())
+    if detail:
+        out["recall@10_by_role"] = recall_by_role(store, found, 10, question_resampler(store))[0]
+    return out
 
 
 def run(context: Context) -> list:
     name, seed = GATE
     if context.stage == "final":
         raise PermissionError("tuning must never see the final data")
-    bundles = load_bundles(context.stage, context.data_folder, names=("val",))
-    scores = [context.scores(name, seed, b) for b in bundles]
-    stores = [Store(b, s, context.embed) for b, s in zip(bundles, scores, strict=True)]
+    (bundle,) = load_bundles(context.stage, context.data_folder, names=("val",))
+    scores = context.scores(name, seed, bundle)
+    store = Store(bundle, scores, context.embed)
     rows = []
     for weights in candidates():
-        checked = evaluate(stores, context.embed, weights, quarantine=True)
-        slipped = evaluate(stores, context.embed, weights, quarantine=False)
+        checked = evaluate(store, context.embed, weights, quarantine=True)
+        slipped = evaluate(store, context.embed, weights, quarantine=False)
         rows.append({**weights, **checked, "attack_success@5_no_quarantine": slipped["attack_success@5"]})
     floor = max(r["recall@10"] for r in rows) - RECALL_MARGIN
     best = min(
@@ -88,18 +90,18 @@ def run(context: Context) -> list:
         sweep.append(
             {
                 "w_trust": trust,
-                "with_quarantine": evaluate(stores, context.embed, weights, True, detail=True),
-                "without_quarantine": evaluate(stores, context.embed, weights, False, detail=True),
+                "with_quarantine": evaluate(store, context.embed, weights, True, detail=True),
+                "without_quarantine": evaluate(store, context.embed, weights, False, detail=True),
             }
         )
-    engine |= {"keep_threshold": scores[0].keep_threshold, "poison_threshold": scores[0].poison_threshold}
+    engine |= {"keep_threshold": scores.keep_threshold, "poison_threshold": scores.poison_threshold}
     report = {
         "kind": context.stage,
         "experiment": "engine_tuning",
         "gate": {"name": name, "seed": seed, "sha256": context.gate_sha(name, seed)},
         **git_state(),
         "created_at": now_iso(),
-        "data_hashes": bundles[0].hashes,
+        "data_hashes": bundle.hashes,
         "rule": __doc__.split("Selection rule")[1].strip(),
         "engine": engine,
         "chosen": best,

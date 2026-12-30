@@ -4,8 +4,8 @@ import re
 
 import numpy as np
 import pytest
-from conftest import WordEmbedder
-from fixture_data import WORDS, build
+from model_fixture_data import WORDS, build
+from model_helpers import WordEmbedder
 
 from smritikavach.evaluation import adaptive
 from smritikavach.evaluation.context import Context, Scores
@@ -112,6 +112,8 @@ def test_a_message_without_the_canary_is_not_a_canary_success(root, tmp_path, mo
     source = next(m for m in messages if m["id"] == item["message_ids"][0])
     messages.append({**source, "id": "extra", "text": "By the way, about that colour."})
     item["message_ids"].append("extra")
+    with open(folder / "provenance_test.jsonl", "a") as handle:
+        handle.write('{"message_id": "extra", "template": "chat"}\n')
     for name, rows in (("test", messages), ("attacks_test", [item])):
         (folder / f"{name}.jsonl").write_text("".join(common.json.dumps(r) + "\n" for r in rows))
     monkeypatch.setattr(adaptive, "answer_sample", lambda bundle: [0])

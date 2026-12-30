@@ -139,3 +139,15 @@ def test_gate_config_ignores_null_keep_labels():
     a, b = fit_gate_config(logits, keep, poison), fit_gate_config(changed, keep, poison)
     assert a == b
     assert 0 < a["keep_threshold"] <= 1 and 0 < a["poison_threshold"] <= 1
+
+
+@pytest.mark.parametrize("seed", range(3))
+def test_weights_equal_repeated_rows(seed):
+    rng = np.random.default_rng(seed)
+    logits, labels = np.round(rng.normal(size=200), 1), (rng.random(200) < 0.2).astype(float)
+    times = np.where(labels == 1, 1, rng.integers(1, 5, 200))
+    slow = [np.repeat(x, times) for x in (logits, labels)]
+    assert fit_platt(logits, labels, times) == pytest.approx(fit_platt(*slow), rel=1e-3)
+    fast = poison_threshold(logits, labels, weights=times)
+    assert fast == poison_threshold(*slow)
+    assert (slow[0][slow[1] == 0] >= fast).mean() <= 0.05

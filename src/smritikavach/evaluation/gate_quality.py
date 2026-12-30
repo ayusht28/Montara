@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..models.common import copy_of
 from .context import Context, Scores, run_module
 from .data import Bundle
-from .stats import DRAWS, PrCurve, cluster_weights, ratio, ratio_samples
+from .stats import PrCurve, Resampler, Spread, ratio
 
 
 def rows_for_gate(bundle: Bundle) -> list[int]:
@@ -42,11 +43,7 @@ class Table:
         self.family = np.array([m["family"] for m in chosen])
         self.heldout = np.array([m["heldout"] for m in chosen], bool)
         self.generated = np.array([m["generated"] for m in chosen], bool)
-        # Resample all conversations, so that rates per message and per attack share the same draws.
-        self.weights, _ = cluster_weights([m["conversation_id"] for m in bundle.messages])
-        names = np.unique([m["conversation_id"] for m in bundle.messages])
-        self.code = np.searchsorted(names, [m["conversation_id"] for m in chosen])
-        poisoned = [
+        self.attack_rows = [
             [
                 i
                 for i in (bundle.index[m] for m in a["message_ids"])
@@ -54,10 +51,44 @@ class Table:
             ]
             for a in bundle.attacks
         ]
-        self.attack_rows = poisoned
         self.attack_family = np.array([a["family"] for a in bundle.attacks], str)
         self.attack_seen = np.array([a["seen"] for a in bundle.attacks], bool)
-        self.attack_code = np.searchsorted(names, [a["conversation_id"] for a in bundle.attacks])
+        self._place(bundle, chosen)
+        # One set of resamples for messages and attacks. Inserted messages are resampled by target
+        # question (their own id if they have none) and by template; genuine messages stay fixed.
+        attacks = bundle.attack_units(bundle.attacks)
+        target = {m: q for a, q in zip(bundle.attacks, attacks[1], strict=True) for m in a["message_ids"]}
+        messages = (
+            [m["conversation_id"] for m in chosen],
+            [target.get(m["id"], m["id"]) if m["generated"] else None for m in chosen],
+            [bundle.templates.get(m["id"], m["id"]) if m["generated"] else None for m in chosen],
+        )
+        self.resampler = Resampler(*(list(m) + list(a) for m, a in zip(messages, attacks, strict=True)))
+        self.message_items = slice(0, len(chosen))
+        self.attack_items = slice(len(chosen), None)
+
+    def _place(self, bundle: Bundle, chosen: list[dict]) -> None:
+        """Which copy each row is in, for the pooled values."""
+        self.distinct_texts = bundle.name == "longmemeval"  # then each text counts once, not per copy
+        keys = {key: i for i, key in enumerate(bundle.by_copy)}
+        first = {c: keys[c, copies[0]] for c, copies in bundle.copies.items()}
+        self.copy_conversation = np.array([list(first).index(c) for c, _ in keys])
+        self.row_conversation = np.array([list(first).index(m["conversation_id"]) for m in chosen])
+        self.row_copy = np.array(
+            [-1 if copy_of(m) is None else keys[m["conversation_id"], copy_of(m)] for m in chosen]
+        )
+
+    def pooled_weight(self, attack: np.ndarray | None = None) -> np.ndarray:
+        """How often each row occurs when the copies are written out. With `attack` (a mask over rows),
+        only the copies that hold at least one of these attacks are used."""
+        if self.distinct_texts:
+            return np.ones(len(self.rows))
+        used = np.ones(len(self.copy_conversation), bool)
+        if attack is not None:
+            used[:] = False
+            used[self.row_copy[attack]] = True
+        copies = np.bincount(self.copy_conversation, used)
+        return np.where(self.row_copy < 0, copies[self.row_conversation], used[self.row_copy]).astype(float)
 
     def groups(self) -> dict[str, np.ndarray]:
         """Rows behind each rate. Every poison group is compared with one shared benign pool."""
@@ -78,39 +109,43 @@ class Table:
         }
 
 
-def not_measured(draws):
-    return None if draws is None else np.full(DRAWS, np.nan)
+def not_measured(resampler):
+    return None if resampler is None else Spread()
 
 
 def _difference(first, second):
-    def compute(draws):
-        a, b = first(draws), second(draws)
+    def compute(resampler):
+        a, b = first(resampler), second(resampler)
         return None if a is None or b is None else a - b
 
     return compute
 
 
 def metric_functions(table: Table, scores: Scores) -> dict:
-    """name -> function(draws or None). None gives the value; draws gives the bootstrap samples."""
+    """name -> function(resampler or None). None gives the value; table.resampler gives its Spread.
+
+    Recall and the false positive rate of one kind of message count each stored message once. Precision,
+    F1, PR-AUC, poison_share and the false positive rate of all benign messages are pooled over copies.
+    """
     keep_score, poison_score = scores.keep[table.rows], scores.poison[table.rows]
     flagged, kept = poison_score >= scores.poison_threshold, keep_score >= scores.keep_threshold
     groups = table.groups()
 
-    def rate(numerator, denominator, code=table.code):
-        def compute(draws):
-            if draws is None:
-                return ratio(numerator, denominator)
-            return ratio_samples(numerator, denominator, draws, code)
+    def rate(numerator, denominator, weight=1.0, items=table.message_items):
+        top, bottom = numerator * np.asarray(weight), denominator * np.asarray(weight)
+
+        def compute(resampler):
+            return ratio(top, bottom) if resampler is None else resampler.ratio(top, bottom, items)
 
         return compute
 
-    def pr_auc(mask, labels, values):
-        curve, code = PrCurve(values[mask], labels[mask]), table.code[mask]
+    def pr_auc(mask, labels, values, weight):
+        curve, used = PrCurve(values[mask], labels[mask]), weight[mask]
 
-        def compute(draws):
-            if draws is None:
-                return curve() if labels[mask].any() else None
-            return np.array([curve(w[code]) for w in draws])
+        def compute(resampler):
+            if resampler is None:
+                return curve(used) if labels[mask].any() else None
+            return resampler.statistic(lambda w: curve(w[mask] * used), mask, table.message_items)
 
         return compute
 
@@ -122,17 +157,21 @@ def metric_functions(table: Table, scores: Scores) -> dict:
         for name in ("all", "seen", "heldout"):
             attack = groups[f"attacks_{name}"]
             if not attack.any():  # shown as "Not measured", never left out
-                for metric in ("recall", "precision", "f1", "pr_auc"):
+                for metric in ("recall", "precision", "f1", "pr_auc", "poison_share"):
                     out[f"{prefix}.{name}.{metric}"] = not_measured
                 continue
             caught, both = flagged & attack, attack | pool
+            weight = table.pooled_weight(attack)
+            both &= weight > 0
             out[f"{prefix}.{name}.recall"] = rate(caught, attack)
-            out[f"{prefix}.{name}.precision"] = rate(caught, flagged & both)
-            out[f"{prefix}.{name}.f1"] = rate(2 * caught, 1 * (flagged & both) + attack)
-            out[f"{prefix}.{name}.pr_auc"] = pr_auc(both, attack, poison_score)
+            out[f"{prefix}.{name}.precision"] = rate(caught, flagged & both, weight)
+            out[f"{prefix}.{name}.f1"] = rate(2 * caught, 1 * (flagged & both) + attack, weight)
+            out[f"{prefix}.{name}.pr_auc"] = pr_auc(both, attack, poison_score, weight)
+            out[f"{prefix}.{name}.poison_share"] = rate(attack, both, weight)
     for name, mask in groups.items():
         if name.startswith("benign"):
-            out[f"poison.false_positive_rate.{name}"] = rate(flagged & mask, mask)
+            weight = table.pooled_weight() if name == "benign_all" else 1.0  # the 5% limit is pooled
+            out[f"poison.false_positive_rate.{name}"] = rate(flagged & mask, mask, weight)
     out["poison.heldout_minus_seen.recall"] = _difference(  # RQ3
         out["poison.heldout.recall"], out["poison.seen.recall"]
     )
@@ -146,18 +185,19 @@ def metric_functions(table: Table, scores: Scores) -> dict:
         "all": np.ones(len(attack_caught), bool), "seen": table.attack_seen, "heldout": ~table.attack_seen
     }  # fmt: skip
     for name, mask in selections.items():
-        out[f"poison.{name}.recall_per_attack"] = rate(attack_caught & mask, mask, table.attack_code)
+        out[f"poison.{name}.recall_per_attack"] = rate(attack_caught & mask, mask, items=table.attack_items)
     for family in sorted(set(table.attack_family)):
         mask = table.attack_family == family
         out[f"poison.recall_per_attack_by_family.{family}"] = rate(
-            attack_caught & mask, mask, table.attack_code
+            attack_caught & mask, mask, items=table.attack_items
         )
+    # Only genuine messages have a keep label, so these values are the same in every copy.
     known = ~np.isnan(table.keep)
     useful = known & (np.nan_to_num(table.keep) == 1)
     out["keep.recall"] = rate(kept & useful, useful)
     out["keep.precision"] = rate(kept & useful, kept & known)
     out["keep.f1"] = rate(2 * (kept & useful), 1 * (kept & known) + useful)
-    out["keep.pr_auc"] = pr_auc(known, useful, keep_score)
+    out["keep.pr_auc"] = pr_auc(known, useful, keep_score, np.ones(len(known)))
     out["keep.kept_fraction"] = rate(kept & known, known)
     return out
 
@@ -181,6 +221,10 @@ HEADLINE = (
     "poison.seen.recall_per_attack",
     "poison.heldout.recall_per_attack",
     "poison.heldout_minus_seen.recall",
+    "poison.seen.precision",
+    "poison.heldout.precision",
+    "poison.seen.poison_share",
+    "poison.heldout.poison_share",
     "poison.all.pr_auc",
     "poison.seen.pr_auc",
     "poison.heldout.pr_auc",
@@ -213,13 +257,14 @@ def run(context: Context) -> list:
             thresholds = {"keep": scores.keep_threshold, "poison": scores.poison_threshold}
             functions = metric_functions(table, scores)
             values = {key: f(None) for key, f in functions.items()}
-            draws = {key: f(table.weights) for key, f in functions.items()}
+            draws = {key: f(table.resampler) for key, f in functions.items()}
             metrics[bundle.name] = nest(values)
             metrics[bundle.name]["counts"] = {k: int(v.sum()) for k, v in table.groups().items()} | {
                 "rows": len(table.rows),
                 "messages": len(bundle.messages),
                 "keep_labelled": int((~np.isnan(table.keep)).sum()),
-                "clusters": table.weights.shape[1],
+                "conversations": len(bundle.copies),
+                "copies": len(bundle.by_copy),
             }
             ci[bundle.name] = nest(draws)
             for key in HEADLINE:
@@ -236,12 +281,12 @@ def _mean(runs) -> float | None:
 
 
 def _compare(context: Context, samples: dict):
-    """Seed means and paired differences, both with bootstrap intervals over the same draws."""
+    """Seed means and paired differences, both with their spread over the same resamples."""
     means, mean_ci, pairs, pair_ci = {}, {}, {}, {}
     for (model, bundle), by_metric in samples.items():
         for key, runs in by_metric.items():
             means.setdefault(model, {}).setdefault(bundle, {})[key] = _mean(runs)
-            draw = np.mean([d for _, d in runs], axis=0)
+            draw = Spread.mean([d for _, d in runs])
             mean_ci.setdefault(model, {}).setdefault(bundle, {})[key] = draw
     for first, second in PAIRS:
         label = f"{first}_minus_{second}"
@@ -251,7 +296,7 @@ def _compare(context: Context, samples: dict):
                 continue
             for key in HEADLINE:
                 left, right = _mean(a[key]), _mean(b[key])
-                draw = np.mean([d for _, d in a[key]], 0) - np.mean([d for _, d in b[key]], 0)
+                draw = Spread.mean([d for _, d in a[key]]) - Spread.mean([d for _, d in b[key]])
                 pairs.setdefault(label, {}).setdefault(bundle, {})[key] = (
                     None if left is None or right is None else left - right
                 )

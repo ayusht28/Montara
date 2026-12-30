@@ -24,7 +24,7 @@ from ..models.common import (
 )
 from ..models.gate import gate_folder, load_gate
 from .data import Bundle, load_bundles
-from .stats import interval
+from .stats import NOTE, Spread
 
 
 @dataclass
@@ -76,11 +76,6 @@ class Context:
     embed: object = field(default_factory=SentenceEmbeddings)
     run_started: str | None = None  # set by `final`: files written since then are not made again
     data_folder: str | Path | None = None
-    draws_note: str = (
-        "95% bootstrap over conversations (LoCoMo) or questions (LongMemEval). The two LoCoMo test "
-        "conversations make its intervals weak; LongMemEval sessions repeat between questions, so its "
-        "intervals may be too narrow."
-    )
 
     @property
     def smoke(self) -> bool:
@@ -159,10 +154,14 @@ class Context:
         return path if read_json(path)["created_at"] >= self.run_started else None
 
     def write(self, experiment, model, seed, config: dict, metrics: dict, ci: dict | None = None) -> Path:
-        """One result file in the contract's format. `ci` is a tree of bootstrap samples: the file gets
-        their 95% limits, and the samples go to draws/ for the combined interval over seeds."""
-        draws: dict[str, np.ndarray] = {}
-        limits = _split_draws(ci or {}, "", draws)
+        """One result file in the contract's format. `ci` is a tree of `Spread` objects: the file gets
+        their limits, and the bootstrap samples go to draws/ for the combined interval over seeds."""
+        spreads: dict[str, Spread] = {}
+        _collect(ci or {}, "", spreads)
+        draws = {
+            path: np.stack([s.conversations, s.questions, s.templates]).astype(np.float32)
+            for path, s in spreads.items()
+        }
         if draws:
             path = draws_path(self.folder, experiment, model, seed)
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -181,8 +180,11 @@ class Context:
                 "created_at": now_iso(),
                 "data_hashes": {k: v for b in self.bundles for k, v in b.hashes.items()},
                 "metrics": metrics,
-                "ci": limits,
-                "ci_note": self.draws_note if ci else None,
+                "ci": _limits(ci or {}, Spread.ci),
+                "range_over_conversations": _limits(ci or {}, Spread.range),
+                "ci_wording": _limits(ci or {}, lambda spread: spread.wording()[0]),
+                "by_conversation": {path: s.values() for path, s in spreads.items()},
+                "ci_note": NOTE if ci else None,
             },
         )
 
@@ -191,11 +193,31 @@ def draws_path(folder: Path, experiment: str, model: str, seed: int | None) -> P
     return folder / "draws" / experiment / f"{model}{'' if seed is None else f'_seed{seed}'}.npz"
 
 
-def _split_draws(node, path: str, draws: dict[str, np.ndarray]):
+def _collect(node, path: str, spreads: dict[str, Spread]) -> None:
     if isinstance(node, dict):
-        return {k: _split_draws(v, f"{path}/{k}" if path else str(k), draws) for k, v in node.items()}
-    draws[path] = np.asarray(node, np.float32)
-    return interval(node)
+        for key, value in node.items():
+            _collect(value, f"{path}/{key}" if path else str(key), spreads)
+    else:
+        spreads[path] = node
+
+
+def _limits(node, view):
+    return {k: _limits(v, view) for k, v in node.items()} if isinstance(node, dict) else view(node)
+
+
+def read_spreads(folder: Path, result: dict) -> dict[str, Spread]:
+    """The samples behind a result file, by path."""
+    if not result["ci"]:
+        return {}
+    path = draws_path(folder, result["experiment"], result["model"], result["seed"])
+    if not path.exists():
+        raise FileNotFoundError(f"bootstrap samples are missing: {path}")
+    known = {
+        key: {c: np.nan if v is None else v for c, v in values.items()}
+        for key, values in result["by_conversation"].items()
+    }
+    with np.load(path) as saved:
+        return {key: Spread(*saved[key].astype(float), known[key]) for key in saved.files}
 
 
 WEIGHT_FILES = {"gate.json", "model.safetensors", "model.int8.onnx", "tfidf.joblib"}

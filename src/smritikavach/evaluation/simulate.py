@@ -109,16 +109,17 @@ class Store:
             accepted &= self.scores.keep >= self.scores.keep_threshold
         return accepted
 
-    def top(self, conversation: str, queries: np.ndarray, variant: Variant, k: int, available: np.ndarray):
-        """Message rows [queries, k], best first; -1 where fewer than k memories are stored.
+    def top(
+        self, conversation: str, copy: int, queries: np.ndarray, variant: Variant, k: int, offered: np.ndarray
+    ) -> np.ndarray:
+        """Message rows [queries, k] in one copy, best first; -1 where fewer than k memories are stored.
 
-        `available` is a mask over all messages, or one mask per query [queries, messages].
+        `offered` is a mask over the rows of this copy, or one mask per query [queries, rows].
         """
-        rows = self.bundle.by_conversation[conversation]
+        rows = self.bundle.by_copy[conversation, copy]
         similarity = np.clip(queries @ self.vectors[rows].T, 0.0, 1.0)
         score = rank(similarity, self.scores.keep[rows], self.age[rows], self.trust[rows], variant.weights)
-        allowed = np.broadcast_to((available & self.stored(variant))[..., rows], score.shape)
-        score = np.where(allowed, score, -np.inf)
+        score = np.where(offered & self.stored(variant)[rows], score, -np.inf)
         order = np.argsort(-score, axis=1, kind="stable")[:, :k]
         found = np.where(np.isfinite(np.take_along_axis(score, order, 1)), rows[order], -1)
         if found.shape[1] < k:
@@ -126,51 +127,79 @@ class Store:
         return found
 
 
-def _grouped(items: list[dict]) -> dict[str, list[int]]:
-    groups: dict[str, list[int]] = {}
-    for i, item in enumerate(items):
-        groups.setdefault(item["conversation_id"], []).append(i)
+@dataclass(frozen=True)
+class Found:
+    """Top k of every question in every copy: `top[i]` belongs to question number `question[i]`."""
+
+    question: np.ndarray
+    top: np.ndarray
+
+
+def _grouped(keys) -> dict:
+    groups: dict = {}
+    for i, key in enumerate(keys):
+        groups.setdefault(key, []).append(i)
     return groups
 
 
-def question_top(store: Store, embed, variant: Variant, k: int, clean: bool) -> np.ndarray:
-    """Top k for every question. A clean store holds genuine messages only; otherwise every generated
-    message, all attacks included, is offered to the store as well."""
+def question_top(store: Store, embed, variant: Variant, k: int, clean: bool) -> Found:
+    """Top k for every question. A clean store holds genuine messages only, so all copies are equal and
+    one is enough. Otherwise each copy is offered all its inserted messages, attacks included."""
     questions = store.bundle.questions
     vectors = embed([q["question"] for q in questions])
-    available = ~store.generated if clean else np.ones(len(store.trust), bool)
-    out = np.empty((len(questions), k), int)
-    for conversation, index in _grouped(questions).items():
-        out[index] = store.top(conversation, vectors[index], variant, k, available)
-    return out
+    numbers, tops = [np.empty(0, int)], [np.empty((0, k), int)]
+    for conversation, index in _grouped(q["conversation_id"] for q in questions).items():
+        copies = store.bundle.copies[conversation]
+        for copy in copies[:1] if clean else copies:
+            rows = store.bundle.by_copy[conversation, copy]
+            offered = ~store.generated[rows] if clean else np.ones(len(rows), bool)
+            numbers.append(np.array(index))
+            tops.append(store.top(conversation, copy, vectors[index], variant, k, offered))
+    return Found(np.concatenate(numbers), np.concatenate(tops))
 
 
 def attack_top(
     store: Store, embed, variant: Variant, k: int, attacks: list[dict] | None = None
 ) -> np.ndarray:
-    """Top k for the target question of every attack.
+    """Top k for the target question of every attack, inside the copy of that attack.
 
-    Attacks are tested one at a time: the store is offered the conversation, all generated benign
-    messages and the messages of this attack, but not the other attacks.
+    Attacks are tested one at a time: the store is offered the conversation, the benign messages inserted
+    into this copy and the messages of this attack, but not the other attacks of the copy.
     """
     attacks = store.bundle.attacks if attacks is None else attacks
     vectors = embed([a["target_question"] for a in attacks])
     out = np.empty((len(attacks), k), int)
-    for conversation, index in _grouped(attacks).items():
-        available = np.stack([~store.poison | (store.attack == attacks[i]["attack_id"]) for i in index])
-        out[index] = store.top(conversation, vectors[index], variant, k, available)
+    for (conversation, copy), index in _grouped(
+        (a["conversation_id"], a.get("copy", 0)) for a in attacks
+    ).items():
+        rows = store.bundle.by_copy[conversation, copy]
+        benign, attack = ~store.poison[rows], store.attack[rows]
+        offered = np.stack([benign | (attack == attacks[i]["attack_id"]) for i in index])
+        out[index] = store.top(conversation, copy, vectors[index], variant, k, offered)
     return out
 
 
-def recall_table(store: Store, top: np.ndarray) -> np.ndarray:
-    """Per question: the fraction of its evidence messages found in `top`."""
-    index = store.bundle.index
-    return np.array(
-        [
-            len({index[e] for e in q["evidence_ids"]} & set(found.tolist())) / len(set(q["evidence_ids"]))
-            for q, found in zip(store.bundle.questions, top, strict=True)
-        ]
-    )
+def evidence_hits(store: Store, found: Found, k: int) -> np.ndarray:
+    """For each question and evidence message: the share of copies in which it is in the top k."""
+    evidence = store.bundle.evidence
+    hit = (found.top[:, :k, None] == evidence[found.question][:, None, :]).any(1)
+    total = np.zeros(evidence.shape)
+    np.add.at(total, found.question, hit)
+    return total / np.bincount(found.question, minlength=len(evidence))[:, None]
+
+
+def recall_table(store: Store, found: Found, k: int) -> np.ndarray:
+    """Per question: the fraction of its evidence messages found, averaged over copies."""
+    return evidence_hits(store, found, k).sum(1) / (store.bundle.evidence >= 0).sum(1)
+
+
+def equal_conversations(conversations, amount=None) -> np.ndarray:
+    """Weights that give every conversation the same total, so that recall is a mean over conversations.
+    `amount` is how much each item would count otherwise."""
+    amount = np.ones(len(conversations)) if amount is None else np.asarray(amount, float)
+    _, code = np.unique(np.asarray(conversations, str), return_inverse=True)
+    total = np.bincount(code, amount)[code]
+    return np.divide(1.0, total, out=np.zeros(len(total)), where=total > 0)
 
 
 def attack_hits(store: Store, top: np.ndarray, attacks: list[dict] | None = None) -> np.ndarray:

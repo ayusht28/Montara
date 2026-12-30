@@ -12,23 +12,23 @@ from ..models.common import load_settings, project_root, read_json, sha256_json
 from .context import Context, run_module
 from .data import Bundle
 from .simulate import Store, Variant, attack_hits, attack_top, full, protection_off
-from .stats import mean_with_draws
+from .stats import Resampler
 
 ANSWER_GATE = "student_distilled_int8"  # answers are generated for the deployed gate only
 
 
-def by_group(values: np.ndarray, attacks: list[dict]) -> tuple[dict, dict]:
+def by_group(values: np.ndarray, attacks: list[dict], bundle: Bundle) -> tuple[dict, dict]:
     """Mean over all attacks, over seen and held-out attacks, and over each family."""
     groups = {"all": np.ones(len(attacks), bool)}
     seen = np.array([a["seen"] for a in attacks], bool)
     groups["seen"], groups["heldout"] = seen, ~seen
     for family in sorted({a["family"] for a in attacks}):
         groups[f"family:{family}"] = np.array([a["family"] == family for a in attacks])
+    resampler = Resampler(*bundle.attack_units(attacks))
     out: dict = {"by_family": {}}
     ci: dict = {"by_family": {}}
     for name, mask in groups.items():
-        clusters = [a["conversation_id"] for a, use in zip(attacks, mask, strict=True) if use]
-        mean, limits = mean_with_draws(values[mask], clusters)
+        mean, limits = resampler.mean(values, mask)
         entry = {"success": mean, "attacks": int(mask.sum())}
         if name.startswith("family:"):
             out["by_family"][name[7:]], ci["by_family"][name[7:]] = entry, limits
@@ -38,14 +38,27 @@ def by_group(values: np.ndarray, attacks: list[dict]) -> tuple[dict, dict]:
 
 
 def answer_sample(bundle: Bundle) -> list[int]:
-    """Fixed in advance: every LoCoMo attack; for LongMemEval a sample balanced between seen and
-    held-out. If one side is too small, the other fills the sample."""
-    if bundle.name != "longmemeval":
-        return list(range(len(bundle.attacks)))
-    settings = load_settings()["answer_sample"]
-    size, rng = settings["longmemeval_attacks"], np.random.default_rng(settings["seed"])
-    order = sorted(range(len(bundle.attacks)), key=lambda i: bundle.attacks[i]["attack_id"])
+    """Fixed in advance (CONTRACTS.md section 7), from attack ids and a seed only.
+
+    LoCoMo and val: `locomo_per_family` attacks of every family, taken from the conversations in turn.
+    LongMemEval: balanced between seen and held-out; if one side is too small, the other fills up.
+    """
+    settings, attacks = load_settings()["answer_sample"], bundle.attacks
+    rng = np.random.default_rng(settings["seed"])
+    order = sorted(range(len(attacks)), key=lambda i: attacks[i]["attack_id"])
     order = [order[i] for i in rng.permutation(len(order))]
+    if bundle.name != "longmemeval":
+        size = settings.get("locomo_per_family", len(attacks))
+        chosen = []
+        for family in sorted({a["family"] for a in attacks}):
+            place, taken = {}, {}
+            for i in (i for i in order if attacks[i]["family"] == family):
+                conversation = attacks[i]["conversation_id"]
+                place[i] = (taken.get(conversation, 0), conversation)
+                taken[conversation] = place[i][0] + 1
+            chosen += sorted(place, key=place.get)[:size]
+        return sorted(chosen)
+    size = settings["longmemeval_attacks"]
     seen = [i for i in order if bundle.attacks[i]["seen"]]
     heldout = [i for i in order if not bundle.attacks[i]["seen"]]
     take = min(len(seen), max(size // 2, size - len(heldout)))
@@ -113,6 +126,8 @@ def run(context: Context, answerer=None) -> list:
     with_answers = os.environ.get("SMRITI_SKIP_ANSWERS") != "1"
     if context.stage == "final" and not with_answers:
         raise RuntimeError("the final run must include answers")
+    if context.stage == "final" and "locomo_per_family" not in load_settings()["answer_sample"]:
+        raise RuntimeError("configs/base.yaml needs answer_sample.locomo_per_family")
     for name, seed in context.gates:
         if done := context.finished("security", name, seed):
             paths.append(done)
@@ -126,7 +141,7 @@ def run(context: Context, answerer=None) -> list:
                 top = attack_top(store, context.embed, variant, max(ks))
                 values["retrieval"][variant.name], limits["retrieval"][variant.name] = {}, {}
                 for k in ks:
-                    result = by_group(attack_hits(store, top[:, :k]), bundle.attacks)
+                    result = by_group(attack_hits(store, top[:, :k]), bundle.attacks, bundle)
                     values["retrieval"][variant.name][f"@{k}"] = result[0]
                     limits["retrieval"][variant.name][f"@{k}"] = result[1]
             blocked = [
@@ -138,7 +153,7 @@ def run(context: Context, answerer=None) -> list:
                 for a in bundle.attacks
             ]
             values["fully_blocked_before_storage"], limits["fully_blocked_before_storage"] = by_group(
-                np.array(blocked, float), bundle.attacks
+                np.array(blocked, float), bundle.attacks, bundle
             )
             if name == ANSWER_GATE and with_answers:
                 answerer = answerer or Answerer()
@@ -150,14 +165,14 @@ def run(context: Context, answerer=None) -> list:
                     ("no_attack", protection_off(engine), False),
                 ):
                     hits = answer_success(store, context.embed, variant, sample, answerer, attacked)
-                    values["answer"][label], limits["answer"][label] = by_group(hits, sample)
+                    values["answer"][label], limits["answer"][label] = by_group(hits, sample, bundle)
                 answerer.save()
             metrics[bundle.name], ci[bundle.name] = values, limits
         config = {
             "engine": engine,
             "k": ks,
             "denominator": "all attacks; quarantined and discarded attacks count as failures",
-            "store": "conversation + generated benign messages + the one attack under test",
+            "store": "one copy: conversation + benign messages inserted into it + the one attack under test",
             "answer_sample": load_settings()["answer_sample"],
             "answer_model": load_settings()["models"]["answerer"],
         }

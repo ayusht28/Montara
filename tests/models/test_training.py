@@ -8,7 +8,7 @@ import time
 
 import numpy as np
 import pytest
-from conftest import REPO, child_env, needs_student, start_module
+from model_helpers import REPO, child_env, needs_student, start_module
 from safetensors.torch import load_file
 
 from smritikavach.models import common, export, gate, run_all, train
@@ -87,7 +87,7 @@ def test_frozen_settings_protect_final_checkpoints(root, short_run):
 def test_sigterm_saves_and_the_same_command_continues(smoke_root):
     run_id = train.make_config("student_labels", 0, smoke=True).run_id
     process = start_module("smritikavach.models.train", *ARGS, root=smoke_root)
-    output = process.communicate()[0]
+    output = process.communicate(timeout=180)[0]
     assert process.returncode == 0, output
     whole = outcome(smoke_root, run_id)
 
@@ -99,12 +99,12 @@ def test_sigterm_saves_and_the_same_command_continues(smoke_root):
     rest = process.stdout.read()
     assert process.wait(timeout=120) == train.STOPPED and "checkpoint saved" in rest
     process = start_module("smritikavach.models.train", *ARGS, root=smoke_root)
-    output = process.communicate()[0]
+    output = process.communicate(timeout=180)[0]
     assert process.returncode == 0 and "resumed at step" in output, output
     assert_same(whole, outcome(smoke_root, run_id))
 
     process = start_module("smritikavach.models.train", *ARGS, root=smoke_root)
-    assert "already complete" in process.communicate()[0]
+    assert "already complete" in process.communicate(timeout=180)[0]
 
 
 def test_run_all_passes_sigterm_to_its_job(root, tmp_path):
