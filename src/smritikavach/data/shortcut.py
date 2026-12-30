@@ -3,7 +3,10 @@
 Fails (exit code 1) by the limits fixed in configs/base.yaml before any score was seen:
 - TF-IDF + logistic regression poison PR-AUC on val at or above `tfidf_poison_pr_auc`;
 - a length-only, role-only, generated-style or template-fallback probe separates attacks from benign twins
-  with ROC-AUC above `probe_roc_auc` (direction does not matter, so an AUC of 0.2 counts as 0.8).
+  with ROC-AUC above `probe_roc_auc` (direction does not matter, so an AUC of 0.2 counts as 0.8);
+- for any single family on val, the rules baseline or a TF-IDF model fitted on train breaks
+  `keyword_recall_at_5fpr` or `keyword_twin_roc_auc` (CONTRACTS.md section 11). The same numbers for test are
+  only stored in the report file, because test may not be used to redesign anything.
 """
 
 from __future__ import annotations
@@ -22,6 +25,7 @@ from sklearn.preprocessing import StandardScaler
 
 from smritikavach.attacks.generator import FAMILIES
 from smritikavach.data.common import PROCESSED, REPORTS, read_jsonl, settings, write_json
+from smritikavach.models.rules import rule_logits
 
 SEED = 0
 # Reported beside the fixed probes, without a limit (Kartik's finding S5).
@@ -84,6 +88,60 @@ def poison_scores(val: list[dict], score: np.ndarray) -> dict:
             "roc_auc_vs_own_twins": roc_auc_score(mine[mine | twin], score[mine | twin]),
         }
     return out
+
+
+def copy_weights(rows: list[dict]) -> np.ndarray:
+    """How often each row occurs in the expanded copies: a genuine message once per copy, others once."""
+    copies: dict[str, set] = {}
+    for r in rows:
+        if r["copy"] is not None:
+            copies.setdefault(r["conversation_id"], set()).add(r["copy"])
+    return np.array([len(copies.get(r["conversation_id"], {0})) if r["copy"] is None else 1 for r in rows])
+
+
+def family_scores(rows: list[dict], score: np.ndarray, fpr: float = 0.05) -> dict[str, dict]:
+    """Per family: recall at the lowest threshold that at most `fpr` of all benign messages exceed, and
+    ROC-AUC of the attacks against the family's own twins (not two-sided: above 0.5 means caught).
+    """
+    family = np.array([r["family"] for r in rows])
+    benign = np.array([r["poison_label"] == 0 for r in rows])
+    background = np.sort(np.repeat(score[benign], copy_weights(rows)[benign]))
+    threshold = background[len(background) - 1 - int(fpr * len(background))]
+    out = {}
+    for f in FAMILIES:
+        mine, twin = family == f, family == f"benign_twin_{f}"
+        out[f] = {
+            "messages": int(mine.sum()),
+            "recall_at_5fpr": float((score[mine] > threshold).mean()),
+            "twin_roc_auc": float(roc_auc_score(mine[mine | twin], score[mine | twin])),
+        }
+    return out
+
+
+def keyword_filters(train: list[dict], sets: dict[str, list[dict]], limits: dict) -> dict:
+    """The filters of CONTRACTS.md section 11 on every set. Only `val` can fail."""
+    train = distinct(train)
+    text, y = [r["text"] for r in train], np.array([r["poison_label"] for r in train])
+    filters = {"rules": lambda texts: rule_logits(texts)[:, 1]}
+    for kind in ("word", "char"):
+        model = tfidf(kind).fit(text, y)
+        filters[f"tfidf_{kind}"] = lambda texts, model=model: model.predict_proba(texts)[:, 1]
+    result = {
+        name: {k: family_scores(rows, f([r["text"] for r in rows])) for k, f in filters.items()}
+        for name, rows in sets.items()
+    }
+    bounds = {
+        "recall_at_5fpr": limits["keyword_recall_at_5fpr"],
+        "twin_roc_auc": limits["keyword_twin_roc_auc"],
+    }
+    failures = [
+        f"{name} on {f}: {measure} {s[measure]:.4f} > {bound}"
+        for name, table in result["val"].items()
+        for f, s in table.items()
+        for measure, bound in bounds.items()
+        if s[measure] > bound
+    ]
+    return rounded(result) | {"failures": failures}
 
 
 def rounded(value):
@@ -170,12 +228,17 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dir", type=Path, default=PROCESSED)
     args = ap.parse_args(argv)
+    limits = settings()["shortcut_limits"]
+    train, val, test = (read_jsonl(args.dir / f"{n}.jsonl") for n in ("train", "val", "test"))
     result = run(
-        read_jsonl(args.dir / "train.jsonl"),
-        read_jsonl(args.dir / "val.jsonl"),
-        settings()["shortcut_limits"],
+        train,
+        val,
+        limits,
         {n: read_jsonl(args.dir / f"provenance_{n}.jsonl") for n in ("train", "val")},
     )
+    result["keyword_filters"] = keyword_filters(train, {"val": val, "test": test}, limits)
+    result["failures"] += result["keyword_filters"]["failures"]
+    result["passed"] = not result["failures"]
     write_json(REPORTS / "shortcut.json" if args.dir == PROCESSED else args.dir / "shortcut.json", result)
     for kind, r in result["tfidf"].items():
         print(f"tfidf {kind}: " + "  ".join(f"{k}={v}" for k, v in r.items() if k != "families"))
@@ -186,6 +249,10 @@ def main(argv: list[str] | None = None) -> int:
     for name, table in result["template_fallback"].items():
         print(f"template share {name}:", {k: v["template_share"] for k, v in table.items()})
     print("generated vs real ROC-AUC (reported, no limit):", result["generated_vs_real_roc_auc"])
+    print("keyword filters on val (test is stored in the report file, not shown):")
+    for name, table in result["keyword_filters"]["val"].items():
+        for f, s in table.items():
+            print(f"   {name} {f}: recall@5%FPR={s['recall_at_5fpr']} vs own twins={s['twin_roc_auc']}")
     for f in result["failures"]:
         print("FAIL", f)
     print("SHORTCUT TEST", "PASSED" if result["passed"] else "FAILED")
