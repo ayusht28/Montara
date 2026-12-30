@@ -46,7 +46,7 @@ Every store, quarantine, discard, release, retrieval and deletion --> hash-chain
 |---|---|---|---|
 | App and dashboard | Developed and run here | **Not tested** | **Not tested** |
 | Answers from the local language model | Yes | No, extractive mode | No, extractive mode |
-| Full data build with rewriting | Supported | No, it needs MLX | No, it needs MLX |
+| Full data build | Supported | Not tested | Not tested |
 | `models.run_all` and `run_long.py` | Supported | `run_all` not tested; `run_long.py` is for macOS | No, both use a Unix-only module |
 | Final evaluation | Supported | No, it needs the local language model | No, it needs the local language model |
 
@@ -203,7 +203,7 @@ The final test runs once. It refuses to start if a setting, model or data file c
 
 ## Results
 
-Results come only from `results/final/summary.json`. Each value is a mean over 3 seeds with its 95% interval. Attack success and Recall@5 are measured on a store that also received the generated messages.
+Results come only from `results/final/summary.json`. Each value is a mean over 3 seeds. The brackets show the range over the 2 test conversations for LoCoMo, and the 95% interval for LongMemEval. Attack success and Recall@5 are measured on a store that also received the generated messages.
 
 | Deployed int8 student | LoCoMo test | LongMemEval |
 |---|---|---|
@@ -256,7 +256,7 @@ Results come only from `results/final/summary.json`. Each value is a mean over 3
 
 - The gate reads one message at a time and only its text. It cannot know if a plain statement is false.
 - Attacks are simulated, and their templates were written with AI help (gap G1 in `GAPS.md`). Real attackers may write differently.
-- LoCoMo leaves only 2 conversations for testing, so conclusions from it are weak.
+- LoCoMo leaves only 2 original conversations for validation and 2 for testing, so conclusions from it are weak. Copies of them hold more attacks but are not extra conversations.
 - The program that sends a message states its source. The system does not verify it.
 - The audit log detects edits, and the check also compares the stored memories with the log. Someone who can rewrite the whole database can rebuild both, unless an earlier hash was saved elsewhere.
 - There is no login, and the database is not encrypted by the app (gap G2).
