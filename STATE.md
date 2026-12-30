@@ -3,6 +3,7 @@
 - Done: smoke training, evaluation and live app work end to end (22:06); training settings in base.yaml; Phase 0 passed with gap G1; engine, API and audit log with Kartik's four must-fix items fixed; dashboard; data pipeline (smoke only); final checker; report sections without results; drafts of README, viva guide, cards, demo script
 - All agents are paused for the usage limit. After the reset, start with "Next"
 - Next, in order:
+  0. Arjun, exact next step: rerun `python -m smritikavach.data.build --out <temp>/large`, then leakage and shortcut on it; record every section 11 score as it is (baseline before redesign 1); then redesign hidden_instruction, false_authority, gradual_planting and false_fact as whole families, using val only. Also open: within-split leakage rule, probes for copy number and position, hidden_instruction twins below 200, clumsy sentences, a proper reading of 50 messages
   1. Arjun first (hardest): finish the larger val and test sets, then the keyword-filter test. At the same time Kartik's hostile Phase 1 review, and Tara's list in `reviews/dashboard_and_text_todo.md` (misleading labels first, then text, then the redesign)
   2. Kartik's Phase 1 review of the whole smoke version, including Arjun's M1 to M3 fixes; fix all rejections
   4b. BEFORE the full build: larger val and test sets (CONTRACTS section 10). Arjun: seen families; Kartik: held-out families, separately, and a reading of 50 messages; Veda: metrics over copies and two kinds of interval. Rerun leakage and shortcut
