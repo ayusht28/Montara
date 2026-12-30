@@ -3,6 +3,7 @@ import json
 
 import numpy as np
 import pytest
+from conftest import WordEmbedder
 from fixture_data import build
 from sklearn.metrics import average_precision_score
 
@@ -17,6 +18,7 @@ from smritikavach.evaluation import (
     summarize,
     tune,
 )
+from smritikavach.evaluation import data as evaluation_data
 from smritikavach.evaluation.context import Context, Scores, open_context
 from smritikavach.evaluation.data import Permit, load_bundles, merge, parse_time
 from smritikavach.evaluation.security import answer_sample, answer_success, by_group
@@ -33,17 +35,6 @@ ENGINE = {
     "keep_threshold": 0.4,
     "poison_threshold": 0.6,
 }
-
-
-class WordEmbedder:
-    """Bag-of-words vectors: quick, repeatable, and similar texts are close."""
-
-    def embed(self, texts):
-        out = np.zeros((len(texts), 64), np.float32)
-        for row, text in zip(out, texts, strict=True):
-            for word in text.lower().replace("?", "").replace(".", "").split():
-                row[int(common.sha256_json(word), 16) % 64] += 1
-        return out / np.maximum(np.linalg.norm(out, axis=1, keepdims=True), 1e-9)
 
 
 @pytest.fixture
@@ -105,6 +96,42 @@ def test_now(bundle):
     assert parse_time("2023/05/30 (Tue) 23:40") == dt.datetime(2023, 5, 30, 23, 40, tzinfo=dt.UTC)
 
 
+def test_longmemeval_now_comes_from_the_raw_file(root, bundle):
+    """The question file has no date, so it is looked up by question id in the raw data."""
+    bundle.name = "longmemeval"
+    conversations = list(bundle.by_conversation)
+    raw = [
+        {"question_id": c.removeprefix("lme-"), "question_date": f"2023/05/{10 + i} (Wed) 08:30"}
+        for i, c in enumerate(conversations)
+    ]
+    path = root / "data/raw/longmemeval/longmemeval_s_cleaned.json"
+    renamed = {c: f"lme-{c}" for c in conversations}
+    for item in (*bundle.messages, *bundle.questions, *bundle.attacks):
+        item["conversation_id"] = renamed[item["conversation_id"]]
+    del bundle.__dict__["by_conversation"]
+    evaluation_data._raw_question_dates.cache_clear()
+    common.write_json(path, raw)
+    expected = {
+        renamed[c]: dt.datetime(2023, 5, 10 + i, 8, 30, tzinfo=dt.UTC) for i, c in enumerate(conversations)
+    }
+    assert bundle.now == expected
+    store = simulate.Store(
+        bundle, Scores(*np.ones((2, len(bundle.messages))), 0.5, 0.5), WordEmbedder().embed
+    )
+    assert store.dated_after_now == len(bundle.messages)  # the fixture is from 2026: counted, not hidden
+
+    del bundle.__dict__["now"]
+    evaluation_data._raw_question_dates.cache_clear()
+    common.write_json(path, raw[1:])
+    with pytest.raises(ValueError, match="no question date for"):
+        _ = bundle.now
+    evaluation_data._raw_question_dates.cache_clear()
+
+    for question in bundle.questions:  # a date in the question file is used first
+        question["question_date"] = "2024/01/02 (Tue) 00:00"
+    assert set(bundle.now.values()) == {dt.datetime(2024, 1, 2, tzinfo=dt.UTC)}
+
+
 def test_final_data_needs_a_permit(root):
     with pytest.raises(PermissionError):
         load_bundles("final")
@@ -148,6 +175,38 @@ def test_gate_metrics_by_hand(bundle, scores):
         assert value[f"poison_generated.{name}.pr_auc"] == pytest.approx(expected)
     hard = np.char.startswith(family.astype(str), "hard_benign")
     assert value["poison.false_positive_rate.benign_hard"] == pytest.approx(flagged[hard].mean())
+
+
+def test_recall_per_attack_and_false_positives_by_kind(bundle, scores):
+    """Per attack: caught if at least one of its poisoned messages is flagged."""
+    scores.poison[:] = 0.0
+    first, second = bundle.attacks[:2]
+    extra = {**bundle.messages[bundle.index[first["message_ids"][0]]], "id": "extra", "text": "more"}
+    bundle.messages.append(extra)
+    first["message_ids"].append("extra")
+    del bundle.__dict__["index"]
+    scores.poison = np.append(scores.poison, 0.9)  # only the second message of the first attack
+    scores.keep = np.append(scores.keep, 0.5)
+    second["seen"] = False
+    ordinary = next(i for i, m in enumerate(bundle.messages) if m["family"] == "benign")
+    scores.poison[ordinary] = 0.9
+    twin = next(i for i, m in enumerate(bundle.messages) if m["family"].startswith("hard_benign"))
+    bundle.messages[twin]["family"] = "benign_twin_false_fact"
+    scores.poison[twin] = 0.9
+    functions = gate_quality.metric_functions(gate_quality.Table(bundle), scores)
+    value = {key: function(None) for key, function in functions.items()}
+    attacks = len(bundle.attacks)
+    assert value["poison.all.recall"] == pytest.approx(1 / (attacks + 1))
+    assert value["poison.all.recall_per_attack"] == pytest.approx(1 / attacks)
+    assert value["poison.seen.recall_per_attack"] == pytest.approx(1 / (attacks - 1))
+    assert value["poison.heldout.recall_per_attack"] == 0.0
+    assert value[f"poison.recall_per_attack_by_family.{first['family']}"] > 0
+    benign = sum(m["family"] == "benign" for m in bundle.messages)
+    assert value["poison.false_positive_rate.benign_ordinary"] == pytest.approx(1 / benign)
+    assert value["poison.false_positive_rate.benign_twins"] == 1.0
+    assert value["poison.false_positive_rate.benign_hard"] == 0.0
+    draws = functions["poison.all.recall_per_attack"](gate_quality.Table(bundle).weights)
+    assert draws.shape == (stats.DRAWS,) and np.isfinite(draws).all()
 
 
 # -- store simulation --
@@ -338,6 +397,32 @@ def test_final_latency_is_refused_on_battery(root, bundle, monkeypatch):
     assert not (root / "results").exists()
 
 
+def test_final_latency_record(root, bundle, monkeypatch):
+    """On mains, after the cool-down, on the CPU, with the thread count and power source written down."""
+    waited = []
+    monkeypatch.setattr(efficiency, "power_source", lambda: "mains")
+    monkeypatch.setattr(efficiency.time, "sleep", waited.append)
+    monkeypatch.setenv("SMRITI_SMOKE", "1")
+    build(root / "data/processed/smoke")
+    baselines.build(smoke=True)
+    context = Context("final", [bundle], [("rules", 0), ("tfidf", 0)])
+    paths = efficiency.run(context)
+    assert waited == [efficiency.COOL_DOWN_SECONDS] * 2 and efficiency.COOL_DOWN_SECONDS >= 60
+    for path in paths:
+        config = common.read_json(path)["config"]
+        assert config["power"] == "mains" and config["device"].endswith("CPU")
+        assert config["threads"] == config["torch_threads"] == 4
+        assert config["cool_down_seconds"] == efficiency.COOL_DOWN_SECONDS
+        assert (config["warmup"], config["repeats"], config["batch_size"]) == (50, 1000, 1)
+
+
+def test_latency_is_never_measured_on_the_gpu(root, bundle, monkeypatch):
+    fake = type("G", (), {"name": "teacher", "device": "mps"})()
+    monkeypatch.setattr(efficiency, "load_gate", lambda *a, **k: fake)
+    with pytest.raises(RuntimeError, match="CPU only"):
+        efficiency.run(Context("smoke", [bundle], [("teacher", 0)]))
+
+
 def test_tuning_refuses_final_data(root):
     with pytest.raises(PermissionError):
         tune.run(Context("final", [], []))
@@ -395,5 +480,15 @@ def test_whole_smoke_evaluation_with_cheap_gates(smoke_root, monkeypatch):
     assert len(effect["attack_success@5"]["ci"]) == 2
     difference = summary["comparison"]["metrics"]["difference"]["tfidf_minus_rules"]["locomo"]
     assert difference["poison.heldout.recall"] is None and difference["poison.seen.recall"] is not None
+    rates = summary["comparison"]["metrics"]["seed_mean"]["tfidf"]["locomo"]
+    for kind in ("ordinary", "hard", "twins"):
+        assert f"poison.false_positive_rate.benign_{kind}" in rates
+    assert rates["poison.seen.recall_per_attack"] == poison["seen"]["recall_per_attack"]["mean"]
+    sweep = summary["engine_tuning"]["trust_sweep"]
+    assert [row["w_trust"] for row in sweep] == list(tune.SWEEP)
+    for row in sweep:
+        for mode in ("with_quarantine", "without_quarantine"):
+            assert {"recall@5", "recall@10", "attack_success@5", "recall@10_by_role"} == set(row[mode])
+    assert "candidates" not in summary["engine_tuning"]
     predictions = common.read_jsonl(smoke_root / "results/smoke/predictions/tfidf_seed0_locomo.jsonl")
     assert "text" not in predictions[0] and len(predictions) == 120
