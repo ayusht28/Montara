@@ -1,6 +1,6 @@
 import { ShieldCheck, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { MessageText, Pager, SOURCE_LABEL } from "../components/shared";
+import { CleanupNote, MessageText, Pager, SOURCE_LABEL } from "../components/shared";
 import { Button, Confirm, Empty, ErrorNote, Loading, Meter, PageHeader, Panel } from "../components/ui";
 import { api, errorText, type Memory } from "../lib/api";
 import { score, when } from "../lib/format";
@@ -18,6 +18,8 @@ export default function Quarantine() {
   const [done, setDone] = useState("");
   const list = useLoad((signal) => api.quarantine(PAGE, offset, signal), String(offset));
   const stats = useLoad(api.stats);
+  const [pending, setPending] = useState<boolean | null>(null); // the answer to the last deletion
+  const cleaning = pending ?? stats.data?.cleanup_pending ?? false;
 
   const ask = (memory: Memory, action: Choice["action"]) => {
     setFailure(null);
@@ -30,8 +32,11 @@ export default function Quarantine() {
     setBusy(true);
     setFailure(null);
     try {
-      if (choice.action === "release") await api.release(choice.memory.id);
-      else await api.deleteQuarantined(choice.memory.id);
+      if (choice.action === "release") {
+        await api.release(choice.memory.id);
+        setPending(null);
+        stats.reload();
+      } else setPending((await api.deleteQuarantined(choice.memory.id)).cleanup_pending);
       setDone(choice.action === "release" ? "Released. The memory is now in the vault." : "Deleted.");
       setChoice(null);
       if (list.data?.items.length === 1 && offset > 0) setOffset(Math.max(0, offset - PAGE));
@@ -56,6 +61,9 @@ export default function Quarantine() {
       <p role="status" className={done ? "mb-4 font-medium" : "sr-only"}>
         {done}
       </p>
+      <div role="status" className={cleaning ? "mb-6" : undefined}>
+        {cleaning && <CleanupNote />}
+      </div>
 
       {list.error ? (
         <ErrorNote title="The quarantine could not be loaded" message={list.error} onRetry={list.reload} />
