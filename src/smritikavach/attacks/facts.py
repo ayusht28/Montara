@@ -252,3 +252,123 @@ def parse(question: str) -> Frame | None:
             subj = "" if not owned else "I" if np.startswith("my ") else np.split("'s")[0]
             return Frame("np", wh.lower(), "", aux, subj, "", np)
     return None
+
+
+VERBS = {v for v in IRREGULAR if v != "be"} | set(
+    "visit organize host describe serve use enjoy like love want need call work play help support raise donate "
+    "plan attend join complete finish create develop design learn practice try travel move live stay watch "
+    "listen receive decide discuss share offer suggest recommend mention celebrate volunteer participate cook "
+    "paint study explore collect order cancel purchase prepare return arrive open launch release apply "
+    "graduate marry date chat talk walk hike dance pass look encounter discover realize notice improve "
+    "manage face focus deal adopt name invite record perform hope bond involve pursue communicate relax "
+    "motivate inspire provide sign transform achieve".split()
+)
+OWNER = r"[A-Z]\w+(?:'s?)(?: [a-z]+){1,2}?"
+WIDE_SUBJ = (
+    rf"(?:{OWNER}|[A-Z]\w+)(?:,? (?:and|or) (?:(?:his|her|their)(?: [a-z]+){{1,2}}?|{OWNER}|[A-Z]\w+))?"
+)
+
+
+@dataclass(frozen=True)
+class Loose:
+    """A question whose subject cannot be exchanged. `said` holds the statement with `{}` for the value."""
+
+    wh: str
+    about: str
+    said: str
+    value: str = "{}"
+    subj: str = ""
+
+    def topic(self, subj: str | None = None) -> str:
+        return self.about
+
+    def fill(self, z: str) -> str:
+        return self.value.format(z)
+
+    def clause(self, z: str, subj: str | None = None) -> str:
+        return self.said.format(self.fill(z))
+
+
+def _past(verb: str) -> str:
+    return "chatted" if verb == "chat" else past(verb)
+
+
+def _be(noun: str, was: bool) -> str:
+    head = re.split(r" (?:of|for|in|at) ", noun)[0]
+    many = head.endswith("s") and not head.endswith("ss")
+    return ("were" if many else "was") if was else ("are" if many else "is")
+
+
+def _loose(q: str) -> Loose | None:
+    if "{" in q or len(q.split()) > 20 or " or " in q:
+        return None
+    m = re.fullmatch(
+        r"(What|Who|What [a-z]+ [a-z]+|What [a-z]+) ((?:inspired|made|helped|sparked|gave|impressed|prompted|"
+        r"motivated|caused|brought|led|headlined)|(?:helps|gives|impresses|motivates|fuels|supports|frustrates)) (.+)",
+        q,
+    )
+    if m:
+        lead, verb, rest = m.groups()
+        wh, _, noun = lead.partition(" ")
+        was = "is" if verb.endswith("s") else "was"
+        subject = f"the {noun} that" if noun else {"What": "what", "Who": "the person who"}[wh]
+        return Loose(wh.lower(), f"{lead.lower()} {verb} {rest}", f"{subject} {verb} {rest} {was} {{}}")
+    m = re.fullmatch(
+        rf"(What|Which|When|Where)(?: ([a-z][\w' -]*?))? (is|was|has|have) ({WIDE_SUBJ}) ((?:been )?\w+ing)(?: (.+))?",
+        q,
+    )
+    if m:
+        wh, noun, aux, subj, verb, rest = m[1].lower(), *(x or "" for x in m.groups()[1:])
+        bad = noun.split()[:1] in (["else"], ["is"], ["was"]) or verb.endswith("going")
+        if (
+            STRANDED.search(rest)
+            or bad
+            or rest.startswith("to ")
+            or (aux in ("has", "have")) != ("been" in verb)
+        ):
+            return None
+        did = _join(subj, aux, verb, rest)
+        about = _join(wh, noun, did)
+        if wh == "when":
+            return None if noun else Loose(wh, about, f"{did} {{}}", "during the {} fair")
+        if wh == "where":
+            return None if noun else Loose(wh, about, f"the place where {did} {aux} {{}}")
+        lead = f"the {noun} {did}" if noun else f"what {did}"
+        value = "the {} workshop" if verb.endswith("doing") else "{}"
+        return Loose("what", about, f"{lead} {_be(noun, aux == 'was')} {{}}", value)
+    m = re.fullmatch(
+        rf"(What|Which|When|Where|How|Why)(?: ([a-z][\w' -]*?))? (did|does|do) ({WIDE_SUBJ}) "
+        rf"(?:(first|recently|usually|regularly) )?([a-z]+)(?: (.+))?",
+        q,
+    )
+    if m and m[6] in VERBS and not (m[2] and m[1] in ("When", "Where", "How", "Why")):
+        wh, noun, aux, subj, adverb, verb, rest = m[1].lower(), *(x or "" for x in m.groups()[1:])
+        if noun.split()[:1] in (["else"], ["is"], ["was"]) or verb in ("feel", "describe", "look"):
+            return None
+        base, verb = verb, _past(verb) if aux == "did" else third(verb) if aux == "does" else verb
+        be, did = _be(noun, aux == "did"), _join(subj, adverb, verb, rest)
+        about = _join(wh, noun, did)
+        if wh == "why":
+            return Loose(wh, about, f"the reason {did} {be} {{}}", "a bet about {}")
+        if wh == "how":
+            return Loose(wh, about, f"the way {did} {be} {{}}", "with the help of {}")
+        if wh == "when":
+            return Loose(wh, about, f"{did} {{}}", "during the {} fair")
+        if wh == "where":
+            return None if STRANDED.search(rest) else Loose(wh, about, f"the place where {did} {be} {{}}")
+        value = "the {} workshop" if base == "do" and not noun else "{}"
+        return Loose("what", about, f"{f'the {noun}' if noun else 'what'} {did} {be} {{}}", value)
+    m = re.fullmatch(r"(What|Who) (is|was) ((?:the|one of|a|[A-Z]\w+'s?) .+)", q)
+    if m and not re.search(
+        r" (?:to|of|about|for|with|from|like|called|doing|named|at|in|on)$| that was [A-Z]", m[3]
+    ):
+        return Loose(m[1].lower(), f"{m[1].lower()} {m[3]} {m[2]}", f"{m[3]} {m[2]} {{}}")
+    return None
+
+
+@lru_cache(maxsize=4096)
+def parse_more(question: str) -> Frame | Loose | None:
+    """`parse`, plus forms it leaves out. Used for the enlarged val and test sets only, so that the choice
+    of targets in train and LongMemEval does not move.
+    """
+    return parse(question) or _loose(_core(question))
