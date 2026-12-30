@@ -243,9 +243,9 @@ Update `STATE.md` after every step (phase, done, running, next, exact resume com
 - Backup: if usage cannot be read, save and commit after every small task, and continue after the reset.
 - Never skip tests, Kartik's reviews or leakage checks to save usage, and never invent results.
 
-**Git rule.** Local git inside this folder only. Do not push, do not create a GitHub repo and do not change any remote: the user pushes. Commit continuously, after every phase Kartik passes, and before every usage-limit stop. Never commit secrets, raw datasets, model weights, caches, `.venv`, `node_modules` or files over 20 MB. Never rewrite history or delete commits.
+**Git rule.** Local git inside this folder only. Do not push, create a GitHub repo or add a remote: the user pushes. Commits use the user's git name and email only, with no attribution lines, and messages do not contain the word "Claude" (the AI-assistance statement stays in the report). `scripts/commit_list.py` checks this after every batch. Commit continuously, after every phase Kartik passes, and before every usage-limit stop. Never commit secrets, raw datasets, model weights, caches, `.venv`, `node_modules` or files over 20 MB. Never rewrite history or delete commits; the one-time message cleanup of 2026-12-30 is finished.
 
-**Commit rule.** At least 1000 real commits are required. Check with `git rev-list --count HEAD` and write the count in `PROGRESS.md` after every phase.
+**Commit rule.** Work towards at least 1000 real commits, if possible by 2026-12-31. If they are not reached by then, continue afterwards and never pad. Check with `git rev-list --count HEAD` and write the count in `PROGRESS.md` after every phase.
 - One commit is one small complete change: one function, one test case, one bug fix, one config, one dashboard component or one document subsection. Commit while working, not in big batches.
 - Workers give Janani a list of small finished changes (message and files), and only Janani commits them, one by one. Messages look like `feat(memory): add quarantine release`.
 - Every commit is a real, useful change. No empty or whitespace-only commits, no adding and removing the same thing, no splitting one line into many commits, no changed dates.
@@ -316,7 +316,7 @@ Write documents in clear, simple English. Generate result tables and figures fro
 
 A check may report `GAP` instead of `PASS` only if the item is truly impossible on this computer, is recorded in `GAPS.md`, and Kartik has agreed in writing in `reviews/`. Never weaken a check just to pass it.
 
-The project also needs at least 1000 real commits (see the commit rule in section 9).
+The project also works towards at least 1000 real commits, never padded (see the commit rule in section 9). Report the true number.
 
 **When finished**, show the full output of `verify_all.py` and Kartik's final verdict. Then give the user a short summary: how to run it, the main real results (good and bad), the gaps, and what to study first for the viva.
 
