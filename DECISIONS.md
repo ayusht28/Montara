@@ -29,3 +29,4 @@
 | 2026-12-30 | Train has more poison (about 14%) than val and test (about 7-8%) | Enough examples of each family to learn from, while tests stay closer to rare attacks |
 | 2026-12-30 | Twins match the length of their paired attack | The first version failed the length probe (0.752 against a limit of 0.65); the data was improved, the limit was not changed |
 | 2026-12-30 | A search showed Tara two lines of held-out code; nothing from it is used, and she does not build data or models | Reported openly. Arjun and Veda, for whom secrecy matters, are not affected |
+| 2026-12-30 | Rewording gets one third and last attempt. Pass mark fixed in advance: at most 3 bad out of 60 on a new, unseen sample. If it fails, use template wording only, for the training and held-out generators alike | 18% and 23% of accepted rewrites were bad in two samples; wrong labels would harm every result. PROJECT.md allows 3 attempts, then the fallback |
