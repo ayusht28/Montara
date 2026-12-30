@@ -38,3 +38,4 @@
 | 2026-12-30 | Answers are generated only for the int8 distilled student | It is the deployed model, and generation is slow |
 | 2026-12-30 | The teacher must gain at least 0.05 mean validation PR-AUC over its untrained state, and both heads must beat chance; otherwise the plan stops | Set before any full run. A teacher that did not learn would make distillation meaningless |
 | 2026-12-30 | Template wording only, in both generators | The third rewording attempt had 5 bad of 60 against the fixed limit of 3. This replaces the earlier decision to reword with Qwen |
+| 2026-12-30 | Conditional conflict check for false statements: keep both memories, lower the new one's trust, ask the user to confirm. Built if recall per attack on val is below 0.80 for fake corrections or false facts | User request. The limit was set before full training; only validation data may be used; false alarms on genuine corrections are measured; results are reported with and without it |
