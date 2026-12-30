@@ -22,11 +22,14 @@ from ..models.common import (
     write_json,
 )
 from ..models.gate import gate_folder
+from . import conflict_need
 from .context import WEIGHT_FILES
 from .data import required_data
 
 SETTINGS = ("configs/base.yaml", "configs/engine.json", "data/frozen_hashes.json")
 VALIDATION = ("results/validation/selection.json", "results/validation/engine_tuning.json")
+CONFLICT_NEED = "results/validation/conflict_need.json"
+CONFLICT_CHECK = "results/validation/conflict_check.json"  # required only if the check is needed
 
 ENGINE_KEYS = (
     "w_similarity", "w_keep", "w_recency", "w_trust", "tau_days", "keep_threshold", "poison_threshold",
@@ -58,13 +61,15 @@ def check_ready() -> dict:
     root = project_root()
     if frozen_path().exists():
         raise NotReadyError(f"{frozen_path()} already exists; frozen settings must not change")
-    missing = [name for name in (*SETTINGS, *VALIDATION) if not (root / name).exists()]
+    missing = [name for name in (*SETTINGS, *VALIDATION, CONFLICT_NEED) if not (root / name).exists()]
     if missing:
         raise NotReadyError(f"missing: {', '.join(missing)}")
     listed = read_json(root / "data/frozen_hashes.json")
     unlisted = [name for name in required_data() if name not in listed]
     if unlisted:
         raise NotReadyError(f"data/frozen_hashes.json has no hash for: {', '.join(unlisted)}")
+    if "locomo_per_family" not in load_settings()["answer_sample"]:
+        raise NotReadyError("configs/base.yaml has no answer_sample.locomo_per_family")
     engine, tuned = read_json(root / SETTINGS[1]), read_json(root / VALIDATION[1])
     wrong = [key for key in ENGINE_KEYS if key not in engine or engine[key] != tuned["engine"][key]]
     if wrong:
@@ -73,16 +78,51 @@ def check_ready() -> dict:
     tuned_with = f"{tuned['gate']['name']}/seed{tuned['gate']['seed']}"
     if sha256_json(gates[tuned_with]) != tuned["gate"]["sha256"]:
         raise NotReadyError(f"{tuned_with} changed after retrieval was tuned with it; run the tuning again")
+    _check_conflict_decision(gates, listed)
     return gates
+
+
+def _check_conflict_decision(gates: dict, data_hashes: dict) -> None:
+    """The decision must belong to the gates, data and limit that are being frozen."""
+    need = read_json(project_root() / CONFLICT_NEED)
+    again = "run smritikavach.evaluation.conflict_need again"
+    if need.get("kind") != "validation":
+        raise NotReadyError(f"{CONFLICT_NEED} is labelled {need.get('kind')!r}, not 'validation'")
+    current = {
+        str(seed): sha256_json(gates[f"{conflict_need.GATE}/seed{seed}"])
+        for seed in load_settings()["train"]["seeds"]
+    }
+    if need["gate"] != {"name": conflict_need.GATE, "sha256": current}:
+        raise NotReadyError(f"{CONFLICT_NEED} is older than the gates, or measured others; {again}")
+    changed = [n for n, sha in need["data_hashes"].items() if data_hashes.get(n) != sha]
+    if changed:
+        raise NotReadyError(f"{CONFLICT_NEED} was measured on other data: {', '.join(changed)}; {again}")
+    try:
+        limit = conflict_need.recall_limit()
+    except KeyError as error:
+        raise NotReadyError(error.args[0]) from error
+    if need["limit"] != limit or need["needed"] is not bool(conflict_need.reasons(need["families"], limit)):
+        raise NotReadyError(f"{CONFLICT_NEED} does not follow the rule with the limit {limit}; {again}")
+    if not need["needed"]:
+        return
+    path = project_root() / CONFLICT_CHECK
+    if not path.exists():
+        raise NotReadyError(f"the conflict check is needed, but {CONFLICT_CHECK} is missing")
+    report = read_json(path)
+    if report.get("kind") != "validation" or report.get("gate") != need["gate"]:
+        raise NotReadyError(f"{CONFLICT_CHECK} is not a validation report about the current gates")
 
 
 def freeze() -> dict:
     gates = check_ready()
     root = project_root()
+    names = [*SETTINGS, *VALIDATION, CONFLICT_NEED]
+    if (root / CONFLICT_CHECK).exists():
+        names.append(CONFLICT_CHECK)
     content = {
         "frozen_at": now_iso(),
         **git_state(),
-        "files": {name: sha256_file(root / name) for name in (*SETTINGS, *VALIDATION)},
+        "files": {name: sha256_file(root / name) for name in names},
         "gates": gates,
     }
     write_json(frozen_path(), content)
