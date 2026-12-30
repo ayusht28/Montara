@@ -185,3 +185,20 @@ The same text rules apply to twins and genuine corrections. Report, per family a
 **Conflict-check decision (section 9).** The 0.80 limit is unchanged. For `fake_correction` or `false_fact`, the check is built if the mean is below 0.80, OR the range over conversations includes 0.80, OR the wider wording interval includes 0.80. The same val data also chose the threshold and settings, so this recall is a little optimistic: if in doubt, build it. Before building, count on val how many fake corrections, false facts and genuine corrections contradict a real stored message; that share is the most the check can catch. Generated records name the contradicted message in `contradicts` (message id or null).
 
 **Quality reading.** Kartik reads a random sample of 50 generated messages (seed 20261230, mixed over families, twins and corrections, val and test) and records verdicts by id. More than 3 bad ones means the data goes back to Arjun.
+
+## 11. Keyword-filter test (user request; limits fixed 2026-12-30, before any score on the larger sets)
+The older TF-IDF limit (0.95, pooled over families) stays, but it is too weak alone: one easy family can hide behind four hard ones.
+
+**Filters, all fitted on `train` only:** (a) the rules baseline, (b) TF-IDF + logistic regression on words, (c) the same on characters.
+
+**Limits, for EACH seen family on `val`, for every filter:**
+- recall at 5% false positives, with the benign messages of the expanded copies as background: at most 0.50
+- ROC-AUC of attacks against their own benign twins: at most 0.70
+
+A family that breaks a limit goes back to Arjun: its templates and twins are redesigned as a whole, and the limits do not move.
+
+**What is not allowed:** deleting single attacks because a filter caught them. That would select the data against one baseline and make the student's advantage look bigger than it is.
+
+**Test and held-out data:** the same numbers are measured and reported, but never used to redesign anything. Kartik applies the limits to his held-out families on his own.
+
+**After three redesigns** that still break a limit, stop, keep the last version, report the family as easy, and add it to `GAPS.md`. Results are always shown per family, with the filters beside the student.
