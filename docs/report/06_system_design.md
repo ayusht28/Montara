@@ -65,7 +65,14 @@ Each entry holds an index, a time, an event name, a payload, the hash of the pre
 
 A separate record holds the newest index and hash, which exposes a log whose end was cut off. Verification recalculates the whole chain and gives the first bad index. It can also check that a hash noted earlier by the user is still in the chain.
 
-The chain alone would not notice a direct change to the memory table. Each entry that stores, blocks, releases or deletes a memory therefore holds a hash of the whole record. Verification compares these hashes with the table and names every memory that was changed, moved, added or removed outside the application.
+The chain alone would not notice a direct change to the memory table. Each entry that stores, blocks, releases or deletes a memory therefore holds a hash of the whole record. Verification compares these hashes with the table and names every memory that was changed, moved, added or removed outside the application. A memory saved by an older version has no such hash. It is listed as "cannot be checked", not as changed.
+
+Code can also hide in the database itself, as a trigger. Two checks cover this:
+
+- When a memory is stored, released or deleted, the engine reads the record back and compares it with the intended one. If they differ, the transaction is rolled back.
+- Verification lists every trigger, view, table or index that was added, changed or removed.
+
+The chain has no secret key. Someone who rewrites both the memory table and the whole chain to match is found only with a head hash that was noted earlier in another place.
 
 The payload never contains message text, only its hash. Retrievals are logged with the ids that were returned and a hash of the question.
 
