@@ -1,0 +1,109 @@
+@import "tailwindcss";
+@import "@fontsource-variable/ibm-plex-sans/wght.css";
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --c-bg: #0a1424;
+  --c-side: #0d192c;
+  --c-surface: #111f35;
+  --c-raised: #1a2b46;
+  --c-line: #26395a;
+  --c-control: #6b82a6;
+  --c-ink: #e9eff8;
+  --c-soft: #a9b9d1;
+  --c-accent: #2dd4bf;
+  --c-accent-ink: #04211f;
+  --c-accent-wash: #11343f;
+  --c-threat: #ff7a7a;
+  --c-threat-wash: #3a1d2c;
+  --c-mark-1: #8ea3c4;
+  --c-mark-2: #5f779d;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --c-bg: #f2f5fa;
+  --c-side: #ffffff;
+  --c-surface: #ffffff;
+  --c-raised: #e8eef6;
+  --c-line: #d3dce9;
+  --c-control: #71839d;
+  --c-ink: #0f1d33;
+  --c-soft: #4a5d79;
+  --c-accent: #0b766c;
+  --c-accent-ink: #ffffff;
+  --c-accent-wash: #dcf2ef;
+  --c-threat: #b3261e;
+  --c-threat-wash: #fbe9e7;
+  --c-mark-1: #4a5f82;
+  --c-mark-2: #8496b3;
+}
+
+@theme inline {
+  --font-sans: "IBM Plex Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --color-bg: var(--c-bg);
+  --color-side: var(--c-side);
+  --color-surface: var(--c-surface);
+  --color-raised: var(--c-raised);
+  --color-line: var(--c-line);
+  --color-control: var(--c-control);
+  --color-ink: var(--c-ink);
+  --color-soft: var(--c-soft);
+  --color-accent: var(--c-accent);
+  --color-accent-ink: var(--c-accent-ink);
+  --color-accent-wash: var(--c-accent-wash);
+  --color-threat: var(--c-threat);
+  --color-threat-wash: var(--c-threat-wash);
+  --color-mark-1: var(--c-mark-1);
+  --color-mark-2: var(--c-mark-2);
+}
+
+@layer base {
+  html {
+    background: var(--c-bg);
+    color: var(--c-ink);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    min-height: 100dvh;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  button:not(:disabled),
+  summary,
+  select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--c-accent);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--c-accent);
+    color: var(--c-accent-ink);
+  }
+  dialog::backdrop {
+    background: rgb(4 10 20 / 0.65);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -11,6 +11,7 @@ import argparse
 import json
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -69,7 +70,14 @@ def wait_for_health(url: str, server: subprocess.Popen, seconds: float) -> dict:
     sys.exit("The server did not answer in time.")
 
 
+def raise_interrupt(_signum: int, _frame: object) -> None:
+    raise KeyboardInterrupt
+
+
 def main() -> None:
+    # A plain kill must also stop the server, not leave it running.
+    signal.signal(signal.SIGTERM, raise_interrupt)
+    signal.signal(signal.SIGINT, raise_interrupt)
     parser = argparse.ArgumentParser(
         description="Start the SmritiKavach demo on this computer only."
     )

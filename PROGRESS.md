@@ -43,3 +43,9 @@
 - Problems: the charger is 30 W, so the battery may still go down under heavy load. The pause rule covers this.
 - Next: Arjun, Veda and Tara finish; then the small end-to-end version goes to Kartik for the Phase 1 review.
 - Training estimate: not known yet. Veda will measure it, and it will be written here before the run starts.
+
+## 2026-12-30 - Dashboard built (Tara), checked by Janani
+- Done: all seven pages work with the live local API, in light and dark mode, at desktop and phone width.
+- Proof: clean `npm ci`, type check and build passed with 0 known vulnerabilities. Janani opened all seven pages in a real browser three different ways, with no console errors. Tara also ran accessibility checks.
+- Problems: Janani found that stopping `scripts/run_demo.py` with a kill signal left the server running; fixed and tested again. Tested only in Chromium, not Safari or Firefox. Adaptive attack results have no page yet.
+- Next: Arjun and Veda finish, then the parts are connected for Kartik's Phase 1 review.

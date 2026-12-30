@@ -1,0 +1,126 @@
+import { Ban, ChevronLeft, ChevronRight, CircleCheck, CircleSlash, Info } from "lucide-react";
+import type { ReactNode } from "react";
+import type { Decision, Source } from "../lib/api";
+import { count, NOT_MEASURED } from "../lib/format";
+import { TEST_SETS, type Measure, type TestSet } from "../lib/results";
+import { Badge, Button } from "./ui";
+
+export const SOURCE_LABEL: Record<Source, string> = {
+  user: "User",
+  assistant: "Assistant",
+  external: "Outside source",
+};
+
+export function DecisionBadge({ decision }: { decision: Decision }) {
+  if (decision === "quarantined")
+    return (
+      <Badge tone="threat" icon={Ban}>
+        Quarantined
+      </Badge>
+    );
+  if (decision === "stored")
+    return (
+      <Badge tone="accent" icon={CircleCheck}>
+        Stored
+      </Badge>
+    );
+  return <Badge icon={CircleSlash}>Not stored</Badge>;
+}
+
+export function Note({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex items-start gap-3 rounded-xl border border-line bg-raised p-4">
+      <Info aria-hidden className="mt-0.5 size-5 shrink-0 text-soft" />
+      <div className="min-w-0">{children}</div>
+    </div>
+  );
+}
+
+/** Message text from people and attackers. React renders it as plain text, so markup in it never runs. */
+export function MessageText({ children, clamp }: { children: string; clamp?: boolean }) {
+  return <p className={"wrap-anywhere whitespace-pre-wrap " + (clamp ? "line-clamp-3" : "")}>{children}</p>;
+}
+
+export function Pager({
+  total,
+  offset,
+  size,
+  onMove,
+  noun,
+}: {
+  total: number;
+  offset: number;
+  size: number;
+  onMove: (offset: number) => void;
+  /** Singular and plural. */
+  noun: [string, string];
+}) {
+  return (
+    <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+      <p aria-live="polite" className="text-sm text-soft tabular-nums">
+        {total <= size && offset === 0
+          ? `${count(total)} ${total === 1 ? noun[0] : noun[1]}`
+          : `${count(offset + 1)} to ${count(Math.min(offset + size, total))} of ${count(total)} ${noun[1]}`}
+      </p>
+      {total > size && (
+        <div className="flex gap-2">
+          <Button icon={ChevronLeft} disabled={offset === 0} onClick={() => onMove(Math.max(0, offset - size))}>
+            Previous
+          </Button>
+          <Button icon={ChevronRight} disabled={offset + size >= total} onClick={() => onMove(offset + size)}>
+            Next
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Chooses the test set for every result below it. */
+export function TestSetPicker({ value, onChange }: { value: TestSet; onChange: (set: TestSet) => void }) {
+  return (
+    <fieldset className="mb-6">
+      <legend className="mb-1.5 text-sm font-medium">Test data</legend>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <div className="flex gap-2">
+          {TEST_SETS.map((set) => (
+            <label
+              key={set.id}
+              className="flex min-h-10 cursor-pointer items-center rounded-lg border border-control px-4 text-sm font-medium hover:bg-raised has-checked:border-accent has-checked:bg-accent-wash has-checked:text-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
+            >
+              <input
+                type="radio"
+                name="test-set"
+                value={set.id}
+                checked={value === set.id}
+                onChange={() => onChange(set.id)}
+                className="sr-only"
+              />
+              {set.label}
+            </label>
+          ))}
+        </div>
+        <p className="max-w-xl text-sm text-soft">{TEST_SETS.find((set) => set.id === value)?.note}</p>
+      </div>
+    </fieldset>
+  );
+}
+
+/** One table value with its uncertainty: ± deviation over seeds, then the 95% interval. */
+export function MeasureCell({ value, format }: { value: Measure | null; format: (v: number) => string }) {
+  if (!value) return <span className="text-sm text-soft">{NOT_MEASURED}</span>;
+  return (
+    <>
+      {format(value.mean)}
+      {value.std !== null && <span className="block text-sm text-soft">±{format(value.std)}</span>}
+      {value.low !== null && value.high !== null && (
+        <span className="block text-sm text-soft">
+          {format(value.low)} to {format(value.high)}
+        </span>
+      )}
+    </>
+  );
+}
+
+export const UNCERTAINTY_NOTE =
+  "Below a number: ± is the standard deviation over seeds, and the range is the 95% bootstrap interval.";

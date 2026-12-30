@@ -93,6 +93,7 @@ Errors: `{detail: str}`. Text length 1..4000. Security headers with a strict CSP
 `{kind: "final", experiment, model, seed, config, git_commit, git_dirty, created_at, data_hashes, metrics, ci}`.
 Experiments: `gate_quality, efficiency, retrieval, security, adaptive, ablation`. Saved predictions: `results/final/predictions/*.jsonl` with `{id, keep_score, poison_score, keep_label, poison_label, family, conversation_id}` (no text).
 `results/final/summary.json` is built only by `python -m smritikavach.evaluation.summarize`; dashboard and documents read only this file. A missing value is `null` and shown as "Not measured".
+**Shape of `summary.json` (fixed 2026-12-30):** `{kind, experiments: {<experiment>: {<model>: {metrics: {<locomo|longmemeval>: ...}}}}, comparison}`; each measured leaf over seeds is `{mean, std, ci_by_seed}`. The names in `evaluation/summarize.py` and `dashboard/src/lib/results.ts` must match; a renamed key would silently show "Not measured", so `scripts/verify_all.py` checks that every value the dashboard needs is present. Readers refuse any file whose `kind` is not `final`.
 
 ## 7. Evaluation protocol
 - Tune on val only: calibration, thresholds, T, alpha, retrieval weights. Then write `configs/frozen.json`, commit, and run `python -m smritikavach.evaluation.final` once.
