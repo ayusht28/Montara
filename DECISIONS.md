@@ -47,3 +47,5 @@
 | 2026-12-30 | The wording interval is the wider of two bootstraps, by target question and by template | Kartik: attacks sharing a template are not independent |
 | 2026-12-30 | Audit verify must fail if any database trigger exists, and hashes the intended values | Kartik N1: a planted trigger could change memories unnoticed |
 | 2026-12-30 | Usage limits are read from the project's own status line; all rules and files stay inside this folder | User rule. It replaces the earlier 9:42 PM arrangement |
+| 2026-12-30 | Conflict check always marks the newer message, even from a more trusted source | The user asked for this. Meera suggested an exception; the weakness (attacker writes first) is reported instead |
+| 2026-12-30 | Show marked memories to the LLM as unconfirmed, and measure this apart from lower trust | Lower trust alone may leave both memories in the top 5 |
