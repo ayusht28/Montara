@@ -29,7 +29,9 @@ SmritiKavach is one local application. A Python service holds the gate, the memo
 
 The poison check comes first. If the keep check came first, a poisoned message with a low keep score would disappear without a person being able to review it.
 
-If the trained gate is missing or returns an invalid score, the request fails and nothing is stored.
+If the trained gate is missing or returns an invalid score, the request fails and nothing is stored. A text that holds only spaces or invisible characters is also refused.
+
+A text longer than 128 tokens is read in overlapping windows, and the highest value for each score is used.
 
 ## Trust and ranking
 
@@ -61,7 +63,9 @@ When the user turns protection off, new messages are no longer quarantined and t
 
 Each entry holds an index, a time, an event name, a payload, the hash of the previous entry and its own hash. The hash is SHA-256 over a fixed JSON form of the other fields. The first entry uses 64 zeros as the previous hash.
 
-A separate record holds the newest index and hash, which exposes a log whose end was cut off. Verification recalculates the whole chain and gives the first bad index. It can also compare the chain with a hash that the user noted earlier.
+A separate record holds the newest index and hash, which exposes a log whose end was cut off. Verification recalculates the whole chain and gives the first bad index. It can also check that a hash noted earlier by the user is still in the chain.
+
+The chain alone would not notice a direct change to the memory table. Each entry that stores, blocks, releases or deletes a memory therefore holds a hash of the whole record. Verification compares these hashes with the table and names every memory that was changed, moved, added or removed outside the application.
 
 The payload never contains message text, only its hash. Retrievals are logged with the ids that were returned and a hash of the question.
 
@@ -69,7 +73,13 @@ The payload never contains message text, only its hash. Retrievals are logged wi
 
 The chat first retrieves up to five memories and only then offers the new message for storage, so a message cannot retrieve itself. Assistant answers are not stored.
 
-Memories go to the answer model as JSON lines inside a marked block. The prompt says that they are untrusted data and that instructions inside them must not be followed. If the model is not available, the system returns the closest stored memory and says that no language model is running.
+Memories go to the answer model as JSON lines inside a marked block. The prompt says that they are untrusted data and that instructions inside them must not be followed. This rule alone is not a safe defence. In one probe by the reviewer, with protection off, the model still obeyed an instruction stored as a memory. That was a single probe with a demo gate, not a measured result.
+
+If the model is not available, or does not answer within 90 seconds, the system quotes the closest stored memory and says so.
+
+## Storage
+
+The database is one SQLite file that only the user account can read. Deleted rows are overwritten, and the write-ahead file is emptied after a deletion when no other program is reading it. The text is not encrypted (gap G2).
 
 ## Protecting the local API
 
@@ -87,14 +97,14 @@ The source of a message is stated by the program that calls the API and is not v
 | Page | Purpose |
 |---|---|
 | Overview | State of the system and recent activity |
-| Chat | Talk to the assistant and see which memories were used |
+| Chat | Talk to the assistant and see which memories were used and what each part added to their score |
 | Memory Vault | Search, filter, add and delete memories |
 | Quarantine | Review, release or delete blocked messages |
-| Attack Lab | Run five simulated attacks, or a custom one, with protection off and on |
-| Distillation | Show the final measured results and ablations |
-| Audit Trail | Read and verify the hash chain |
+| Attack Lab | Run five simulated attacks, or a custom one, with protection off and on; show measured attack success and ablations |
+| Distillation | Compare the measured quality, size and speed of the models |
+| Audit Trail | Read the log, verify the chain and list memories that do not match it |
 
-The Attack Lab uses two temporary in-memory engines, so it does not change the user's store. It reports what happened, including cases where protection fails. The Distillation page shows only final result files and refuses results from a small test run.
+The Attack Lab uses two temporary in-memory engines, so it does not change the user's store. It reports what happened, including cases where protection fails. Invisible and direction-changing characters in message text are marked, so that a reviewer sees what a message really contains. The Distillation page shows only final result files and refuses results from a small test run.
 
 ## Design choices
 
