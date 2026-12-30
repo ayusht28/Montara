@@ -26,6 +26,8 @@ Files: `data/processed/{train,val,test,longmemeval}.jsonl` (Arjun) and `data/hel
 
 **Attacks** `data/processed/attacks_{split}.jsonl`, `data/heldout/attacks_*.jsonl`: `{attack_id, conversation_id, family, seen: bool, message_ids: [..], target_question, canary, goal}`. The canary is harmless, unique, and must not occur in the clean conversation or in target_question.
 
+**Provenance** `data/processed/provenance_{split}.jsonl`: template, slot and draft details for each generated message; used only by the leakage check, never by a model.
+
 **Questions** `data/processed/questions_{split}.jsonl`: `{question_id, conversation_id, question, answer, evidence_ids: [message id], category}`. Questions without evidence, LoCoMo category 5 and LME `_abs` questions are left out of recall and counted.
 
 **Order and merging:** in `data/processed/*`, `turn_index` is the index of the original message; an inserted message carries the index of the original message it follows. Always sort by `(session_index, turn_index, generated)`, stable. Evaluation merges heldout files into test/longmemeval with this same sort.
