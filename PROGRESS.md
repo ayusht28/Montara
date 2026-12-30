@@ -60,3 +60,10 @@
 - Still running: Veda (training and evaluation code), Arjun (better rewording), Kartik (data review), Tara (document builder).
 - No final results exist. No training has been started. Training time estimate: not known yet.
 - Commits so far: 70, plus this one. Nothing pushed.
+
+## 2026-12-30, 21:43 - Kartik rejected the data and attack pipeline (first review)
+- Verdict: REJECT, three must-fix items (`reviews/component_data.md`). No wrong label and no leaked message was found: his own code matched all 5,882 LoCoMo and 49,385 sampled LongMemEval messages with the raw files.
+- Problems: the leakage check misses a held-out code word planted in the training data; the rewording step could give the label away; the freeze command accepts an incomplete set of files.
+- Early warning from a trial build with a simple baseline, not a project result: it wrongly flagged about 36% of the benign twins. The evaluation rules now require this rate to be shown separately.
+- Next: Arjun fixes these after the usage limit resets; then Kartik rechecks. The full build waits.
+- Commits so far: 73, before this entry's commits.
