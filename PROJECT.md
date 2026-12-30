@@ -244,17 +244,19 @@ Update `STATE.md` after every step (phase, done, running, next, exact resume com
 - Backup: if usage cannot be read, save and commit after every small task, and continue after the reset.
 - Never skip tests, Kartik's reviews or leakage checks to save usage, and never invent results.
 
+**Weekly limit rule.** Save the weekly limit. Spend it only in this order: fix the data, Kartik's reviews, training, final evaluation, report and dashboard. Run one agent at a time, or two only when both are needed for the current step. Give each agent one bounded task and ask for short reports. This never removes a test, review or leakage check.
+
 **Quality rule.** Nothing is done without proof: a command that was run and its real output. Every number must survive being recomputed by someone who does not trust us. Kartik reviews as if he wants the project to fail. Attacks that a simple keyword filter catches are redesigned (`CONTRACTS.md` section 11). After three failed attempts, find the real cause; never fake a result, hide a problem or stop early. A true bad number is better than a false good one.
 
 **Git rule.** Local git inside this folder only. Do not push, create a GitHub repo or add a remote: the user pushes. Commits use the user's git name and email only, with no attribution lines, and messages do not contain the word "Claude" (the AI-assistance statement stays in the report). `scripts/commit_list.py` checks this after every batch. Commit continuously, after every phase Kartik passes, and before every usage-limit stop. Never commit secrets, raw datasets, model weights, caches, `.venv`, `node_modules` or files over 20 MB. Never rewrite history or delete commits; the one-time message cleanup of 2026-12-30 is finished. If a new commit message breaks a rule, amend it only while it is the latest commit; never touch older ones.
 
-**Commit rule.** Work towards at least 1000 real commits, if possible by 2026-12-31. If they are not reached by then, continue afterwards and never pad. Check with `git rev-list --count HEAD` and write the count in `PROGRESS.md` after every phase and at every save.
+**Commit rule.** 1000 real commits is a target, not a requirement. Do no extra work just to raise the count, and never pad. Check with `git rev-list --count HEAD` and write the count in `PROGRESS.md` after every phase and at every save.
 - One commit is one small complete change: one function, one test case, one bug fix, one config, one dashboard component or one document subsection. Commit while working, not in big batches.
 - Workers give Janani a list of small finished changes (message and files), and only Janani commits them, one by one. Messages look like `feat(memory): add quarantine release`.
 - Every commit is a real, useful change. No empty or whitespace-only commits, no adding and removing the same thing, no splitting one line into many commits, no changed dates.
 - Code commits must not break the tests: run the related tests first, and all tests at the end of each phase.
 - The main work comes first (data, training, evaluation, dashboard, report). Do not delay it to raise the count.
-- If the main work ends below 1000, continue with useful improvements, one per commit: edge-case tests, API and security tests, input validation, error messages, type hints, docstrings, accessibility fixes, dashboard polish, more viva questions with answers, and clearer documentation. These must not change frozen data, settings, models or results. Afterwards run `scripts/verify_all.py` again and get Kartik's final review again.
+- If the main work ends below 1000, report the true number.
 
 **Phase 0: Setup (Janani, Kartik)**
 Create the repo, `.gitignore`, environment, agent files, hardware check and `CONTRACTS.md` (data schemas, function signatures, API routes, result file format). Do the literature check, starting with these and then searching for newer work: LoCoMo; LongMemEval; knowledge distillation (arXiv 1503.02531); MINJA (2503.03704); Memory Poisoning Attack and Defense (2601.05504); LightMem (2604.07798); DeferMem (2605.22411); MEMSAD (2605.03482); MIND (2607.28103); tracing and repairing poisoned memory (2612.13381). Write `docs/RELATED_WORK.md` with a comparison table and our narrow contribution.
@@ -319,7 +321,7 @@ Write documents in clear, simple English. Generate result tables and figures fro
 
 A check may report `GAP` instead of `PASS` only if the item is truly impossible on this computer, is recorded in `GAPS.md`, and Kartik has agreed in writing in `reviews/`. Never weaken a check just to pass it.
 
-The project also works towards at least 1000 real commits, never padded (see the commit rule in section 9). Report the true number.
+The commit count is only reported (see the commit rule in section 9).
 
 **When finished**, show the full output of `verify_all.py` and Kartik's final verdict. Then give the user a short summary: how to run it, the main real results (good and bad), the gaps, and what to study first for the viva.
 
