@@ -103,6 +103,14 @@ def summarize(folder: Path, kind: str) -> dict:
                 "files": [str(p.relative_to(folder)) for p in files],
             }
     comparison = folder / "gate_quality/comparison.json"
+    # Validation-only evidence, shown beside the test results: every tuning trial and the w_trust sweep.
+    validation = folder if kind == "smoke" else stage_dir("results", False, "validation")
+    evidence = {}
+    for key, name in (("tuning_trials", "selection.json"), ("engine_tuning", "engine_tuning.json")):
+        path = validation / name
+        evidence[key] = read_json(path) if path.exists() else None
+    if evidence["engine_tuning"]:
+        evidence["engine_tuning"].pop("candidates", None)  # several hundred rows; kept in its own file
     return {
         "available": any(m for e in experiments.values() for m in e.values()),
         "kind": kind,
@@ -111,6 +119,7 @@ def summarize(folder: Path, kind: str) -> dict:
         "result_commits": [{"git_commit": c, "git_dirty": d} for c, d in sorted(states, key=str)],
         "experiments": experiments,
         "comparison": read_json(comparison) if comparison.exists() else None,
+        **evidence,
     }
 
 
@@ -120,14 +129,6 @@ def main() -> None:
     args = parser.parse_args()
     folder = stage_dir("results", args.smoke, "final")
     summary = summarize(folder, "smoke" if args.smoke else "final")
-    if not args.smoke:  # validation-only evidence shown beside the final results
-        validation = stage_dir("results", False, "validation")
-        for key, name in (("tuning_trials", "selection.json"), ("engine_tuning", "engine_tuning.json")):
-            path = validation / name
-            content = read_json(path) if path.exists() else None
-            if content is not None:
-                content.pop("candidates", None)
-            summary[key] = content
     print(write_json(folder / "summary.json", summary))
 
 
