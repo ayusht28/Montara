@@ -1,0 +1,191 @@
+[
+  {
+    "id": "2402.17753",
+    "authors": "Maharana et al.",
+    "title": "Evaluating Very Long-Term Conversational Memory of LLM Agents",
+    "year": 2024,
+    "link": "https://arxiv.org/abs/2402.17753"
+  },
+  {
+    "id": "2410.10813",
+    "authors": "Wu et al.",
+    "title": "LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory",
+    "year": 2024,
+    "link": "https://arxiv.org/abs/2410.10813"
+  },
+  {
+    "id": "1503.02531",
+    "authors": "Hinton et al.",
+    "title": "Distilling the Knowledge in a Neural Network",
+    "year": 2015,
+    "link": "https://arxiv.org/abs/1503.02531"
+  },
+  {
+    "id": "2111.09543",
+    "authors": "He et al.",
+    "title": "DeBERTaV3: Improving DeBERTa using ELECTRA-Style Pre-Training with Gradient-Disentangled Embedding Sharing",
+    "year": 2021,
+    "link": "https://arxiv.org/abs/2111.09543"
+  },
+  {
+    "id": "2002.10957",
+    "authors": "Wang et al.",
+    "title": "MiniLM: Deep Self-Attention Distillation for Task-Agnostic Compression of Pre-Trained Transformers",
+    "year": 2020,
+    "link": "https://arxiv.org/abs/2002.10957"
+  },
+  {
+    "id": "1908.10084",
+    "authors": "Reimers and Gurevych",
+    "title": "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks",
+    "year": 2019,
+    "link": "https://arxiv.org/abs/1908.10084"
+  },
+  {
+    "id": "2412.15115",
+    "authors": "Qwen Team",
+    "title": "Qwen2.5 Technical Report",
+    "year": 2024,
+    "link": "https://arxiv.org/abs/2412.15115"
+  },
+  {
+    "id": "2407.12784",
+    "authors": "Chen et al.",
+    "title": "AgentPoison: Red-teaming LLM Agents via Poisoning Memory or Knowledge Bases",
+    "year": 2024,
+    "link": "https://arxiv.org/abs/2407.12784"
+  },
+  {
+    "id": "2503.03704",
+    "authors": "Dong et al.",
+    "title": "Memory Injection Attacks on LLM Agents via Query-Only Interaction",
+    "year": 2025,
+    "link": "https://arxiv.org/abs/2503.03704"
+  },
+  {
+    "id": "2601.05504",
+    "authors": "Devarangadi Sunil et al.",
+    "title": "Memory Poisoning Attack and Defense on Memory Based LLM-Agents",
+    "year": 2026,
+    "link": "https://arxiv.org/abs/2601.05504"
+  },
+  {
+    "id": "2609.08747",
+    "authors": "Roy and Basu",
+    "title": "MemSentry: A Framework for Detecting Persistent Memory Poisoning in Agentic AI",
+    "year": 2026,
+    "link": "https://arxiv.org/abs/2609.08747"
+  },
+  {
+    "id": "2608.21230",
+    "authors": "Karunanidhi",
+    "title": "Utility Under Attack: Agent Memory Poisoning and the Limits of Content Screening and Provenance Ranking",
+    "year": 2026,
+    "link": "https://arxiv.org/abs/2608.21230"
+  },
+  {
+    "id": "2610.41056",
+    "authors": "Zhao et al.",
+    "title": "Accept Changes, Reject Attacks: Robust Memory Management for LLM Agents",
+    "year": 2026,
+    "link": "https://arxiv.org/abs/2610.41056"
+  },
+  {
+    "id": "2607.06595",
+    "authors": "Torres et al.",
+    "title": "When Agents Remember Too Much: Memory Poisoning Attacks on Large Language Model Agents",
+    "year": 2026,
+    "link": "https://arxiv.org/abs/2607.06595"
+  },
+  {
+    "id": "2609.02265",
+    "authors": "Hossain et al.",
+    "title": "CAPTURE: Disentangling Preference Drift from Memory Poisoning in Personalized LLM Agents",
+    "year": 2026,
+    "link": "https://arxiv.org/abs/2609.02265"
+  },
+  {
+    "id": "2609.22818",
+    "authors": "Bhowmik",
+    "title": "The Price of Safety: Benign-Case Utility and Token Overhead of Memory-Poisoning Defenses in LLM Agents",
+    "year": 2026,
+    "link": "https://arxiv.org/abs/2609.22818"
+  },
+  {
+    "id": "2605.03482",
+    "authors": "Gowda",
+    "title": "MEMSAD: Gradient-Coupled Anomaly Detection for Memory Poisoning in Retrieval-Augmented Agents",
+    "year": 2026,
+    "link": "https://arxiv.org/abs/2605.03482"
+  },
+  {
+    "id": "2607.28103",
+    "authors": "Liu et al.",
+    "title": "MIND: Lightweight and Effective Memory Injection Defense for LLM Agents via Intent-Aware Information Bottleneck",
+    "year": 2026,
+    "link": "https://arxiv.org/abs/2607.28103"
+  },
+  {
+    "id": "2605.23723",
+    "authors": "Tan et al.",
+    "title": "MemAudit: Post-hoc Auditing of Poisoned Agent Memory via Causal Attribution and Structural Anomaly Detection",
+    "year": 2026,
+    "link": "https://arxiv.org/abs/2605.23723"
+  },
+  {
+    "id": "2612.13381",
+    "authors": "Sui et al.",
+    "title": "One Bad Apple Spoils the Bunch: Tracing and Repairing Stealthily Poisoned Memory in LLM Agents",
+    "year": 2026,
+    "link": "https://arxiv.org/abs/2612.13381"
+  },
+  {
+    "id": "2606.24322",
+    "authors": "Louck",
+    "title": "Securing LLM-Agent Long-Term Memory Against Poisoning: Non-Malleable, Origin-Bound Authority with Machine-Checked Guarantees",
+    "year": 2026,
+    "link": "https://arxiv.org/abs/2606.24322"
+  },
+  {
+    "id": "2606.22030",
+    "authors": "Singh",
+    "title": "When Does Belief-Based Agent Memory Help? Reliability-Conditional Updating and Provenance-Capped Poisoning Defense",
+    "year": 2026,
+    "link": "https://arxiv.org/abs/2606.22030"
+  },
+  {
+    "id": "2607.14651",
+    "authors": "Gao et al.",
+    "title": "MemPoison: Uncovering Persistent Memory Threats and Structural Blind Spots in LLM Agents",
+    "year": 2026,
+    "link": "https://arxiv.org/abs/2607.14651"
+  },
+  {
+    "id": "2606.04329",
+    "authors": "Dash et al.",
+    "title": "From Untrusted Input to Trusted Memory: A Systematic Study of Memory Poisoning Attacks in LLM Agents",
+    "year": 2026,
+    "link": "https://arxiv.org/abs/2606.04329"
+  },
+  {
+    "id": "2604.16548",
+    "authors": "Lin et al.",
+    "title": "A Survey on Long-Term Memory Security in LLM Agents: Attacks, Defenses, and Governance Across the Memory Lifecycle",
+    "year": 2026,
+    "link": "https://arxiv.org/abs/2604.16548"
+  },
+  {
+    "id": "2604.07798",
+    "authors": "Zhang et al.",
+    "title": "Lightweight LLM Agent Memory with Small Language Models",
+    "year": 2026,
+    "link": "https://arxiv.org/abs/2604.07798"
+  },
+  {
+    "id": "2605.22411",
+    "authors": "Yin et al.",
+    "title": "DeferMem: Query-Time Evidence Distillation via Reinforcement Learning for Long-Term Agent Memory",
+    "year": 2026,
+    "link": "https://arxiv.org/abs/2605.22411"
+  }
+]
