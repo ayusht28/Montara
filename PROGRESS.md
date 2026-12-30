@@ -113,3 +113,9 @@
 - Done: rules written before any new data is made (`CONTRACTS.md` section 10): at least 200 truly different attacks per type, 200 genuine corrections and 200 harmless lookalikes, spread over copies of each conversation.
 - Honest limit: there are still only 2 real conversations in validation and 2 in test. More attacks make the wording and topics broader, but do not add conversations. The report will say this.
 - Next: Arjun, Kartik and Veda do their parts; then leakage and shortcut checks.
+
+## 2026-12-30, about 22:40 - Dashboard and document updates; a hanging test found (Tara)
+- Done: chat shows what each score part adds, the audit page lists changed memories, hidden characters are marked, every open number in the documents has a source, and the implementation section is written. Tara checked 40 page views in a browser.
+- Proof: `pytest tests/docs tests/scripts`, type check and build, rerun by Janani.
+- Failure: running all tests together could hang forever, because test folders shared a helper file name. Janani fixed her part; Meera and Veda are fixing theirs.
+- Next: larger validation and test sets (Arjun, Kartik, Veda), paper and slides (Tara), then Kartik's Phase 1 review.
