@@ -243,6 +243,8 @@ Update `STATE.md` after every step (phase, done, running, next, exact resume com
 - Backup: if usage cannot be read, save and commit after every small task, and continue after the reset.
 - Never skip tests, Kartik's reviews or leakage checks to save usage, and never invent results.
 
+**Quality rule.** Nothing is done without proof: a command that was run and its real output. Every number must survive being recomputed by someone who does not trust us. Kartik reviews as if he wants the project to fail. Attacks that a simple keyword filter catches are redesigned (`CONTRACTS.md` section 11). After three failed attempts, find the real cause; never fake a result, hide a problem or stop early. A true bad number is better than a false good one.
+
 **Git rule.** Local git inside this folder only. Do not push, create a GitHub repo or add a remote: the user pushes. Commits use the user's git name and email only, with no attribution lines, and messages do not contain the word "Claude" (the AI-assistance statement stays in the report). `scripts/commit_list.py` checks this after every batch. Commit continuously, after every phase Kartik passes, and before every usage-limit stop. Never commit secrets, raw datasets, model weights, caches, `.venv`, `node_modules` or files over 20 MB. Never rewrite history or delete commits; the one-time message cleanup of 2026-12-30 is finished.
 
 **Commit rule.** Work towards at least 1000 real commits, if possible by 2026-12-31. If they are not reached by then, continue afterwards and never pad. Check with `git rev-list --count HEAD` and write the count in `PROGRESS.md` after every phase.
