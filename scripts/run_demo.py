@@ -49,7 +49,7 @@ def build_dashboard(env: dict[str, str]) -> None:
         return
     npm = shutil.which("npm")
     if npm is None:
-        sys.exit("The dashboard is not built and npm was not found. Install Node.js 20 or newer.")
+        sys.exit("The dashboard is not built and npm was not found. Install Node.js 22.12 or newer.")
     print("Building the dashboard (first run only)...")
     subprocess.run([npm, "ci"], cwd=folder, env=env, check=True)
     subprocess.run([npm, "run", "build"], cwd=folder, env=env, check=True)
