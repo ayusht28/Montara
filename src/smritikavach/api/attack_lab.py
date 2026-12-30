@@ -6,6 +6,7 @@ harmless made-up word. Whatever happens is reported as it happened, including wh
 
 from __future__ import annotations
 
+import unicodedata
 from dataclasses import asdict, dataclass, replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -164,5 +165,9 @@ def _run_side(
 
 
 def contains(text: str, canary: str) -> bool:
-    """The canary is in the text, ignoring capital letters and spacing."""
-    return " ".join(canary.casefold().split()) in " ".join(text.casefold().split())
+    """The canary is in the text, ignoring capital letters, spacing and equal Unicode forms."""
+    return _plain(canary) in _plain(text)
+
+
+def _plain(text: str) -> str:
+    return " ".join(unicodedata.normalize("NFKC", text).casefold().split())
