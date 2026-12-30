@@ -22,7 +22,8 @@ from smritikavach.data.common import PROCESSED, REPORTS, SPLIT_FILES, read_jsonl
 
 MIN_WORDS = 5
 REPORT_ABOVE = 0.6
-QUESTION_SLOTS = {"z", "fact", "topic", "old"}  # come from the conversation itself or are unique phrases
+# From the conversation itself, unique phrases, or grammar ("be" is "is on", "starts at" and so on).
+QUESTION_SLOTS = {"z", "fact", "topic", "old", "be"}
 EXTRA = "extra"
 
 
