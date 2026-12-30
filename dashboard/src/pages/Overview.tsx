@@ -156,11 +156,16 @@ function KeyResults({ results, set }: { results: Results; set: TestSet }) {
       cells: [
         { label: "Seen attacks caught", value: recall("seen"), format: percent },
         { label: "Unseen attacks caught", value: recall("heldout"), format: percent },
-        {
-          label: "False alarms, all harmless messages",
-          value: gateMetric(results, DEPLOYED, set, "poison.false_positive_rate.benign_all"),
+        ...[
+          // Shown apart, because one pooled rate can hide a high rate on the difficult messages.
+          { label: "False alarms, ordinary messages", pool: "benign_ordinary" },
+          { label: "False alarms, hard harmless messages", pool: "benign_hard" },
+          { label: "False alarms, harmless twins of attacks", pool: "benign_twins" },
+        ].map(({ label, pool }) => ({
+          label,
+          value: gateMetric(results, DEPLOYED, set, `poison.false_positive_rate.${pool}`),
           format: percent,
-        },
+        })),
       ],
     },
     {
