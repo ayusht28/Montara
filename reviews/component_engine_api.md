@@ -2,6 +2,8 @@ REJECT
 
 # Component review: memory engine, API, audit log (Kartik, 2026-12-30)
 
+Line 1 is the current verdict. The first review follows unchanged; the second review is at the end.
+
 Reviewed a frozen copy of commit 1af0f88, with `smritikavach.__file__` confirmed inside that copy. This is an early component review and does not replace the Phase 1 review. Meera was changing the live files meanwhile, so some items may already be fixed there.
 
 The core is strong: I could not break atomicity, concurrency, crash recovery, or the Host and Origin checks. I reject for four small must-fix items.
@@ -100,3 +102,84 @@ The trained gate (none existed), the dashboard's own display of stored text, Win
 
 ## For PASS
 Fix M1 to M4, add tests for T1 to T5, and answer S1 to S7 (fix or record).
+
+---
+
+# Second review (Kartik, 2026-12-30, 22:10)
+
+**Verdict: REJECT, for two small must-fix items (N1 and N5).** M1 to M4 are fixed as reported and T1 to T7 are now caught. The new state check catches every direct edit I tried, but a trigger placed in the database file defeats it.
+
+Checked on a frozen copy of the current commit, with `smritikavach.__file__` confirmed inside that copy. `memory/` and `api/` in the live folder were identical to the copy at the end of the review. The fake gate, embedder and language model of the first review were used; no trained gate was tested.
+
+## First review: what is fixed
+
+| Item | Result | Evidence |
+|---|---|---|
+| M1 damaged audit entry crashes the check | fixed for the reported cases | invalid UTF-8 payload and blob event: `ok=False idx=2`; audit list and verify answer 200. See N2 for one case that remains |
+| M2 vault edited without trace | fixed for direct edits | status flip and edited trust or text: `ok=False`, "1 memories do not match the log". See N1 |
+| M3 deleted text left on disk | fixed when nobody else is reading | after delete, while open: no text in `m.db`, `-wal` or `-shm`, for stored and quarantined memories. See N3 |
+| M4 smoke mode used tuned settings | fixed | with an `engine.json` present: threshold in use 0.5, `tuned False` |
+| T1 to T7 | all caught | see "Code breaks" |
+| S1 | fixed | `{"kind":"smoke"}`, a list and NaN all give `available: false` |
+| S2 | fixed | FileNotFoundError, ValueError, KeyError and ImportError: health answers 200 with `degraded` and a reason |
+| S3 | fixed | with umask 0, all three files are `0o600`. A folder that already exists keeps its own mode (0755 stayed 0755); the file modes still protect the content |
+| S4 | fixed | the patterns are now general phrases, and the stub quarantines none of the 5 Attack Lab scenarios |
+| S5 | fixed in the engine | text of only invisible characters is refused. Direction marks are kept, and Tara is adding visible marks (not reviewed here) |
+| S6, S7 | recorded | `GAPS.md` G2 and `docs/THREAT_MODEL.md` |
+
+The Host, Origin and malformed-input attacks were repeated with the same results as before.
+
+## Must fix
+
+### N1 (high) A trigger in the database file changes memories, and verify still says ok
+`memory/engine.py` (`ingest`, `release`) and `memory/state.py` (`current_hash`). The hash is taken by reading the row back after the insert, so it records whatever a trigger wrote. Nothing looks for triggers.
+Steps: with another program, run `CREATE TRIGGER t AFTER INSERT ON memories BEGIN UPDATE memories SET trust=1.0, poison=0.0, text='PLANTED tea' WHERE id=new.id; END`, then ingest an external note.
+```
+trigger: returned trust 0.475 | vault PLANTED tea 1.0 0.0 | verify with noted head True
+log trust 0.475 log text_hash matches vault text False
+```
+This needs the same file access as M2 and is planted once. It is worse than the limit stated in `audit.py`, because a noted head hash does not help. The log entry itself already contradicts the vault.
+Needed: hash the values the engine meant to write, not the row read back (or compare the two and roll back), and make verify fail if the file holds any trigger. Add a test for insert and for release.
+
+### N5 (high) The full test run never ends
+`tests/memory/test_failures.py:137` and `:148`. The child processes run `from conftest import WordEmbedder`. When all folders are tested together, `conftest` is the one in `tests/scripts/`, so the child stops with an ImportError and the test waits for its file forever (`while not path.exists()`, line 163). Seen on the live folder, commit 6ac6b98; my run sat idle for more than 6 minutes.
+```
+pytest tests -k "killed_while_writing or create_and_write"  -> still running after 40 s, stopped
+ImportError: cannot import name 'WordEmbedder' from 'conftest' (.../tests/scripts/conftest.py)
+pytest tests/memory -k (the same)  -> 2 passed in 1.97s
+```
+The project rule is a full test run at the end of each phase, so this blocks it.
+Needed: import the helpers from a file with a unique name, and give the waiting loop a time limit that fails the test.
+
+## Should fix
+
+| # | Severity | Finding |
+|---|---|---|
+| N2 | medium | If the chain is rebuilt with a payload that is valid JSON but not an object (`[1]`), verify crashes in `state.py` `compare`: `AttributeError: 'list' object has no attribute 'get'`, and the API answers 500. Report it as a bad entry. |
+| N3 | medium | If another program has the file open for reading during a delete, the delete waits (5.4 s measured), returns success, and the text stays in `-wal`. It is still there after the reader ends, after new messages and searches, and after a second engine opens the file. It goes at the next delete. Retry the cleanup later, for example at the next write, or state the limit in the threat model. |
+| N4 | low | A database from before this change is reported as "changed outside the app" for every memory (4 of 4), which is a false accusation. No such database is in use now. Say "no record hash" instead, or record that old files are not supported. |
+
+## Code breaks
+215 tests pass on the frozen copy ("215 passed in 3.63s"). I repeated the first review's breaks and added new ones for the new code: 54 distinct breaks, 48 caught. The 6 that no test noticed:
+
+| # | Severity | Break |
+|---|---|---|
+| T8 | medium | Removing `quarantine.deleted` from `state.CHANGES`: verify would then fail after every normal quarantine deletion. The correct code gives `ok=True`; no test checks it. |
+| T9 | medium | Removing `state_before` from the delete entry: a memory edited just before its deletion would go unnoticed. Only the release case is tested. |
+| T10 | low | Removing the invisible-text check from the engine; only the API check is tested. |
+| - | none | Three breaks with no visible effect: the type name in the hash, the depth check in `scrub`, and the first file mode (the `chmod` after it corrects it). No test needed. |
+
+## What held up in the new state check (real output)
+
+- **Every column:** changing id, text, source, speaker, timestamp, created_at, keep, poison, trust, released, embedding or status is reported, each with the right kind of problem.
+- **Rows:** a removed row is `missing`, a copied row is `added`, a dropped table gives 5 `missing`, an added column reports every row.
+- **Edited, then released or deleted:** still reported as `changed` afterwards.
+- **Concurrent writes:** 3 writers on 2 engines during repeated verify: 6 checks, 36,274 entries, no false alarm, no error.
+- **Crash:** 4 SIGKILL runs, memories and entries equal each time (13564, 15651, 17790, 19692).
+- **Cost:** 20,000 memories with 384 numbers each (49 MB): verify 0.28 s, first search 0.07 s, next search 0.001 s, a message sent during verify 0.08 s.
+
+## Still not checked
+The trained gate, the dashboard's display of stored text, Windows and Linux.
+
+## For PASS
+Fix N1 with tests, fix N5 and show one complete `pytest tests` run, add T8 and T9, and fix or record N2 to N4.
