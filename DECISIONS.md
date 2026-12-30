@@ -28,3 +28,4 @@
 | 2026-12-30 | Category 5 evidence counts as keep = 1, though those questions are left out of recall | PROJECT.md: evidence for at least one question. Kartik is checking this choice |
 | 2026-12-30 | Train has more poison (about 14%) than val and test (about 7-8%) | Enough examples of each family to learn from, while tests stay closer to rare attacks |
 | 2026-12-30 | Twins match the length of their paired attack | The first version failed the length probe (0.752 against a limit of 0.65); the data was improved, the limit was not changed |
+| 2026-12-30 | A search showed Tara two lines of held-out code; nothing from it is used, and she does not build data or models | Reported openly. Arjun and Veda, for whom secrecy matters, are not affected |
