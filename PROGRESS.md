@@ -22,3 +22,11 @@
 - Proof: `pytest tests/memory tests/api`, rerun by Janani.
 - Problems: not yet tested with a trained gate. With the demo gate, the gradual planting and plausible false fact scenarios got through. These are demos, not results.
 - Next: Arjun, Veda, Tara and Kartik are still working.
+
+## 2026-12-30 - Kartik rejected Phase 0 (first review)
+- Verdict: REJECT, five small fixes (`reviews/phase_0.md`). All 22 citations were real, but one description was wrong and one important critical paper was missing. The tuning plan was unfair to the control student.
+- Fixed by Janani: `.gitignore`, equal tuning budget, metric definitions, limits fixed in advance, related work, first entry in `GAPS.md`.
+- Proof: `results/checks/models.json` (all 314 tensors equal the original files; CPU and MPS differ by at most 0.000095). This file replaces the earlier unsaved numbers.
+- Correction to the first entry: there is now one environment, not two.
+- Done by Kartik: held-out attack generator, smoke-tested only.
+- Next: Kartik reviews the fixes.

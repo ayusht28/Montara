@@ -1,0 +1,20 @@
+{
+  "teacher": {
+    "repo": "microsoft/deberta-v3-base",
+    "revision": "de19fe7db5162df5f3d8f0b41321c0267288fd74",
+    "tensors_compared": 210,
+    "tensors_different": [],
+    "only_in_safetensors": [],
+    "only_in_original": [],
+    "cpu_mps_max_difference": 9.489059448242188e-05
+  },
+  "student": {
+    "repo": "nreimers/MiniLM-L6-H384-uncased",
+    "revision": "5d8f14272e893a90e67fab2fd6e54c8c1f723df2",
+    "tensors_compared": 104,
+    "tensors_different": [],
+    "only_in_safetensors": [],
+    "only_in_original": [],
+    "cpu_mps_max_difference": 2.86102294921875e-06
+  }
+}

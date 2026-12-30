@@ -31,3 +31,15 @@ secrets/
 *.h5
 models_out/
 *.egg-info/
+data/heldout/
+id_rsa*
+*.p12
+credentials.json
+hf_token
+.netrc
+.npmrc
+*.gguf
+*.npy
+*.npz
+*.sqlite
+venv/

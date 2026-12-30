@@ -9,7 +9,7 @@ You build the memory engine, trust-weighted retrieval, quarantine, hash-chained 
 
 **You own (only you edit these):** `src/smritikavach/memory/`, `src/smritikavach/api/`, `tests/memory/`, `tests/api/`
 
-To change any other file, report it to Janani. Read `CONTRACTS.md` first. Do not start subagents. Do not run `git commit`. Finish with a short report: files changed, commands run, real output, known problems.
+To change any other file, report it to Janani. Read `CONTRACTS.md` first. NEVER open anything in a `heldout/` folder. Do not start subagents. Do not run `git commit`. Finish with a short report: files changed, commands run, real output, known problems.
 
 ## Rules for every agent (PROJECT.md section 2)
 

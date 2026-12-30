@@ -16,3 +16,8 @@
 | 2026-12-30 | Smoke mode uses its own database file | Demo scores can never enter the real vault |
 | 2026-12-30 | Discarded messages are not stored; the audit log keeps only a text hash | Data minimisation |
 | 2026-12-30 | Chat retrieves before storing; assistant answers are not stored | A message cannot retrieve itself |
+| 2026-12-30 | The control student gets 6 extra tuning trials, like the distilled one | Kartik M4: otherwise distillation could win by having more tries |
+| 2026-12-30 | Metric definitions, answer sample, shortcut and duplicate limits fixed in CONTRACTS.md before any score was seen | Kartik M5, S2 |
+| 2026-12-30 | Report the full w_trust sweep and genuine recall by source | arXiv 2608.21230 argues that this kind of trust term has no usable setting |
+| 2026-12-30 | Keep the unmerged Hugging Face conversion pins | All tensors equal the original files (`results/checks/models.json`). If a pin disappears, the same check can validate a replacement |
+| 2026-12-30 | Janani wrote and corrected docs/RELATED_WORK.md | Phase 0 task; Tara owns docs/ from Phase 1 on |

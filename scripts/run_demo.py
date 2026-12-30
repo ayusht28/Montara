@@ -58,7 +58,9 @@ def wait_for_health(url: str, server: subprocess.Popen, seconds: float) -> dict:
     deadline = time.monotonic() + seconds
     while time.monotonic() < deadline:
         if server.poll() is not None:
-            sys.exit(f"The server stopped early with exit code {server.returncode}. See the messages above.")
+            sys.exit(
+                f"The server stopped early with exit code {server.returncode}. See the messages above."
+            )
         try:
             with urllib.request.urlopen(url + "/api/health", timeout=2) as reply:
                 return json.load(reply)
@@ -68,7 +70,9 @@ def wait_for_health(url: str, server: subprocess.Popen, seconds: float) -> dict:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Start the SmritiKavach demo on this computer only.")
+    parser = argparse.ArgumentParser(
+        description="Start the SmritiKavach demo on this computer only."
+    )
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--no-browser", action="store_true")
     args = parser.parse_args()
