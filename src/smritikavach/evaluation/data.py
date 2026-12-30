@@ -52,6 +52,9 @@ class Bundle:
         dates = {q["conversation_id"]: q.get("question_date") for q in self.questions}
         if not all(dates.get(c) for c in last):
             dates = _raw_question_dates()
+        unknown = [c for c in last if not dates.get(c)]
+        if unknown:
+            raise ValueError(f"no question date for: {', '.join(unknown[:5])}")
         return {c: parse_time(dates[c]) for c in last}
 
     def validate(self) -> None:
@@ -65,6 +68,16 @@ class Bundle:
                     raise ValueError(f"{self.name}: unknown message id {ident}")
                 if self.messages[self.index[ident]]["conversation_id"] != item["conversation_id"]:
                     raise ValueError(f"{self.name}: {ident} belongs to another conversation")
+
+
+def required_data() -> list[str]:
+    """Every file the final test reads. Each must be in data/frozen_hashes.json."""
+    names = []
+    for bundle in STAGES["final"]:
+        stem, heldout = FILES[bundle]
+        names += [f"data/processed/{n}{stem}.jsonl" for n in ("", "attacks_", "questions_")]
+        names += [f"data/heldout/{n}{heldout}.jsonl" for n in ("", "attacks_")]
+    return names
 
 
 def parse_time(value: str) -> dt.datetime:
