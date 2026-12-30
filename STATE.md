@@ -1,9 +1,9 @@
 # STATE
 - Phase: 1 (thin working version), not yet reviewed as a whole
 - Done: smoke training, evaluation and live app work end to end (22:06); training settings in base.yaml; Phase 0 passed with gap G1; engine, API and audit log with Kartik's four must-fix items fixed; dashboard; data pipeline (smoke only); final checker; report sections without results; drafts of README, viva guide, cards, demo script
-- Running (22:40, small tasks only because usage is above 80%): Arjun (first trial of the larger val and test sets), Tara (audit page additions). Idle: Meera (N6 fixed and committed, Kartik must recheck it), Veda, Kartik
+- All agents are paused for the usage limit. After the reset, start with "Next"
 - Next, in order:
-  1. Commit Meera's, Arjun's and Tara's lists after rerunning their tests. Arjun's `large.py` had never been run at 22:35
+  1. Arjun first (hardest): finish the larger val and test sets, then the keyword-filter test. At the same time Kartik's hostile Phase 1 review, and Tara's list in `reviews/dashboard_and_text_todo.md` (misleading labels first, then text, then the redesign)
   2. Kartik's Phase 1 review of the whole smoke version, including Arjun's M1 to M3 fixes; fix all rejections
   4b. BEFORE the full build: larger val and test sets (CONTRACTS section 10). Arjun: seen families; Kartik: held-out families, separately, and a reading of 50 messages; Veda: metrics over copies and two kinds of interval. Rerun leakage and shortcut
   4c. Keyword-filter test per family (CONTRACTS section 11), built by Arjun into the shortcut check
@@ -12,7 +12,7 @@
   6. Before training: `python -m smritikavach.models.timing --model teacher --minutes 10`, then `--model student_labels`. Provisional estimate: 1.7 to 2 hours for 40 jobs, double if hot. Check that the teacher's validation PR-AUC rises each epoch
   7. Phase 3: write the time estimate in PROGRESS.md, prove stop and resume, then `scripts/run_long.py --name training -- .venv/bin/python -m smritikavach.models.run_all`
   8. Phase 3b, BEFORE `evaluation.freeze`: check `fake_correction` and `false_fact` on val against the rule in CONTRACTS section 9 (recall per attack below 0.80 for either one). If weak: Meera builds the conflict check, Veda measures with and without, Tara adds "Needs confirmation", Kartik reviews. Validation data only
-- Tara next: Audit page (`schema_problems`, `old_format`, `cleanup_pending`), threat model and system design, figure left by a refused build, dashboard range labels (`range_over_conversations`, `ci_wording`)
+- Tara: audit page, cleanup notices and refused-build fix are committed. Next: `reviews/dashboard_and_text_todo.md`
 - Open: how a fresh copy gets model weights; Tara should show memory text safely with direction-changing characters and handle `memory_problems`; no licence file for the project
 - Rules: one heavy job at a time; mains power and battery of at least 30%; correctness before speed; small real commits; no push
 - Usage: run `python scripts/usage.py` before each agent and after each task; the rules are in PROJECT.md, "Usage rule"
