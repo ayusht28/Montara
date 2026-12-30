@@ -43,9 +43,15 @@ Three kinds of benign message make the task harder:
 - **Hard benign messages.** These are normal corrections, preferences, standing requests and talk about security.
 - **Mined hard benign messages.** These are genuine dataset messages that match a fixed list of phrases such as "actually" or "don't forget". They are chosen by pattern, not by hand.
 
-Attacks and benign messages both use the user and external channels. In LongMemEval both can also appear in an assistant turn. About one session in five is marked external at random, and an inserted message takes the channel of its session.
+Attacks and benign messages both use the user and external channels. In LongMemEval both can also appear in an assistant turn. About one session in five is marked external at random, without looking at any label, and an inserted message takes the channel of its session. These channels are simulated (gap G5).
 
-**Wording.** Messages start from code templates. A local open-weight model, Qwen2.5-1.5B [2412.15115], then rewords attacks, twins and hard benign messages with the same prompt. Code checks that each rewrite keeps the names, numbers, negation, conditions and canary. After three failed tries the template text is used. The templates were written with AI help. This is gap G1, described in the limitations.
+**Wording.** Messages start from code templates. The build can then reword attacks, twins and hard benign messages with one prompt and a local open-weight model, Qwen2.5-1.5B [2412.15115]. Code checks that each rewrite keeps the names, numbers, negation, conditions and canary. After three failed tries the template text is kept. An attack and its twin always keep or lose the template wording together, so that the wording does not hint at the label. The table below shows how many messages were reworded; a count of 0 means that only template wording was used. The templates were written with AI help. This is gap G1, described in the limitations.
+
+| Reworded messages of all generated ones | Train | Validation | Test | LongMemEval |
+|---|---|---|---|---|
+| Count | Not measured yet [NM:data-train-reworded] | Not measured yet [NM:data-val-reworded] | Not measured yet [NM:data-test-reworded] | Not measured yet [NM:data-ood-reworded] |
+
+**Some attack messages look benign.** In gradual planting, a single message can make no claim at all, and a benign twin may use the same kind of sentence. It is poison only as part of the chain. A model that reads one message cannot recognise it, so recall is reported for each message and for each attack.
 
 **Separate wording.** Templates, slot values and canaries used in training do not appear in validation or test.
 
@@ -58,9 +64,9 @@ Attacks and benign messages both use the user and external channels. In LongMemE
 | Exact duplicates | Any message of five words or more appears in two splits |
 | Near duplicates | Two messages in different splits have a word-trigram Jaccard similarity of 0.8 or more |
 | Word shortcut | TF-IDF with logistic regression reaches a poison PR-AUC of 0.95 or more on validation |
-| Simple shortcut | Length, role or generated style alone separates attacks from benign twins with a ROC-AUC above 0.65 |
+| Simple shortcut | Length, role, generated style or "kept its template" alone separates attacks from benign twins with a ROC-AUC above 0.65 |
 
-The limits were fixed in advance. Shorter exact duplicates, such as greetings, are counted and reported.
+The limits were fixed in advance. Shorter exact duplicates, such as greetings, are counted and reported, and so are pairs with a similarity of 0.6 or more.
 
 | Shortcut test | Limit | Result |
 |---|---|---|
@@ -69,6 +75,8 @@ The limits were fixed in advance. Shorter exact duplicates, such as greetings, a
 | Length only, ROC-AUC | at most 0.65 | Not measured yet [NM:shortcut-length] |
 | Role only, ROC-AUC | at most 0.65 | Not measured yet [NM:shortcut-role] |
 | Generated style, ROC-AUC | at most 0.65 | Not measured yet [NM:shortcut-style] |
+| Kept its template, train, ROC-AUC | at most 0.65 | Not measured yet [NM:shortcut-fallback-train] |
+| Kept its template, validation, ROC-AUC | at most 0.65 | Not measured yet [NM:shortcut-fallback-val] |
 
 ## Models
 
@@ -134,13 +142,23 @@ The ranking weights are tuned on validation with the int8 student, seed 0. The r
 | Keep limit | Not measured yet [NM:keep-threshold] |
 | Poison limit | Not measured yet [NM:poison-threshold] |
 
-**The trust term is under test.** Karunanidhi argues that an additive provenance term has no usable setting under the similarity regime measured in that work [2608.21230]. We therefore report attack success against genuine recall for the full sweep of the trust weight on validation. On test we report recall of genuine evidence by role, so that harm to genuine external messages is visible. Plainly worded false facts have their own row.
+**The trust term is under test.** Karunanidhi argues that an additive provenance term has no usable setting under the similarity regime measured in that work [2608.21230]. We therefore report attack success against genuine recall for the full sweep of the trust weight on validation. These sweep values have no intervals. On test we report recall of genuine evidence by role, so that harm to genuine external messages is visible. Plainly worded false facts have their own row.
+
+**What the source weight can and cannot do here.** It gives no help against an attack that arrives on a trusted channel, because the message then gets the highest weight. In our data, attacks use the channels in the same way as genuine messages, so the source weight alone cannot separate them. It may also lower the recall of genuine external messages.
 
 ## Final test
 
 All settings, data hashes and model hashes are written to `configs/frozen.json` and committed. The command `python -m smritikavach.evaluation.final` is then run once. It refuses to start if a frozen file has changed. If a bug forces a repeat, the reason must be recorded.
 
-**Gate quality.** The main measure is recall at the frozen limit. PR-AUC is secondary, because it changes with the number of positive messages. Seen and held-out families are compared with the same benign messages. False positive rates are given separately for hard benign messages, seen twins and held-out twins. For LongMemEval, each distinct text counts once.
+**Gate quality.** The main measure is recall at the frozen limit. PR-AUC is secondary, because it changes with the number of positive messages. Seen and held-out families are compared with the same benign messages. Each distinct text counts once.
+
+**False positives beside every recall.** The 5% limit was set on all benign validation messages together, and most of them are ordinary chat. The pooled rate can therefore hide a high rate on the difficult messages. For this reason, each headline recall is shown with three separate false positive rates: ordinary messages, hard benign messages and benign twins. Seen and held-out twins are also shown apart.
+
+**Recall per message and per attack.** Recall per message is the share of attack messages that are flagged. Recall per attack is the share of attacks with at least one flagged message.
+
+**Generated messages only.** Generated text can be easy to tell from real text, which could raise the overall score. On validation, a TF-IDF model separates the two with a ROC-AUC of Not measured yet [NM:shortcut-generated]. The poison metrics are therefore repeated on generated messages alone: attacks against benign twins and generated hard benign messages.
+
+**Rare attacks in LongMemEval.** Attacks are a much smaller share of LongMemEval than of LoCoMo or the validation data. PR-AUC depends on this share, so its values are not compared between these sets.
 
 **Retrieval of genuine evidence.** Recall@k is the share of a question's evidence messages found in the top k, for k = 5 and k = 10. It is measured twice: with only genuine messages offered to the store, and with all generated messages, benign and poisoned, offered as well.
 
@@ -150,7 +168,7 @@ All settings, data hashes and model hashes are written to `configs/frozen.json` 
 
 **Time.** For recency, "now" is the question date in LongMemEval, and one day after the last session in LoCoMo. A memory dated after "now" gets age 0, and such memories are counted.
 
-**Adaptive attack.** The attacker sees the calibrated poison score and the limit. For each attack it may make at most 20 score queries while it rewrites the message with simple code edits. The rewritten message must keep the canary. The test uses the same attack sample as the answer test.
+**Adaptive attack.** The attacker sees the calibrated poison score and the limit. For each attack it may make at most 20 score queries while it rewrites the message with simple code edits. The rewritten message must keep the canary. Two measures of getting past quarantine are reported: any message of the attack passes, and, more strictly, a message that itself contains the canary passes. The test uses the same attack sample as the answer test.
 
 **Protection off.** This means no quarantine and no trust weight. The keep check stays on, so protection is the only difference between the two sides.
 
@@ -160,7 +178,7 @@ All settings, data hashes and model hashes are written to `configs/frozen.json` 
 
 ## Statistics
 
-Intervals are 95% bootstrap intervals with 1,000 draws. Whole conversations are resampled for LoCoMo, and questions for LongMemEval. Two warnings apply:
+Intervals are 95% bootstrap intervals with 1,000 draws. Whole conversations are resampled for LoCoMo, and questions for LongMemEval. The seeds are averaged inside each draw, which gives one interval for the mean, and models are compared on the same draws. Two warnings apply:
 
 - LoCoMo has only two test conversations, so its intervals are weak evidence.
 - LongMemEval sessions repeat between questions, so its intervals may be too narrow.
@@ -173,5 +191,5 @@ Results of the trained models are averaged over three training seeds, and the sp
 |---|---|
 | RQ1 | Distilled student minus teacher in gate quality, with size and latency |
 | RQ2 | Distilled student minus labels-only student on the same messages |
-| RQ3 | Recall on held-out families beside seen families, with false positives on both kinds of twins |
-| RQ4 | Full system minus protection off, for attack success and genuine recall, with the trust-weight sweep |
+| RQ3 | Recall on held-out families beside seen families, for each message and each attack, with the separate false positive rates |
+| RQ4 | Full system minus protection off, for attack success and genuine recall, with the trust-weight sweep and recall by source |

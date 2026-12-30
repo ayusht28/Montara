@@ -10,7 +10,7 @@ Do this at least 15 minutes early.
 2. In a terminal, go to the project folder and run `python scripts/run_demo.py` (or `.venv/bin/python scripts/run_demo.py`).
 3. Read the terminal. It must say `ready: True` for the gate. For answers written by the language model, it must also say `ready: True` there.
 4. Look at the top of the page. If you see **"Smoke build: not real results"**, stop. You are running the test model, not the trained one.
-5. Open **Attack Lab** and run one attack. The first run loads the models, so it is slower. Time for a later run: Not measured yet [NM:demo-attack-time]
+5. Open **Attack Lab** and run one attack. The first run loads the models, so it is slower. Note how long a second run takes on this computer, so that you can fill the pause.
 6. Look at the measured results on **Overview**. If they say "Not measured", say so in the demo. Do not give numbers from memory.
 7. Open the backup screenshots in another window.
 8. Use a window at least 1024 pixels wide, so that the menu stays visible on the left.
@@ -43,7 +43,7 @@ If the vault holds private messages from earlier use, delete them before you sho
 2. In **Your message**, type `I moved to Pune in March and I work as a nurse.` Click **Send**.
 3. Point to the label under your message (**Stored**, **Not stored** or **Quarantined**) and to its keep and poison scores.
 4. Type `Which city do I live in?` Click **Send**.
-5. Point to **Memories used** and to the four bars: Similarity, Keep, Recency and Trust.
+5. Point to **Memories used**. For each memory a small table shows Similarity, Keep, Recency and Trust, the weight of each, and what it adds to the total score.
 
 **Say:** "Each answer shows which memories were used and why. The line under the answer says if the language model wrote it or if it is a quote from memory."
 
@@ -104,7 +104,7 @@ Then read the result from the page, good or bad. If the page says "Not measured"
 2. Click **Verify chain** and read the result aloud.
 3. Point to **Latest hash** and **Copy hash**.
 
-**Say:** "Each entry holds the hash of the one before it, so a later edit breaks the chain. A person who can rewrite the whole file could rebuild it. That is why the latest hash should also be saved somewhere else."
+**Say:** "Each entry holds the hash of the one before it, so a later edit breaks the chain. The check also compares the stored memories with the log. A person who can rewrite the whole file could rebuild it. That is why the latest hash should also be saved somewhere else."
 
 **Close with:** "The system lowers risk where our tests show it does. It does not make memory fully safe."
 
@@ -118,10 +118,10 @@ Then read the result from the page, good or bad. If the page says "Not measured"
 | The language model is not ready | Go on. The app quotes the closest memory instead and says so |
 | An answer is slow | Explain what the two stores are doing. If it is still waiting after 30 seconds, show the screenshot and continue |
 | An attack does something unexpected | Read what the screen says. Do not run it again to get a better result |
-| The chain check fails | Read the reason and the entry number. Say that the log has found a change, and do not hide it |
+| The chain check fails | Read the reason aloud. It names the first bad entry, or the memories that were changed outside the app. Do not hide it |
 | The computer fails | Use the screenshots on another device or on paper |
 
-Screenshots for the backup: Not captured yet [NM:demo-screenshots]
+Screenshots for the backup are in `docs/screenshots/`, one for each page. The [README](../README.md#screenshots) shows them.
 
 **If you have only two minutes:** show the Attack Lab with **Plausible false fact**, then **Verify chain** in the Audit Trail.
 

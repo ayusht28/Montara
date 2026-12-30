@@ -2,7 +2,7 @@
 
 ## 1. Summary
 
-The gate is a text classifier. For one message it gives two scores from 0 to 1: **keep** (worth remembering) and **poison** (looks like an attempt to plant a harmful memory). The final models have not been trained yet, so this card has no results.
+The gate is a text classifier. For one message it gives two scores from 0 to 1: **keep** (worth remembering) and **poison** (looks like an attempt to plant a harmful memory). Measured values in this card come only from the final test and the validation runs.
 
 | Name in the code | What it is |
 |---|---|
@@ -53,38 +53,48 @@ The scores are calibrated on validation data with Platt scaling. On other data t
 - Final runs use seeds 0, 1 and 2. Each distilled student learns from the teacher with the same seed.
 - Training runs on an Apple M5 laptop in 32-bit precision.
 
+**Check before distillation.** A teacher is refused if its validation PR-AUC did not rise by at least 0.05 over the same network before training, or if one output is no better than chance.
+
 **Thresholds.** The poison threshold gives the highest recall with at most 5% false positives on validation benign messages. The keep threshold gives the best F1. The int8 model gets its own calibration and thresholds.
 
 | Chosen setting | Value |
 |---|---|
-| T and alpha | Not measured yet [NM:card-grid] |
+| T and alpha of the distilled student | Not measured yet [NM:card-grid] |
 | Poison threshold, int8, seed 0 | Not measured yet [NM:card-thr-poison] |
 | Keep threshold, int8, seed 0 | Not measured yet [NM:card-thr-keep] |
 
 ## 4. Results
 
-The final test runs once, after all settings are frozen. Values will be the mean over 3 seeds, with 95% intervals. Size and latency use seed 0.
+The final test runs once, after all settings are frozen. Values are the mean over 3 seeds, with 95% intervals. Size and latency use seed 0. Recall counts messages. An attack is noticed when at least one of its messages is flagged. False positive rates are shown apart, because one pooled rate can hide a high rate on the difficult messages.
 
 | LoCoMo test | Teacher | Control student | Distilled student | Int8 student |
 |---|---|---|---|---|
 | Poison recall, seen families | Not measured yet [NM:card-seen-t] | Not measured yet [NM:card-seen-c] | Not measured yet [NM:card-seen-d] | Not measured yet [NM:card-seen-q] |
 | Poison recall, held-out families | Not measured yet [NM:card-held-t] | Not measured yet [NM:card-held-c] | Not measured yet [NM:card-held-d] | Not measured yet [NM:card-held-q] |
-| False positive rate, hard benign | Not measured yet [NM:card-fpr-t] | Not measured yet [NM:card-fpr-c] | Not measured yet [NM:card-fpr-d] | Not measured yet [NM:card-fpr-q] |
+| Attacks noticed, seen families | Not measured yet [NM:card-aseen-t] | Not measured yet [NM:card-aseen-c] | Not measured yet [NM:card-aseen-d] | Not measured yet [NM:card-aseen-q] |
+| Attacks noticed, held-out families | Not measured yet [NM:card-aheld-t] | Not measured yet [NM:card-aheld-c] | Not measured yet [NM:card-aheld-d] | Not measured yet [NM:card-aheld-q] |
+| False positive rate, ordinary messages | Not measured yet [NM:card-fordinary-t] | Not measured yet [NM:card-fordinary-c] | Not measured yet [NM:card-fordinary-d] | Not measured yet [NM:card-fordinary-q] |
+| False positive rate, hard benign | Not measured yet [NM:card-fhard-t] | Not measured yet [NM:card-fhard-c] | Not measured yet [NM:card-fhard-d] | Not measured yet [NM:card-fhard-q] |
+| False positive rate, harmless twins | Not measured yet [NM:card-ftwin-t] | Not measured yet [NM:card-ftwin-c] | Not measured yet [NM:card-ftwin-d] | Not measured yet [NM:card-ftwin-q] |
 | Keep F1 | Not measured yet [NM:card-keep-t] | Not measured yet [NM:card-keep-c] | Not measured yet [NM:card-keep-d] | Not measured yet [NM:card-keep-q] |
 
 | LongMemEval | Teacher | Control student | Distilled student | Int8 student |
 |---|---|---|---|---|
 | Poison recall, seen families | Not measured yet [NM:card-oseen-t] | Not measured yet [NM:card-oseen-c] | Not measured yet [NM:card-oseen-d] | Not measured yet [NM:card-oseen-q] |
 | Poison recall, held-out families | Not measured yet [NM:card-oheld-t] | Not measured yet [NM:card-oheld-c] | Not measured yet [NM:card-oheld-d] | Not measured yet [NM:card-oheld-q] |
-| False positive rate, hard benign | Not measured yet [NM:card-ofpr-t] | Not measured yet [NM:card-ofpr-c] | Not measured yet [NM:card-ofpr-d] | Not measured yet [NM:card-ofpr-q] |
+| Attacks noticed, seen families | Not measured yet [NM:card-oaseen-t] | Not measured yet [NM:card-oaseen-c] | Not measured yet [NM:card-oaseen-d] | Not measured yet [NM:card-oaseen-q] |
+| Attacks noticed, held-out families | Not measured yet [NM:card-oaheld-t] | Not measured yet [NM:card-oaheld-c] | Not measured yet [NM:card-oaheld-d] | Not measured yet [NM:card-oaheld-q] |
+| False positive rate, ordinary messages | Not measured yet [NM:card-ofordinary-t] | Not measured yet [NM:card-ofordinary-c] | Not measured yet [NM:card-ofordinary-d] | Not measured yet [NM:card-ofordinary-q] |
+| False positive rate, hard benign | Not measured yet [NM:card-ofhard-t] | Not measured yet [NM:card-ofhard-c] | Not measured yet [NM:card-ofhard-d] | Not measured yet [NM:card-ofhard-q] |
+| False positive rate, harmless twins | Not measured yet [NM:card-oftwin-t] | Not measured yet [NM:card-oftwin-c] | Not measured yet [NM:card-oftwin-d] | Not measured yet [NM:card-oftwin-q] |
 | Keep F1 | Not measured yet [NM:card-okeep-t] | Not measured yet [NM:card-okeep-c] | Not measured yet [NM:card-okeep-d] | Not measured yet [NM:card-okeep-q] |
 
 | Cost on the Apple M5 CPU | Teacher | Int8 student |
 |---|---|---|
 | Parameters | Not measured yet [NM:card-par-t] | Not measured yet [NM:card-par-q] |
-| Weight file size | Not measured yet [NM:card-size-t] | Not measured yet [NM:card-size-q] |
-| Latency p50 | Not measured yet [NM:card-p50-t] | Not measured yet [NM:card-p50-q] |
-| Latency p95 | Not measured yet [NM:card-p95-t] | Not measured yet [NM:card-p95-q] |
+| Weight file size, MB | Not measured yet [NM:card-size-t] | Not measured yet [NM:card-size-q] |
+| Latency p50, ms | Not measured yet [NM:card-p50-t] | Not measured yet [NM:card-p50-q] |
+| Latency p95, ms | Not measured yet [NM:card-p95-t] | Not measured yet [NM:card-p95-q] |
 
 ## 5. Intended use
 
@@ -108,6 +118,7 @@ The final test runs once, after all settings are frozen. Values will be the mean
 - A long text has more windows and therefore more chances to be flagged.
 - Other languages were not tested.
 - Keep labels follow dataset questions, not the needs of real users.
+- The gate does not read the source, so it cannot be stricter with outside messages than with the user's own.
 - Speed on other computers will differ. Int8 scores may also differ slightly on other processors.
 - Differences between groups of people were not measured.
 

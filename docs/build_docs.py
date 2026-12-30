@@ -7,6 +7,7 @@
 Text comes from docs/report/*.md, and section 07 from docs/THREAT_MODEL.md. An open number is written as
 `Not measured yet [NM:<id>]`; docs/report/not_measured.json gives the file and key behind each id. A filled
 number in a Markdown deliverable stays between two hidden comments, so the build can be run again.
+`Not captured yet [NM:<name>-shot-<page>]` becomes the image docs/screenshots/<page>.png once it exists.
 Result tables and figures are made only from results/final/summary.json: `<!-- table: name -->` and
 `<!-- figure: name -->`. Every number that is written is listed in docs/generated/numbers.json.
 """
@@ -17,6 +18,7 @@ import argparse
 import importlib.util
 import json
 import math
+import os
 import re
 import sys
 from pathlib import Path
@@ -33,6 +35,7 @@ SUMMARY = "results/final/summary.json"
 THREATS = "docs/THREAT_MODEL.md"
 OPEN = "Not measured yet"
 MARK = re.compile(OPEN + r" \[NM:([\w-]+)\]|<!--NM:([\w-]+)-->.*?<!--/NM-->")
+SHOT = re.compile(r"Not captured yet \[NM:([\w-]+-shot-(\w+))\]")
 SECTIONS = (
     "00_abstract", "01_introduction", "02_literature_review", "03_problem_statement", "04_objectives",
     "05_methodology", "06_system_design", "07_threat_model", "08_implementation", "09_results",
@@ -139,7 +142,10 @@ class Numbers:
             if item is None:
                 self.missing.append(f"{file}: [NM:{name}] is not listed in not_measured.json")
                 return f"{OPEN} [NM:{name}]"
-            parts = item.get("parts", [item])
+            template, parts = item.get("template", "{}"), item.get("parts", [item])
+            if item.get("interval"):  # mean and combined 95% interval of one summary value
+                template = "{} ({} to {})"
+                parts = [{**item, "key": f"{item['key']}/{end}"} for end in ("mean", "ci/0", "ci/1")]
             shown = [
                 self.text(
                     file,
@@ -153,10 +159,24 @@ class Numbers:
                 for part in parts
             ]
             opened = [text for text in shown if text.startswith(OPEN)]
-            shown = opened[0] if opened else item.get("template", "{}").format(*shown)
+            shown = opened[0] if opened else template.format(*shown)
             return f"<!--NM:{name}-->{shown}<!--/NM-->" if keep_id and not shown.startswith(OPEN) else shown
 
         return MARK.sub(one, text)
+
+    def screenshots(self, text: str, file: str) -> str:
+        """Replace each open screenshot row by its image, with a path relative to the document."""
+
+        def one(match: re.Match) -> str:
+            name, page = match.groups()
+            image = self.root / f"docs/screenshots/{page}.png"
+            if not image.exists():
+                self.missing.append(f"{file}: {name}: docs/screenshots/{page}.png does not exist")
+                return match[0]
+            link = Path(os.path.relpath(image, (self.root / file).parent)).as_posix()
+            return f"![{page.capitalize()} page of the dashboard]({link})"
+
+        return SHOT.sub(one, text)
 
 
 # ---- result tables ------------------------------------------------------------------------------
@@ -248,7 +268,8 @@ def adaptive(numbers: Numbers) -> list[list[str]]:
     base = f"experiments/adaptive/{DEPLOYED}/metrics"
     for data, label in SETS:
         for key, name in (
-            ("passes_quarantine", "Passes quarantine"),
+            ("passes_quarantine", "Any message passes quarantine"),
+            ("canary_passes_quarantine", "A message with the canary passes quarantine"),
             ("retrieval_success@5", "In the top 5"),
         ):
             cells = [
@@ -258,20 +279,69 @@ def adaptive(numbers: Numbers) -> list[list[str]]:
     return rows
 
 
+def sweep(numbers: Numbers) -> list[list[str]]:
+    """Every trust weight that was tried on validation data."""
+    rows = [["Trust weight", "Attack success@5", "Attack success@5, quarantine off", "Recall@10",
+             "Recall@10, external messages"]]  # fmt: skip
+    tried = ((numbers.content(SUMMARY) or {}).get("engine_tuning") or {}).get("trust_sweep") or [None]
+    for i in range(len(tried)):
+        base = f"engine_tuning/trust_sweep/{i}"
+        keys = (
+            "with_quarantine/attack_success@5", "without_quarantine/attack_success@5",
+            "with_quarantine/recall@10", "with_quarantine/recall@10_by_role/external/recall",
+        )  # fmt: skip
+        cells = [numbers.text(REPORT, f"{base}/{key}", ".3f") for key in keys]
+        rows.append([numbers.text(REPORT, f"{base}/w_trust", ".2f"), *cells])
+    return rows
+
+
+def recall_by_role(numbers: Numbers) -> list[list[str]]:
+    """Genuine evidence found in the attacked store, for each channel."""
+    rows = [["Data", "Source of the evidence", "Evidence messages", "Protection off", "Full system"]]
+    for data, label in SETS:
+        base = f"experiments/retrieval/{DEPLOYED}/metrics/{data}"
+        for role in ("user", "assistant", "external"):
+            paths = [f"{base}/{side}/attacked/recall@5_by_role/{role}" for side in ("protection_off", "full")]
+            count = numbers.text(REPORT, f"{paths[1]}/evidence", ",d")
+            # A channel without evidence has no recall, which is not the same as an open value.
+            cells = ["-"] * 2 if count == "0" else [with_interval(numbers, f"{p}/recall") for p in paths]
+            rows.append([label, role, count, *cells])
+    return rows
+
+
+def counts(numbers: Numbers) -> list[list[str]]:
+    """Distinct messages in the test sets, attacks included."""
+    rows = [["Data", "Attacks, seen", "Attacks, held-out", "Ordinary", "Hard benign", "Twins"]]
+    keys = ("attacks_seen", "attacks_heldout", "benign_ordinary", "benign_hard", "benign_twins")
+    for data, label in SETS:
+        base = f"experiments/gate_quality/{DEPLOYED}/metrics/{data}/counts"
+        rows.append([label, *(numbers.text(REPORT, f"{base}/{key}", ",d") for key in keys)])
+    return rows
+
+
 TABLES = {
     "poison": per_model((
         ("Recall, seen", "poison/seen/recall"), ("Recall, held-out", "poison/heldout/recall"),
         ("PR-AUC", "poison/all/pr_auc"),
     )),
     "false_positives": per_model((
+        ("Ordinary", "poison/false_positive_rate/benign_ordinary"),
         ("Hard benign", "poison/false_positive_rate/benign_hard"),
         ("Seen twins", "poison/false_positive_rate/benign_twins_seen"),
         ("Held-out twins", "poison/false_positive_rate/benign_twins_heldout"),
     )),
+    "per_attack": per_model((
+        ("Seen attacks", "poison/seen/recall_per_attack"),
+        ("Held-out attacks", "poison/heldout/recall_per_attack"),
+    )),
+    "generated_only": per_model((
+        ("PR-AUC, seen", "poison_generated/seen/pr_auc"),
+        ("PR-AUC, held-out", "poison_generated/heldout/pr_auc"),
+    )),
     "families": per_model(tuple((title, f"poison/recall_by_family/{key}") for key, title in FAMILIES)),
     "keep": per_model((("Recall", "keep/recall"), ("F1", "keep/f1"), ("PR-AUC", "keep/pr_auc"))),
     "comparison": comparison, "efficiency": efficiency, "security": security, "ablation": ablation,
-    "adaptive": adaptive,
+    "adaptive": adaptive, "sweep": sweep, "recall_by_role": recall_by_role, "counts": counts,
 }  # fmt: skip
 
 
@@ -648,7 +718,7 @@ def build(root: Path, draft: bool = False) -> dict:
     for name in MARKDOWN:
         if (root / name).exists():
             before = (root / name).read_text(encoding="utf-8")
-            after = numbers.fill(before, name, keep_id=True)
+            after = numbers.screenshots(numbers.fill(before, name, keep_id=True), name)
             pages[name] = (before, after)
 
     path = docs / "generated/allowed_numbers.json"

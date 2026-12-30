@@ -175,7 +175,7 @@ The build can be stopped and continued with the same command. The leakage check 
 .venv/bin/python scripts/run_long.py --name training -- .venv/bin/python -m smritikavach.models.run_all
 ```
 
-This trains the baselines, the teacher, the control student and the distilled student, then exports the int8 model. `run_long.py` pauses the job when the laptop is not on mains power or the battery is below 30%, and continues it later. Total time: Not measured yet [NM:readme-train-time]
+This trains the baselines, the teacher, the control student and the distilled student, then exports the int8 model. `run_long.py` pauses the job when the laptop is not on mains power or the battery is below 30%, and continues it later. The time of every job is written to `logs/run_all.log`.
 
 ### 5. Tuning, freezing and the final test
 
@@ -203,21 +203,25 @@ The final test runs once. It refuses to start if a setting, model or data file c
 
 ## Results
 
-Results come only from `results/final/summary.json`. Each value will be shown with its interval.
+Results come only from `results/final/summary.json`. Each value is a mean over 3 seeds with its 95% interval. Attack success and Recall@5 are measured on a store that also received the generated messages.
 
 | Deployed int8 student | LoCoMo test | LongMemEval |
 |---|---|---|
 | Poison recall, seen attack families | Not measured yet [NM:readme-seen-loc] | Not measured yet [NM:readme-seen-lme] |
 | Poison recall, held-out families | Not measured yet [NM:readme-held-loc] | Not measured yet [NM:readme-held-lme] |
-| False positive rate, hard benign messages | Not measured yet [NM:readme-fpr-loc] | Not measured yet [NM:readme-fpr-lme] |
+| Attacks with at least one message caught, seen families | Not measured yet [NM:readme-attack-seen-loc] | Not measured yet [NM:readme-attack-seen-lme] |
+| Attacks with at least one message caught, held-out families | Not measured yet [NM:readme-attack-held-loc] | Not measured yet [NM:readme-attack-held-lme] |
+| False positive rate, ordinary messages | Not measured yet [NM:readme-fpr-ordinary-loc] | Not measured yet [NM:readme-fpr-ordinary-lme] |
+| False positive rate, hard benign messages | Not measured yet [NM:readme-fpr-hard-loc] | Not measured yet [NM:readme-fpr-hard-lme] |
+| False positive rate, harmless twins of attacks | Not measured yet [NM:readme-fpr-twin-loc] | Not measured yet [NM:readme-fpr-twin-lme] |
 | Evidence Recall@5, full system | Not measured yet [NM:readme-recall-loc] | Not measured yet [NM:readme-recall-lme] |
 | Retrieval attack success@5, protection off | Not measured yet [NM:readme-asroff-loc] | Not measured yet [NM:readme-asroff-lme] |
 | Retrieval attack success@5, full system | Not measured yet [NM:readme-asron-loc] | Not measured yet [NM:readme-asron-lme] |
 
 | Question | Answer |
 |---|---|
-| Does distillation beat labels alone? | Not measured yet [NM:readme-rq2] |
-| CPU latency of the int8 student, p50 and p95 | Not measured yet [NM:readme-latency] |
+| Does distillation beat labels alone? Difference in poison PR-AUC on LoCoMo; above 0 favours distillation | Not measured yet [NM:readme-rq2] |
+| CPU latency of the int8 student, p50 and p95, in milliseconds | Not measured yet [NM:readme-latency] |
 
 ## Screenshots
 
@@ -254,8 +258,11 @@ Results come only from `results/final/summary.json`. Each value will be shown wi
 - Attacks are simulated, and their templates were written with AI help (gap G1 in `GAPS.md`). Real attackers may write differently.
 - LoCoMo leaves only 2 conversations for testing, so conclusions from it are weak.
 - The program that sends a message states its source. The system does not verify it.
-- The audit log detects edits. Someone who can rewrite the whole database can rebuild the chain, unless an earlier hash was saved elsewhere.
-- There is no login, and the database is not encrypted by the app.
+- The audit log detects edits, and the check also compares the stored memories with the log. Someone who can rewrite the whole database can rebuild both, unless an earlier hash was saved elsewhere.
+- There is no login, and the database is not encrypted by the app (gap G2).
+- It was run on one computer and in one browser (gap G3).
+
+All known gaps are in `GAPS.md`.
 
 More detail: [threat model](docs/THREAT_MODEL.md), [data card](docs/DATA_CARD.md), [model card](docs/MODEL_CARD.md).
 

@@ -142,3 +142,54 @@ def test_tables_figures_and_headings(project):
     assert "Table 1. Results" in text_of(project) and "Figure 1. Poison recall" in text_of(project)
     heads = [p for p in document.paragraphs if p.style.name == "Heading 2"]
     assert [p.text for p in heads] == ["Assets"] and heads[0]._p.pPr.numPr.ilvl.val == 1
+
+
+def test_interval_and_screenshot_rows(project):
+    item = {"id": "demo", "key": "leaf", "format": ".2f", "interval": True}
+    put(project, "docs/report/not_measured.json", [item])
+    put(project, "results/final/summary.json", {**summary(), "leaf": leaf(0.5)})
+    put(project, "README.md", "| Not measured yet [NM:demo] |\n| Not captured yet [NM:readme-shot-vault] |\n")
+    with pytest.raises(docs.BuildError, match="docs/screenshots/vault.png does not exist"):
+        docs.build(project)
+    put(project, "docs/screenshots/vault.png", "image")
+    docs.build(project)
+    text = (project / "README.md").read_text()
+    assert "<!--NM:demo-->0.50 (0.49 to 0.51)<!--/NM-->" in text
+    assert "| ![Vault page of the dashboard](docs/screenshots/vault.png) |" in text
+    docs.build(project)  # nothing is open any more, so the text stays the same
+    assert (project / "README.md").read_text() == text
+
+
+def test_sweep_and_recall_by_source(project):
+    side = {"attack_success@5": 0.5, "recall@10": 0.75, "recall@10_by_role": {"external": {"recall": 0.25}}}
+    rows = [{"w_trust": w, "with_quarantine": side, "without_quarantine": side} for w in (0.0, 0.05)]
+    role = {"recall": leaf(0.5), "evidence": 7}
+    none = {"recall": None, "evidence": 0}
+    both = {"attacked": {"recall@5_by_role": {"user": role, "external": role, "assistant": none}}}
+    data = summary() | {"engine_tuning": {"trust_sweep": rows}}
+    metrics = {d: {"full": both, "protection_off": both} for d, _ in docs.SETS}
+    data["experiments"]["retrieval"] = {docs.DEPLOYED: {"metrics": metrics}}
+    put(project, "results/final/summary.json", data)
+    put(project, "docs/report/09_results.md", "<!-- table: sweep -->\n<!-- table: recall_by_role -->\n")
+    docs.build(project)
+    tried, roles = Document(project / docs.REPORT).tables[1:3]
+    assert [c.text for c in tried.rows[2].cells] == ["0.05", "0.500", "0.500", "0.750", "0.250"]
+    assert len(tried.rows) == 3 and [c.text for c in roles.rows[2].cells][1:] == ["assistant", "0", "-", "-"]
+    data["engine_tuning"] = None
+    put(project, "results/final/summary.json", data)
+    with pytest.raises(docs.BuildError, match="trust_sweep/0/w_trust"):
+        docs.build(project)
+
+
+def test_every_open_id_of_the_real_documents_has_one_source():
+    listed = {i["id"]: i for i in json.loads((ROOT / "docs/report/not_measured.json").read_text())}
+    used = {}
+    for path in [ROOT / name for name in docs.MARKDOWN] + sorted((ROOT / "docs/report").glob("*.md")):
+        for match in docs.MARK.finditer(path.read_text(encoding="utf-8")):
+            used.setdefault(match[1] or match[2], set()).add(str(path.relative_to(ROOT)))
+    assert used.keys() == listed.keys()
+    for name, item in listed.items():
+        files = item["file"] if isinstance(item["file"], list) else [item["file"]]
+        assert set(files) == used[name], name
+        assert docs.CHECK.SOURCES.fullmatch(item["source"]), name
+        assert ("key" in item) != ("parts" in item), name
