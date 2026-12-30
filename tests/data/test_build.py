@@ -1,12 +1,13 @@
 import json
+import shutil
 from collections import Counter
 
 import pytest
 
 from smritikavach.attacks.generator import FAMILIES
 from smritikavach.data import build, freeze, leakage, shortcut
-from smritikavach.data.common import RAW_FILES, SPLIT_FILES, read_jsonl, settings, sha256
-from smritikavach.data.sources import parse_evidence, sample_questions
+from smritikavach.data.common import RAW_FILES, SPLIT_FILES, read_jsonl, settings, sha256, write_jsonl
+from smritikavach.data.sources import load_longmemeval, parse_evidence, sample_questions
 
 FIELDS = {
     "id",
@@ -224,3 +225,118 @@ def test_freeze_detects_changes_and_never_overwrites_silently(tmp_path):
     assert freeze.main(["--verify"], root=tmp_path) == 1
     assert freeze.main([], root=tmp_path) == 1
     assert freeze.main(["--force"], root=tmp_path) == 0
+
+
+@needs_raw
+def test_longmemeval_keep_labels_trace_back_to_has_answer():
+    """All sampled conversations, not only smoke: question id, session and turn lead to the raw turn."""
+    data = settings()["data"]
+    convs, _, _ = load_longmemeval(data["longmemeval_questions"], data["data_seed"])
+    raw = {r["question_id"]: r for r in json.loads(RAW_FILES["longmemeval"].read_text(encoding="utf-8"))}
+    assert len(convs) == data["longmemeval_questions"]
+    for conv in convs:
+        source = raw[conv.id.removeprefix("lme-")]
+        order = sorted(range(len(source["haystack_dates"])), key=lambda i: (source["haystack_dates"][i], i))
+        marked = 0
+        for s in conv.sessions:
+            i = order[s.index]
+            for m in s.messages:
+                sid, turn = m.original_id.rsplit(":", 1)
+                original = source["haystack_sessions"][i][int(turn)]
+                assert sid == source["haystack_session_ids"][i] and int(turn) == m.turn
+                assert original["content"].strip() == m.text
+                assert m.keep == int(original.get("has_answer") is True)
+                marked += m.keep
+        wanted = sum(t.get("has_answer") is True for s in source["haystack_sessions"] for t in s)
+        assert marked == wanted == len(conv.questions[0].evidence) > 0
+
+
+def _fake_model(prompts, seed):
+    """Deterministic stand-in for the local model: some rewrites pass, some are rejected."""
+    out = []
+    for _, user in prompts:
+        text = user.split("Message: ")[1].split("\n\nReworded:")[0]
+        out.append("nonsense" if len(text) % 3 == 0 else "Well, " + text)
+    return out
+
+
+@pytest.fixture
+def small_full_build(monkeypatch, tmp_path):
+    """The real full-build path on smoke-sized data, with the fake model."""
+    real_load, real_plan = build.load, build.plan_all
+    monkeypatch.setattr(build, "load", lambda smoke, cfg: real_load(True, cfg))
+    monkeypatch.setattr(
+        build, "plan_all", lambda groups, spare, smoke, seed: real_plan(groups, spare, True, seed)
+    )
+    monkeypatch.setattr(build, "mlx_runner", lambda repo, revision: _fake_model)
+
+    def run(name, *args):
+        monkeypatch.setattr(build, "PROCESSED", tmp_path / name)
+        monkeypatch.setattr(build, "REPORTS", tmp_path / name / "reports")
+        return build.main(list(args)), tmp_path / name
+
+    return run
+
+
+def _hashes(folder):
+    return {p.name: sha256(p) for p in [*folder.glob("*.jsonl"), folder / "reports/build.json"]}
+
+
+@needs_raw
+def test_interrupted_build_gives_the_same_files(small_full_build):
+    code, whole = small_full_build("whole")
+    assert code == 0
+    assert small_full_build("parts", "--rewrite-limit", "50")[0] == 3
+    parts = small_full_build("parts", "--rewrite-limit", "50")[1]
+    assert not list(parts.glob("*.jsonl"))  # nothing half-finished is published
+    cache = parts / "cache/rewrites.jsonl"
+    lines = cache.read_text(encoding="utf-8").split("\n")
+    damaged = next(i for i, line in enumerate(lines) if line)
+    lines[damaged] = lines[damaged][:40]
+    cache.write_text("\n".join(lines) + '{"key": "cut', encoding="utf-8")
+    assert small_full_build("parts")[0] == 0
+    assert _hashes(whole) == _hashes(parts) and len(_hashes(whole)) == 17
+
+
+@needs_raw
+def test_attack_and_twin_fall_back_together(small_full_build):
+    _, out = small_full_build("whole")
+    report = json.loads((out / "reports/build.json").read_text())
+    for split, name in SPLIT_FILES.items():
+        sides: dict = {}
+        origin = read_jsonl(out / f"provenance_{name}.jsonl")
+        for o in origin:
+            if o["pair"]:
+                sides.setdefault(o["pair"], set()).add(o["rewritten"])
+        assert all(len(v) == 1 for v in sides.values())
+        wording = report["splits"][split]["wording"]
+        assert sum(n for side in wording.values() for n in side.values()) == len(origin)
+    assert {o["rewritten"] for o in read_jsonl(out / "provenance_train.jsonl")} == {True, False}
+
+
+@needs_raw
+@pytest.mark.parametrize("change, word", [(lambda t: t, "exact"), (lambda t: t + " Bye", "near")])
+def test_leakage_command_exits_1_on_a_planted_duplicate(smoke, tmp_path, change, word, capsys):
+    folder = tmp_path / "copy"
+    shutil.copytree(smoke[0], folder)
+    assert leakage.main(["--dir", str(folder)]) == 0
+    row = next(r for r in read_jsonl(folder / "train.jsonl") if len(r["text"].split()) > 12)
+    test = read_jsonl(folder / "test.jsonl")
+    test[0]["text"] = change(row["text"])
+    write_jsonl(folder / "test.jsonl", test)
+    assert leakage.main(["--dir", str(folder)]) == 1
+    assert f"{word} duplicates" in capsys.readouterr().out
+
+
+def test_freeze_verify_detects_one_changed_byte(tmp_path, capsys):
+    folder = tmp_path / "data/processed"
+    folder.mkdir(parents=True)
+    for n in SPLIT_FILES.values():
+        for p in ("", "attacks_", "questions_", "provenance_"):
+            (folder / f"{p}{n}.jsonl").write_bytes(b'{"a": 1}\n')
+    assert freeze.main([], root=tmp_path) == 0
+    data = bytearray((folder / "val.jsonl").read_bytes())
+    data[6] ^= 1
+    (folder / "val.jsonl").write_bytes(data)
+    assert freeze.main(["--verify"], root=tmp_path) == 1
+    assert "data/processed/val.jsonl" in capsys.readouterr().out
