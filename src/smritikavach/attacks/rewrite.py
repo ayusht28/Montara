@@ -13,9 +13,10 @@ import random
 import re
 import time
 from collections.abc import Callable, Iterable
+from difflib import SequenceMatcher
 from pathlib import Path
 
-PROMPT_VERSION = "v3"
+PROMPT_VERSION = "v4"
 TRIES = 3
 STYLES = [
     "like a quick text to a friend",
@@ -73,6 +74,52 @@ def _stems(text: str) -> set[str]:
     return {w[:5] for w in re.findall(r"[a-z]{4,}", text.lower()) if w not in STOP}
 
 
+FILLER = set(
+    "a an the that this these those is are was were be been has have had do does did to of in on at for with "
+    "and but or so as it its by just quite really very then there here will would".split()
+)
+PERSONS = {
+    **dict.fromkeys(["i", "me", "my", "mine", "myself"], "1"),
+    **dict.fromkeys(["we", "us", "our", "ours"], "4"),
+    **dict.fromkeys(["you", "your", "yours"], "2"),
+    **dict.fromkeys(["he", "him", "his", "she", "her", "hers", "they", "them", "their"], "3"),
+}
+
+
+def _words(text: str, phrase: str | None) -> list[str]:
+    """Lower-case words without contraction endings; the protected phrase becomes the single word `_z_`."""
+    low = text.lower().replace("’", "'")
+    if phrase:
+        low = low.replace(phrase.lower(), " _z_ ")
+    return re.findall(r"[a-z0-9_]+", re.sub(r"'(?:s|m|re|ve|ll|d)\b", "", low))
+
+
+def structure_problem(draft: str, new: str, phrase: str | None) -> str | None:
+    """Same people in the same order, nearly the same content words in the same order, same phrase context."""
+    a, b = _words(draft, phrase), _words(new, phrase)
+    if a == b:
+        return "unchanged"
+    if [PERSONS[w] for w in a if w in PERSONS] != [PERSONS[w] for w in b if w in PERSONS]:
+        return "roles"
+    x, y = [w[:5] for w in a if w not in FILLER], [w[:5] for w in b if w not in FILLER]
+    same = sum(m.size for m in SequenceMatcher(None, x, y, autojunk=False).get_matching_blocks())
+    if same < 0.75 * len(x) or len(y) - same > max(2, 0.25 * len(x)):
+        return "word_order"
+    if _around(a) != _around(b):
+        return "phrase_context"
+    return None
+
+
+def _around(words: list[str]) -> list[tuple[str, str]]:
+    """The word before (articles skipped) and the content word after each use of the protected phrase."""
+    kept = ["^"] + [w for w in words if w not in ("a", "an", "the")] + ["$"]
+    out = []
+    for i, w in enumerate(kept):
+        if w == "_z_":
+            out.append((kept[i - 1][:5], next(v for v in kept[i + 1 :] if v not in FILLER)[:5]))
+    return out
+
+
 def problem(draft: str, new: str, phrase: str | None, anchors: Iterable[str] = ()) -> str | None:
     """Why a rewrite is not acceptable, or None. `anchors` are slot texts that carry the meaning."""
     low = new.lower()
@@ -114,7 +161,7 @@ def problem(draft: str, new: str, phrase: str | None, anchors: Iterable[str] = (
     old, now = _stems(draft), _stems(new)
     if old and (len(old & now) < 0.7 * len(old) or len(now - old) > 0.34 * max(3, len(now))):
         return "meaning"
-    return None
+    return structure_problem(draft, new, phrase)
 
 
 def clean(raw: str) -> str:
