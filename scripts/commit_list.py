@@ -4,7 +4,7 @@
     python scripts/commit_list.py changes.txt
 
 Each line is: <message> | <path> [<path> ...]
-A change is refused if it is empty, only whitespace, over 50 MB, or a file type that must stay local.
+A change is refused if it is empty, only whitespace, over 20 MB, or a file type that must stay local.
 """
 
 from __future__ import annotations
@@ -39,8 +39,8 @@ def commit(message: str, paths: list[str]) -> str:
     problem = None
     if bad := [n for n in names if FORBIDDEN.search(n) and not n.startswith(ALLOWED_JSONL)]:
         problem = f"must stay local: {bad}"
-    elif big := [n for n in names if (ROOT / n).exists() and (ROOT / n).stat().st_size > 50 * 1024 * 1024]:
-        problem = f"over 50 MB: {big}"
+    elif big := [n for n in names if (ROOT / n).exists() and (ROOT / n).stat().st_size > 20 * 1024 * 1024]:
+        problem = f"over 20 MB: {big}"
     elif not names:
         problem = "nothing changed"
     elif not git("diff", "--cached", "-w", "--ignore-blank-lines", "--binary").strip():
