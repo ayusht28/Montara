@@ -66,6 +66,7 @@ A separate set of families was written by Kartik, the independent reviewer, for 
 | Trained gate is missing or returns invalid scores | The request fails and nothing is stored | The service is unavailable until this is fixed |
 | Audit entry is edited, removed or reordered | Each entry includes the SHA-256 hash of the entry before it, and a separate head record exposes a cut-off tail | See limit 5 below |
 | Memory table is edited directly, for example to move a message out of quarantine | Log entries hold a hash of each full record; verification compares them with the table and names the memories that differ | It is found only when somebody runs the check |
+| A trigger, view, table or index is added to the database, for example to alter memories while they are saved | Each write is read back and compared with the intended record. If it differs, it is rolled back and the request fails. Verification lists every part of the database that the app did not create, or that was changed or removed | A trigger that changes a different memory is found only when somebody runs the check |
 | Model file is replaced by unsafe code | Pinned revisions, safetensors files and no remote code | A compromise before the revision was pinned |
 | Demo scores enter the real vault | The demo gate uses its own database file | None known |
 
@@ -93,6 +94,6 @@ A memory change and its audit entry are saved in one database transaction, so ne
 | Does it change the answer? | Answer attack success, with a no-attack base rate |
 | Can an informed attacker get past? | Adaptive attack with 20 score queries |
 | Does protection hurt normal use? | Recall of genuine evidence, also split by source |
-| Is tampering found? | Audit verification after a log entry or a stored memory is changed |
+| Is tampering found? | Audit verification after a log entry or a stored memory is changed, or a trigger or table is added |
 
 The Attack Lab in the dashboard is a demonstration with five fixed scenarios. It is not a measurement, and it shows cases where the defence fails.
