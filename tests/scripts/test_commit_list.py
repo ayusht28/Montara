@@ -26,6 +26,7 @@ def test_commits_a_real_change(repo):
     (path / "a.py").write_text("x = 2\n")
     assert commit_list.commit("fix(data): correct the value", ["a.py"]) == ""
     assert git("rev-list", "--count", "HEAD").strip() == "2"
+    assert git("log", "-1", "--format=%B").strip() == "fix(data): correct the value"
 
 
 @pytest.mark.parametrize("content", ["x = 1\n", "x  =  1\n", "x = 1\n\n\n"])

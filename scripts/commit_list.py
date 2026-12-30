@@ -15,7 +15,6 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TRAILER = "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 MESSAGE = re.compile(r"(wip|feat|fix|test|docs|refactor|perf|build|chore|style)(\([a-z0-9-]+\))?: \S.{5,}")
 FORBIDDEN = re.compile(
     r"(^|/)(\.env[^/]*|\.venv|node_modules|\.cache|checkpoints)(/|$)"
@@ -50,7 +49,7 @@ def commit(message: str, paths: list[str]) -> str:
     if problem:
         git("reset", "-q", "--", *paths)
         return problem
-    git("commit", "-q", "-m", message, "-m", TRAILER)
+    git("commit", "-q", "-m", message)
     return ""
 
 
