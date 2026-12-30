@@ -101,3 +101,9 @@
 - Proof: `logs/smoke_train.log` and `logs/smoke_eval.log` (both exit 0). The local language model answered "Your kitten's name is Bruno." from the right memory. The audit check passed.
 - Problems: with protection on, two of the five demo attacks still worked (fake correction and plausible false fact). This is a barely trained model, so it is a demo, not a result.
 - Next: Kartik's Phase 1 review.
+
+## 2026-12-30, about 22:10 - Conflict check planned (user request, written by Janani)
+- Done: rules for a possible extra defence against fake corrections and plausible false facts, fixed before full training (`CONTRACTS.md` section 9).
+- How it will work: if a new message contradicts a stored memory, both are kept, the new one gets lower trust, and the dashboard asks the user to confirm it.
+- When: after full training and before the settings are frozen, using validation data only. It is built only if either attack type is caught less than 80% of the time.
+- Next: Phase 1 review.
