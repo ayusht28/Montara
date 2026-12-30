@@ -250,6 +250,9 @@ Full dataset, attacks, held-out attacks, leakage checks, shortcut test, frozen h
 **Phase 3: Training (Veda; Janani launches runs)**
 Teacher, control student, distilled student, ONNX export. Meanwhile Meera completes the engine and Tara completes the dashboard.
 
+**Phase 3b: Conflict check (Veda, Meera, Tara, Kartik), only if needed**
+After full training, check fake corrections and plausible false facts on validation data only. If they are still weak, add a conflict check: keep both memories, lower the trust of the new one, and mark it "needs confirmation" in the dashboard. Genuine corrections must still work, so measure false alarms. Report results with and without it. Finish before the final settings are frozen, and never use test or held-out results to design it. Exact rules are in `CONTRACTS.md` section 9.
+
 **Phase 4: Evaluation (Veda, Kartik)**
 Freeze settings, then run the final test, ablations, adaptive attack and latency tests. Kartik recomputes the headline metrics from saved predictions with his own code.
 
