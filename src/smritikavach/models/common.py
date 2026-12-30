@@ -164,3 +164,30 @@ def power_source() -> str:
     if battery is None or battery.power_plugged is None:
         return "unknown"
     return "mains" if battery.power_plugged else "battery"
+
+
+def copy_of(row: dict) -> int | None:
+    """The copy of the conversation that an inserted message belongs to; None for a genuine message,
+    which is in every copy. Files older than CONTRACTS.md section 10 have no field: one copy, 0."""
+    if "copy" not in row:
+        return 0 if row["generated"] else None
+    if (row["copy"] is None) == bool(row["generated"]):
+        raise ValueError(f"{row['id']}: inserted messages need a copy number, genuine ones must have null")
+    return row["copy"]
+
+
+def conversation_copies(rows: list[dict]) -> dict[str, list[int]]:
+    """conversation_id -> its copy numbers. A conversation without inserted messages is one copy, 0."""
+    found: dict[str, set[int]] = {}
+    for row in rows:
+        copies = found.setdefault(row["conversation_id"], set())
+        if (copy := copy_of(row)) is not None:
+            copies.add(copy)
+    return {conversation: sorted(copies) or [0] for conversation, copies in found.items()}
+
+
+def copy_weights(rows: list[dict]) -> np.ndarray:
+    """In how many copies each stored message occurs. Pooled values use these weights, which gives the
+    same result as writing out every copy, without scoring a text twice."""
+    copies = conversation_copies(rows)
+    return np.array([len(copies[r["conversation_id"]]) if copy_of(r) is None else 1 for r in rows], float)

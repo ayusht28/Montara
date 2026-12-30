@@ -29,12 +29,14 @@ def fit_tfidf(train: Messages, val: Messages) -> tuple[dict, dict]:
         use_train, use_val = ~np.isnan(y_train), ~np.isnan(y_val)
         x_train = [t for t, u in zip(train.texts, use_train, strict=True) if u]
         x_val = [t for t, u in zip(val.texts, use_val, strict=True) if u]
+        weight = val.weight if head == "poison" else np.ones(len(val))
         scored = []
         for c in C_GRID:
             model = _pipeline(c).fit(x_train, y_train[use_train])
-            scored.append(
-                (average_precision_score(y_val[use_val], model.decision_function(x_val)), -c, model)
+            quality = average_precision_score(
+                y_val[use_val], model.decision_function(x_val), sample_weight=weight[use_val]
             )
+            scored.append((quality, -c, model))
         best = max(scored, key=lambda item: item[:2])
         models[head] = best[2]
         log[head] = {"val_pr_auc": {str(-c): ap for ap, c, _ in scored}, "C": -best[1]}

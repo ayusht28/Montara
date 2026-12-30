@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from .common import project_root, read_jsonl, sha256_file
+from .common import copy_weights, project_root, read_jsonl, sha256_file
 
 PAD_MULTIPLE = 32  # few distinct shapes, so MPS does not rebuild its graphs for every batch
 
@@ -24,6 +24,7 @@ class Messages:
     family: list[str]
     conversation: list[str]
     rows: list[dict]
+    weight: np.ndarray  # number of copies each message is in; used for pooled poison values
 
     @property
     def keep_mask(self) -> np.ndarray:
@@ -33,7 +34,9 @@ class Messages:
         return len(self.ids)
 
     def subset(self, index) -> Messages:
-        return to_messages([self.rows[i] for i in index])
+        chosen = to_messages([self.rows[i] for i in index])
+        chosen.weight = self.weight[np.asarray(index, int)]
+        return chosen
 
 
 def to_messages(rows: list[dict]) -> Messages:
@@ -46,6 +49,7 @@ def to_messages(rows: list[dict]) -> Messages:
         family=[r["family"] for r in rows],
         conversation=[r["conversation_id"] for r in rows],
         rows=rows,
+        weight=copy_weights(rows),
     )
 
 

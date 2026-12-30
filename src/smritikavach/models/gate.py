@@ -59,7 +59,7 @@ class BaseGate:
 
     def fit(self, val: Messages, data_hashes: dict) -> dict:
         """Fit calibration and thresholds on validation messages and save gate.json beside the weights."""
-        config = fit_gate_config(self.logits(val.texts), val.keep, val.poison)
+        config = fit_gate_config(self.logits(val.texts), val.keep, val.poison, val.weight)
         self.config = {"name": self.name, "seed": self.seed, **config, "data_hashes": data_hashes}
         write_json(self.folder / "gate.json", self.config)
         return self.config

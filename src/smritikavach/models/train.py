@@ -215,7 +215,7 @@ def validation_metrics(gate: TorchGate, val: Messages) -> dict:
     logits = gate.logits(val.texts)
     known = val.keep_mask
     keep = float(average_precision_score(val.keep[known], logits[known, 0]))
-    poison = float(average_precision_score(val.poison, logits[:, 1]))
+    poison = float(average_precision_score(val.poison, logits[:, 1], sample_weight=val.weight))
     return {"keep_pr_auc": keep, "poison_pr_auc": poison, "selection": (keep + poison) / 2}
 
 
@@ -511,7 +511,7 @@ def train_one(
             "rows": {"train": len(train), "val": len(val)},
             "positive_rate": {
                 "keep": float(val.keep[val.keep_mask].mean()),
-                "poison": float(val.poison.mean()),
+                "poison": float(np.average(val.poison, weights=val.weight)),
             },
             "pos_weight": trainer.pos_weight.tolist(),
             "untrained": trainer.untrained,

@@ -65,7 +65,7 @@ def _head_quality(logits, val) -> dict:
     known = val.keep_mask
     return {
         "keep_pr_auc": float(average_precision_score(val.keep[known], logits[known, 0])),
-        "poison_pr_auc": float(average_precision_score(val.poison, logits[:, 1])),
+        "poison_pr_auc": float(average_precision_score(val.poison, logits[:, 1], sample_weight=val.weight)),
     }
 
 
