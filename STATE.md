@@ -15,7 +15,7 @@
 - Rules: one heavy job at a time; mains power and battery of at least 30%; correctness before speed; small real commits; no push
 - Usage: run `python scripts/usage.py` before each agent and after each task; the rules are in PROJECT.md, "Usage rule"
 - Resume: `cd SmritiKavach && . scripts/env.sh`, then continue with "Next"
-- Git: local commits only, by Janani; no push, no history rewriting
+- Git: local commits only, by Janani; no push, no change to the remote (the user pushes), no history rewriting; at least 1000 real commits are required, main work first
 
 ## Hardware (tier B)
 Apple M5 MacBook Air (Mac17,3), 10 cores (4+6), 16 GB RAM, integrated GPU via MPS (shared memory), 186 GB free, arm64 Python 3.12.14, torch 2.16.0 with MPS available.
