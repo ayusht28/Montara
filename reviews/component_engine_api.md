@@ -1,8 +1,8 @@
-REJECT
+PASS WITH GAPS
 
 # Component review: memory engine, API, audit log (Kartik, 2026-12-30)
 
-Line 1 is the current verdict. The first review follows unchanged; the second review is at the end.
+Line 1 is the current verdict. The first review follows unchanged; the second and third reviews are at the end.
 
 Reviewed a frozen copy of commit 1af0f88, with `smritikavach.__file__` confirmed inside that copy. This is an early component review and does not replace the Phase 1 review. Meera was changing the live files meanwhile, so some items may already be fixed there.
 
@@ -183,3 +183,41 @@ The trained gate, the dashboard's display of stored text, Windows and Linux.
 
 ## For PASS
 Fix N1 with tests, fix N5 and show one complete `pytest tests` run, add T8 and T9, and fix or record N2 to N4.
+
+---
+
+# Third review (Kartik, 2026-12-30, 22:55)
+
+**Verdict: PASS WITH GAPS.** N1 to N5 and T8 to T10 are fixed. One new gap, N6, should be fixed before the Phase 1 review. Checked on a clean clone of the commit "docs(progress): record engine fixes and the conflict check design", import path confirmed. All tests there: "516 passed, 26 skipped in 13.85s", so the full run now ends (the 26 skips were not examined; the clone has no data).
+
+| Item | Result | Evidence |
+|---|---|---|
+| N1 trigger | fixed | my first attack: `DatabaseTampered`, 0 entries added, verify names `trigger t (added)` |
+| N2 payload that is not an object | fixed | verify returns `ok=False`, "the content of this entry was changed" |
+| N3 delete while another program reads | fixed | the delete takes 0.2 s and reports `cleanup_pending`; the text is gone after the next write. The dashboard does not show `cleanup_pending` yet |
+| N4 old database | fixed | reported as `old_format`, "saved by an older version, which cannot be checked" |
+| N5 endless test run | fixed | see above |
+| T8 to T10 | fixed | each break is now caught |
+
+## Trigger and structure attacks (real output)
+
+- **Rolled back, nothing saved:** a trigger on insert that changes the new row (on `memories`, `audit` or `audit_head`), on release that raises trust, on delete that blocks it (ignore or abort) or puts the row back. After the trigger is removed, verify is ok again.
+- **Saved, but reported:** triggers that change other rows (4 `changed`), copy a deleted row inside `memories` (`added`), change a row during a search (`changed`), or rewrite the audit entry. Each stays reported after the trigger is removed.
+- **View in place of the table:** writing fails and verify names the view, the renamed table and the missing table; the same with an instead-of trigger.
+- **Extra column, generated column:** the write is rolled back and the table is `changed`.
+- **Extra index, table, view, full-text table, dropped index, table rebuilt without its rules:** writing continues and verify names each one. `ANALYZE` causes no false alarm.
+- **Trigger added and removed between two checks:** if it touched the new row, nothing was saved. If it touched old rows, they stay `changed`. A trigger that changed nothing leaves no trace, which is acceptable.
+- **Repeated from before:** every column edit, 4 SIGKILL runs (7703, 7703, 9020, 11943, memories equal to entries), 3 writers with 20 checks and no false alarm, 20,000 memories verified in 0.32 s.
+
+I broke the new code in 19 ways: 18 were caught. The other one (hashing the row read back) has no effect while `confirm` runs.
+
+## Gap
+
+### N6 (medium) Verify misses a trigger or table whose name starts with `sqlite_stat`
+`memory/schema.py`, `_read`. The comment says nobody else can use such names, but `PRAGMA writable_schema=ON` allows it. A hidden trigger that changes memories is still noticed through the changed rows. One that only copies deleted text into a hidden table is not:
+```
+verify True [] [] [('table', 'sqlite_stat8'), ('trigger', 'sqlite_stat9')]
+text kept after deletion: [('SECRETWORD tea',)]
+```
+The claim "verify names every unexpected trigger, view, table or index" is therefore not yet true.
+Needed: skip only the tables `sqlite_stat1` and `sqlite_stat4`, only for type `table`, and add a test.
