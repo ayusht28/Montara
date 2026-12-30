@@ -30,3 +30,4 @@ secrets/
 *.onnx
 *.h5
 models_out/
+*.egg-info/

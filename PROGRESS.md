@@ -10,3 +10,9 @@
 ## 2026-12-30 - Local git saving set up (Janani)
 - Done: git is used only inside this folder. `.gitignore` blocks secrets, environments, caches, raw data, model weights and checkpoints.
 - Rule from the user: commit after every passed phase and every major step; only Janani commits; no GitHub repo and no push; never rewrite history.
+
+## 2026-12-30 - Phase 0 finished, waiting for Kartik (Janani)
+- Done: agent files, `CONTRACTS.md`, `configs/base.yaml`, `docs/RELATED_WORK.md`. All four models downloaded at pinned versions.
+- Proof: the same input on CPU and MPS differs by at most 0.000062 (DeBERTa) and 0.000003 (MiniLM).
+- Problems: none new.
+- Next: Kartik reviews Phase 0; workers start the thin working version (Phase 1).

@@ -1,8 +1,8 @@
 # STATE
 - Phase: 0 (setup)
-- Done: hardware check, environments, dataset download, seed papers confirmed
-- Running: model download and MPS check
-- Next: agent files, CONTRACTS.md, docs/RELATED_WORK.md, Kartik review of Phase 0
+- Done: hardware check, environments, dataset download, seed papers confirmed, contracts, agent files, related work, MPS check
+- Running: Kartik review of Phase 0; Phase 1 tasks for Arjun, Veda, Meera, Tara
+- Next: integrate the smoke version, then Phase 2 full data
 - Resume: `cd SmritiKavach && . scripts/env.sh`, then continue with "Next"
 - Git: local commits only, by Janani; no push, no history rewriting
 

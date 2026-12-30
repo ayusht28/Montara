@@ -1,0 +1,23 @@
+# Single source of settings. Only Janani edits this file.
+models:
+  teacher:  {repo: microsoft/deberta-v3-base, revision: de19fe7db5162df5f3d8f0b41321c0267288fd74}
+  student:  {repo: nreimers/MiniLM-L6-H384-uncased, revision: 5d8f14272e893a90e67fab2fd6e54c8c1f723df2}
+  embedder: {repo: sentence-transformers/all-MiniLM-L6-v2, revision: 1110a243fdf4706b3f48f1d95db1a4f5529b4d41}
+  answerer: {repo: mlx-community/Qwen2.5-1.5B-Instruct-4bit, revision: 8b403126fc14f14cfc99bb4cfa72ecbc129ea677}
+data:
+  locomo_sha256: 79fa87e90f04081343b8c8debecb80a9a6842b76a7aa537dc9fdf651ea698ff4
+  longmemeval_sha256: d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442
+  split:
+    train: [conv-26, conv-30, conv-41, conv-42, conv-43, conv-44]
+    val:   [conv-47, conv-48]
+    test:  [conv-49, conv-50]
+  longmemeval_questions: 100
+  data_seed: 20261230
+train:
+  seeds: [0, 1, 2]
+  max_length: 128
+  grid: {T: [1, 2, 4], alpha: [0.5, 0.9]}
+source_weights: {user: 1.0, assistant: 0.8, external: 0.5}
+retrieval: {k: [5, 10]}
+adaptive: {query_limit: 20}
+latency: {threads: 4, warmup: 50, repeats: 1000}
