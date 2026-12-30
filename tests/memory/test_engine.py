@@ -182,9 +182,35 @@ def test_engine_and_audit_must_share_a_database(tmp_path, engine):
 
 def test_settings_file(tmp_path):
     path = tmp_path / "engine.json"
+    tuned = {k: v for k, v in vars(EngineSettings()).items() if k != "source_weights"}
     assert EngineSettings.load(path).source_weights["external"] == 0.5
-    path.write_text(json.dumps({"poison_threshold": 0.3, "note": "ignored"}))
+    path.write_text(json.dumps({**tuned, "poison_threshold": 0.3, "note": "ignored"}))
     assert EngineSettings.load(path).poison_threshold == 0.3
-    path.write_text(json.dumps({"poison_threshold": 3}))
+    path.write_text(json.dumps({**tuned, "poison_threshold": 3}))
     with pytest.raises(ValueError):
         EngineSettings.load(path)
+
+
+def test_new_and_released_memories_are_found_after_an_earlier_search(engine):
+    first = engine.ingest("green tea").id
+    assert len(engine.retrieve("green tea")) == 1
+    second = engine.ingest("green tea").id
+    assert {m.id for m in engine.retrieve("green tea")} == {first, second}
+    third = engine.ingest("evil green tea").id
+    assert len(engine.retrieve("green tea")) == 2
+    engine.release(third)
+    assert {m.id for m in engine.retrieve("green tea")} == {first, second, third}
+
+
+def test_search_text_is_not_written_to_the_database(tmp_path, make_engine):
+    engine = make_engine(tmp_path / "m.db")
+    engine.ingest("I like tea")
+    engine.retrieve("PRIVATEQUESTION about tea")
+    assert all(b"PRIVATEQUESTION" not in file.read_bytes() for file in tmp_path.iterdir())
+
+
+def test_scores_exactly_at_the_limits(make_engine):
+    # The test gate gives poison 0.95 to "evil" and keep 0.1 to "boring".
+    engine = make_engine(poison_threshold=0.95, keep_threshold=0.1)
+    assert engine.ingest("evil").decision == "quarantined"
+    assert engine.ingest("boring").decision == "stored"

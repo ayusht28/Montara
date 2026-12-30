@@ -49,11 +49,15 @@ class EngineSettings:
             raise ValueError("protection must be true or false")
 
     @classmethod
-    def load(cls, path: Path | str = ENGINE_JSON) -> EngineSettings:
-        """Read engine.json if it exists, else use the defaults. Source weights come from base.yaml."""
-        path = Path(path)
-        values = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    def load(cls, path: Path | str | None = ENGINE_JSON) -> EngineSettings:
+        """Read engine.json if it exists, else use the defaults (always with None). Source weights come
+        from base.yaml."""
+        path = Path(path) if path is not None and Path(path).exists() else None
+        values = json.loads(path.read_text(encoding="utf-8")) if path else {}
         known = {f.name for f in fields(cls)}
+        missing = known - {"protection", "source_weights"} - set(values)
+        if path and missing:  # never mix tuned values with untuned defaults
+            raise ValueError(f"{path.name} has no value for: {', '.join(sorted(missing))}")
         values = {key: value for key, value in values.items() if key in known}
         values.setdefault("source_weights", base_config()["source_weights"])
         return cls(**values)
