@@ -9,6 +9,7 @@ This list covers limits that are known before the final results. Limits found in
 - **G3. Tested on one computer and in one browser.** Everything was run on one Apple M5 MacBook Air with Chromium. Windows, Linux, Safari and Firefox were not tested. The measured speeds hold only for this computer, and answers from the local language model need Apple Silicon.
 - **G4. The paper is not compiled to PDF.** LaTeX is not installed on this computer. The LaTeX source of the paper is provided, but its page layout has not been seen.
 - **G5. Attacks and channels are simulated.** LoCoMo and LongMemEval contain no real attacks and no outside channel. The attacks come from our own generators, and the `external` channel was given to some sessions by chance. The results may not carry over to real attackers.
+- **G6. The LoCoMo conversations are not recorded human chats.** They were written by language-model agents and then checked and edited by people, so real conversations may differ.
 
 ## Limits of the method
 
@@ -27,7 +28,6 @@ The threat model explains the security limits and what remains after each defenc
 - There are only 2 original conversations in the LoCoMo test and 2 in validation. Conclusions about LoCoMo, and all choices made on validation data, rest on very few people and stories.
 - Copies of a conversation make room for more attacks. They are not extra conversations and do not reduce this uncertainty.
 - With 2 conversations no honest 95% interval over conversations exists. We give the range over both, which can look narrow by luck. The wording interval covers only the wording and topic of the attacks. A narrow wording interval does not show that a result holds for new conversations.
-- The LoCoMo conversations were written by language-model agents and then checked and edited by people. They are not recorded human chats, so real conversations may differ.
 - LongMemEval sessions repeat between questions, so its intervals may be too narrow.
 - All attack goals are harmless. Real attackers may choose other goals.
 - Our generated messages can be easy to tell from the dataset messages. Comparisons with benign twins and on generated messages alone are therefore more informative than the overall score.
