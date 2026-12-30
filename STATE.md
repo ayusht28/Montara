@@ -1,7 +1,7 @@
 # STATE
 - Phase: 1 (thin working version), not yet reviewed as a whole
 - Done: smoke training, evaluation and live app work end to end (22:06); training settings in base.yaml; Phase 0 passed with gap G1; engine, API and audit log with Kartik's four must-fix items fixed; dashboard; data pipeline (smoke only); final checker; report sections without results; drafts of README, viva guide, cards, demo script
-- Running (22:40, small tasks only because usage is above 80%): Meera (N6), Arjun (first trial of the larger val and test sets), Tara (audit page additions). Paused: Veda, Kartik
+- Running (22:40, small tasks only because usage is above 80%): Arjun (first trial of the larger val and test sets), Tara (audit page additions). Idle: Meera (N6 fixed and committed, Kartik must recheck it), Veda, Kartik
 - Next, in order:
   1. Commit Meera's, Arjun's and Tara's lists after rerunning their tests. Arjun's `large.py` had never been run at 22:35
   2. Kartik's Phase 1 review of the whole smoke version, including Arjun's M1 to M3 fixes; fix all rejections
