@@ -122,7 +122,7 @@ function Verdict({ result }: { result: VerifyResult }) {
           }))}
         />
         <ProblemList
-          label="Memories that do not match the log"
+          label="Memories that do not match the log or cannot be checked"
           items={result.memory_problems.map(({ id, problem }) => ({ name: id, text: PROBLEMS[problem] }))}
         />
       </div>
