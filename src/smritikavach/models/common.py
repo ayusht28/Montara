@@ -18,26 +18,21 @@ HEADS = ("keep", "poison")
 TRAINED_MODELS = ("teacher", "student_labels", "student_distilled")
 GATE_NAMES = ("rules", "tfidf", *TRAINED_MODELS, "student_distilled_int8")
 
-# Used when configs/base.yaml has no value for the key. Everything under `train:` there wins.
-TRAIN_DEFAULTS = {
-    "seeds": [0, 1, 2],
-    "max_length": 128,
-    "grid": {"T": [1, 2, 4], "alpha": [0.5, 0.9]},
-    "control_grid": {"label_smoothing": [0.0, 0.05, 0.1], "dropout": [0.1, 0.2]},
-    # Settings held fixed while the learning rate is chosen.
-    "lr_stage": {
-        "student_labels": {"label_smoothing": 0.0, "dropout": 0.1},
-        "student_distilled": {"T": 2, "alpha": 0.5},
-    },
-    "weight_decay": 0.01,
-    "warmup_fraction": 0.1,
-    "max_grad_norm": 1.0,
-    "max_pos_weight": 10.0,
-    "checkpoint_minutes": 10,
-    # Teacher and student differ in size; both students always share one block.
-    "teacher": {"lr_grid": [1e-5, 2e-5], "epochs": 4, "micro_batch": 8, "accumulation": 2},
-    "student": {"lr_grid": [3e-5, 6e-5, 1e-4], "epochs": 6, "micro_batch": 32, "accumulation": 1},
-}
+# configs/base.yaml is the only source of settings. These keys must be there: a missing one is an error.
+_BLOCK = ("lr_grid", "epochs", "micro_batch", "accumulation")
+REQUIRED_SETTINGS = (
+    "models.teacher", "models.student", "models.embedder", "models.answerer", "data.data_seed",
+    "train.seeds", "train.max_length", "train.weight_decay", "train.warmup_fraction", "train.max_grad_norm",
+    "train.max_pos_weight", "train.checkpoint_minutes", "train.grid.T", "train.grid.alpha",
+    "train.control_grid.label_smoothing", "train.control_grid.dropout",
+    "train.lr_stage.student_labels.label_smoothing", "train.lr_stage.student_labels.dropout",
+    "train.lr_stage.student_distilled.T", "train.lr_stage.student_distilled.alpha",
+    *(f"train.{kind}.{key}" for kind in ("teacher", "student") for key in _BLOCK),
+    "source_weights.user", "source_weights.assistant", "source_weights.external", "retrieval.k",
+    "adaptive.query_limit", "latency.threads", "latency.warmup", "latency.repeats",
+    "answer_sample.longmemeval_attacks", "answer_sample.seed", "answer_sample.k",
+)  # fmt: skip
+# Tiny runs that only prove the code works. Their numbers are never reported.
 SMOKE_OVERRIDES = {
     "teacher": {"lr_grid": [3e-5], "epochs": 50, "micro_batch": 8, "accumulation": 2, "max_steps": 24},
     "student": {"lr_grid": [1e-4], "epochs": 50, "micro_batch": 16, "accumulation": 1, "max_steps": 60},
@@ -64,15 +59,18 @@ def load_settings() -> dict:
     if not path.exists():
         path = Path(__file__).resolve().parents[3] / "configs/base.yaml"
     settings = yaml.safe_load(path.read_text())
-    settings["train"] = _merge(TRAIN_DEFAULTS, settings.get("train") or {})
+    missing = [key for key in REQUIRED_SETTINGS if not _has(settings, key)]
+    if missing:
+        raise KeyError(f"{path} has no value for: {', '.join(missing)}")
     return settings
 
 
-def _merge(base: dict, override: dict) -> dict:
-    out = dict(base)
-    for key, value in override.items():
-        out[key] = _merge(base[key], value) if isinstance(base.get(key), dict) else value
-    return out
+def _has(settings, dotted: str) -> bool:
+    for part in dotted.split("."):
+        if not isinstance(settings, dict) or settings.get(part) is None:
+            return False
+        settings = settings[part]
+    return True
 
 
 def family_settings(model: str, smoke: bool = False) -> dict:
