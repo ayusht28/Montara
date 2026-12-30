@@ -45,6 +45,22 @@ def test_stop_and_resume_is_exact(smoke_root, short_run):
     assert_same(whole, outcome(smoke_root, short_run.run_id))
     assert not last.exists()
     assert gate.load_gate("student_labels").config["run_id"] == short_run.run_id
+    report = common.read_json(train.report_path(short_run))
+    assert report["untrained"]["step"] == 0 and report["best"]["step"] == 8
+
+
+def test_a_failed_teacher_stops_the_plan(root, tmp_path, monkeypatch, capsys):
+    """Exit code 4 is not retried, and the reason is printed."""
+    monkeypatch.setenv("PYTHONPATH", f"{REPO / 'src'}:{tmp_path}")
+    (tmp_path / "no_teacher.py").write_text("import sys; print('called'); sys.exit(4)\n")
+    before = [signal.getsignal(s) for s in (signal.SIGTERM, signal.SIGINT)]
+    log = tmp_path / "log"
+    later = run_all.Job("student", ["no_teacher"], lambda: False)
+    code = run_all.run([run_all.Job("final_teacher", ["no_teacher"], lambda: False), later], log)
+    for number, handler in zip((signal.SIGTERM, signal.SIGINT), before, strict=True):
+        signal.signal(number, handler)
+    assert code == 1 and log.read_text().count("called") == 1
+    assert "the teacher did not learn" in capsys.readouterr().out
 
 
 def test_checkpoint_from_other_settings_is_refused(smoke_root, short_run):
