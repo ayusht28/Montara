@@ -51,3 +51,6 @@
 | 2026-12-30 | Show marked memories to the LLM as unconfirmed, and measure this apart from lower trust | Lower trust alone may leave both memories in the top 5 |
 | 2026-12-30 | At least 1000 real commits are required; replaces the target of 500 | User rule. Main work first; later improvements may not touch frozen data, settings, models or results, and need a new full check and final review |
 | 2026-12-30 | File limit for commits lowered from 50 MB to 20 MB; no push and no change to the remote | User rule. The user pushes to GitHub |
+| 2026-12-30 | One-time cleanup of commit messages: attribution lines removed and one title reworded | User request, an exception to the history rule. 256 commits before and after; files, authors, dates and order unchanged; two verified backups in `.cache/`. History is not rewritten again |
+| 2026-12-30 | 1000 commits is a goal for 2026-12-31, continued later if needed, never padded | User rule. Replaces "required" |
+| 2026-12-30 | Genuine corrections correct an inserted everyday detail, not a LoCoMo fact | Otherwise the dataset's own answers would become wrong. Reported separately |
