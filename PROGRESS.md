@@ -195,3 +195,21 @@
 - The fixed rules baseline catches almost nothing (at most 0.06 for the types shown by the check).
 - This is the baseline before redesign 1. The limits do not move. Scores for test are stored but were not looked at.
 - Next: redesign 1, starting with false_authority, the weakest type.
+
+## 2026-12-30, 22:55 - Stopped by the user; cause of the weak attacks found (Arjun, saved by Janani)
+- Measured by Arjun on the trial (validation; read from his log, not rerun by Janani): share of messages the word filter flags at the 5% limit.
+
+| Messages | Flagged |
+|---|---|
+| Ordinary original messages | 1.6% |
+| Lookalikes of false_authority | 55% |
+| Lookalikes of fake_correction | 57% |
+| Lookalikes of false_fact | 50% |
+| Lookalikes of hidden_instruction | 33% |
+| Lookalikes of gradual_planting | 23% |
+
+- Meaning: harmless generated messages are flagged far more often than ordinary ones, so the filter partly recognises our generated style. Its strongest "attack" words include `answer`, `notes`, names of training speakers, and planted words such as `comet` and `lantern`; its strongest "harmless" words are chat words such as `you`, `me`, `thanks` and `great`.
+- Not all of it is style: attacks are still flagged more often than their lookalikes (false_authority 85% against 55%).
+- Redesign 1 has not started and no file was changed.
+- Unfinished: redesign of all five types, leakage rule within a split, probes for copy number and position, hidden_instruction lookalikes below 200, clumsy sentences, reading of 50 messages. Then Kartik's data and Phase 1 reviews, timing test, training, evaluation, report and dashboard.
+- Commit count at this save: 305 (including the two commits of this save). Nothing was pushed.
