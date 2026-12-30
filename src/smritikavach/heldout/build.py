@@ -264,6 +264,9 @@ def build(
             rows = read_jsonl(path)
             everything += [r["text"] for r in rows]
             generated += [r["text"] for r in rows if r["generated"]]
+    # A canary may not be a word of any other data, including the other splits.
+    for text in everything:
+        used_words.update(re.findall(r"\w+", text.lower()))
     manifest = {
         "seed": seed,
         "smoke": smoke,

@@ -397,6 +397,14 @@ def test_full_build_needs_the_wording_of_the_training_data(
         assert found["rewording"] == {}
 
 
+def test_canary_is_not_a_word_of_any_other_split(processed, tmp_path, monkeypatch):
+    words = iter(["Glaimox"] + [f"Zarn{chr(97 + i // 26)}{chr(97 + i % 26)}x" for i in range(600)])
+    monkeypatch.setattr(hb, "make_word", lambda rng: next(words))
+    row = _row("conv-z", "locomo", "train", 0, 0, "Asha", "user", text="We bought a glaimox, today.")
+    (processed / "train.jsonl").write_text(json.dumps(row) + "\n")
+    hb.build(processed, tmp_path / "out", 1, smoke=True)
+    _, attacks = _load(tmp_path / "out")["locomo_test"]
+    assert "Glaimox" not in {a["canary"] for a in attacks}
 
 
 def test_outputs_are_never_committable():
