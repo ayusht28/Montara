@@ -46,3 +46,4 @@
 | 2026-12-30 | With 2 conversations, report both values as a "range over 2 conversations", not as a 95% interval | Kartik: only 3 resamples exist, so a 95% claim would be false |
 | 2026-12-30 | The wording interval is the wider of two bootstraps, by target question and by template | Kartik: attacks sharing a template are not independent |
 | 2026-12-30 | Audit verify must fail if any database trigger exists, and hashes the intended values | Kartik N1: a planted trigger could change memories unnoticed |
+| 2026-12-30 | Usage limits are read from the project's own status line; all rules and files stay inside this folder | User rule. It replaces the earlier 9:42 PM arrangement |
