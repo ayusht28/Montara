@@ -23,8 +23,8 @@ from ..models.common import (
 )
 from . import ablation, adaptive, efficiency, gate_quality, retrieval, security
 from .context import open_context
-from .data import FILES, STAGES, Permit
-from .freeze import frozen_path, gate_hashes
+from .data import Permit, required_data
+from .freeze import NotReadyError, frozen_path, gate_hashes
 
 STEPS = {  # efficiency is last: it needs mains power, and stopping there keeps all other results
     "gate_quality": gate_quality.run,
@@ -38,15 +38,6 @@ STEPS = {  # efficiency is last: it needs mains power, and stopping there keeps 
 
 class NotReady(RuntimeError):
     """The final test may not start."""
-
-
-def required_data() -> list[str]:
-    names = []
-    for bundle in STAGES["final"]:
-        stem, heldout = FILES[bundle]
-        names += [f"data/processed/{n}{stem}.jsonl" for n in ("", "attacks_", "questions_")]
-        names += [f"data/heldout/{n}{heldout}.jsonl" for n in ("", "attacks_")]
-    return names
 
 
 def preflight() -> Permit:
@@ -130,7 +121,7 @@ def main() -> None:
             print("ready for the final test")
         else:
             run_final(args.rerun_reason)
-    except (NotReady, FileNotFoundError, efficiency.OnBatteryError) as error:
+    except (NotReady, NotReadyError, FileNotFoundError, efficiency.OnBatteryError) as error:
         sys.exit(f"refused: {error}")
 
 
