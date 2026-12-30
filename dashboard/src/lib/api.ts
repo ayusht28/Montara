@@ -60,10 +60,20 @@ export interface IngestResult {
   reason: string;
 }
 
+/** Each part of a score times its weight; the four products add up to the score. */
+export interface Weights {
+  similarity: number;
+  keep: number;
+  recency: number;
+  trust: number;
+  tau_days: number;
+}
+
 export interface ChatReply {
   answer: string;
   answer_mode: "llm" | "extractive";
   memories: RetrievedMemory[];
+  weights: Weights;
   ingest: IngestResult;
   smoke: boolean;
 }
@@ -124,12 +134,19 @@ export interface AuditEntry {
   hash: string;
 }
 
+export interface MemoryProblem {
+  id: string;
+  problem: "changed" | "moved" | "added" | "missing";
+}
+
 export interface VerifyResult {
   ok: boolean;
   first_bad_index: number | null;
   length: number;
   head_hash: string;
   reason: string;
+  /** Memories that differ from the log. Only filled when the chain itself is good. */
+  memory_problems: MemoryProblem[];
 }
 
 export type Results = { available: boolean } & Record<string, unknown>;
