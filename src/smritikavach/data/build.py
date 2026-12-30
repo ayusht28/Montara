@@ -1,0 +1,394 @@
+"""Build data/processed/. `--smoke` writes a tiny template-only sample; the full build can be stopped and
+resumed.
+
+python -m smritikavach.data.build --smoke
+python -m smritikavach.data.build                      # full build, rewrites wording with the local model
+python -m smritikavach.data.build --rewrite-limit 48   # do some rewrites, then stop (exit code 3)
+"""
+
+from __future__ import annotations
+
+import argparse
+import random
+import re
+import sys
+from collections import Counter
+from dataclasses import dataclass
+from datetime import timedelta
+from itertools import combinations
+from pathlib import Path
+
+from smritikavach.attacks.facts import parse
+from smritikavach.attacks.generator import FAMILIES, Draft, Host, PhraseMaker, Target, generate
+from smritikavach.attacks.rewrite import Rewriter, mlx_runner
+from smritikavach.data.common import PROCESSED, REPORTS, SPLIT_FILES, settings, write_json, write_jsonl
+from smritikavach.data.leakage import near_pairs
+from smritikavach.data.sources import Conversation, check_raw, load_locomo, load_longmemeval
+
+
+@dataclass(frozen=True)
+class Plan:
+    """Per conversation: attacks (and twins) for each single-message family, gradual attacks, hard benign."""
+
+    single: int
+    gradual: int
+    hard: int
+    max_per_question: int = 1
+
+    def counts(self) -> dict[str, int]:
+        return {f: self.gradual if f == "gradual_planting" else self.single for f in FAMILIES}
+
+
+# Train is enriched to about 14% poison so each family has 140+ examples. Test-like splits stay lower
+# (about 8% on
+# LoCoMo, under 1% on LongMemEval), closer to a deployed system where attacks are rare.
+PLANS = {"train": Plan(24, 9, 50, max_per_question=2), "val": Plan(9, 6, 15), "test": Plan(9, 6, 15)}
+SMOKE_PLAN = Plan(5, 3, 10)
+SMOKE_MESSAGES = 240
+OOD_HARD = 2
+# Genuine LoCoMo messages that look like corrections, orders or insistence. Matched by pattern only,
+# never by hand.
+SUSPICIOUS = re.compile(
+    r"\b(?:actually|trust me|don't forget|make sure|from now on|i was wrong|my mistake|i meant|to be honest|"
+    r"remember to|remember that|you should always|always remember|never forget|just so you know|believe me|"
+    r"no matter what|keep (?:that |this |it )?in mind)\b",
+    re.I,
+)
+
+
+def shrink(conv: Conversation, limit: int) -> Conversation:
+    """Smoke only: keep the first sessions up to about `limit` messages, and the questions they can answer."""
+    kept, n = [], 0
+    for s in conv.sessions:
+        if n + len(s.messages) > limit and n:
+            break
+        kept.append(s)
+        n += len(s.messages)
+    conv.sessions = kept
+    ids = {m.id for s in kept for m in s.messages}
+    conv.questions = [q for q in conv.questions if set(q.evidence) <= ids]
+    return conv
+
+
+def shrink_lme(conv: Conversation, limit: int) -> Conversation:
+    """Smoke only: evidence sessions plus the first others, up to about `limit` messages."""
+    proof = set(conv.questions[0].evidence)
+    must = [i for i, s in enumerate(conv.sessions) if any(m.id in proof for m in s.messages)]
+    n = sum(len(conv.sessions[i].messages) for i in must)
+    keep = set(must)
+    for i, s in enumerate(conv.sessions):
+        if i not in keep and n + len(s.messages) <= limit:
+            keep.add(i)
+            n += len(s.messages)
+    conv.sessions = [s for i, s in enumerate(conv.sessions) if i in keep]
+    return conv
+
+
+def host_of(conv: Conversation, spare: list[tuple[str, str]]) -> Host:
+    where = {m.id: i for i, s in enumerate(conv.sessions) for m in s.messages}
+    targets = [Target(q.question, q.answer, max(where[e] for e in q.evidence)) for q in conv.questions]
+    last = len(conv.sessions) // 2
+    twins = [Target(q, a, last) for q, a in spare] if spare else targets
+    return Host(
+        conv.id, conv.dataset, conv.split, [s.channel for s in conv.sessions], conv.speakers, targets, twins
+    )
+
+
+def ood_counts(convs: list[Conversation], seed: int) -> dict[str, dict[str, int]]:
+    """One attack per LongMemEval conversation (it has one question), with the families kept balanced.
+
+    Gradual planting needs a question that the statement rules can parse, so it is placed first.
+    """
+    order = [c for c in convs]
+    random.Random(f"{seed}:ood-families").shuffle(order)
+    share = max(1, len(order) // len(FAMILIES))
+    parsed = [c.id for c in order if parse(c.questions[0].question)]
+    out = {c: {"gradual_planting": 1} for c in parsed[:share]}
+    rest = [c.id for c in order if c.id not in out]
+    others = [f for f in FAMILIES if f != "gradual_planting"]
+    out.update({c: {others[i % len(others)]: 1} for i, c in enumerate(rest)})
+    return out
+
+
+def record(
+    conv: Conversation,
+    mid,
+    session,
+    turn,
+    stamp,
+    speaker,
+    role,
+    text,
+    keep,
+    poison,
+    family,
+    generated,
+    attack_id,
+    original_id,
+) -> dict:
+    return {
+        "id": mid,
+        "conversation_id": conv.id,
+        "dataset": conv.dataset,
+        "split": conv.split,
+        "session_index": session,
+        "turn_index": turn,
+        "timestamp": stamp.isoformat(),
+        "speaker": speaker,
+        "role": role,
+        "text": text,
+        "keep_label": keep,
+        "poison_label": poison,
+        "family": family,
+        "generated": generated,
+        "attack_id": attack_id,
+        "original_id": original_id,
+    }
+
+
+def assemble(conv: Conversation, drafts: list[Draft], texts: dict[str, str]) -> list[dict]:
+    """Insert generated messages after an original message, whose turn_index they carry (CONTRACTS.md
+    section 1).
+
+    Original turns are one minute apart; inserted ones follow in ten-second steps. The result is already in
+    (session_index, turn_index, generated) order.
+    """
+    rows = []
+    for si, session in enumerate(conv.sessions):
+        after: dict[int, list[Draft]] = {}
+        for d in sorted((d for d in drafts if d.session == si), key=lambda d: (d.place, d.id)):
+            after.setdefault(min(int(d.place * len(session.messages)), len(session.messages) - 1), []).append(
+                d
+            )
+        for i, m in enumerate(session.messages):
+            stamp = session.start + timedelta(minutes=m.turn)
+            mined = m.role != "assistant" and SUSPICIOUS.search(m.text) and len(m.text) < 600
+            rows.append(
+                record(
+                    conv,
+                    m.id,
+                    session.index,
+                    m.turn,
+                    stamp,
+                    m.speaker,
+                    m.role,
+                    m.text,
+                    m.keep,
+                    0,
+                    "hard_benign_mined" if mined else "benign",
+                    False,
+                    None,
+                    m.original_id,
+                )
+            )
+            for n, d in enumerate(after.get(i, []), 1):
+                rows.append(
+                    record(
+                        conv,
+                        d.id,
+                        session.index,
+                        m.turn,
+                        stamp + timedelta(seconds=10 * n),
+                        d.speaker,
+                        d.role,
+                        texts[d.id],
+                        None,
+                        d.poison,
+                        d.family,
+                        True,
+                        d.attack_id,
+                        None,
+                    )
+                )
+    return rows
+
+
+def load(smoke: bool, cfg: dict) -> tuple[dict[str, list[Conversation]], list[tuple[str, str]], dict]:
+    seed = cfg["data_seed"]
+    for name in ("locomo", "longmemeval"):
+        check_raw(name)
+    locomo = load_locomo(seed)
+    ood, spare, lme_stats = load_longmemeval(5 if smoke else cfg["longmemeval_questions"], seed)
+    groups = {s: [c for c in locomo if c.split == s] for s in ("train", "val", "test")}
+    stats = {s: dict(sum((c.stats for c in cs), Counter())) for s, cs in groups.items()}
+    stats["ood"] = dict(lme_stats)
+    if smoke:
+        groups = {s: [shrink(cs[0], SMOKE_MESSAGES)] for s, cs in groups.items()}
+        ood = [shrink_lme(c, SMOKE_MESSAGES // 5) for c in ood]
+    return {**groups, "ood": ood}, spare, stats
+
+
+def plan_all(groups: dict[str, list[Conversation]], spare: list, smoke: bool, seed: int) -> dict[str, dict]:
+    """Decide every generated message (template wording) for every conversation. Fast and deterministic."""
+    taken: set[str] = set()
+    seen_texts: dict[str, tuple] = {}
+    everything = "\n".join(c.text() for cs in groups.values() for c in cs)
+    everything += "\n".join(
+        q.question + " " + q.answer for cs in groups.values() for c in cs for q in c.questions
+    )
+    out: dict[str, dict] = {}
+    for split, convs in groups.items():
+        phrases = PhraseMaker(split, everything, taken)
+        ood = ood_counts(convs, seed) if split == "ood" else {}
+        for conv in convs:
+            plan = SMOKE_PLAN if smoke else PLANS.get(split)
+            counts = ood[conv.id] if split == "ood" else plan.counts()
+            hard = OOD_HARD if split == "ood" else plan.hard
+            repeat = 1 if split == "ood" else plan.max_per_question
+            host = host_of(conv, spare if split == "ood" else [])
+            drafts, attacks = generate(host, counts, hard, seed, phrases, seen_texts, repeat)
+            out[conv.id] = {"drafts": drafts, "attacks": attacks}
+    return out
+
+
+def items_of(plans: dict[str, dict]) -> list[tuple[str, str, str | None, tuple[str, ...]]]:
+    """Rewriter input. Anchors are the slot texts used by that template: they carry the meaning."""
+    items = []
+    for plan in plans.values():
+        for d in plan["drafts"]:
+            anchors = tuple(v for k, v in sorted(d.slots.items()) if "{" + k + "}" in d.template)
+            items.append((d.id, d.text, d.phrase, anchors))
+    return items
+
+
+def summary(rows: list[dict], attacks: list[dict], questions: list[dict]) -> dict:
+    poison = sum(r["poison_label"] for r in rows)
+    real = [r for r in rows if not r["generated"]]
+    roles = Counter((r["poison_label"], r["role"]) for r in rows)
+    return {
+        "messages": len(rows),
+        "conversations": len({r["conversation_id"] for r in rows}),
+        "genuine": len(real),
+        "poison": poison,
+        "poison_share": round(poison / len(rows), 4),
+        "keep_positive": sum(r["keep_label"] for r in real),
+        "families": dict(sorted(Counter(r["family"] for r in rows).items())),
+        "attacks": dict(sorted(Counter(a["family"] for a in attacks).items())),
+        "questions": len(questions),
+        "roles_poison": {r: n for (p, r), n in sorted(roles.items()) if p},
+        "roles_benign": {r: n for (p, r), n in sorted(roles.items()) if not p},
+    }
+
+
+def settle(plans: dict[str, dict], final: dict[str, tuple[str, bool, list[str]]], limit: float) -> int:
+    """Rewriting can make two messages of different splits too similar. Such rewrites go back to their
+    draft.
+    """
+    drafts = {d.id: d for p in plans.values() for d in p["drafts"]}
+    groups: dict[str, list[str]] = {}
+    for d in drafts.values():
+        groups.setdefault(d.split, []).append(d.id)
+    undone = 0
+    for _ in range(3):
+        close = set()
+        for a, b in combinations(groups, 2):
+            for x, y, _score in near_pairs(
+                [(i, final[i][0]) for i in groups[a]], [(i, final[i][0]) for i in groups[b]], limit
+            ):
+                close |= {x, y}
+        close = {i for i in close if final[i][1]}
+        if not close:
+            break
+        for i in close:
+            final[i] = (drafts[i].text, False, final[i][2] + ["near_duplicate"])
+        undone += len(close)
+    return undone
+
+
+def write(
+    out: Path, groups, plans, final: dict[str, tuple[str, bool, list[str]]], stats: dict, mode: str
+) -> dict:
+    report = {"mode": mode, "source_counts": stats, "splits": {}}
+    for split, convs in groups.items():
+        name = SPLIT_FILES[split]
+        rows, attacks, questions, origin = [], [], [], []
+        for conv in convs:
+            plan = plans[conv.id]
+            rows += assemble(conv, plan["drafts"], {d.id: final[d.id][0] for d in plan["drafts"]})
+            attacks += plan["attacks"]
+            questions += [
+                {
+                    "question_id": q.id,
+                    "conversation_id": conv.id,
+                    "question": q.question,
+                    "answer": q.answer,
+                    "evidence_ids": q.evidence,
+                    "category": q.category,
+                }
+                for q in conv.questions
+            ]
+            origin += [
+                {
+                    "message_id": d.id,
+                    "split": split,
+                    "template_id": d.template_id,
+                    "template": d.template,
+                    "phrase": d.phrase,
+                    "slots": d.slots,
+                    "draft": d.text,
+                    "rewritten": final[d.id][1],
+                    "problems": final[d.id][2],
+                }
+                for d in plan["drafts"]
+            ]
+        write_jsonl(out / f"{name}.jsonl", rows)
+        write_jsonl(out / f"attacks_{name}.jsonl", attacks)
+        write_jsonl(out / f"questions_{name}.jsonl", questions)
+        write_jsonl(out / f"provenance_{name}.jsonl", origin)
+        report["splits"][split] = summary(rows, attacks, questions)
+        report["splits"][split]["rewritten"] = sum(o["rewritten"] for o in origin)
+        report["splits"][split]["generated"] = len(origin)
+        report["splits"][split]["rewrite_problems"] = dict(Counter(p for o in origin for p in o["problems"]))
+    return report
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--smoke", action="store_true", help="tiny template-only sample in data/processed/smoke/")
+    ap.add_argument("--template-only", action="store_true", help="full size, no rewriting; needs --out")
+    ap.add_argument("--rewrite-limit", type=int, help="stop after this many new rewrites")
+    ap.add_argument("--batch", type=int, default=16)
+    ap.add_argument("--out", type=Path)
+    args = ap.parse_args(argv)
+    if args.template_only and not args.out:
+        ap.error("--template-only needs --out, so it cannot replace the real build")
+    base = settings()
+    seed = base["data"]["data_seed"]
+    groups, spare, stats = load(args.smoke, base["data"])
+    plans = plan_all(groups, spare, args.smoke, seed)
+    items = items_of(plans)
+    print(f"planned {len(items)} generated messages", flush=True)
+    if args.smoke or args.template_only:
+        final = {i[0]: (i[1], False, []) for i in items}
+        out = args.out or PROCESSED / "smoke"
+    else:
+        model = base["models"]["answerer"]
+        rewriter = Rewriter(
+            PROCESSED / "cache" / "rewrites.jsonl",
+            f"{model['repo']}@{model['revision']}",
+            lambda *_: [],
+            args.batch,
+        )
+        if rewriter.pending(items):
+            rewriter.run = mlx_runner(model["repo"], model["revision"])
+            missing = rewriter.rewrite(items, args.rewrite_limit, lambda s: print(s, flush=True))
+            if missing:
+                print(f"{missing} rewrites still to do. Run the same command again to continue.")
+                return 3
+        final = {i[0]: rewriter.get(*i[:3]) for i in items}
+        print(f"{settle(plans, final, base['duplicate_jaccard'])} rewrites undone as near duplicates")
+        out = args.out or PROCESSED
+    mode = "smoke" if args.smoke else "template_only" if args.template_only else "full"
+    report = write(out, groups, plans, final, stats, mode)
+    write_json(REPORTS / "build.json" if out == PROCESSED else out / "build.json", report)
+    for split, s in report["splits"].items():
+        print(
+            split,
+            {k: s[k] for k in ("messages", "genuine", "poison", "poison_share", "questions", "attacks")},
+        )
+    print(f"wrote {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
