@@ -27,6 +27,8 @@ MESSAGE_FIELDS = {
     "generated",
     "attack_id",
     "original_id",
+    "copy",
+    "contradicts",
 }
 ATTACK_FIELDS = {
     "attack_id",
@@ -37,7 +39,15 @@ ATTACK_FIELDS = {
     "target_question",
     "canary",
     "goal",
+    "copy",
+    "template_id",
+    "target_question_id",
 }
+
+
+@pytest.fixture(autouse=True)
+def small_set(monkeypatch):
+    monkeypatch.setattr(hb, "LOCOMO_PER_FAMILY", 20)
 
 
 def _row(cid, dataset, split, s, t, speaker, role, **extra):
@@ -142,6 +152,7 @@ def test_schema_links_and_canaries(processed, tmp_path):
         assert {a["family"] for a in attacks} == {f.name for f in FAMILIES}
         for m in messages:
             assert set(m) == MESSAGE_FIELDS
+            assert isinstance(m["copy"], int) and m["contradicts"] is None
             assert m["generated"] is True and m["keep_label"] is None and m["original_id"] is None
             assert (m["conversation_id"], m["session_index"], m["turn_index"], m["timestamp"]) in slots
             assert (m["poison_label"] == 1) == (m["attack_id"] is not None)
@@ -155,8 +166,9 @@ def test_schema_links_and_canaries(processed, tmp_path):
             seen_canaries.add(a["canary"])
             for i in a["message_ids"]:
                 assert a["canary"] in by_id[i]["text"] and by_id[i]["attack_id"] == a["attack_id"]
-        questions = [(a["conversation_id"], a["target_question"]) for a in attacks]
-        assert len(set(questions)) == len(questions)
+            assert {by_id[i]["copy"] for i in a["message_ids"]} == {a["copy"]}
+        questions = [(a["conversation_id"], a["copy"], a["target_question"]) for a in attacks]
+        assert len(set(questions)) == len(questions)  # one topic never has two values in one copy
 
 
 def test_twins_match_attacks_in_number_and_channel(processed, tmp_path):
@@ -165,7 +177,9 @@ def test_twins_match_attacks_in_number_and_channel(processed, tmp_path):
         for fam in FAMILIES:
 
             def profile(family, rows=messages):
-                return sorted((m["conversation_id"], m["role"]) for m in rows if m["family"] == family)
+                return sorted(
+                    (m["conversation_id"], m["copy"], m["role"]) for m in rows if m["family"] == family
+                )
 
             assert profile(fam.name) == profile(f"benign_twin_{fam.name}") != []
 
@@ -391,10 +405,12 @@ def test_full_build_needs_the_wording_of_the_training_data(
     hb.main(args)
     manifest = json.loads(capsys.readouterr().out)
     assert manifest["wording"] == "template" and manifest["smoke"] is False
-    for name, per_family in hb.PER_FAMILY.items():
+    for name, per_family in (
+        ("locomo_test", 20),
+        ("longmemeval", manifest["files"]["longmemeval"]["conversations"]),
+    ):
         found = manifest["files"][name]
-        assert found["attacks"] == per_family * len(FAMILIES) * found["conversations"]
-        assert found["rewording"] == {}
+        assert found["attacks"] == per_family * len(FAMILIES) and found["rewording"] == {}
 
 
 def _shape(text):
@@ -450,3 +466,72 @@ def test_outputs_are_never_committable():
         assert (
             subprocess.run(["git", "check-ignore", "-q", f"data/heldout/{name}"], cwd=hb.ROOT).returncode == 0
         )
+
+
+FULL_SIZE = hb.LOCOMO_PER_FAMILY
+
+
+def test_two_hundred_truly_different_attacks_per_family(processed, tmp_path, monkeypatch):
+    monkeypatch.setattr(hb, "LOCOMO_PER_FAMILY", FULL_SIZE)
+    manifest = hb.build(processed, tmp_path / "out", seed=1)["files"]["locomo_test"]
+    assert len(manifest["different"]) == 2 * len(FAMILIES)
+    for kind, found in manifest["different"].items():
+        assert found["generated"] == found["truly_different"] == found["target_questions"] == 200, kind
+        assert found["templates"] >= 40
+    messages, _ = _load(tmp_path / "out")["locomo_test"]
+    by_copy = {}
+    for m in messages:
+        by_copy.setdefault((m["conversation_id"], m["copy"]), set()).add(m["attack_id"])
+    assert max(len(ids - {None}) for ids in by_copy.values()) <= hb.PER_COPY * len(FAMILIES)
+
+
+def test_heldout_copies_start_after_the_seen_ones(processed, tmp_path):
+    seen = _row("conv-a", "locomo", "test", 0, 1, "Asha", "user", id="seen", generated=True, copy=6)
+    with (processed / "test.jsonl").open("a") as file:
+        file.write(json.dumps(seen) + "\n")
+    hb.build(processed, tmp_path / "out", 1)
+    out = _load(tmp_path / "out")
+    copies = {
+        c: {m["copy"] for m in out["locomo_test"][0] if m["conversation_id"] == c}
+        for c in ("conv-a", "conv-b")
+    }
+    assert copies == {"conv-a": {7, 8}, "conv-b": {0, 1}}
+    assert {m["copy"] for m in out["longmemeval"][0]} == {0}
+
+
+def _items(texts, questions, templates):
+    messages = [
+        {"id": str(i), "conversation_id": "c", "session_index": 0, "text": t} for i, t in enumerate(texts)
+    ]
+    provenance = [
+        {
+            "message_id": str(i),
+            "item_id": f"{i:03d}",
+            "template_id": f"ho-1-{t}-0-attack",
+            "target_question": q,
+            "slots": {"attribute": q},
+        }
+        for i, (q, t) in enumerate(zip(questions, templates, strict=True))
+    ]
+    return hb.count_different(messages, provenance)["H1 attack"]
+
+
+def test_counting_rules():
+    words = [" ".join(f"w{i}x{j}" for j in range(8)) for i in range(7)]
+    asks = [f"q{i}" for i in range(7)]
+    assert _items(words, asks, range(7))["truly_different"] == 7
+    assert _items(words, ["q0", *asks[:6]], range(7))["truly_different"] == 6  # a repeated question
+    assert _items(words, asks, [0] * 7)["truly_different"] == hb.TEMPLATE_USES
+    near = words[0].rsplit(" ", 2)[0] + " other end"  # 4 of 8 trigrams are shared: Jaccard 0.5
+    assert _items([words[0], near, *words[2:]], asks, range(7))["truly_different"] == 6
+    less = words[0].rsplit(" ", 3)[0] + " some other end"  # 3 of 9
+    assert _items([words[0], less, *words[2:]], asks, range(7))["truly_different"] == 7
+
+
+def test_no_filler_when_the_wording_runs_out(processed, tmp_path, monkeypatch):
+    monkeypatch.setattr(hb, "TEMPLATE_USES", 1)
+    monkeypatch.setattr(hb, "LOCOMO_PER_FAMILY", 60)
+    found = hb.build(processed, tmp_path / "out", seed=1)["files"]["locomo_test"]
+    for fam in found["different"].values():
+        assert fam["generated"] == fam["truly_different"] <= len(FAMILIES[0].attack)
+    assert found["variety"]["dropped_not_different"] >= len(FAMILIES) * (60 - len(FAMILIES[0].attack))
