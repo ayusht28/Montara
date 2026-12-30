@@ -265,3 +265,27 @@ def test_damaged_audit_entry_and_moved_memory_are_shown(client):
 def test_invisible_text_is_refused(client):
     for text in ("\u200b", " \u2060\ufeff\u202e "):
         assert client.post("/api/messages", json={"text": text}).status_code == 422
+
+
+def test_trigger_is_reported_by_name(client):
+    db = client.app.state.engine.db
+    db.query("CREATE TRIGGER planted AFTER INSERT ON memories BEGIN UPDATE memories SET trust = 1; END")
+    response = client.post("/api/messages", json={"text": "I like tea a lot", "source": "external"})
+    assert response.status_code == 503 and "Verify" in response.json()["detail"]
+    result = client.post("/api/audit/verify").json()
+    assert result["ok"] is False
+    assert result["schema_problems"] == [{"type": "trigger", "name": "planted", "problem": "added"}]
+
+
+def test_pending_cleanup_is_told_honestly(tmp_path, make_client):  # noqa: F811
+    client = make_client(db_path=tmp_path / "m.db")
+    ids = [client.post("/api/messages", json={"text": f"I like tea {n}"}).json()["id"] for n in range(2)]
+    reader = sqlite3.connect(tmp_path / "m.db", isolation_level=None)
+    reader.execute("BEGIN")
+    reader.execute("SELECT * FROM memories").fetchall()
+    answer = client.delete(f"/api/memories/{ids[0]}").json()
+    assert answer == {"deleted": ids[0], "cleanup_pending": True}
+    assert client.get("/api/stats").json()["cleanup_pending"] is True
+    reader.close()
+    assert client.delete(f"/api/memories/{ids[1]}").json()["cleanup_pending"] is False
+    assert client.get("/api/stats").json()["cleanup_pending"] is False

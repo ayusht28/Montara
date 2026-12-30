@@ -117,7 +117,7 @@ def test_full_flow(client):
     assert client.delete(f"/api/quarantine/{other['id']}").status_code == 200
     assert client.get("/api/memories", params={"q": "GINGER"}).json()["total"] == 1
     assert client.get("/api/memories", params={"source": "external"}).json()["total"] == 1
-    assert client.delete(f"/api/memories/{good['id']}").json() == {"deleted": good["id"]}
+    assert client.delete(f"/api/memories/{good['id']}").json()["deleted"] == good["id"]
     assert client.get(f"/api/memories/{good['id']}").status_code == 404
 
     stats = client.get("/api/stats").json()

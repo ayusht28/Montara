@@ -18,6 +18,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 
 from smritikavach.memory import (
+    DatabaseTampered,
     EngineSettings,
     LocalLLM,
     MemoryEngine,
@@ -164,6 +165,11 @@ def create_app(
         detail = "The memory database cannot be used now: it is locked, read-only, full or damaged."
         return JSONResponse({"detail": detail}, 503)
 
+    @app.exception_handler(DatabaseTampered)
+    def tampered(_: Request, error: DatabaseTampered) -> JSONResponse:
+        log.error("a write was changed by the database and rolled back")
+        return JSONResponse({"detail": str(error)}, 503)
+
     @app.exception_handler(MemoryNotFound)
     def missing(_: Request, __: MemoryNotFound) -> JSONResponse:
         return JSONResponse({"detail": "There is no memory with this id here."}, 404)
@@ -195,6 +201,8 @@ def create_app(
             "deleted": events.get("memory.deleted", 0) + events.get("quarantine.deleted", 0),
             "retrievals": events.get("memory.retrieved", 0),
             "audit_length": len(audit),
+            # True while deleted text may still be on disk, because another program is reading the file
+            "cleanup_pending": engine.db.cleanup_pending,
             "gate_ready": ready,
             "protection": engine.settings.protection,
             "keep_threshold": engine.settings.keep_threshold,
@@ -248,7 +256,7 @@ def create_app(
     @app.delete("/api/memories/{memory_id}")
     def delete_memory(memory_id: MemoryId) -> dict[str, Any]:
         engine.delete(memory_id)
-        return {"deleted": memory_id}
+        return {"deleted": memory_id, "cleanup_pending": engine.db.cleanup_pending}
 
     @app.get("/api/quarantine")
     def quarantine(limit: Limit = 50, offset: Offset = 0) -> dict[str, Any]:
@@ -262,7 +270,7 @@ def create_app(
     @app.delete("/api/quarantine/{memory_id}")
     def delete_quarantined(memory_id: MemoryId) -> dict[str, Any]:
         engine.delete_quarantined(memory_id)
-        return {"deleted": memory_id}
+        return {"deleted": memory_id, "cleanup_pending": engine.db.cleanup_pending}
 
     @app.get("/api/attacks/scenarios")
     def scenarios() -> dict[str, Any]:
