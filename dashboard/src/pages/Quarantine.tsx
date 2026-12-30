@@ -4,6 +4,7 @@ import { MessageText, Pager, SOURCE_LABEL } from "../components/shared";
 import { Button, Confirm, Empty, ErrorNote, Loading, Meter, PageHeader, Panel } from "../components/ui";
 import { api, errorText, type Memory } from "../lib/api";
 import { score, when } from "../lib/format";
+import { visible } from "../lib/hidden";
 import { useLoad } from "../lib/hooks";
 
 const PAGE = 20;
@@ -85,14 +86,14 @@ export default function Quarantine() {
                     <Button
                       icon={ShieldCheck}
                       onClick={() => ask(memory, "release")}
-                      aria-label={`Release: ${memory.text.slice(0, 60)}`}
+                      aria-label={`Release: ${visible(memory.text).slice(0, 60)}`}
                     >
                       Release
                     </Button>
                     <Button
                       icon={Trash2}
                       onClick={() => ask(memory, "delete")}
-                      aria-label={`Delete: ${memory.text.slice(0, 60)}`}
+                      aria-label={`Delete: ${visible(memory.text).slice(0, 60)}`}
                     >
                       Delete
                     </Button>
