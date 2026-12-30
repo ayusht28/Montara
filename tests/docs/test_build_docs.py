@@ -69,6 +69,10 @@ def project(tmp_path, monkeypatch):
     return tmp_path
 
 
+def files_of(root):
+    return {path: path.read_bytes() for path in root.rglob("*") if path.is_file()}
+
+
 def text_of(root):
     return docs.CHECK.document_text(root / docs.REPORT)
 
@@ -95,11 +99,12 @@ def test_no_marker_is_left_and_a_second_build_updates_the_number(project):
 @pytest.mark.parametrize("bad", [None, "text", True, float("nan")])
 def test_missing_value_stops_the_build_and_writes_nothing(project, bad):
     put(project, "results/final/summary.json", summary(demo=bad))
-    before = (project / "docs/VIVA_GUIDE.md").read_text()
+    put(project, "docs/report/09_results.md", "# Results\n\n<!-- figure: recall -->\n")
+    put(project, "docs/generated/figures/recall.png", "the figure of the last good build")
+    before = files_of(project)
     with pytest.raises(docs.BuildError, match="demo: no value at demo in results/final/summary.json"):
         docs.build(project)
-    assert not (project / docs.REPORT).exists() and not (project / "docs/generated/numbers.json").exists()
-    assert (project / "docs/VIVA_GUIDE.md").read_text() == before
+    assert files_of(project) == before
 
 
 def test_draft_keeps_the_marks_and_stays_in_its_folder(project):
@@ -149,6 +154,10 @@ def test_tables_figures_and_headings(project):
     put(project, "docs/generated/allowed_numbers.json", {docs.REPORT: {"95%": "interval level"}})
     put(project, "docs/report/09_results.md", text)
     docs.build(project)
+    made = {
+        str(path.relative_to(project / "docs/generated")) for path in files_of(project / "docs/generated")
+    }
+    assert made == {"allowed_numbers.json", "numbers.json", "figures/recall.png"}
     document = Document(project / docs.REPORT)
     plain, attacks = document.tables[1:3]
     assert [[c.text for c in row.cells] for row in plain.rows] == [["A", "B"], ["x", "y"]]

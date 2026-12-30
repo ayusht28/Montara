@@ -19,6 +19,7 @@ import argparse
 import json
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 from docx import Document
@@ -324,12 +325,21 @@ def write_text(path: Path, text: str) -> None:
 
 
 def build(root: Path, draft: bool = False) -> dict:
-    """Make every document in memory first, and write only when all checks have passed."""
+    """Make every document in a work folder, and put them in place only when all checks have passed."""
+    if draft:
+        return _build(root, root / "docs/generated/draft", True)
+    generated = root / "docs/generated"
+    generated.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".build-", dir=generated) as work:
+        return _build(root, Path(work), False)
+
+
+def _build(root: Path, out: Path, draft: bool) -> dict:
     docs = root / "docs"
-    out = docs / "generated/draft" if draft else docs
+    link = "figures" if draft else "generated/figures"  # as seen from the paper
     numbers, problems = Numbers(root, draft), []
     references = json.loads((docs / "report/references.json").read_text(encoding="utf-8"))
-    report = Report(numbers, references, (out if draft else docs / "generated") / "figures")
+    report = Report(numbers, references, out / link)
     report.title_page((docs / "report/00_front_matter.md").read_text(encoding="utf-8"))
     contents = report.contents_page()
     for name in SECTIONS:
@@ -344,7 +354,6 @@ def build(root: Path, draft: bool = False) -> dict:
 
     figures = report.work
     numbers.file = PAPER
-    link = "figures" if draft else "generated/figures"
     paper, missing = paper_tex.make(root, numbers, references, figures, link)
     problems += missing + [f"{PAPER}: {p}" for p in paper_tex.problems(paper, out)]
     numbers.file = SLIDES
@@ -360,12 +369,11 @@ def build(root: Path, draft: bool = False) -> dict:
 
     path = docs / "generated/allowed_numbers.json"
     allowed = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-    draft_file = out / "report.docx" if draft else docs / "generated/report.tmp.docx"
-    draft_file.parent.mkdir(parents=True, exist_ok=True)
-    report.doc.save(draft_file)
-    slides_file = draft_file.with_name(draft_file.name.replace("report", "slides").replace("docx", "pptx"))
+    report_file, slides_file = out / "report.docx", out / "slides.pptx"
+    out.mkdir(parents=True, exist_ok=True)
+    report.doc.save(report_file)
     slides.save(slides_file)
-    texts = {REPORT: CHECK.document_text(draft_file), SLIDES: CHECK.document_text(slides_file), PAPER: paper}
+    texts = {REPORT: CHECK.document_text(report_file), SLIDES: CHECK.document_text(slides_file), PAPER: paper}
     texts |= {name: after for name, (_, after) in pages.items()}
     for name, text in texts.items():
         for number in unexplained(name, text, numbers, allowed):
@@ -378,15 +386,16 @@ def build(root: Path, draft: bool = False) -> dict:
             write_text(out / Path(name).name, after)
         write_text(out / "paper.tex", paper)
         write_text(out / "numbers.json", json.dumps(numbers.entries, indent=2) + "\n")
-        return {"problems": problems, "numbers": len(numbers.entries), "report": draft_file}
+        return {"problems": problems, "numbers": len(numbers.entries), "report": report_file}
     if problems:
-        draft_file.unlink()
-        slides_file.unlink()
         raise BuildError("not built:\n  " + "\n  ".join(problems))
     path = docs / "generated/numbers.json"
-    draft_file.replace(root / REPORT)
+    report_file.replace(root / REPORT)
     slides_file.replace(root / SLIDES)
     write_text(root / PAPER, paper)
+    (docs / link).mkdir(parents=True, exist_ok=True)
+    for figure in figures.glob("*"):
+        figure.replace(docs / link / figure.name)
     for name, (before, after) in pages.items():
         if after != before:
             write_text(root / name, after)
