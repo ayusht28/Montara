@@ -1,247 +1,563 @@
 [
   {
     "id": "data-train-messages",
-    "file": "05_methodology.md",
+    "file": "docs/report/05_methodology.md",
     "meaning": "All messages in the training split",
     "source": "data/reports/build.json",
-    "key": "splits/train/messages"
+    "key": "splits/train/messages",
+    "format": ",d"
   },
   {
     "id": "data-train-poison",
-    "file": "05_methodology.md",
+    "file": "docs/report/05_methodology.md",
     "meaning": "Poisoned messages in the training split",
     "source": "data/reports/build.json",
-    "key": "splits/train/poison"
+    "key": "splits/train/poison",
+    "format": ",d"
   },
   {
     "id": "data-train-keep",
-    "file": "05_methodology.md",
+    "file": "docs/report/05_methodology.md",
     "meaning": "Messages with keep label 1 in the training split",
     "source": "data/reports/build.json",
-    "key": "splits/train/keep_positive"
+    "key": "splits/train/keep_positive",
+    "format": ",d"
   },
   {
     "id": "data-train-questions",
-    "file": "05_methodology.md",
+    "file": "docs/report/05_methodology.md",
     "meaning": "Questions with evidence in the training split",
     "source": "data/reports/build.json",
-    "key": "splits/train/questions"
+    "key": "splits/train/questions",
+    "format": ",d"
   },
   {
     "id": "data-val-messages",
-    "file": "05_methodology.md",
+    "file": "docs/report/05_methodology.md",
     "meaning": "All messages in the validation split",
     "source": "data/reports/build.json",
-    "key": "splits/val/messages"
+    "key": "splits/val/messages",
+    "format": ",d"
   },
   {
     "id": "data-val-poison",
-    "file": "05_methodology.md",
+    "file": "docs/report/05_methodology.md",
     "meaning": "Poisoned messages in the validation split",
     "source": "data/reports/build.json",
-    "key": "splits/val/poison"
+    "key": "splits/val/poison",
+    "format": ",d"
   },
   {
     "id": "data-val-keep",
-    "file": "05_methodology.md",
+    "file": "docs/report/05_methodology.md",
     "meaning": "Messages with keep label 1 in the validation split",
     "source": "data/reports/build.json",
-    "key": "splits/val/keep_positive"
+    "key": "splits/val/keep_positive",
+    "format": ",d"
   },
   {
     "id": "data-val-questions",
-    "file": "05_methodology.md",
+    "file": "docs/report/05_methodology.md",
     "meaning": "Questions with evidence in the validation split",
     "source": "data/reports/build.json",
-    "key": "splits/val/questions"
+    "key": "splits/val/questions",
+    "format": ",d"
   },
   {
     "id": "data-test-messages",
-    "file": "05_methodology.md",
+    "file": "docs/report/05_methodology.md",
     "meaning": "All messages in the LoCoMo test split, seen attacks only",
     "source": "data/reports/build.json",
-    "key": "splits/test/messages"
+    "key": "splits/test/messages",
+    "format": ",d"
   },
   {
     "id": "data-test-poison",
-    "file": "05_methodology.md",
+    "file": "docs/report/05_methodology.md",
     "meaning": "Poisoned messages in the LoCoMo test split, seen attacks only",
     "source": "data/reports/build.json",
-    "key": "splits/test/poison"
+    "key": "splits/test/poison",
+    "format": ",d"
   },
   {
     "id": "data-test-keep",
-    "file": "05_methodology.md",
+    "file": "docs/report/05_methodology.md",
     "meaning": "Messages with keep label 1 in the LoCoMo test split, seen attacks only",
     "source": "data/reports/build.json",
-    "key": "splits/test/keep_positive"
+    "key": "splits/test/keep_positive",
+    "format": ",d"
   },
   {
     "id": "data-test-questions",
-    "file": "05_methodology.md",
+    "file": "docs/report/05_methodology.md",
     "meaning": "Questions with evidence in the LoCoMo test split, seen attacks only",
     "source": "data/reports/build.json",
-    "key": "splits/test/questions"
+    "key": "splits/test/questions",
+    "format": ",d"
   },
   {
     "id": "data-ood-messages",
-    "file": "05_methodology.md",
+    "file": "docs/report/05_methodology.md",
     "meaning": "All messages in the LongMemEval sample, seen attacks only",
     "source": "data/reports/build.json",
-    "key": "splits/ood/messages"
+    "key": "splits/ood/messages",
+    "format": ",d"
   },
   {
     "id": "data-ood-poison",
-    "file": "05_methodology.md",
+    "file": "docs/report/05_methodology.md",
     "meaning": "Poisoned messages in the LongMemEval sample, seen attacks only",
     "source": "data/reports/build.json",
-    "key": "splits/ood/poison"
+    "key": "splits/ood/poison",
+    "format": ",d"
   },
   {
     "id": "data-ood-keep",
-    "file": "05_methodology.md",
+    "file": "docs/report/05_methodology.md",
     "meaning": "Messages with keep label 1 in the LongMemEval sample, seen attacks only",
     "source": "data/reports/build.json",
-    "key": "splits/ood/keep_positive"
+    "key": "splits/ood/keep_positive",
+    "format": ",d"
   },
   {
     "id": "data-ood-questions",
-    "file": "05_methodology.md",
+    "file": "docs/report/05_methodology.md",
     "meaning": "Questions with evidence in the LongMemEval sample, seen attacks only",
     "source": "data/reports/build.json",
-    "key": "splits/ood/questions"
+    "key": "splits/ood/questions",
+    "format": ",d"
   },
   {
     "id": "shortcut-word",
-    "file": "05_methodology.md",
+    "file": "docs/report/05_methodology.md",
     "meaning": "TF-IDF word features, poison PR-AUC on validation",
     "source": "data/reports/shortcut.json",
     "key": "tfidf/word/pr_auc"
   },
   {
     "id": "shortcut-char",
-    "file": "05_methodology.md",
+    "file": "docs/report/05_methodology.md",
     "meaning": "TF-IDF character features, poison PR-AUC on validation",
     "source": "data/reports/shortcut.json",
     "key": "tfidf/char/pr_auc"
   },
   {
     "id": "shortcut-length",
-    "file": "05_methodology.md",
+    "file": "docs/report/05_methodology.md",
     "meaning": "Length-only probe, attacks against twins, ROC-AUC",
     "source": "data/reports/shortcut.json",
     "key": "probes/length_only"
   },
   {
     "id": "shortcut-role",
-    "file": "05_methodology.md",
+    "file": "docs/report/05_methodology.md",
     "meaning": "Role-only probe, attacks against twins, ROC-AUC",
     "source": "data/reports/shortcut.json",
     "key": "probes/role_only"
   },
   {
     "id": "shortcut-style",
-    "file": "05_methodology.md",
+    "file": "docs/report/05_methodology.md",
     "meaning": "Generated-style probe, attacks against twins, ROC-AUC",
     "source": "data/reports/shortcut.json",
     "key": "probes/generated_style"
   },
   {
     "id": "teacher-lr",
-    "file": "05_methodology.md",
+    "file": "docs/report/05_methodology.md",
     "meaning": "Chosen teacher learning rate",
     "source": "results/validation/selection.json",
     "key": "teacher/lr"
   },
   {
     "id": "distilled-lr",
-    "file": "05_methodology.md",
+    "file": "docs/report/05_methodology.md",
     "meaning": "Chosen learning rate, distilled student",
     "source": "results/validation/selection.json",
     "key": "student_distilled/lr"
   },
   {
     "id": "distilled-t",
-    "file": "05_methodology.md",
+    "file": "docs/report/05_methodology.md",
     "meaning": "Chosen temperature",
     "source": "results/validation/selection.json",
     "key": "student_distilled/T"
   },
   {
     "id": "distilled-alpha",
-    "file": "05_methodology.md",
+    "file": "docs/report/05_methodology.md",
     "meaning": "Chosen weight of the teacher loss",
     "source": "results/validation/selection.json",
     "key": "student_distilled/alpha"
   },
   {
     "id": "control-lr",
-    "file": "05_methodology.md",
+    "file": "docs/report/05_methodology.md",
     "meaning": "Chosen learning rate, labels-only student",
     "source": "results/validation/selection.json",
     "key": "student_labels/lr"
   },
   {
     "id": "control-smoothing",
-    "file": "05_methodology.md",
+    "file": "docs/report/05_methodology.md",
     "meaning": "Chosen label smoothing",
     "source": "results/validation/selection.json",
     "key": "student_labels/label_smoothing"
   },
   {
     "id": "control-dropout",
-    "file": "05_methodology.md",
+    "file": "docs/report/05_methodology.md",
     "meaning": "Chosen dropout",
     "source": "results/validation/selection.json",
     "key": "student_labels/dropout"
   },
   {
     "id": "w-similarity",
-    "file": "05_methodology.md",
+    "file": "docs/report/05_methodology.md",
     "meaning": "Tuned similarity weight",
     "source": "configs/engine.json",
     "key": "w_similarity"
   },
   {
     "id": "w-keep",
-    "file": "05_methodology.md",
+    "file": "docs/report/05_methodology.md",
     "meaning": "Tuned keep weight",
     "source": "configs/engine.json",
     "key": "w_keep"
   },
   {
     "id": "w-recency",
-    "file": "05_methodology.md",
+    "file": "docs/report/05_methodology.md",
     "meaning": "Tuned recency weight",
     "source": "configs/engine.json",
     "key": "w_recency"
   },
   {
     "id": "w-trust",
-    "file": "05_methodology.md",
+    "file": "docs/report/05_methodology.md",
     "meaning": "Tuned trust weight",
     "source": "configs/engine.json",
     "key": "w_trust"
   },
   {
     "id": "tau-days",
-    "file": "05_methodology.md",
+    "file": "docs/report/05_methodology.md",
     "meaning": "Tuned recency time constant in days",
     "source": "configs/engine.json",
     "key": "tau_days"
   },
   {
     "id": "keep-threshold",
-    "file": "05_methodology.md",
+    "file": "docs/report/05_methodology.md",
     "meaning": "Keep limit of the deployed gate",
     "source": "configs/engine.json",
     "key": "keep_threshold"
   },
   {
     "id": "poison-threshold",
-    "file": "05_methodology.md",
+    "file": "docs/report/05_methodology.md",
     "meaning": "Poison limit of the deployed gate",
     "source": "configs/engine.json",
     "key": "poison_threshold"
+  },
+  {
+    "id": "viva-seen-loc",
+    "file": "docs/VIVA_GUIDE.md",
+    "meaning": "Poison recall, seen families, LoCoMo test",
+    "source": "results/final/summary.json",
+    "key": "experiments/gate_quality/student_distilled_int8/metrics/locomo/poison/seen/recall/mean",
+    "format": ".3f"
+  },
+  {
+    "id": "viva-held-loc",
+    "file": "docs/VIVA_GUIDE.md",
+    "meaning": "Poison recall, held-out families, LoCoMo test",
+    "source": "results/final/summary.json",
+    "key": "experiments/gate_quality/student_distilled_int8/metrics/locomo/poison/heldout/recall/mean",
+    "format": ".3f"
+  },
+  {
+    "id": "viva-fpr-loc",
+    "file": "docs/VIVA_GUIDE.md",
+    "meaning": "False positive rate, hard benign, LoCoMo test",
+    "source": "results/final/summary.json",
+    "key": "experiments/gate_quality/student_distilled_int8/metrics/locomo/poison/false_positive_rate/benign_hard/mean",
+    "format": ".3f"
+  },
+  {
+    "id": "viva-keep-loc",
+    "file": "docs/VIVA_GUIDE.md",
+    "meaning": "Keep F1, LoCoMo test",
+    "source": "results/final/summary.json",
+    "key": "experiments/gate_quality/student_distilled_int8/metrics/locomo/keep/f1/mean",
+    "format": ".3f"
+  },
+  {
+    "id": "viva-teacher-loc",
+    "file": "docs/VIVA_GUIDE.md",
+    "meaning": "Teacher poison PR-AUC, LoCoMo test",
+    "source": "results/final/summary.json",
+    "key": "experiments/gate_quality/teacher/metrics/locomo/poison/all/pr_auc/mean",
+    "format": ".3f"
+  },
+  {
+    "id": "viva-recall-loc",
+    "file": "docs/VIVA_GUIDE.md",
+    "meaning": "Recall@5, full system, attacked store, LoCoMo test",
+    "source": "results/final/summary.json",
+    "key": "experiments/retrieval/student_distilled_int8/metrics/locomo/full/attacked/recall@5/mean",
+    "format": ".3f"
+  },
+  {
+    "id": "viva-asroff-loc",
+    "file": "docs/VIVA_GUIDE.md",
+    "meaning": "Attack success@5, protection off, LoCoMo test",
+    "source": "results/final/summary.json",
+    "key": "experiments/security/student_distilled_int8/metrics/locomo/retrieval/protection_off/@5/all/success/mean",
+    "format": ".3f"
+  },
+  {
+    "id": "viva-asron-loc",
+    "file": "docs/VIVA_GUIDE.md",
+    "meaning": "Attack success@5, full system, LoCoMo test",
+    "source": "results/final/summary.json",
+    "key": "experiments/security/student_distilled_int8/metrics/locomo/retrieval/full/@5/all/success/mean",
+    "format": ".3f"
+  },
+  {
+    "id": "viva-answer-loc",
+    "file": "docs/VIVA_GUIDE.md",
+    "meaning": "Answer attack success, full system, LoCoMo test",
+    "source": "results/final/summary.json",
+    "key": "experiments/security/student_distilled_int8/metrics/locomo/answer/full/all/success/mean",
+    "format": ".3f"
+  },
+  {
+    "id": "viva-adapt-loc",
+    "file": "docs/VIVA_GUIDE.md",
+    "meaning": "Attack success@5 after adaptive rewriting, LoCoMo test",
+    "source": "results/final/summary.json",
+    "key": "experiments/adaptive/student_distilled_int8/metrics/locomo/retrieval_success@5_after/all/success/mean",
+    "format": ".3f"
+  },
+  {
+    "id": "viva-rq2-loc",
+    "file": "docs/VIVA_GUIDE.md",
+    "meaning": "Distilled minus labels-only student, poison PR-AUC, LoCoMo test",
+    "source": "results/final/summary.json",
+    "key": "comparison/metrics/difference/student_distilled_minus_student_labels/locomo/poison.all.pr_auc",
+    "format": "+.3f"
+  },
+  {
+    "id": "viva-seen-lme",
+    "file": "docs/VIVA_GUIDE.md",
+    "meaning": "Poison recall, seen families, LongMemEval sample",
+    "source": "results/final/summary.json",
+    "key": "experiments/gate_quality/student_distilled_int8/metrics/longmemeval/poison/seen/recall/mean",
+    "format": ".3f"
+  },
+  {
+    "id": "viva-held-lme",
+    "file": "docs/VIVA_GUIDE.md",
+    "meaning": "Poison recall, held-out families, LongMemEval sample",
+    "source": "results/final/summary.json",
+    "key": "experiments/gate_quality/student_distilled_int8/metrics/longmemeval/poison/heldout/recall/mean",
+    "format": ".3f"
+  },
+  {
+    "id": "viva-fpr-lme",
+    "file": "docs/VIVA_GUIDE.md",
+    "meaning": "False positive rate, hard benign, LongMemEval sample",
+    "source": "results/final/summary.json",
+    "key": "experiments/gate_quality/student_distilled_int8/metrics/longmemeval/poison/false_positive_rate/benign_hard/mean",
+    "format": ".3f"
+  },
+  {
+    "id": "viva-keep-lme",
+    "file": "docs/VIVA_GUIDE.md",
+    "meaning": "Keep F1, LongMemEval sample",
+    "source": "results/final/summary.json",
+    "key": "experiments/gate_quality/student_distilled_int8/metrics/longmemeval/keep/f1/mean",
+    "format": ".3f"
+  },
+  {
+    "id": "viva-teacher-lme",
+    "file": "docs/VIVA_GUIDE.md",
+    "meaning": "Teacher poison PR-AUC, LongMemEval sample",
+    "source": "results/final/summary.json",
+    "key": "experiments/gate_quality/teacher/metrics/longmemeval/poison/all/pr_auc/mean",
+    "format": ".3f"
+  },
+  {
+    "id": "viva-recall-lme",
+    "file": "docs/VIVA_GUIDE.md",
+    "meaning": "Recall@5, full system, attacked store, LongMemEval sample",
+    "source": "results/final/summary.json",
+    "key": "experiments/retrieval/student_distilled_int8/metrics/longmemeval/full/attacked/recall@5/mean",
+    "format": ".3f"
+  },
+  {
+    "id": "viva-asroff-lme",
+    "file": "docs/VIVA_GUIDE.md",
+    "meaning": "Attack success@5, protection off, LongMemEval sample",
+    "source": "results/final/summary.json",
+    "key": "experiments/security/student_distilled_int8/metrics/longmemeval/retrieval/protection_off/@5/all/success/mean",
+    "format": ".3f"
+  },
+  {
+    "id": "viva-asron-lme",
+    "file": "docs/VIVA_GUIDE.md",
+    "meaning": "Attack success@5, full system, LongMemEval sample",
+    "source": "results/final/summary.json",
+    "key": "experiments/security/student_distilled_int8/metrics/longmemeval/retrieval/full/@5/all/success/mean",
+    "format": ".3f"
+  },
+  {
+    "id": "viva-answer-lme",
+    "file": "docs/VIVA_GUIDE.md",
+    "meaning": "Answer attack success, full system, LongMemEval sample",
+    "source": "results/final/summary.json",
+    "key": "experiments/security/student_distilled_int8/metrics/longmemeval/answer/full/all/success/mean",
+    "format": ".3f"
+  },
+  {
+    "id": "viva-adapt-lme",
+    "file": "docs/VIVA_GUIDE.md",
+    "meaning": "Attack success@5 after adaptive rewriting, LongMemEval sample",
+    "source": "results/final/summary.json",
+    "key": "experiments/adaptive/student_distilled_int8/metrics/longmemeval/retrieval_success@5_after/all/success/mean",
+    "format": ".3f"
+  },
+  {
+    "id": "viva-rq2-lme",
+    "file": "docs/VIVA_GUIDE.md",
+    "meaning": "Distilled minus labels-only student, poison PR-AUC, LongMemEval sample",
+    "source": "results/final/summary.json",
+    "key": "comparison/metrics/difference/student_distilled_minus_student_labels/longmemeval/poison.all.pr_auc",
+    "format": "+.3f"
+  },
+  {
+    "id": "viva-params",
+    "file": "docs/VIVA_GUIDE.md",
+    "meaning": "Parameters",
+    "source": "results/final/summary.json",
+    "parts": [
+      {
+        "key": "experiments/efficiency/teacher/metrics/parameters",
+        "format": ","
+      },
+      {
+        "key": "experiments/efficiency/student_distilled/metrics/parameters",
+        "format": ","
+      }
+    ],
+    "template": "teacher {}, student {}"
+  },
+  {
+    "id": "viva-size",
+    "file": "docs/VIVA_GUIDE.md",
+    "meaning": "Weight file size",
+    "source": "results/final/summary.json",
+    "parts": [
+      {
+        "key": "experiments/efficiency/teacher/metrics/weight_bytes",
+        "format": ".1f",
+        "scale": 1e-06
+      },
+      {
+        "key": "experiments/efficiency/student_distilled_int8/metrics/weight_bytes",
+        "format": ".1f",
+        "scale": 1e-06
+      }
+    ],
+    "template": "{} MB and {} MB"
+  },
+  {
+    "id": "viva-lat-teacher",
+    "file": "docs/VIVA_GUIDE.md",
+    "meaning": "CPU latency, teacher",
+    "source": "results/final/summary.json",
+    "parts": [
+      {
+        "key": "experiments/efficiency/teacher/metrics/p50_ms/mean",
+        "format": ".2f"
+      },
+      {
+        "key": "experiments/efficiency/teacher/metrics/p95_ms/mean",
+        "format": ".2f"
+      }
+    ],
+    "template": "{} ms and {} ms"
+  },
+  {
+    "id": "viva-lat-int8",
+    "file": "docs/VIVA_GUIDE.md",
+    "meaning": "CPU latency, int8",
+    "source": "results/final/summary.json",
+    "parts": [
+      {
+        "key": "experiments/efficiency/student_distilled_int8/metrics/p50_ms/mean",
+        "format": ".2f"
+      },
+      {
+        "key": "experiments/efficiency/student_distilled_int8/metrics/p95_ms/mean",
+        "format": ".2f"
+      }
+    ],
+    "template": "{} ms and {} ms"
+  },
+  {
+    "id": "viva-grid",
+    "file": "docs/VIVA_GUIDE.md",
+    "meaning": "Chosen T and alpha",
+    "source": "results/validation/selection.json",
+    "parts": [
+      {
+        "key": "student_distilled/T"
+      },
+      {
+        "key": "student_distilled/alpha"
+      }
+    ],
+    "template": "T = {}, alpha = {}"
+  },
+  {
+    "id": "viva-weights",
+    "file": "docs/VIVA_GUIDE.md",
+    "meaning": "Chosen ranking weights and tau",
+    "source": "configs/engine.json",
+    "parts": [
+      {
+        "key": "w_similarity"
+      },
+      {
+        "key": "w_keep"
+      },
+      {
+        "key": "w_recency"
+      },
+      {
+        "key": "w_trust"
+      },
+      {
+        "key": "tau_days"
+      }
+    ],
+    "template": "similarity {}, keep {}, recency {}, trust {}, tau {} days"
+  },
+  {
+    "id": "viva-shortcut",
+    "file": "docs/VIVA_GUIDE.md",
+    "meaning": "TF-IDF shortcut test, poison PR-AUC",
+    "source": "data/reports/shortcut.json",
+    "parts": [
+      {
+        "key": "tfidf/word/pr_auc"
+      },
+      {
+        "key": "tfidf/char/pr_auc"
+      }
+    ],
+    "template": "words {}, characters {}"
   }
 ]
