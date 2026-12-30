@@ -5,9 +5,11 @@ from __future__ import annotations
 import importlib.util
 import json
 import logging
+import re
 import threading
+import time
 from collections.abc import Sequence
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Any
 
@@ -37,7 +39,8 @@ def build_messages(question: str, memories: Sequence[Any]) -> list[dict[str, str
     for memory in memories:
         note = {"date": str(memory.timestamp)[:10], "source": memory.source, "text": memory.text}
         line = json.dumps(note, ensure_ascii=False)
-        lines.append(line.replace("<", "\\u003c").replace(">", "\\u003e"))
+        # Escaped, so a memory cannot close the block or look like a second line.
+        lines.append(re.sub("[<>\x85\u2028\u2029]", lambda c: f"\\u{ord(c[0]):04x}", line))
     question = question.replace("<|", "< |")  # no chat-template control tokens
     block = "\n".join(lines) or "(no notes)"
     return [
@@ -49,11 +52,11 @@ def build_messages(question: str, memories: Sequence[Any]) -> list[dict[str, str
     ]
 
 
-def extractive_answer(memories: Sequence[Any]) -> Answer:
+def extractive_answer(memories: Sequence[Any], why: str = "No language model is running") -> Answer:
     if not memories:
-        return Answer("No language model is running, and no stored memory was found.", "extractive")
+        return Answer(f"{why}, and no stored memory was found.", "extractive")
     return Answer(
-        f"No language model is running, so here is the closest stored memory: {memories[0].text}",
+        f"{why}, so here is the closest stored memory: {memories[0].text}",
         "extractive",
     )
 
@@ -62,15 +65,23 @@ class LocalLLM:
     """Loads on the first answer. One worker thread loads and generates, so only one runs at a time
     (MLX also ties its GPU stream to the thread that made it)."""
 
-    def __init__(self, repo: str | None = None, revision: str | None = None, max_tokens: int = 160) -> None:
+    def __init__(
+        self,
+        repo: str | None = None,
+        revision: str | None = None,
+        max_tokens: int = 160,
+        timeout: float = 90.0,
+    ) -> None:
         config = base_config()["models"]["answerer"]
         self.repo = repo or config["repo"]
         self.revision = revision or config["revision"]
         self.max_tokens = max_tokens
+        self.timeout = timeout  # seconds, including the wait for another answer
         self._worker = ThreadPoolExecutor(max_workers=1, thread_name_prefix="llm")
         self._lock = threading.Lock()
         self._loaded: tuple[Any, Any] | None = None
         self._failed = False
+        self._running: Future[str] | None = None
 
     @property
     def name(self) -> str:
@@ -88,16 +99,32 @@ class LocalLLM:
         return True
 
     def answer(self, question: str, memories: Sequence[Any]) -> Answer:
-        if self.ready:
-            try:
-                with self._lock:
-                    text = self._worker.submit(self._generate, build_messages(question, memories)).result()
-                if text:
-                    return Answer(text, "llm")
-            except Exception:
-                log.exception("the local language model failed; using the extractive answer")
-                self._failed = self._loaded is None  # do not try again if it cannot even load
-        return extractive_answer(memories)
+        if not self.ready:
+            return extractive_answer(memories)
+        try:
+            text = self._ask(build_messages(question, memories))
+        except TimeoutError:
+            log.warning("the local language model took too long; using the extractive answer")
+            text = ""
+        except Exception:
+            log.exception("the local language model failed; using the extractive answer")
+            self._failed = self._loaded is None  # do not try again if it cannot even load
+            text = ""
+        return (
+            Answer(text, "llm") if text else extractive_answer(memories, "The language model did not answer")
+        )
+
+    def _ask(self, messages: list[dict[str, str]]) -> str:
+        deadline = time.monotonic() + self.timeout
+        if not self._lock.acquire(timeout=self.timeout):
+            raise TimeoutError
+        try:
+            if self._running and not self._running.done():
+                raise TimeoutError  # still busy with an answer that already took too long
+            self._running = self._worker.submit(self._generate, messages)
+            return self._running.result(max(0.0, deadline - time.monotonic()))
+        finally:
+            self._lock.release()
 
     def _generate(self, messages: list[dict[str, str]]) -> str:
         from mlx_lm import generate, load
