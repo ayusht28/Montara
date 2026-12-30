@@ -24,13 +24,19 @@ MEMORIES = (
     "CREATE INDEX IF NOT EXISTS memories_status ON memories (status, timestamp)",
 )
 
+# SQLite's ANALYZE makes these two tables. They are accepted only in exactly this form, because with
+# PRAGMA writable_schema anyone can give another object an internal name.
+STATISTICS = {
+    ("table", "sqlite_stat1", "sqlite_stat1", "CREATE TABLE sqlite_stat1(tbl,idx,stat)"),
+    ("table", "sqlite_stat4", "sqlite_stat4", "CREATE TABLE sqlite_stat4(tbl,idx,neq,nlt,ndlt,sample)"),
+}
+
 Definitions = dict[tuple[str, str], tuple[str, str | None]]  # (type, name) -> (table, SQL)
 
 
 def _read(connection: sqlite3.Connection) -> Definitions:
     rows = connection.execute("SELECT type, name, tbl_name, sql FROM sqlite_master")
-    # SQLite makes its own statistics tables (sqlite_stat1 ...); nobody else can use such names.
-    return {(r[0], r[1]): (r[2], r[3]) for r in rows if not r[1].startswith("sqlite_stat")}
+    return {(r[0], r[1]): (r[2], r[3]) for r in rows if tuple(r) not in STATISTICS}
 
 
 @lru_cache(maxsize=1)

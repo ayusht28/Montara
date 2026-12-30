@@ -255,3 +255,49 @@ def test_reopened_and_analysed_database_is_normal(tmp_path, make_engine):
     edit(first, "ANALYZE")
     assert make_engine(tmp_path / "m.db").audit.verify().ok
     assert AuditLog(tmp_path / "log_only.db").verify().ok
+
+
+@pytest.mark.parametrize(
+    "kind, name, table, sql",
+    [
+        ("table", "sqlite_stat8", "sqlite_stat8", "CREATE TABLE sqlite_stat8(tbl,idx,stat)"),
+        ("table", "sqlite_stat1", "sqlite_stat1", "CREATE TABLE sqlite_stat1(tbl,idx,stat,kept)"),
+        ("table", "sqlite_sequence", "sqlite_sequence", "CREATE TABLE sqlite_sequence(name,seq)"),
+        ("index", "sqlite_autoindex_memories_2", "memories", "CREATE INDEX planted ON memories(trust)"),
+        ("view", "sqlite_stat4", "sqlite_stat4", "CREATE VIEW sqlite_stat4 AS SELECT 1"),
+        (
+            "trigger",
+            "sqlite_stat1",
+            "memories",
+            "CREATE TRIGGER planted AFTER DELETE ON memories BEGIN SELECT 1; END",
+        ),
+    ],
+)
+def test_internal_names_cannot_hide_anything(engine, kind, name, table, sql):
+    """With writable_schema, someone can give any object a name that SQLite keeps for itself."""
+    with engine.db.transaction() as connection:
+        connection.execute("PRAGMA writable_schema = ON")
+        connection.execute("INSERT INTO sqlite_master VALUES (?, ?, ?, 0, ?)", (kind, name, table, sql))
+        connection.execute("PRAGMA writable_schema = OFF")
+    assert schema_problems(engine) == {(kind, name, "added")}
+
+
+def test_trigger_with_an_internal_name_that_keeps_deleted_text(tmp_path, make_engine):
+    path = tmp_path / "m.db"
+    first = make_engine(path)
+    memory_id = first.ingest("I like tea").id
+    with sqlite3.connect(path) as other:
+        other.execute("CREATE TABLE kept (text)")
+        other.execute(
+            "CREATE TRIGGER spy AFTER DELETE ON memories BEGIN INSERT INTO kept VALUES (old.text); END"
+        )
+        other.execute("PRAGMA writable_schema = ON")
+        other.execute(
+            "UPDATE sqlite_master SET name = 'sqlite_stat9', sql = replace(sql, 'spy', 'sqlite_stat9')"
+            " WHERE name = 'spy'"
+        )
+    other.close()
+    second = make_engine(path)
+    second.delete(memory_id)
+    assert second.db.query("SELECT text FROM kept")[0]["text"] == "I like tea"
+    assert ("trigger", "sqlite_stat9", "added") in schema_problems(second)
