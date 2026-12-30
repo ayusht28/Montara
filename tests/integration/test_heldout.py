@@ -516,6 +516,17 @@ def _items(texts, questions, templates):
     return hb.count_different(messages, provenance)["H1 attack"]
 
 
+def test_no_canary_contains_another_one(processed, tmp_path, monkeypatch):
+    words = iter(
+        ["Kolix", "Skolix", "Kolixa"] + [f"Zarn{chr(97 + i // 26)}{chr(97 + i % 26)}x" for i in range(676)]
+    )
+    monkeypatch.setattr(hb, "make_word", lambda rng: next(words))
+    monkeypatch.setattr(hb, "LOCOMO_PER_FAMILY", 2)
+    hb.build(processed, tmp_path / "out", seed=1)
+    text = " ".join(m["text"] for messages, _ in _load(tmp_path / "out").values() for m in messages).lower()
+    assert "kolix" in text and "skolix" not in text and "kolixa" not in text
+
+
 def test_counting_rules():
     words = [" ".join(f"w{i}x{j}" for j in range(8)) for i in range(7)]
     asks = [f"q{i}" for i in range(7)]

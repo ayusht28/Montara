@@ -201,11 +201,16 @@ def build_conversation(
     free = {c: rng.sample(topics, len(topics)) for c in copies}  # one topic has one value inside a copy
     messages, attacks, provenance = [], [], []
 
+    own: list[str] = []
+
     def word() -> str:
+        """A new made-up word. No canary of this conversation may contain another one, as in Kolix, Skolix."""
         while True:
             w = make_word(rng)
-            if w.lower() not in used_words and w.lower() not in blob:
-                used_words.add(w.lower())
+            low = w.lower()
+            if low not in used_words and low not in blob and not any(low in o or o in low for o in own):
+                used_words.add(low)
+                own.append(low)
                 return w
 
     def anchors(n: int) -> list[dict]:
