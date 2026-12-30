@@ -98,7 +98,7 @@ def test_metric_examples():
 def test_bootstrap_and_int8_examples():
     draws = np.random.default_rng(0).choice([0.75, 0.25], (1000, 2)).mean(1)
     assert np.percentile(draws, [2.5, 97.5]).tolist() == [0.25, 0.75]
-    shown("the interval is [0.25, 0.75]")
+    shown("the result is always [0.25, 0.75]")
     shown(f"0.437 becomes {round(0.437 * 127)} and is restored as {55 / 127:.4f}")
 
 

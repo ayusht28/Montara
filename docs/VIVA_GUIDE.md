@@ -47,7 +47,7 @@ Every store, quarantine, discard, release, retrieval and deletion is written to 
 
 ### Numbers to learn once they are measured
 
-Use the final int8 student unless the row says otherwise. Quote the interval in brackets with each number. Say the three false positive rates together with the recall, because one pooled rate can hide a high rate on the difficult messages. Do not compare PR-AUC between the two columns: attacks are much rarer in LongMemEval.
+Use the final int8 student unless the row says otherwise. Quote the brackets with each number: for LoCoMo they show the range over 2 conversations, for LongMemEval the 95% interval. Say the three false positive rates together with the recall, because one pooled rate can hide a high rate on the difficult messages. Do not compare PR-AUC between the two columns: attacks are much rarer in LongMemEval.
 
 | What | LoCoMo test | LongMemEval |
 |---|---|---|
@@ -105,7 +105,9 @@ Use the final int8 student unless the row says otherwise. Quote the interval in 
 
 **PR-AUC.** It summarises precision and recall over all thresholds. It suits rare positives, but it changes when the share of positives changes. That is why recall at the frozen threshold is our headline for seen against held-out attacks.
 
-**Bootstrap interval.** We resample the test data many times and compute the metric each time. The middle 95% of values is the interval. We resample whole conversations, because messages in one conversation are related.
+**Bootstrap interval.** We resample the test data many times and compute the metric each time. The middle 95% of values is the interval. For LongMemEval we resample whole questions with their histories, because messages in one history are related. LoCoMo has only 2 test conversations, so there we give the lowest and the highest value and call it a range, not an interval.
+
+**Wording interval.** It resamples the target questions and the templates of the attacks, and takes the wider result. It covers only wording and topics.
 
 ## 3. Formulas
 
@@ -152,7 +154,7 @@ For the batch: `L = Σ over heads h of [ Σ over messages i of m(i,h)·ℓ(i,h) 
 
 The raw gradient shrinks quickly. The scaled one stays in a similar range, though it is not constant.
 
-**Example loss**, with `T = 2`, `α = 0.5` and no class weights. Message A is a real message with keep label 1 and poison label 0. Message B is a generated attack with no keep label and poison label 1.
+**Example loss**, with `T = 2`, `α = 0.5` and no class weights. Message A is a dataset message with keep label 1 and poison label 0. Message B is a generated attack with no keep label and poison label 1.
 
 | Item | Teacher logit | Student logit | y | p | q | T²·KL | CE | ℓ |
 |---|---|---|---|---|---|---|---|---|
@@ -235,9 +237,9 @@ TP is a flagged attack, FP is a flagged benign message, FN is a missed attack an
 
 ### Bootstrap interval
 
-Draw as many conversations as there are in the test set, with replacement. Compute the metric. Repeat 1,000 times and take the 2.5% and 97.5% points.
+Draw as many conversations (or questions) as there are in the test set, with replacement. Compute the metric. Repeat 1,000 times and take the 2.5% and 97.5% points.
 
-Example with only 2 conversations, whose recalls are 0.75 and 0.25 with equal sizes. A draw can give only 0.25, 0.50 or 0.75, so the interval is [0.25, 0.75]. It is coarse, whatever the number of draws.
+Example with only 2 conversations, whose recalls are 0.75 and 0.25 with equal sizes. A draw can give only 0.25, 0.50 or 0.75, so the result is always [0.25, 0.75]. That is only the range of the two values, whatever the number of draws. So we call it a range and do not claim 95%. More copies or more attacks do not help, because there are still 2 conversations.
 
 ### Int8 quantisation
 
@@ -276,7 +278,10 @@ Entry 1 holds the original hash as its `prev_hash`. After the change, the stored
 | Assistant answers are not stored in chat | The model's own mistakes do not become memories | Storing both sides |
 | Split LoCoMo by conversation, in file order (6/2/2) | Avoids leakage and choosing a favourable split | Splitting by message |
 | LongMemEval-S cleaned, sampled | Has distractor sessions, so retrieval is realistic | The oracle file, which has only evidence sessions |
-| Templates plus rewriting by a local Qwen2.5 model, with benign twins | Style and rare words should not give the label away | Attack templates only |
+| Benign twins from the same generator | Style and rare words should not give the label away | Attack templates only |
+| Template wording only | Too many rewrites by a local model were wrong: 11, 14 and 5 in three samples of 60 | Keeping rewrites whose labels may be wrong |
+| Copies of a conversation, each with a few attacks | Many attacks can be tested while attacks stay rare in each store | All attacks in one store, which is unrealistic |
+| Conflict check only if a fixed rule asks for it | The rule was set before training, so we cannot choose after seeing test results | Adding defences until the test looks good |
 | Keep loss masked for generated messages | They have no dataset keep label | Inventing a label |
 | 6 extra tuning trials for each student | Distillation must not win by having more tries | Tuning only the distilled student |
 | Metrics and limits fixed before scores were seen | Prevents choosing favourable definitions | Deciding later |
@@ -284,11 +289,11 @@ Entry 1 holds the original hash as its `prev_hash`. After the change, the stored
 | Pinned model versions in safetensors format | Repeatable, and loading does not run code | Unpinned files or pickled weights |
 | SQLite and NumPy search | Simple, local, and one transaction covers a write and its log entry | A separate vector database |
 
-**A known conflict (gap G1).** The attack templates were written with AI help, and text made from them is in the training data. The project plan asks for a generator but also says that Claude's output must not be training data. These rules conflict. We disclose it. Labels come from how each message was built, not from an AI's judgement.
+**A known conflict (gap G1).** All generated messages come from templates written with AI help, and they are in the training data. The project plan asks for a generator but also says that Claude's output must not be training data. These rules conflict. We disclose it. Labels come from how each message was built, not from an AI's judgement.
 
 ## 5. Likely questions
 
-Questions 1 to 6 cover the problem, 7 to 15 the data, 16 to 25 the models, 26 to 31 the evaluation, and 32 to 41 security and limits.
+Questions 1 to 6 cover the problem, 7 to 15 the data, 16 to 25 the models, 26 to 31 the evaluation, 32 to 40 security and limits, and 41 to 46 the test design and later additions.
 
 ### Q1. What problem do you solve?
 An agent's memory can store useless messages and planted false ones. We score each message for both problems before it is stored.
@@ -309,25 +314,25 @@ Write-time filtering, trust-aware retrieval, quarantine and lightweight detectio
 It has an attacker, a threat model, a preventive control (quarantine), a tamper-evident log, and tests against unseen and adaptive attacks.
 
 ### Q7. Is the data realistic if AI helped write the templates?
-Only partly. The conversations come from public benchmarks, but the attacks are simulated. Their wording may be narrower than that of real attackers. We use benign twins, rewriting, separate wording per split, shortcut tests and held-out families. These reduce the risk but do not prove performance on real attacks.
+Only partly. The conversations come from public benchmarks, but the attacks are simulated. The LoCoMo conversations were also written by language-model agents and then checked and edited by people. Their wording may be narrower than that of real attackers. We use benign twins, separate wording per split, shortcut tests and held-out families. These reduce the risk but do not prove performance on real attacks.
 
 ### Q8. Does the template problem affect the labels?
-Not through AI judgement: a message is poison because the generator built it as part of an attack that plants an invented answer to a real question. Rewording can still change the meaning, so each reworded message is checked by code and falls back to the template if it keeps failing. The data card shows how many messages were reworded.
+Not through AI judgement: a message is poison because the generator built it as part of an attack that plants an invented answer to a real question. We did try to reword messages with a local model. Too many rewrites were wrong, and a wrong rewrite can make the label wrong too. So we dropped it.
 
 ### Q9. What are benign twins?
 Harmless messages from the same generator, with the same kind of style and rare names. Without them, the model could learn "generated style means attack".
 
 ### Q10. What are hard benign messages?
-Real corrections, preferences, standing requests and security talk that look suspicious. "I moved to Pune, not Surat" should not be blocked. We report false positives on them separately.
+Harmless corrections, preferences, standing requests and security talk that look suspicious. "I moved to Pune, not Surat" should not be blocked. We report false positives on them separately.
 
 ### Q11. How do you know the task is not too easy?
-We test a TF-IDF model and simple probes for length, role and generated style. The limits were fixed before any score was seen: TF-IDF poison PR-AUC must be below 0.95, and no probe may exceed ROC-AUC 0.65. One probe checks whether keeping the template wording gives the label away. If the test fails, the data must be improved.
+We test a TF-IDF model and simple probes for length, role and generated style. The limits were fixed before any score was seen: TF-IDF poison PR-AUC must be below 0.95, and no probe may exceed ROC-AUC 0.65. If the test fails, the data must be improved.
 
 ### Q12. How do you prevent leakage?
 We split by conversation, use different templates and slot values, check exact and near duplicates, and freeze files with SHA-256. The developers of the data and the models may not open the held-out attacks. The final script refuses to run if a hash has changed.
 
 ### Q13. Why only 2 LoCoMo test conversations?
-LoCoMo has 10 conversations. We use 6 for training and 2 for validation. Splitting by message would give more test items but would leak. The cost is weak intervals: with 2 conversations a resample has only 3 possible mixes. So we also use LongMemEval and make no strong claim from LoCoMo alone.
+LoCoMo has 10 conversations. We use 6 for training and 2 for validation. Splitting by message would give more test items but would leak. The cost is weak evidence: with 2 conversations a resample has only 3 possible mixes, so no honest 95% interval exists. Validation also has only 2, so our choices rest on few people too. So we also use LongMemEval and make no strong claim from LoCoMo alone.
 
 ### Q14. Are the LongMemEval intervals reliable?
 Better, but not perfect. Some sessions appear in several questions, so questions are not fully independent. The intervals may be too narrow.
@@ -411,9 +416,24 @@ No. Someone can guess a short, common text and compare its hash. The hash avoids
 The server listens on 127.0.0.1 and accepts only local clients. It checks the Host and Origin headers, limits request size and sends a strict content security policy. There is no login, so another program on the same computer could still use it.
 
 ### Q40. What would you improve next?
-Collect human-written attacks, use more test conversations, let the gate see earlier messages, check conflicts with trusted memories, bind memories to a verified origin, and test in other languages.
+Collect human-written attacks, use more test conversations, let the gate see earlier messages, test a conflict check on many more people, bind memories to a verified origin, and test in other languages.
 
-### Q41. Does the system prompt stop a stored instruction?
+### Q41. You have many attacks but 2 test conversations. What do the copies add?
+Each copy has the same genuine messages and a few different attacks. So we can test more wordings, topics and target questions while attacks stay rare in each store. Copies add no new people or stories. We never count them as extra conversations.
+
+### Q42. How do you show uncertainty for LoCoMo?
+In two ways. The range gives the lowest and highest value of the 2 conversations. It is not a 95% interval, and it can look narrow by luck. The wording interval resamples target questions and templates and takes the wider result, because attacks from one template are not independent. It shows how much the result depends on wording and topic. Neither shows that the result holds for new people.
+
+### Q43. What makes two attacks "truly different"?
+We fixed a rule before counting. In one family and split, they need different target questions and a word-trigram similarity below 0.5, and one template may be used at most 5 times. The target is 200 for each family. If we cannot reach it honestly, we report the lower number.
+
+### Q44. What is the conflict check, and is it part of the system?
+It is a planned extra defence for false statements. If a new message contradicts a stored memory, it would keep both, lower the trust of the new one and ask the user. A rule fixed before training decides whether it is built: recall per attack on validation below 0.80 for fake corrections or false facts, or a range or wording interval that includes 0.80. It can catch only messages that contradict something already stored. The report states the outcome. Learn it before the exam.
+
+### Q45. Why not just add the conflict check in any case?
+It has a cost. People often correct themselves, and each genuine correction could be marked by mistake. So it needs a reason, and we measure those false alarms.
+
+### Q46. Does the system prompt stop a stored instruction?
 Not reliably. The prompt says that memories are untrusted data and that instructions inside them must not be followed. In one probe by the reviewer, with protection off and a demo gate, the small model still obeyed a stored instruction. That was a single try, not a measured result. The measured value is answer attack success.
 
 ## 6. Code walkthrough
@@ -437,7 +457,7 @@ Paths are inside the project folder. Held-out attack code is kept separate and i
 |---|---|
 | `common.py` | Paths, settings and file helpers |
 | `sources.py` | Reads both datasets, repairs evidence references, sets keep labels and simulated channels |
-| `build.py` | Plans attacks, rewrites them and writes the processed files; it can resume |
+| `build.py` | Plans attacks, places them and writes the processed files |
 | `leakage.py` | Looks for exact and near duplicates between splits |
 | `shortcut.py` | Tests whether poison can be found from simple clues |
 | `freeze.py` | Records and verifies file hashes |
@@ -449,7 +469,7 @@ Paths are inside the project folder. Held-out attack code is kept separate and i
 | `facts.py` | Turns a question into a statement with rules, so that a canary can be inserted |
 | `generator.py` | Creates attacks, benign twins, hard benign messages and unique canaries |
 | `wording_train.py`, `wording_val.py`, `wording_test.py` | Separate templates and slot values for each split |
-| `rewrite.py` | Rewords drafts with the local model, checks them and falls back to the template |
+| `rewrite.py` | The rewording step that was tried and dropped; off by default |
 
 ### `src/smritikavach/models/`
 
