@@ -1,7 +1,11 @@
 # STATE
 - Phase: 1 (thin working version), not yet reviewed as a whole
 - Done: smoke training, evaluation and live app work end to end (22:06); training settings in base.yaml; Phase 0 passed with gap G1; engine, API and audit log with Kartik's four must-fix items fixed; dashboard; data pipeline (smoke only); final checker; report sections without results; drafts of README, viva guide, cards, demo script
-- All agents are paused for the usage limit. After the reset, start with "Next"
+- STOPPED by the user on 2026-12-30 at 22:55. No agent, timer or training is running. Start fresh agents from `.claude/agents/` (arjun first); old agent sessions and scratch files may be gone
+- Failing checks: the keyword-filter test fails for all five attack types. `verify_all.py` cannot pass yet, because the final data, models, results and some documents do not exist. Passing: leakage on the trial. Last full test run: 663 passed at 22:36; after later changes only the related tests were run
+- EXACT NEXT STEP (Arjun, redesign 1, not started, no file changed): make generated messages sound like the original chat, attacks and lookalikes together, starting with false_authority. Then run:
+  `. scripts/env.sh; T=$(mktemp -d); .venv/bin/python -m smritikavach.data.build --out $T/large; .venv/bin/python -m smritikavach.data.leakage --dir $T/large; .venv/bin/python -m smritikavach.data.shortcut --dir $T/large`
+  Look at the validation scores only, never at test. Baseline and cause: end of PROGRESS.md
 - Next, in order:
   0. Leakage passes on the full-size trial; the keyword-filter test fails for ALL five types (table in PROGRESS.md, baseline before redesign 1). Redesign whole families using val only, order: false_authority, hidden_instruction, fake_correction, false_fact, gradual_planting. Test the trial with `python -m smritikavach.data.build --out <temp>/large`, then `python -m smritikavach.data.leakage --dir <temp>/large` and `python -m smritikavach.data.shortcut --dir <temp>/large`. Also open: within-split leakage rule, probes for copy number and position, hidden_instruction twins below 200, clumsy sentences, a proper reading of 50 messages
   1. ORDER (user, to save the weekly limit): data, Kartik's reviews, training, final evaluation, report and dashboard. One agent at a time, two only if both are needed. After item 0: Kartik's review of the data and of Phase 1. Tara's list in `reviews/dashboard_and_text_todo.md` waits until the final evaluation
