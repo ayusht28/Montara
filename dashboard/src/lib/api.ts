@@ -139,6 +139,13 @@ export interface MemoryProblem {
   problem: "changed" | "moved" | "added" | "missing";
 }
 
+/** A part of the database file that the app did not make, or that differs from what it made. */
+export interface SchemaProblem {
+  type: string;
+  name: string;
+  problem: "added" | "changed" | "missing";
+}
+
 export interface VerifyResult {
   ok: boolean;
   first_bad_index: number | null;
@@ -147,6 +154,7 @@ export interface VerifyResult {
   reason: string;
   /** Memories that differ from the log. Only filled when the chain itself is good. */
   memory_problems: MemoryProblem[];
+  schema_problems: SchemaProblem[];
 }
 
 export type Results = { available: boolean } & Record<string, unknown>;

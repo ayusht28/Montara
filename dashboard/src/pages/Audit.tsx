@@ -2,7 +2,7 @@ import { Check, Copy, Link2, ScrollText, ShieldAlert, ShieldCheck } from "lucide
 import { useState } from "react";
 import { Pager, SafeText } from "../components/shared";
 import { Button, Empty, ErrorNote, Field, Loading, PageHeader, Panel, TextInput } from "../components/ui";
-import { api, errorText, type AuditEntry, type MemoryProblem, type VerifyResult } from "../lib/api";
+import { api, errorText, type AuditEntry, type MemoryProblem, type SchemaProblem, type VerifyResult } from "../lib/api";
 import { describe, summary } from "../lib/events";
 import { count, when } from "../lib/format";
 import { useLoad } from "../lib/hooks";
@@ -35,43 +35,83 @@ const PROBLEMS: Record<MemoryProblem["problem"], string> = {
   missing: "Removed without a log entry",
 };
 
+const SCHEMA_PROBLEMS: Record<SchemaProblem["problem"], (part: string) => string> = {
+  added: (part) => `The database contains ${/^[aeiou]/.test(part) ? "an" : "a"} ${part} that this app did not create`,
+  changed: (part) => `The database ${part} differs from the one this app created`,
+  missing: (part) => `The database ${part} of this app is missing`,
+};
+
+/** Names come from the database file, so an attacker may have chosen them. */
+function ProblemList({ label, items }: { label: string; items: { name: string; text: string }[] }) {
+  if (items.length === 0) return null;
+  return (
+    <ul tabIndex={0} aria-label={label} className="mt-3 max-h-64 space-y-2 overflow-y-auto">
+      {items.map(({ name, text }) => (
+        <li key={`${text} ${name}`} className="text-sm">
+          <span className="font-medium">{text}</span>
+          <span className="block font-mono wrap-anywhere">
+            <SafeText>{name}</SafeText>
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** What the check found: a title and one sentence for each part of the answer. */
+function explain(result: VerifyResult): { title: string; lines: string[] } {
+  if (result.ok)
+    return {
+      title: "The chain is intact",
+      lines: [`All ${count(result.length)} entries match their hashes, and the memories match the log.`],
+    };
+  const memories = result.memory_problems.length;
+  const parts = result.schema_problems.length;
+  const lines: string[] = [];
+  if (parts > 0)
+    lines.push(
+      `${parts === 1 ? "1 part" : `${count(parts)} parts`} of the database file should not be there, or differ from what this app created.`,
+    );
+  // The server ends its reason with the database parts, which are listed below as separate names.
+  const reason = result.reason.split(/(?:; )?the structure of the database was changed/)[0];
+  if (memories > 0)
+    lines.push(
+      `The log itself is intact, but ${memories === 1 ? "1 memory does" : `${count(memories)} memories do`} not match it.`,
+    );
+  else if (reason) {
+    const place = result.first_bad_index === null ? "Problem" : `First problem at entry ${result.first_bad_index}`;
+    lines.push(`${place}: ${reason}.`, "The memories were not compared with the log, because the log must be good first.");
+  } else lines.push("The log and the memories match each other.");
+  const title = parts > 0
+    ? "The database was changed outside this app"
+    : memories > 0
+      ? "Memories were changed outside this app"
+      : "The audit log was changed";
+  return { title, lines };
+}
+
 function Verdict({ result }: { result: VerifyResult }) {
   const Icon = result.ok ? ShieldCheck : ShieldAlert;
-  const problems = result.memory_problems;
+  const { title, lines } = explain(result);
   return (
     <div className={"flex items-start gap-3 rounded-lg p-4 " + (result.ok ? "bg-accent-wash" : "bg-threat-wash")}>
       <Icon aria-hidden className={"mt-0.5 size-6 shrink-0 " + (result.ok ? "text-accent" : "text-threat")} />
       <div className="min-w-0">
-        <p className="font-semibold">{result.ok
-            ? "The chain is intact"
-            : problems.length > 0
-              ? "Memories were changed outside this app"
-              : "The audit log was changed"}</p>
-        <p>
-          {result.ok
-            ? `All ${count(result.length)} entries match their hashes, and the memories match the log.`
-            : problems.length > 0
-              ? `The log itself is intact, but ${problems.length === 1 ? "1 memory does" : `${count(problems.length)} memories do`} not match it.`
-              : result.first_bad_index === null
-              ? `Problem: ${result.reason}.`
-              : `First problem at entry ${result.first_bad_index}: ${result.reason}.`}
-        </p>
-        {problems.length > 0 && (
-          <ul
-            tabIndex={0}
-            aria-label="Memories that do not match the log"
-            className="mt-3 max-h-64 space-y-2 overflow-y-auto"
-          >
-            {problems.map(({ id, problem }) => (
-              <li key={id} className="text-sm">
-                <span className="font-medium">{PROBLEMS[problem] ?? problem}</span>
-                <span className="block font-mono wrap-anywhere">
-                  <SafeText>{id}</SafeText>
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
+        <p className="font-semibold">{title}</p>
+        {lines.map((line) => (
+          <p key={line}>{line}</p>
+        ))}
+        <ProblemList
+          label="Parts of the database that do not belong to this app"
+          items={result.schema_problems.map(({ type, name, problem }) => ({
+            name,
+            text: SCHEMA_PROBLEMS[problem](type),
+          }))}
+        />
+        <ProblemList
+          label="Memories that do not match the log"
+          items={result.memory_problems.map(({ id, problem }) => ({ name: id, text: PROBLEMS[problem] }))}
+        />
       </div>
     </div>
   );
@@ -143,7 +183,7 @@ export default function Audit() {
     <>
       <PageHeader
         title="Audit Trail"
-        lead="Every store, block, release, search and deletion is written here. Each entry holds the hash of the one before it, so a later edit breaks the chain. The check also compares the stored memories with the log."
+        lead="Every store, block, release, search and deletion is written here. Each entry holds the hash of the one before it, so a later edit breaks the chain. The check also compares the stored memories with the log, and looks for parts of the database that this app did not create."
       />
 
       <Panel className="mb-10 grid gap-x-10 gap-y-6 p-6 lg:grid-cols-2">
