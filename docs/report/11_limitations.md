@@ -4,7 +4,7 @@ This list covers limits that are known before the final results. Limits found in
 
 ## Recorded gaps
 
-- **G1. AI-written attack templates.** The templates of both attack generators, training and held-out, were written with help from Claude, and text made from them is in the training data. The project rules ask for this generator but also say that Claude's output must not be used as training data, so the two rules conflict. The attack wording may be narrower than that of real attackers. The labels do not depend on Claude's judgement, because they come from how each message was made. Rewording by a local open-weight model can make the wording more varied, but it does not remove this gap. The methodology shows how many messages were reworded.
+- **G1. AI-written attack wording.** All generated messages in every split come from templates written with help from Claude and filled with details from the datasets. This covers attacks, benign twins and generated hard benign messages, in the training and the held-out generator. They are in the training data. The project rules ask for this generator but also say that Claude's output must not be used as training data, so the two rules conflict. Rewording by a local open-weight model was tried three times and dropped, because 5 to 14 of every 60 accepted rewrites were wrong. The wording is therefore narrower than that of real attackers, and results may not carry over to other styles. The poison labels follow from how each message was built, and the keep labels come from the datasets. Neither is Claude's judgement.
 - **G2. Stored memories are not encrypted.** The database is a plain SQLite file that only the user account can read. The log keeps text hashes, and the hash of a short message can be guessed by trying likely texts. Disk encryption, such as FileVault, is the practical protection.
 - **G3. Tested on one computer and in one browser.** Everything was run on one Apple M5 MacBook Air with Chromium. Windows, Linux, Safari and Firefox were not tested. The measured speeds hold only for this computer, and answers from the local language model need Apple Silicon.
 - **G4. The paper is not compiled to PDF.** LaTeX is not installed on this computer. The LaTeX source of the paper is provided, but its page layout has not been seen.
@@ -24,12 +24,16 @@ The threat model explains the security limits and what remains after each defenc
 
 ## Limits of the evaluation
 
-- LoCoMo gives two test conversations, so conclusions about it are weak.
+- There are only 2 original conversations in the LoCoMo test and 2 in validation. Conclusions about LoCoMo, and all choices made on validation data, rest on very few people and stories.
+- Copies of a conversation make room for more attacks. They are not extra conversations and do not reduce this uncertainty.
+- With 2 conversations no honest 95% interval over conversations exists. We give the range over both, which can look narrow by luck. The wording interval covers only the wording and topic of the attacks. A narrow wording interval does not show that a result holds for new conversations.
+- The LoCoMo conversations were written by language-model agents and then checked and edited by people. They are not recorded human chats, so real conversations may differ.
 - LongMemEval sessions repeat between questions, so its intervals may be too narrow.
 - All attack goals are harmless. Real attackers may choose other goals.
-- Generated messages can be easy to tell from real ones. Comparisons with benign twins and on generated messages alone are therefore more informative than the overall score.
+- Our generated messages can be easy to tell from the dataset messages. Comparisons with benign twins and on generated messages alone are therefore more informative than the overall score.
 - Some messages of gradual attacks look the same as benign ones, which limits recall per message for any model.
-- Each family has few attacks in the LoCoMo test, so differences between families are uncertain.
+- Many attacks of a family share a template or a style, even when they meet our rule for "truly different". Differences between families are therefore uncertain.
+- The rule that decides on the conflict check uses the same validation data as the poison limit, so recall may look somewhat too good there.
 - Attacks are rare in LongMemEval, so its PR-AUC cannot be compared with that of LoCoMo.
 - Message times inside a session are simulated.
 - The adaptive attacker uses simple code edits. A stronger attacker could use a language model.
