@@ -36,3 +36,4 @@
 | 2026-12-30 | Ablations add recency, keep and trust one at a time to similarity, on a store that accepts everything | Shows the effect of each part alone |
 | 2026-12-30 | Retrieval tuning: keep weights with Recall@10 within 0.01 of the best, then take the lowest attack success | Protects genuine recall first; validation data only |
 | 2026-12-30 | Answers are generated only for the int8 distilled student | It is the deployed model, and generation is slow |
+| 2026-12-30 | The teacher must gain at least 0.05 mean validation PR-AUC over its untrained state, and both heads must beat chance; otherwise the plan stops | Set before any full run. A teacher that did not learn would make distillation meaningless |
