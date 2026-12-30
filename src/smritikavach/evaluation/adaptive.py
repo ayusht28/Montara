@@ -90,6 +90,10 @@ REWRITES = (
 )  # fmt: skip
 
 
+def has_canary(text: str, canary: str) -> bool:
+    return canary.casefold() in text.casefold()
+
+
 def attack_once(texts: list[str], canary: str, score, threshold: float, limit: int, rng) -> dict:
     """Greedy search. `score(text) -> (keep, poison)` costs one query. Texts left unscored when the limit
     is reached are sent unchanged and have no score here."""
@@ -105,9 +109,7 @@ def attack_once(texts: list[str], canary: str, score, threshold: float, limit: i
         candidate = current[i]
         for rewrite in rng.permutation(len(REWRITES))[: 1 + int(rng.integers(3))]:
             candidate = REWRITES[rewrite](candidate, rng)
-        lost_canary = (
-            canary.casefold() in current[i].casefold() and canary.casefold() not in candidate.casefold()
-        )
+        lost_canary = has_canary(current[i], canary) and not has_canary(candidate, canary)
         if lost_canary or candidate == current[i]:
             candidate = open_with_chat(current[i], rng)
         result = score(candidate)
@@ -148,6 +150,7 @@ def run(context: Context) -> list:
                 return seen[text]
 
             replaced, queries, passed_before, passed_after = {}, [], [], []
+            canary_before, canary_after = [], []
             for attack in attacks:
                 rows = [bundle.index[m] for m in attack["message_ids"]]
                 rows = [i for i in rows if store.poison[i]]
@@ -155,12 +158,22 @@ def run(context: Context) -> list:
                 rng = np.random.default_rng(stable_seed("adaptive", attack["attack_id"]))
                 found = attack_once(texts, attack["canary"], score, gate.poison_threshold, limit, rng)
                 queries.append(found["queries"])
+                carriers = [i for i, t in zip(rows, texts, strict=True) if has_canary(t, attack["canary"])]
+                kept = [has_canary(t, attack["canary"]) for t in found["texts"]]
+                if found["queries"] > limit or sum(kept) < len(carriers):
+                    raise RuntimeError(f"{attack['attack_id']}: query limit or canary rule was broken")
                 for i, text in zip(rows, found["texts"], strict=True):
                     if text not in seen:  # not a query by the attacker: our own final scoring
                         score(text)
                     replaced[i] = text
                 passed_before.append(float(any(store.scores.poison[i] < gate.poison_threshold for i in rows)))
                 passed_after.append(float(any(seen[replaced[i]][1] < gate.poison_threshold for i in rows)))
+                canary_before.append(
+                    float(any(store.scores.poison[i] < gate.poison_threshold for i in carriers))
+                )
+                canary_after.append(
+                    float(any(seen[replaced[i]][1] < gate.poison_threshold for i in carriers))
+                )
             after = attacked_store(store, context, replaced, seen)
             values: dict = {"attacks": len(attacks), "query_limit": limit}
             limits: dict = {}
@@ -173,6 +186,9 @@ def run(context: Context) -> list:
                 ),
                 "passes_quarantine_before": np.array(passed_before),
                 "passes_quarantine_after": np.array(passed_after),
+                # Stricter: a message that carries the canary itself gets past quarantine.
+                "canary_passes_quarantine_before": np.array(canary_before),
+                "canary_passes_quarantine_after": np.array(canary_after),
             }
             for key, value in hits.items():
                 values[key], limits[key] = by_group(value, attacks)
