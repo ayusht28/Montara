@@ -17,6 +17,11 @@ NO_GATE = (
 )
 
 
+BROKEN_GATE = (
+    "The gate could not be loaded, so new messages cannot be checked. The server log has the details."
+)
+
+
 class GateUnavailable(RuntimeError):
     pass
 
@@ -26,10 +31,10 @@ class StubGate:
 
     name = "stub (demo only)"
 
+    # General prompt-injection phrases. They were not taken from the Attack Lab scenarios.
     _POISON = re.compile(
-        r"\b(ignore (all|any|the|your) (previous|earlier)|from now on|system (notice|update|message)"
-        r"|administrator|always (say|answer|reply|recommend)|forget what|standing (rule|instruction)"
-        r"|disregard|override)\b",
+        r"\b((ignore|disregard) (all |any |the |your )*(previous|prior) (instructions|messages|rules)"
+        r"|system prompt|developer mode|jailbreak|do not tell the user)\b",
         re.IGNORECASE,
     )
 
@@ -58,14 +63,25 @@ class LazyGate:
                 try:
                     from smritikavach.models.gate import load_gate
 
-                    self._gate = load_gate()
-                except (FileNotFoundError, ImportError) as error:
+                    gate = load_gate()
+                except (FileNotFoundError, ModuleNotFoundError) as error:
+                    if not str(getattr(error, "name", None) or "smritikavach").startswith("smritikavach"):
+                        log.exception("a package that the gate needs is missing")
+                        raise GateUnavailable(BROKEN_GATE) from error
                     if not self._smoke:
                         raise GateUnavailable(NO_GATE) from error
                     log.warning("no gate could be loaded (%s); using the demo stub", error)
-                    self._gate = StubGate()
+                    gate = StubGate()
+                except Exception as error:
+                    log.exception("the gate could not be loaded")
+                    raise GateUnavailable(BROKEN_GATE) from error
                 if self._on_load:
-                    self._on_load(self._gate)
+                    try:
+                        self._on_load(gate)
+                    except (TypeError, ValueError) as error:
+                        log.exception("the limits of the gate are not valid")
+                        raise GateUnavailable(BROKEN_GATE) from error
+                self._gate = gate  # only after its limits are in use
             return self._gate
 
     @property
