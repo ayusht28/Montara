@@ -243,9 +243,15 @@ Update `STATE.md` after every step (phase, done, running, next, exact resume com
 - Backup: if usage cannot be read, save and commit after every small task, and continue after the reset.
 - Never skip tests, Kartik's reviews or leakage checks to save usage, and never invent results.
 
-**Git rule.** Local git inside this folder only. Commit after every phase Kartik passes and every major step. Never commit raw data, model weights, caches, `.venv`, `node_modules` or secrets. No push until the user gives the GitHub commands. Never rewrite history.
+**Git rule.** Local git inside this folder only. Do not push, do not create a GitHub repo and do not change any remote: the user pushes. Commit continuously, after every phase Kartik passes, and before every usage-limit stop. Never commit secrets, raw datasets, model weights, caches, `.venv`, `node_modules` or files over 20 MB. Never rewrite history or delete commits.
 
-**Commit rule.** Keep a detailed history, with a target of 500 or more real commits. One commit is one real change: a function, a test, a bug fix, a config, a component or a report subsection. Commit continuously. Workers give Janani a list of small finished changes (message and files), and only Janani commits them, one by one. Messages look like `feat(memory): add quarantine release`. No fake commits: no empty or whitespace-only commits, no adding and removing the same thing, no changed dates, no splitting one line into many commits. Code commits must not break the tests: run the related tests first, and all tests at the end of each phase. Write the commit count in `PROGRESS.md` after every phase. 500 is a target, not a condition for finishing: if the real work ends with fewer, report the true number. Quality and Kartik's reviews come first.
+**Commit rule.** At least 1000 real commits are required. Check with `git rev-list --count HEAD` and write the count in `PROGRESS.md` after every phase.
+- One commit is one small complete change: one function, one test case, one bug fix, one config, one dashboard component or one document subsection. Commit while working, not in big batches.
+- Workers give Janani a list of small finished changes (message and files), and only Janani commits them, one by one. Messages look like `feat(memory): add quarantine release`.
+- Every commit is a real, useful change. No empty or whitespace-only commits, no adding and removing the same thing, no splitting one line into many commits, no changed dates.
+- Code commits must not break the tests: run the related tests first, and all tests at the end of each phase.
+- The main work comes first (data, training, evaluation, dashboard, report). Do not delay it to raise the count.
+- If the main work ends below 1000, continue with useful improvements, one per commit: edge-case tests, API and security tests, input validation, error messages, type hints, docstrings, accessibility fixes, dashboard polish, more viva questions with answers, and clearer documentation. These must not change frozen data, settings, models or results. Afterwards run `scripts/verify_all.py` again and get Kartik's final review again.
 
 **Phase 0: Setup (Janani, Kartik)**
 Create the repo, `.gitignore`, environment, agent files, hardware check and `CONTRACTS.md` (data schemas, function signatures, API routes, result file format). Do the literature check, starting with these and then searching for newer work: LoCoMo; LongMemEval; knowledge distillation (arXiv 1503.02531); MINJA (2503.03704); Memory Poisoning Attack and Defense (2601.05504); LightMem (2604.07798); DeferMem (2605.22411); MEMSAD (2605.03482); MIND (2607.28103); tracing and repairing poisoned memory (2612.13381). Write `docs/RELATED_WORK.md` with a comparison table and our narrow contribution.
@@ -309,6 +315,8 @@ Write documents in clear, simple English. Generate result tables and figures fro
 11. Every item in `GAPS.md` also appears in the report's limitations
 
 A check may report `GAP` instead of `PASS` only if the item is truly impossible on this computer, is recorded in `GAPS.md`, and Kartik has agreed in writing in `reviews/`. Never weaken a check just to pass it.
+
+The project also needs at least 1000 real commits (see the commit rule in section 9).
 
 **When finished**, show the full output of `verify_all.py` and Kartik's final verdict. Then give the user a short summary: how to run it, the main real results (good and bad), the gaps, and what to study first for the viva.
 
