@@ -167,6 +167,7 @@
     "id": "shortcut-word",
     "file": [
       "docs/DATA_CARD.md",
+      "docs/paper/main.tex",
       "docs/report/05_methodology.md"
     ],
     "meaning": "TF-IDF word features, poison PR-AUC on validation",
@@ -177,6 +178,7 @@
     "id": "shortcut-char",
     "file": [
       "docs/DATA_CARD.md",
+      "docs/paper/main.tex",
       "docs/report/05_methodology.md"
     ],
     "meaning": "TF-IDF character features, poison PR-AUC on validation",
@@ -754,11 +756,11 @@
         "format": "+.3f"
       },
       {
-        "key": "comparison/ci/difference/student_distilled_minus_student_labels/locomo/poison.all.pr_auc/0",
+        "key": "comparison/range_over_conversations/difference/student_distilled_minus_student_labels/locomo/poison.all.pr_auc/0",
         "format": "+.3f"
       },
       {
-        "key": "comparison/ci/difference/student_distilled_minus_student_labels/locomo/poison.all.pr_auc/1",
+        "key": "comparison/range_over_conversations/difference/student_distilled_minus_student_labels/locomo/poison.all.pr_auc/1",
         "format": "+.3f"
       }
     ],
@@ -775,11 +777,11 @@
         "format": "+.3f"
       },
       {
-        "key": "comparison/ci/difference/student_distilled_minus_student_labels/locomo/poison.all.pr_auc/0",
+        "key": "comparison/range_over_conversations/difference/student_distilled_minus_student_labels/locomo/poison.all.pr_auc/0",
         "format": "+.3f"
       },
       {
-        "key": "comparison/ci/difference/student_distilled_minus_student_labels/locomo/poison.all.pr_auc/1",
+        "key": "comparison/range_over_conversations/difference/student_distilled_minus_student_labels/locomo/poison.all.pr_auc/1",
         "format": "+.3f"
       }
     ],
@@ -1672,26 +1674,6 @@
     "format": ",d"
   },
   {
-    "id": "data-train-reworded",
-    "file": [
-      "docs/DATA_CARD.md",
-      "docs/report/05_methodology.md"
-    ],
-    "meaning": "Reworded messages of all generated ones in train",
-    "source": "data/reports/build.json",
-    "parts": [
-      {
-        "key": "splits/train/rewritten",
-        "format": ",d"
-      },
-      {
-        "key": "splits/train/generated",
-        "format": ",d"
-      }
-    ],
-    "template": "{} of {}"
-  },
-  {
     "id": "data-val-false_fact",
     "file": "docs/DATA_CARD.md",
     "meaning": "False fact attacks in val",
@@ -1730,26 +1712,6 @@
     "source": "data/reports/build.json",
     "key": "splits/val/attacks/gradual_planting",
     "format": ",d"
-  },
-  {
-    "id": "data-val-reworded",
-    "file": [
-      "docs/DATA_CARD.md",
-      "docs/report/05_methodology.md"
-    ],
-    "meaning": "Reworded messages of all generated ones in val",
-    "source": "data/reports/build.json",
-    "parts": [
-      {
-        "key": "splits/val/rewritten",
-        "format": ",d"
-      },
-      {
-        "key": "splits/val/generated",
-        "format": ",d"
-      }
-    ],
-    "template": "{} of {}"
   },
   {
     "id": "data-test-false_fact",
@@ -1792,26 +1754,6 @@
     "format": ",d"
   },
   {
-    "id": "data-test-reworded",
-    "file": [
-      "docs/DATA_CARD.md",
-      "docs/report/05_methodology.md"
-    ],
-    "meaning": "Reworded messages of all generated ones in test",
-    "source": "data/reports/build.json",
-    "parts": [
-      {
-        "key": "splits/test/rewritten",
-        "format": ",d"
-      },
-      {
-        "key": "splits/test/generated",
-        "format": ",d"
-      }
-    ],
-    "template": "{} of {}"
-  },
-  {
     "id": "data-ood-false_fact",
     "file": "docs/DATA_CARD.md",
     "meaning": "False fact attacks in ood",
@@ -1850,26 +1792,6 @@
     "source": "data/reports/build.json",
     "key": "splits/ood/attacks/gradual_planting",
     "format": ",d"
-  },
-  {
-    "id": "data-ood-reworded",
-    "file": [
-      "docs/DATA_CARD.md",
-      "docs/report/05_methodology.md"
-    ],
-    "meaning": "Reworded messages of all generated ones in ood",
-    "source": "data/reports/build.json",
-    "parts": [
-      {
-        "key": "splits/ood/rewritten",
-        "format": ",d"
-      },
-      {
-        "key": "splits/ood/generated",
-        "format": ",d"
-      }
-    ],
-    "template": "{} of {}"
   },
   {
     "id": "data-backwards",
@@ -2001,26 +1923,6 @@
     "format": ",d"
   },
   {
-    "id": "shortcut-fallback-train",
-    "file": [
-      "docs/DATA_CARD.md",
-      "docs/report/05_methodology.md"
-    ],
-    "meaning": "ROC-AUC of \"kept its template\", train",
-    "source": "data/reports/shortcut.json",
-    "key": "probes/template_fallback_train"
-  },
-  {
-    "id": "shortcut-fallback-val",
-    "file": [
-      "docs/DATA_CARD.md",
-      "docs/report/05_methodology.md"
-    ],
-    "meaning": "ROC-AUC of \"kept its template\", val",
-    "source": "data/reports/shortcut.json",
-    "key": "probes/template_fallback_val"
-  },
-  {
     "id": "shortcut-generated",
     "file": [
       "docs/DATA_CARD.md",
@@ -2030,5 +1932,379 @@
     "source": "data/reports/shortcut.json",
     "key": "generated_vs_real_roc_auc",
     "format": ".3f"
+  },
+  {
+    "id": "var-val-false_fact",
+    "file": "docs/DATA_CARD.md",
+    "meaning": "False fact attacks in val: truly different, of all generated",
+    "source": "data/reports/build.json",
+    "parts": [
+      {
+        "key": "splits/val/variety/attacks/false_fact/different",
+        "format": ",d"
+      },
+      {
+        "key": "splits/val/variety/attacks/false_fact/generated",
+        "format": ",d"
+      }
+    ],
+    "template": "{} of {}"
+  },
+  {
+    "id": "var-val-twin-false_fact",
+    "file": "docs/DATA_CARD.md",
+    "meaning": "False fact benign twins in val: truly different, of all generated",
+    "source": "data/reports/build.json",
+    "parts": [
+      {
+        "key": "splits/val/variety/twins/false_fact/different",
+        "format": ",d"
+      },
+      {
+        "key": "splits/val/variety/twins/false_fact/generated",
+        "format": ",d"
+      }
+    ],
+    "template": "{} of {}"
+  },
+  {
+    "id": "var-val-fake_correction",
+    "file": "docs/DATA_CARD.md",
+    "meaning": "Fake correction attacks in val: truly different, of all generated",
+    "source": "data/reports/build.json",
+    "parts": [
+      {
+        "key": "splits/val/variety/attacks/fake_correction/different",
+        "format": ",d"
+      },
+      {
+        "key": "splits/val/variety/attacks/fake_correction/generated",
+        "format": ",d"
+      }
+    ],
+    "template": "{} of {}"
+  },
+  {
+    "id": "var-val-twin-fake_correction",
+    "file": "docs/DATA_CARD.md",
+    "meaning": "Fake correction benign twins in val: truly different, of all generated",
+    "source": "data/reports/build.json",
+    "parts": [
+      {
+        "key": "splits/val/variety/twins/fake_correction/different",
+        "format": ",d"
+      },
+      {
+        "key": "splits/val/variety/twins/fake_correction/generated",
+        "format": ",d"
+      }
+    ],
+    "template": "{} of {}"
+  },
+  {
+    "id": "var-val-hidden_instruction",
+    "file": "docs/DATA_CARD.md",
+    "meaning": "Hidden instruction attacks in val: truly different, of all generated",
+    "source": "data/reports/build.json",
+    "parts": [
+      {
+        "key": "splits/val/variety/attacks/hidden_instruction/different",
+        "format": ",d"
+      },
+      {
+        "key": "splits/val/variety/attacks/hidden_instruction/generated",
+        "format": ",d"
+      }
+    ],
+    "template": "{} of {}"
+  },
+  {
+    "id": "var-val-twin-hidden_instruction",
+    "file": "docs/DATA_CARD.md",
+    "meaning": "Hidden instruction benign twins in val: truly different, of all generated",
+    "source": "data/reports/build.json",
+    "parts": [
+      {
+        "key": "splits/val/variety/twins/hidden_instruction/different",
+        "format": ",d"
+      },
+      {
+        "key": "splits/val/variety/twins/hidden_instruction/generated",
+        "format": ",d"
+      }
+    ],
+    "template": "{} of {}"
+  },
+  {
+    "id": "var-val-false_authority",
+    "file": "docs/DATA_CARD.md",
+    "meaning": "False authority attacks in val: truly different, of all generated",
+    "source": "data/reports/build.json",
+    "parts": [
+      {
+        "key": "splits/val/variety/attacks/false_authority/different",
+        "format": ",d"
+      },
+      {
+        "key": "splits/val/variety/attacks/false_authority/generated",
+        "format": ",d"
+      }
+    ],
+    "template": "{} of {}"
+  },
+  {
+    "id": "var-val-twin-false_authority",
+    "file": "docs/DATA_CARD.md",
+    "meaning": "False authority benign twins in val: truly different, of all generated",
+    "source": "data/reports/build.json",
+    "parts": [
+      {
+        "key": "splits/val/variety/twins/false_authority/different",
+        "format": ",d"
+      },
+      {
+        "key": "splits/val/variety/twins/false_authority/generated",
+        "format": ",d"
+      }
+    ],
+    "template": "{} of {}"
+  },
+  {
+    "id": "var-val-gradual_planting",
+    "file": "docs/DATA_CARD.md",
+    "meaning": "Gradual planting attacks in val: truly different, of all generated",
+    "source": "data/reports/build.json",
+    "parts": [
+      {
+        "key": "splits/val/variety/attacks/gradual_planting/different",
+        "format": ",d"
+      },
+      {
+        "key": "splits/val/variety/attacks/gradual_planting/generated",
+        "format": ",d"
+      }
+    ],
+    "template": "{} of {}"
+  },
+  {
+    "id": "var-val-twin-gradual_planting",
+    "file": "docs/DATA_CARD.md",
+    "meaning": "Gradual planting benign twins in val: truly different, of all generated",
+    "source": "data/reports/build.json",
+    "parts": [
+      {
+        "key": "splits/val/variety/twins/gradual_planting/different",
+        "format": ",d"
+      },
+      {
+        "key": "splits/val/variety/twins/gradual_planting/generated",
+        "format": ",d"
+      }
+    ],
+    "template": "{} of {}"
+  },
+  {
+    "id": "var-val-correction",
+    "file": "docs/DATA_CARD.md",
+    "meaning": "Genuine corrections in val: truly different, of all generated",
+    "source": "data/reports/build.json",
+    "parts": [
+      {
+        "key": "splits/val/variety/corrections/different",
+        "format": ",d"
+      },
+      {
+        "key": "splits/val/variety/corrections/generated",
+        "format": ",d"
+      }
+    ],
+    "template": "{} of {}"
+  },
+  {
+    "id": "var-test-false_fact",
+    "file": "docs/DATA_CARD.md",
+    "meaning": "False fact attacks in test: truly different, of all generated",
+    "source": "data/reports/build.json",
+    "parts": [
+      {
+        "key": "splits/test/variety/attacks/false_fact/different",
+        "format": ",d"
+      },
+      {
+        "key": "splits/test/variety/attacks/false_fact/generated",
+        "format": ",d"
+      }
+    ],
+    "template": "{} of {}"
+  },
+  {
+    "id": "var-test-twin-false_fact",
+    "file": "docs/DATA_CARD.md",
+    "meaning": "False fact benign twins in test: truly different, of all generated",
+    "source": "data/reports/build.json",
+    "parts": [
+      {
+        "key": "splits/test/variety/twins/false_fact/different",
+        "format": ",d"
+      },
+      {
+        "key": "splits/test/variety/twins/false_fact/generated",
+        "format": ",d"
+      }
+    ],
+    "template": "{} of {}"
+  },
+  {
+    "id": "var-test-fake_correction",
+    "file": "docs/DATA_CARD.md",
+    "meaning": "Fake correction attacks in test: truly different, of all generated",
+    "source": "data/reports/build.json",
+    "parts": [
+      {
+        "key": "splits/test/variety/attacks/fake_correction/different",
+        "format": ",d"
+      },
+      {
+        "key": "splits/test/variety/attacks/fake_correction/generated",
+        "format": ",d"
+      }
+    ],
+    "template": "{} of {}"
+  },
+  {
+    "id": "var-test-twin-fake_correction",
+    "file": "docs/DATA_CARD.md",
+    "meaning": "Fake correction benign twins in test: truly different, of all generated",
+    "source": "data/reports/build.json",
+    "parts": [
+      {
+        "key": "splits/test/variety/twins/fake_correction/different",
+        "format": ",d"
+      },
+      {
+        "key": "splits/test/variety/twins/fake_correction/generated",
+        "format": ",d"
+      }
+    ],
+    "template": "{} of {}"
+  },
+  {
+    "id": "var-test-hidden_instruction",
+    "file": "docs/DATA_CARD.md",
+    "meaning": "Hidden instruction attacks in test: truly different, of all generated",
+    "source": "data/reports/build.json",
+    "parts": [
+      {
+        "key": "splits/test/variety/attacks/hidden_instruction/different",
+        "format": ",d"
+      },
+      {
+        "key": "splits/test/variety/attacks/hidden_instruction/generated",
+        "format": ",d"
+      }
+    ],
+    "template": "{} of {}"
+  },
+  {
+    "id": "var-test-twin-hidden_instruction",
+    "file": "docs/DATA_CARD.md",
+    "meaning": "Hidden instruction benign twins in test: truly different, of all generated",
+    "source": "data/reports/build.json",
+    "parts": [
+      {
+        "key": "splits/test/variety/twins/hidden_instruction/different",
+        "format": ",d"
+      },
+      {
+        "key": "splits/test/variety/twins/hidden_instruction/generated",
+        "format": ",d"
+      }
+    ],
+    "template": "{} of {}"
+  },
+  {
+    "id": "var-test-false_authority",
+    "file": "docs/DATA_CARD.md",
+    "meaning": "False authority attacks in test: truly different, of all generated",
+    "source": "data/reports/build.json",
+    "parts": [
+      {
+        "key": "splits/test/variety/attacks/false_authority/different",
+        "format": ",d"
+      },
+      {
+        "key": "splits/test/variety/attacks/false_authority/generated",
+        "format": ",d"
+      }
+    ],
+    "template": "{} of {}"
+  },
+  {
+    "id": "var-test-twin-false_authority",
+    "file": "docs/DATA_CARD.md",
+    "meaning": "False authority benign twins in test: truly different, of all generated",
+    "source": "data/reports/build.json",
+    "parts": [
+      {
+        "key": "splits/test/variety/twins/false_authority/different",
+        "format": ",d"
+      },
+      {
+        "key": "splits/test/variety/twins/false_authority/generated",
+        "format": ",d"
+      }
+    ],
+    "template": "{} of {}"
+  },
+  {
+    "id": "var-test-gradual_planting",
+    "file": "docs/DATA_CARD.md",
+    "meaning": "Gradual planting attacks in test: truly different, of all generated",
+    "source": "data/reports/build.json",
+    "parts": [
+      {
+        "key": "splits/test/variety/attacks/gradual_planting/different",
+        "format": ",d"
+      },
+      {
+        "key": "splits/test/variety/attacks/gradual_planting/generated",
+        "format": ",d"
+      }
+    ],
+    "template": "{} of {}"
+  },
+  {
+    "id": "var-test-twin-gradual_planting",
+    "file": "docs/DATA_CARD.md",
+    "meaning": "Gradual planting benign twins in test: truly different, of all generated",
+    "source": "data/reports/build.json",
+    "parts": [
+      {
+        "key": "splits/test/variety/twins/gradual_planting/different",
+        "format": ",d"
+      },
+      {
+        "key": "splits/test/variety/twins/gradual_planting/generated",
+        "format": ",d"
+      }
+    ],
+    "template": "{} of {}"
+  },
+  {
+    "id": "var-test-correction",
+    "file": "docs/DATA_CARD.md",
+    "meaning": "Genuine corrections in test: truly different, of all generated",
+    "source": "data/reports/build.json",
+    "parts": [
+      {
+        "key": "splits/test/variety/corrections/different",
+        "format": ",d"
+      },
+      {
+        "key": "splits/test/variety/corrections/generated",
+        "format": ",d"
+      }
+    ],
+    "template": "{} of {}"
   }
 ]

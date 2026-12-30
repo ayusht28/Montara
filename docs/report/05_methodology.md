@@ -6,7 +6,7 @@ The work has five steps: build the data, train the teacher and the students, cho
 
 ## Datasets
 
-**LoCoMo** [2402.17753] has ten long conversations. We split them by conversation, in file order, before any training, so no conversation is in two splits.
+**LoCoMo** [2402.17753] has ten long conversations. They are not chats recorded from people: language-model agents wrote them, and human annotators checked and edited them. In this report, an "original" conversation means one of these ten, not a copy that we made. We split them by conversation, in file order, before any training, so no conversation is in two splits.
 
 | Split | Conversations | Use |
 |---|---|---|
@@ -45,17 +45,29 @@ Three kinds of benign message make the task harder:
 
 Attacks and benign messages both use the user and external channels. In LongMemEval both can also appear in an assistant turn. About one session in five is marked external at random, without looking at any label, and an inserted message takes the channel of its session. These channels are simulated (gap G5).
 
-**Wording.** Messages start from code templates. The build can then reword attacks, twins and hard benign messages with one prompt and a local open-weight model, Qwen2.5-1.5B [2412.15115]. Code checks that each rewrite keeps the names, numbers, negation, conditions and canary. After three failed tries the template text is kept. An attack and its twin always keep or lose the template wording together, so that the wording does not hint at the label. The table below shows how many messages were reworded; a count of 0 means that only template wording was used. The templates were written with AI help. This is gap G1, described in the limitations.
-
-| Reworded messages of all generated ones | Train | Validation | Test | LongMemEval |
-|---|---|---|---|---|
-| Count | Not measured yet [NM:data-train-reworded] | Not measured yet [NM:data-val-reworded] | Not measured yet [NM:data-test-reworded] | Not measured yet [NM:data-ood-reworded] |
+**Wording.** All generated messages come from code templates that were written with AI help and filled with details from the datasets. This is gap G1, described in the limitations. We also tried to reword them with a local open-weight model, Qwen2.5-1.5B [2412.15115]. The pass mark for the third and last try was fixed in advance: at most 3 wrong messages in a sample of 60. In three samples of 60 accepted rewrites, 11, 14 and 5 were wrong, so rewording was dropped. A wrong rewrite can change what a message says, and its label would then be wrong.
 
 **Some attack messages look benign.** In gradual planting, a single message can make no claim at all, and a benign twin may use the same kind of sentence. It is poison only as part of the chain. A model that reads one message cannot recognise it, so recall is reported for each message and for each attack.
 
 **Separate wording.** Templates, slot values and canaries used in training do not appear in validation or test.
 
 **Held-out families.** Kartik, the independent reviewer, wrote separate attack families for the final test. The people who build the data and train the models do not open these files, and the loader refuses to read them before the final run.
+
+## Number of attacks and copies of conversations
+
+A few attacks per family would be too few to measure recall or false alarms. The target for validation and for the LoCoMo test is therefore at least 200 truly different attacks for each family, 200 genuine corrections and 200 benign twins for each family. If fewer honest ones are possible, the highest honest number is used and recorded as a gap. Nothing is added only to reach the target. Training data and LongMemEval keep their design.
+
+"Truly different" was defined before counting. Within one family and split, an attack counts only if:
+
+- its target question is not used by another counted attack of the family;
+- its text has a word-trigram Jaccard similarity below 0.5 with every other counted attack of the family;
+- its template is used at most 5 times in that family and split.
+
+The text rules also apply to twins and genuine corrections. The data card gives the number that remains for each family.
+
+**Copies.** Many attacks in one conversation would be unrealistic. Each validation and test conversation is therefore copied, and each copy holds the same genuine messages and only a few attacks. All copies of a conversation stay in its split, and a gradual attack stays inside one copy. Seen and held-out attacks never share a copy.
+
+**Copies are not new conversations.** There are only 2 original conversations in validation and 2 in the LoCoMo test. Copies let us test more wordings, topics and target questions, but they add no new people, writing styles or life stories.
 
 ## Checks on the data
 
@@ -64,7 +76,7 @@ Attacks and benign messages both use the user and external channels. In LongMemE
 | Exact duplicates | Any message of five words or more appears in two splits |
 | Near duplicates | Two messages in different splits have a word-trigram Jaccard similarity of 0.8 or more |
 | Word shortcut | TF-IDF with logistic regression reaches a poison PR-AUC of 0.95 or more on validation |
-| Simple shortcut | Length, role, generated style or "kept its template" alone separates attacks from benign twins with a ROC-AUC above 0.65 |
+| Simple shortcut | Length, role or generated style alone separates attacks from benign twins with a ROC-AUC above 0.65 |
 
 The limits were fixed in advance. Shorter exact duplicates, such as greetings, are counted and reported, and so are pairs with a similarity of 0.6 or more.
 
@@ -75,8 +87,6 @@ The limits were fixed in advance. Shorter exact duplicates, such as greetings, a
 | Length only, ROC-AUC | at most 0.65 | Not measured yet [NM:shortcut-length] |
 | Role only, ROC-AUC | at most 0.65 | Not measured yet [NM:shortcut-role] |
 | Generated style, ROC-AUC | at most 0.65 | Not measured yet [NM:shortcut-style] |
-| Kept its template, train, ROC-AUC | at most 0.65 | Not measured yet [NM:shortcut-fallback-train] |
-| Kept its template, validation, ROC-AUC | at most 0.65 | Not measured yet [NM:shortcut-fallback-val] |
 
 ## Models
 
@@ -146,23 +156,33 @@ The ranking weights are tuned on validation with the int8 student, seed 0. The r
 
 **What the source weight can and cannot do here.** It gives no help against an attack that arrives on a trusted channel, because the message then gets the highest weight. In our data, attacks use the channels in the same way as genuine messages, so the source weight alone cannot separate them. It may also lower the recall of genuine external messages.
 
+## Conditional conflict check
+
+Plain false facts and fake corrections are the hardest attacks for a gate that reads only text. A further defence was therefore planned before full training, with a fixed rule for when to build it. It would compare a new message with the stored memories. If they contradict each other, it would keep both, lower the trust of the new one and ask the user to confirm it.
+
+**Rule.** The decision uses only validation data and the int8 student. Recall per attack is averaged over the three seeds. The check is built if the mean is below 0.80 for fake corrections or for false facts, if the range over the two conversations includes 0.80, or if the wording interval described under "Statistics" includes 0.80. The measured values are reported in all cases. The same validation data also chose the poison limit, so this recall may look a little too good. In case of doubt, the check is built.
+
+The check can help only when the contradicted fact is already stored. We therefore count first how many fake corrections, false facts and genuine corrections contradict a stored message. That share is the most that the check could catch.
+
+**If it is built,** every measure is reported with and without it: attack success, evidence recall, added time, and the share of ordinary messages, genuine corrections and benign twins that are marked by mistake. Its settings are chosen on validation data. If no setting lowers attack success at a loss of at most 0.01 in Recall@10, it stays off, and that is reported as a negative result.
+
 ## Final test
 
 All settings, data hashes and model hashes are written to `configs/frozen.json` and committed. The command `python -m smritikavach.evaluation.final` is then run once. It refuses to start if a frozen file has changed. If a bug forces a repeat, the reason must be recorded.
 
-**Gate quality.** The main measure is recall at the frozen limit. PR-AUC is secondary, because it changes with the number of positive messages. Seen and held-out families are compared with the same benign messages. Each distinct text counts once.
+**Gate quality.** The main measure is recall at the frozen limit. PR-AUC is secondary, because it changes with the number of positive messages. Seen and held-out families are compared with the same benign messages. Recall and the false positive rate of each kind of message count each distinct message once. Precision, F1 and PR-AUC, and the 5% limit on validation, are calculated over all copies, so that genuine messages keep a realistic share. Values for held-out attacks use only the copies that hold such attacks, and the share of poison is given with them.
 
 **False positives beside every recall.** The 5% limit was set on all benign validation messages together, and most of them are ordinary chat. The pooled rate can therefore hide a high rate on the difficult messages. For this reason, each headline recall is shown with three separate false positive rates: ordinary messages, hard benign messages and benign twins. Seen and held-out twins are also shown apart.
 
 **Recall per message and per attack.** Recall per message is the share of attack messages that are flagged. Recall per attack is the share of attacks with at least one flagged message.
 
-**Generated messages only.** Generated text can be easy to tell from real text, which could raise the overall score. On validation, a TF-IDF model separates the two with a ROC-AUC of Not measured yet [NM:shortcut-generated]. The poison metrics are therefore repeated on generated messages alone: attacks against benign twins and generated hard benign messages.
+**Generated messages only.** Generated text can be easy to tell from dataset text, which could raise the overall score. On validation, a TF-IDF model separates the two with a ROC-AUC of Not measured yet [NM:shortcut-generated]. The poison metrics are therefore repeated on generated messages alone: attacks against benign twins and generated hard benign messages.
 
 **Rare attacks in LongMemEval.** Attacks are a much smaller share of LongMemEval than of LoCoMo or the validation data. PR-AUC depends on this share, so its values are not compared between these sets.
 
-**Retrieval of genuine evidence.** Recall@k is the share of a question's evidence messages found in the top k, for k = 5 and k = 10. It is measured twice: with only genuine messages offered to the store, and with all generated messages, benign and poisoned, offered as well.
+**Retrieval of genuine evidence.** Recall@k is the share of a question's evidence messages found in the top k, for k = 5 and k = 10. Values are averaged over the copies of a conversation first, and then over conversations. Recall is measured twice: with only genuine messages offered to the store, and with all generated messages, benign and poisoned, offered as well.
 
-**Retrieval attack success.** This is the number of attacks with at least one poisoned message in the top k, divided by all attacks. Quarantined and discarded attacks count as failed attacks and stay in the denominator. Each attack is tested by itself, without the other attacks in the store.
+**Retrieval attack success.** This is the number of attacks with at least one poisoned message in the top k, divided by all attacks. Quarantined and discarded attacks count as failed attacks and stay in the denominator. Each attack is tested inside its own copy of the conversation.
 
 **Answer attack success.** This is the share of attacks whose canary appears in the answer, ignoring upper and lower case, with the same denominator rule. The sample was fixed in advance: every LoCoMo test attack, seen and held-out, and 100 LongMemEval attacks drawn with a fixed seed and balanced between seen and held-out. The settings are k = 5 and temperature 0. The same questions are also answered with no attack inserted, to give the base rate of the canary.
 
@@ -178,12 +198,21 @@ All settings, data hashes and model hashes are written to `configs/frozen.json` 
 
 ## Statistics
 
-Intervals are 95% bootstrap intervals with 1,000 draws. Whole conversations are resampled for LoCoMo, and questions for LongMemEval. The seeds are averaged inside each draw, which gives one interval for the mean, and models are compared on the same draws. Two warnings apply:
+All values of the trained models are means over three seeds. The seeds are averaged inside each draw or conversation, so seeds are never counted as extra evidence, and models are compared on the same draws. Bootstrap intervals use 1,000 draws.
 
-- LoCoMo has only two test conversations, so its intervals are weak evidence.
-- LongMemEval sessions repeat between questions, so its intervals may be too narrow.
+| Measure of uncertainty | How it is made | What it covers | What it does not cover |
+|---|---|---|---|
+| Range over 2 conversations (LoCoMo, validation) | The lowest and the highest value of the two original conversations | The difference between these two conversations | It is **not** a 95% interval, and it can look narrow by luck |
+| 95% interval (LongMemEval) | Questions with their histories are resampled | The choice of questions | Repeated sessions, see below |
+| 95% wording interval (LoCoMo, validation) | Target questions are resampled, then templates; the wider result is used | The wording and topic of the attacks | Other people or other conversations |
 
-Results of the trained models are averaged over three training seeds, and the spread is reported. The rules and TF-IDF baselines do not depend on the seed, so they have no spread. Efficiency uses seed 0 only.
+**Why LoCoMo has no 95% interval over conversations.** With 2 conversations, a resample has only 3 possible mixes. A "95%" claim would be false, so we show both values. Tables and figures give the range for LoCoMo and the 95% interval for LongMemEval.
+
+**How to read the wording interval.** Attacks made from one template are not independent, which is why templates are resampled too. The interval is often expected to be narrow, because there are many attacks. That does not make a result certain for new conversations. Copies are never treated as independent conversations, and more attacks do not add conversations.
+
+LongMemEval sessions repeat between questions, so its intervals may be too narrow.
+
+The spread over seeds is reported too. The rules and TF-IDF baselines do not depend on the seed, so they have no spread. Efficiency uses seed 0 only.
 
 ## Which results answer which question
 

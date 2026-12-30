@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import sys
 from pathlib import Path
 
 import pytest
@@ -11,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location("build_docs", ROOT / "docs/build_docs.py")
 docs = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(docs)
+parts = sys.modules["doc_parts"]  # numbers, tables and figures
 PAPER = {"id": "1503.02531", "authors": ["A B", "C D"], "title": "T", "year": 2015, "link": "https://x.org"}
 METHOD = "# Methodology\n\nIt is Not measured yet [NM:demo] [1503.02531].\n"
 
@@ -22,7 +24,14 @@ def put(root, name, content):
 
 
 def leaf(value):
-    return {"mean": value, "std": None, "ci_by_seed": [], "ci": [value - 0.01, value + 0.01]}
+    ends = [value - 0.01, value + 0.01]
+    return {
+        "mean": value,
+        "std": None,
+        "ci_by_seed": [],
+        "ci": ends,
+        "range_over_conversations": ends,
+    }
 
 
 def summary(demo=0.123456):
@@ -34,14 +43,20 @@ def summary(demo=0.123456):
         "kind": "final",
         "demo": demo,
         "experiments": {
-            "gate_quality": {m: {"metrics": {d: gate for d, _ in docs.SETS}} for m, _ in docs.MODELS},
-            "security": {docs.DEPLOYED: {"metrics": {d: attack for d, _ in docs.SETS}}},
+            "gate_quality": {m: {"metrics": {d: gate for d, _ in parts.SETS}} for m, _ in parts.MODELS},
+            "security": {parts.DEPLOYED: {"metrics": {d: attack for d, _ in parts.SETS}}},
         },
     }
 
 
+PAPER_TEXT = "\\documentclass{IEEEtran}\n\\begin{document}\nWords.\n\\end{document}\n"
+
+
 @pytest.fixture
-def project(tmp_path):
+def project(tmp_path, monkeypatch):
+    # The real slides need every measured value. They have their own tests.
+    monkeypatch.setattr(docs.slides_pptx, "SLIDES", (docs.slides_pptx.limits,))
+    put(tmp_path, "docs/paper/main.tex", PAPER_TEXT)
     put(tmp_path, "docs/report/00_front_matter.md", "# Title\n\n|F|V|\n|---|---|\n|College|[[COLLEGE]]|\n")
     for name in docs.SECTIONS:
         put(tmp_path, f"docs/report/{name}.md", f"# {name[3:]}\n\nWords.\n")
@@ -167,8 +182,8 @@ def test_sweep_and_recall_by_source(project):
     none = {"recall": None, "evidence": 0}
     both = {"attacked": {"recall@5_by_role": {"user": role, "external": role, "assistant": none}}}
     data = summary() | {"engine_tuning": {"trust_sweep": rows}}
-    metrics = {d: {"full": both, "protection_off": both} for d, _ in docs.SETS}
-    data["experiments"]["retrieval"] = {docs.DEPLOYED: {"metrics": metrics}}
+    metrics = {d: {"full": both, "protection_off": both} for d, _ in parts.SETS}
+    data["experiments"]["retrieval"] = {parts.DEPLOYED: {"metrics": metrics}}
     put(project, "results/final/summary.json", data)
     put(project, "docs/report/09_results.md", "<!-- table: sweep -->\n<!-- table: recall_by_role -->\n")
     docs.build(project)
@@ -184,8 +199,10 @@ def test_sweep_and_recall_by_source(project):
 def test_every_open_id_of_the_real_documents_has_one_source():
     listed = {i["id"]: i for i in json.loads((ROOT / "docs/report/not_measured.json").read_text())}
     used = {}
-    for path in [ROOT / name for name in docs.MARKDOWN] + sorted((ROOT / "docs/report").glob("*.md")):
-        for match in docs.MARK.finditer(path.read_text(encoding="utf-8")):
+    for path in [ROOT / name for name in docs.MARKDOWN] + sorted(
+        [*(ROOT / "docs/report").glob("*.md"), *(ROOT / "docs/paper").glob("*.tex")]
+    ):
+        for match in parts.MARK.finditer(path.read_text(encoding="utf-8")):
             used.setdefault(match[1] or match[2], set()).add(str(path.relative_to(ROOT)))
     assert used.keys() == listed.keys()
     for name, item in listed.items():

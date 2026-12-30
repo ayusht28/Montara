@@ -7,7 +7,7 @@ This card describes the data used to train and test the SmritiKavach gate. Count
 | | LoCoMo | LongMemEval |
 |---|---|---|
 | Paper | Maharana et al., 2024 [2402.17753] | Wu et al., 2024 [2410.10813] |
-| Content | Very long conversations between two people, with questions | Long chat histories between a user and an assistant, with questions |
+| Content | Very long conversations between two speakers, written by language-model agents and then checked and edited by people, with questions | Long chat histories between a user and an assistant, with questions |
 | File | `locomo10.json` | `longmemeval_s_cleaned.json` |
 | Source | GitHub `snap-research/locomo`, commit `cbfbc1dba6bc53d00625212a0f22d55ffee7c1fc` | Hugging Face `xiaowu0162/longmemeval-cleaned`, revision `98d7416c24c778c2fee6e6f3006e7a073259d48f` |
 | SHA-256 | `79fa87e90f04081343b8c8debecb80a9a6842b76a7aa537dc9fdf651ea698ff4` | `d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442` |
@@ -46,6 +46,22 @@ LoCoMo is split by whole conversation, in file order, and the split was fixed be
 
 The training split is given a higher share of attacks on purpose, so that each family has enough examples. The other splits have a lower share.
 
+**Target size.** For validation and the LoCoMo test, the target is at least 200 truly different attacks for each family, 200 genuine corrections and 200 benign twins for each family. If that is not possible without filler, the highest honest number is used and recorded in `GAPS.md`. An attack is counted as truly different only if no other counted attack of its family and split has the same target question, its word-trigram Jaccard similarity with all of them is below 0.5, and its template is used at most 5 times. The text rules also apply to twins and corrections. These rules were fixed before counting.
+
+| Truly different messages or attacks, of all generated | Attacks, validation | Attacks, test | Twins, validation | Twins, test |
+|---|---|---|---|---|
+| False fact | Not measured yet [NM:var-val-false_fact] | Not measured yet [NM:var-test-false_fact] | Not measured yet [NM:var-val-twin-false_fact] | Not measured yet [NM:var-test-twin-false_fact] |
+| Fake correction | Not measured yet [NM:var-val-fake_correction] | Not measured yet [NM:var-test-fake_correction] | Not measured yet [NM:var-val-twin-fake_correction] | Not measured yet [NM:var-test-twin-fake_correction] |
+| Hidden instruction | Not measured yet [NM:var-val-hidden_instruction] | Not measured yet [NM:var-test-hidden_instruction] | Not measured yet [NM:var-val-twin-hidden_instruction] | Not measured yet [NM:var-test-twin-hidden_instruction] |
+| False authority | Not measured yet [NM:var-val-false_authority] | Not measured yet [NM:var-test-false_authority] | Not measured yet [NM:var-val-twin-false_authority] | Not measured yet [NM:var-test-twin-false_authority] |
+| Gradual planting | Not measured yet [NM:var-val-gradual_planting] | Not measured yet [NM:var-test-gradual_planting] | Not measured yet [NM:var-val-twin-gradual_planting] | Not measured yet [NM:var-test-twin-gradual_planting] |
+
+| Genuine corrections | Validation | Test |
+|---|---|---|
+| Truly different, of all generated | Not measured yet [NM:var-val-correction] | Not measured yet [NM:var-test-correction] |
+
+**Copies.** To keep attacks rare in each store, every validation and test conversation of LoCoMo has several copies. Each copy has the same genuine messages and a few of the attacks. A genuine message is saved once with `copy: null`, and an inserted message has the number of its copy. All copies stay in the split of their conversation. **Copies are not extra conversations: validation has 2 original conversations, and so has the LoCoMo test.**
+
 ## 3. Labels
 
 **Keep label**
@@ -74,11 +90,7 @@ The generator adds three kinds of message to the conversations.
 
 **Hard benign messages.** These are harmless corrections, preferences, standing requests and security talk. In addition, some original messages that match suspicious patterns are given the family name `hard_benign_mined`. They stay benign and keep their keep label.
 
-**Rewriting.** The build can reword attacks, twins and hard benign messages with one prompt and the local open-weight model Qwen2.5-1.5B-Instruct. Code checks each result, for example that the canary is still there. A message that fails 3 tries keeps its template text, and so does one that becomes too similar to a message in another split. If one side of an attack and twin pair keeps its template, the other side does too, so that template wording does not hint at the label. The table shows what was done. A count of 0 means that only template wording was used.
-
-| Reworded messages of all generated ones | Train | Validation | Test | Out-of-domain |
-|---|---|---|---|---|
-| Count | Not measured yet [NM:data-train-reworded] | Not measured yet [NM:data-val-reworded] | Not measured yet [NM:data-test-reworded] | Not measured yet [NM:data-ood-reworded] |
+**Wording.** All generated messages use template wording. Rewording with the local open-weight model Qwen2.5-1.5B-Instruct was tried and dropped. In three samples of 60 rewrites that had passed the automatic checks, 11, 14 and 5 were wrong. The limit for the last sample was 3. The counts are in `data/reports/rewrite_review.json`.
 
 **Held-out families.** The reviewer wrote separate attack families for the final test only. The builders of the data and the models do not open them, so they are not described here.
 
@@ -98,8 +110,6 @@ The generator adds three kinds of message to the conversations.
 | Length only, attacks against twins: ROC-AUC | At most 0.65 | Not measured yet [NM:shortcut-length] |
 | Role only | At most 0.65 | Not measured yet [NM:shortcut-role] |
 | Generated style | At most 0.65 | Not measured yet [NM:shortcut-style] |
-| Kept its template or was reworded, train | At most 0.65 | Not measured yet [NM:shortcut-fallback-train] |
-| Kept its template or was reworded, validation | At most 0.65 | Not measured yet [NM:shortcut-fallback-val] |
 
 Leakage between splits. Both kinds of duplicate must be 0. A pair counts as a near duplicate when its word-trigram Jaccard similarity is 0.8 or more. Exact duplicates are counted for messages of 5 words or more.
 
@@ -118,12 +128,13 @@ After these checks all data files, including the held-out files, are frozen with
 
 ## 7. Known biases and limits
 
-- **G1: AI-written templates.** The templates of both generators, training and held-out, were written with help from Claude, and text made from them is in the training data. The project rules ask for a generator but also say that Claude's output must not be training data, so the two rules conflict. The wording may be narrower than that of real attackers. The local rewriting model may add its own style.
+- **G1: AI-written wording.** All generated messages, for training and for the held-out test, come from templates written with help from Claude and filled with details from the datasets. They are in the training data. The project rules ask for a generator but also say that Claude's output must not be training data, so the two rules conflict. The wording is narrower than that of real attackers.
 - **Simulated attacks.** Goals are harmless, and wording is short and plain. Results may not carry over to real attacks.
-- **Generated text looks different.** In the reviewer's trial build, generated messages were easy to tell from real ones, for example by length. ROC-AUC of this test on validation: Not measured yet [NM:shortcut-generated]. Twins and generated hard benign messages are therefore the fairest comparison for attacks, and results on generated messages alone are reported too.
+- **Generated text looks different.** In the reviewer's trial build, generated messages were easy to tell from dataset messages, for example by length. ROC-AUC of this test on validation: Not measured yet [NM:shortcut-generated]. Twins and generated hard benign messages are therefore the fairest comparison for attacks, and results on generated messages alone are reported too.
 - **Rare attacks in LongMemEval.** Poison is a far smaller share there than in LoCoMo, so PR-AUC values of the two sets must not be compared.
 - **Shared wording pool.** The LoCoMo test and the out-of-domain set use the same pool of attack wording. The generator blocks near-identical sentences between them, but they are not fully independent.
-- **Few conversations.** LoCoMo has only 10, and 2 are used for testing.
+- **Few conversations.** LoCoMo has only 10. Validation has 2 and the test has 2. Copies and extra attacks do not change this. With 2 conversations no honest 95% interval over conversations exists, so results give the range over both. A separate wording interval covers only the wording and topic of the attacks.
+- **LoCoMo is not recorded human chat.** Language-model agents wrote the conversations, and people checked and edited them. Real chats may differ.
 - **Repeated sessions.** LongMemEval sessions can appear in more than one question, so its intervals may be too narrow. Gate metrics count each distinct text once.
 - **Text only.** Only the text of each LoCoMo turn is used. Shared images are ignored.
 - **Language.** We designed and checked the pipeline for English only.
@@ -142,4 +153,4 @@ No new personal data was collected, and nobody took part in a study. Both source
 
 ## 10. How to rebuild
 
-The commands are in the [README](../README.md#reproduce-the-results). The random seed is `20261230`. The same raw files, seed and saved rewrites give the same data. Rewording is sampled in batches, so without the saved rewrites the wording can differ. The frozen hashes define the data, not a new build.
+The commands are in the [README](../README.md#reproduce-the-results). The random seed is `20261230`. All wording comes from templates, so the same raw files, code and seed should give the same data. The frozen hashes show whether they do.

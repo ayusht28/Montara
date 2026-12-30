@@ -3,7 +3,7 @@
     "0.8": "configs/base.yaml: duplicate_jaccard, and source_weights.assistant",
     "0.95": "configs/base.yaml: shortcut_limits.tfidf_poison_pr_auc",
     "0.65": "configs/base.yaml: shortcut_limits.probe_roc_auc",
-    "0.5": "configs/base.yaml: train.grid.alpha, and source_weights.external",
+    "0.5": "configs/base.yaml: train.grid.alpha, and source_weights.external; CONTRACTS.md section 10: similarity limit for truly different attacks",
     "0.9": "configs/base.yaml: train.grid.alpha",
     "0.05": "configs/base.yaml: train.control_grid.label_smoothing; src/smritikavach/models/train.py: MIN_GAIN",
     "0.1": "configs/base.yaml: train.control_grid.label_smoothing and dropout",
@@ -19,7 +19,8 @@
     "10%": "configs/base.yaml: train.warmup_fraction",
     "2%": "src/smritikavach/models/sanity.py: TOLERANCE",
     "3.12": "pyproject.toml: requires-python, and the version in .venv",
-    "30%": "scripts/run_long.py: MIN_BATTERY"
+    "30%": "scripts/run_long.py: MIN_BATTERY",
+    "0.80": "CONTRACTS.md section 9: recall limit of the conflict-check rule"
   },
   "README.md": {
     "1.5": "Part of the model name Qwen2.5-1.5B (configs/base.yaml: models.answerer)",
@@ -38,7 +39,9 @@
     "0.95": "configs/base.yaml: shortcut_limits.tfidf_poison_pr_auc",
     "1.5": "Part of the model name Qwen2.5-1.5B (configs/base.yaml: models.answerer)",
     "20%": "src/smritikavach/data/sources.py: P_EXTERNAL_SESSION",
-    "4.0": "Name of the LoCoMo licence, CC BY-NC 4.0"
+    "4.0": "Name of the LoCoMo licence, CC BY-NC 4.0",
+    "0.5": "CONTRACTS.md section 10: similarity limit for truly different messages",
+    "95%": "CONTRACTS.md section 7: bootstrap interval level"
   },
   "docs/MODEL_CARD.md": {
     "0.05": "configs/base.yaml: train.control_grid.label_smoothing; src/smritikavach/models/train.py: MIN_GAIN",
@@ -77,7 +80,7 @@
     "0.45": "Worked example, recalculated in tests/docs/test_viva_examples.py",
     "0.4680": "Worked example, recalculated in tests/docs/test_viva_examples.py",
     "0.4933": "Worked example, recalculated in tests/docs/test_viva_examples.py",
-    "0.5": "configs/base.yaml: source_weights.external and train.grid.alpha; also worked examples",
+    "0.5": "configs/base.yaml: source_weights.external and train.grid.alpha; also worked examples; CONTRACTS.md section 10: similarity limit for truly different attacks",
     "0.50": "Worked example, recalculated in tests/docs/test_viva_examples.py",
     "0.6": "src/smritikavach/memory/settings.py: default similarity weight, used in the worked examples",
     "0.6225": "Worked example, recalculated in tests/docs/test_viva_examples.py",
@@ -97,7 +100,7 @@
     "0.75": "Worked example, recalculated in tests/docs/test_viva_examples.py",
     "0.7503": "Worked example, recalculated in tests/docs/test_viva_examples.py",
     "0.8": "configs/base.yaml: source_weights.assistant; also an input of worked examples",
-    "0.80": "Worked example, recalculated in tests/docs/test_viva_examples.py",
+    "0.80": "Worked example, recalculated in tests/docs/test_viva_examples.py; CONTRACTS.md section 9: recall limit of the conflict-check rule",
     "0.8056": "Worked example, recalculated in tests/docs/test_viva_examples.py",
     "0.8334": "Worked example, recalculated in tests/docs/test_viva_examples.py",
     "0.8808": "Worked example, recalculated in tests/docs/test_viva_examples.py",
@@ -118,5 +121,24 @@
     "80%": "Made-up illustration of calibration",
     "95%": "CONTRACTS.md section 7: bootstrap interval level",
     "97.5%": "CONTRACTS.md section 7: upper end of a 95% interval"
+  },
+  "docs/slides.pptx": {
+    "0.5": "configs/base.yaml: source_weights.external",
+    "0.8": "configs/base.yaml: source_weights.assistant",
+    "1.0": "configs/base.yaml: source_weights.user",
+    "95%": "CONTRACTS.md section 7: bootstrap interval level"
+  },
+  "docs/paper.tex": {
+    "0.01": "src/smritikavach/evaluation/tune.py: RECALL_MARGIN",
+    "0.5": "configs/base.yaml: source_weights.external, train.grid.alpha; CONTRACTS.md section 10: similarity limit",
+    "0.65": "configs/base.yaml: shortcut_limits.probe_roc_auc",
+    "0.8": "configs/base.yaml: source_weights.assistant; configs/base.yaml: duplicate_jaccard",
+    "0.80": "CONTRACTS.md section 9: recall limit of the conflict-check rule",
+    "0.9": "configs/base.yaml: train.grid.alpha",
+    "0.95": "configs/base.yaml: shortcut_limits.tfidf_poison_pr_auc",
+    "1.0": "configs/base.yaml: source_weights.user",
+    "1.5": "Size in the model name Qwen2.5-1.5B (configs/base.yaml: models.answerer)",
+    "5%": "CONTRACTS.md section 7: highest false positive rate allowed on validation",
+    "95%": "CONTRACTS.md section 7: bootstrap interval level"
   }
 }
