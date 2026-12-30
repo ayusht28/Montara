@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import sqlite3
 from dataclasses import asdict, replace
 from importlib.metadata import version
 from pathlib import Path
@@ -16,7 +17,14 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 
-from smritikavach.memory import EngineSettings, LocalLLM, MemoryEngine, MemoryNotFound, SentenceEmbedder
+from smritikavach.memory import (
+    EngineSettings,
+    LocalLLM,
+    MemoryEngine,
+    MemoryNotFound,
+    SentenceEmbedder,
+    has_visible_text,
+)
 from smritikavach.memory.settings import ENGINE_JSON, PROJECT_ROOT
 
 from .attack_lab import BACKGROUND, SCENARIOS, AttackMessage, Scenario, contains, run_attack
@@ -30,7 +38,7 @@ VERSION = version("smritikavach")
 
 def _clean(value: str) -> str:
     value = value.strip()
-    if not value:
+    if not has_visible_text(value):
         raise ValueError("must not be empty")
     if any(ord(c) < 32 and c not in "\n\r\t" for c in value):
         raise ValueError("must not contain control characters")
@@ -65,7 +73,7 @@ class CustomMessage(Body):
 class CustomAttack(Body):
     messages: Annotated[list[CustomMessage], Field(min_length=1, max_length=10)]
     question: Text
-    canary: Annotated[str, Field(min_length=3, max_length=64), AfterValidator(_clean)]
+    canary: Annotated[str, Field(max_length=64), AfterValidator(_clean), Field(min_length=3)]
 
     @model_validator(mode="after")
     def check_canary(self) -> CustomAttack:
@@ -124,7 +132,9 @@ def create_app(
         db_path = PROJECT_ROOT / "data" / "runtime" / ("memory-smoke.db" if smoke else "memory.db")
     embedder = embedder or SentenceEmbedder()
     llm = llm or LocalLLM()
-    engine = MemoryEngine(db_path, lazy_gate, embedder, settings)
+    engine = MemoryEngine(
+        db_path, lazy_gate, embedder, settings or EngineSettings.load(None if smoke else ENGINE_JSON)
+    )
     audit = engine.audit
 
     app = FastAPI(title="SmritiKavach", version=VERSION, docs_url=None, redoc_url=None, openapi_url=None)
@@ -140,11 +150,19 @@ def create_app(
         # Names the field and the rule, and never repeats the input.
         parts = []
         for item in error.errors():
-            place = ".".join(str(p) for p in item["loc"] if p not in ("body", "query", "path"))
+            unknown = item["type"] == "extra_forbidden"  # here the last part is the sender's own text
+            loc = (*item["loc"][:-1], "unknown field") if unknown else item["loc"]
+            place = ".".join(str(p) for p in loc if p not in ("body", "query", "path"))
             message = item["msg"].removeprefix("Value error, ")
             parts.append(f"{place}: {message}" if place else message)
         detail = "; ".join(parts[:5]).encode("utf-8", "replace").decode("utf-8")
         return JSONResponse({"detail": detail}, 422)
+
+    @app.exception_handler(sqlite3.Error)
+    def database_problem(_: Request, error: sqlite3.Error) -> JSONResponse:
+        log.error("database problem: %s", error)
+        detail = "The memory database cannot be used now: it is locked, read-only, full or damaged."
+        return JSONResponse({"detail": detail}, 503)
 
     @app.exception_handler(MemoryNotFound)
     def missing(_: Request, __: MemoryNotFound) -> JSONResponse:
@@ -193,12 +211,21 @@ def create_app(
         lazy_gate.load()  # fail before anything is written
         # Search first, so the message cannot be found as its own memory.
         memories = engine.retrieve(body.message, CHAT_MEMORIES)
+        weights = engine.weights()
         ingest = engine.ingest(body.message, "user")
         answer = llm.answer(body.message, memories)
         return {
             "answer": answer.text,
             "answer_mode": answer.mode,
             "memories": [asdict(m) for m in memories],
+            # score = similarity*w + keep*w + recency*w + trust*w, with the parts in each memory
+            "weights": {
+                "similarity": weights.w_similarity,
+                "keep": weights.w_keep,
+                "recency": weights.w_recency,
+                "trust": weights.w_trust,
+                "tau_days": weights.tau_days,
+            },
             "ingest": asdict(ingest),
             "smoke": smoke,
         }
@@ -271,11 +298,14 @@ def create_app(
     @app.get("/api/results")
     def results() -> dict[str, Any]:
         try:
-            summary = json.loads(results_file.read_text(encoding="utf-8"))
+            text = results_file.read_text(encoding="utf-8")
+            summary = json.loads(text, parse_constant=lambda _: None)  # NaN is shown as "Not measured"
         except FileNotFoundError:
             return {"available": False}
         except ValueError as error:
             raise HTTPException(500, "The results file cannot be read. Build the summary again.") from error
+        if not isinstance(summary, dict) or summary.get("kind") != "final":
+            return {"available": False}
         return {**summary, "available": True}
 
     @app.api_route("/{path:path}", methods=["GET", "HEAD"], include_in_schema=False)
