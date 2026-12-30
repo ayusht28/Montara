@@ -1,0 +1,32 @@
+.DS_Store
+.cache/
+.venv*/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+node_modules/
+data/raw/
+data/processed/
+data/runtime/
+checkpoints/
+logs/
+*.db
+*.db-*
+dashboard/dist/
+# secrets
+.env
+.env.*
+*.pem
+*.key
+*token*.txt
+secrets/
+# model weights
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.h5
+models_out/

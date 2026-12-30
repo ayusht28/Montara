@@ -1,0 +1,24 @@
+[project]
+name = "smritikavach"
+version = "1.0.0"
+description = "Distilled, poisoning-resistant long-term memory for AI agents"
+requires-python = ">=3.11,<3.13"
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = [".cache", ".venv", ".venv-mlx", "dashboard/node_modules"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
