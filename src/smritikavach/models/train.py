@@ -50,6 +50,12 @@ from .losses import gate_loss, head_counts, positive_weights
 
 log = logging.getLogger("train")
 STOPPED = 3
+NOT_LEARNED = 4
+MIN_GAIN = 0.05  # validation PR-AUC a teacher must gain over the same network before training
+
+
+class NotLearnedError(RuntimeError):
+    """The teacher is no better than before training, so nothing may be distilled from it."""
 
 
 @dataclass
@@ -74,6 +80,7 @@ class RunConfig:
     smoke: bool = False
     data_hashes: dict = field(default_factory=dict)
     teacher_sha256: str | None = None
+    code_version: int = 2  # raise it when a code change makes finished runs out of date
 
     @property
     def run_id(self) -> str:
@@ -256,7 +263,7 @@ class Trainer:
             ),
         )
         self.step, self.order_epoch, self.batches = 0, -1, []
-        self.losses, self.history, self.best = [], [], None
+        self.losses, self.history, self.best, self.untrained = [], [], None, None
         self.seconds = 0.0
         # Dropout must not depend on whether teacher logits were cached or computed just now.
         set_seed(config.seed + 1000)
@@ -276,6 +283,7 @@ class Trainer:
             "losses": self.losses,
             "history": self.history,
             "best": self.best,
+            "untrained": self.untrained,
             "seconds": self.seconds,
         }
         tmp = self.folder / "last.pt.tmp"
@@ -294,7 +302,7 @@ class Trainer:
         self.optimizer.load_state_dict(state["optimizer"])
         self.scheduler.load_state_dict(state["scheduler"])
         self.step, self.losses, self.history = state["step"], state["losses"], state["history"]
-        self.best, self.seconds = state["best"], state["seconds"]
+        self.best, self.seconds, self.untrained = state["best"], state["seconds"], state["untrained"]
         if state["order_epoch"] >= 0:
             self._order(state["order_epoch"])
             if not np.array_equal(np.concatenate(self.batches), state["order"].numpy()):
@@ -341,7 +349,7 @@ class Trainer:
         self.step += 1
         return total
 
-    def _evaluate(self) -> None:
+    def _validate(self) -> dict:
         self.model.eval()
         gate = TorchGate(
             self.config.model,
@@ -354,6 +362,10 @@ class Trainer:
         )
         metrics = {"step": self.step, **validation_metrics(gate, self.val)}
         self.model.train()
+        return metrics
+
+    def _evaluate(self) -> None:
+        metrics = self._validate()
         self.history.append(metrics)
         log.info("validation %s", json.dumps(metrics))
         if self.best is None or metrics["selection"] > self.best["selection"]:
@@ -363,6 +375,9 @@ class Trainer:
     def run(self, stop_after: int | None = None) -> str:
         """Returns 'complete' or 'stopped'."""
         self.model.train()
+        if self.untrained is None:
+            self.untrained = self._validate()
+            log.info("before training %s", json.dumps(self.untrained))
         saved_at = time.monotonic()
         while self.step < self.total_steps:
             started = time.monotonic()
@@ -408,8 +423,33 @@ def promote(config: RunConfig, val: Messages) -> Path:
     model, tokenizer = load_model(target, config.model)
     gate = TorchGate(config.model, config.seed, target, None, config.device, model=model, tokenizer=tokenizer)
     fitted = gate.fit(val, config.data_hashes)
-    write_json(target / "gate.json", {**fitted, "run_id": config.run_id, "run_config": asdict(config)})
+    write_json(
+        target / "gate.json",
+        {**fitted, "run_id": config.run_id, "run_config": asdict(config), "fingerprint": config.fingerprint},
+    )
     return target
+
+
+def check_learned(report: dict) -> None:
+    """Refuse a teacher that did not learn.
+
+    The best evaluation is compared with one made before the first step, not with the first epoch: a
+    teacher that is already good after one epoch is fine, and noisy batch losses prove nothing. A smoke
+    run is far too short to pass reliably, so there the same message is only a warning.
+    """
+    gain = report["best"]["selection"] - report["untrained"]["selection"]
+    chance = report["positive_rate"]
+    weak = [h for h in ("keep", "poison") if report["best"][f"{h}_pr_auc"] <= chance[h]]
+    if gain >= MIN_GAIN and not weak:
+        return
+    message = (
+        f"{report['run_id']} did not learn: validation PR-AUC went from "
+        f"{report['untrained']['selection']:.4f} before training to {report['best']['selection']:.4f} "
+        f"(needs +{MIN_GAIN}); heads no better than chance: {weak or 'none'}"
+    )
+    if report["kind"] != "smoke":
+        raise NotLearnedError(message)
+    log.warning("SMOKE RUN ONLY: %s", message)
 
 
 def setup_logging(config: RunConfig) -> None:
@@ -469,7 +509,12 @@ def train_one(
             **git_state(),
             "created_at": now_iso(),
             "rows": {"train": len(train), "val": len(val)},
+            "positive_rate": {
+                "keep": float(val.keep[val.keep_mask].mean()),
+                "poison": float(val.poison.mean()),
+            },
             "pos_weight": trainer.pos_weight.tolist(),
+            "untrained": trainer.untrained,
             "best": trainer.best,
             "history": trainer.history,
             "losses": trainer.losses,
@@ -485,6 +530,8 @@ def train_one(
     else:
         log.info("run %s is already complete", config.run_id)
     if promote_after:
+        if config.model == "teacher":
+            check_learned(read_json(marker))
         log.info("gate saved to %s", promote(config, val))
     return "complete"
 
@@ -512,9 +559,18 @@ def main() -> None:
     tuned = {key: getattr(args, key) for key in ("T", "alpha", "label_smoothing", "dropout")}
     config = make_config(args.model, args.seed, args.lr, args.smoke, args.device, **tuned)
     setup_logging(config)
-    status = train_one(
-        config, not args.fresh, args.data_dir, args.stop_after, args.checkpoint_minutes, not args.no_promote
-    )
+    try:
+        status = train_one(
+            config,
+            not args.fresh,
+            args.data_dir,
+            args.stop_after,
+            args.checkpoint_minutes,
+            not args.no_promote,
+        )
+    except NotLearnedError as error:
+        log.error("%s", error)
+        sys.exit(NOT_LEARNED)
     sys.exit(STOPPED if status == "stopped" else 0)
 
 
