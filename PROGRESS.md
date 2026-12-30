@@ -49,3 +49,14 @@
 - Proof: clean `npm ci`, type check and build passed with 0 known vulnerabilities. Janani opened all seven pages in a real browser three different ways, with no console errors. Tara also ran accessibility checks.
 - Problems: Janani found that stopping `scripts/run_demo.py` with a kill signal left the server running; fixed and tested again. Tested only in Chromium, not Safari or Firefox. Adaptive attack results have no page yet.
 - Next: Arjun and Veda finish, then the parts are connected for Kartik's Phase 1 review.
+
+## 2026-12-30, 21:42 - Save point before the usage limit resets (Janani)
+- Kartik's verdict on the engine and API: REJECT, four serious findings (`reviews/component_engine_api.md`). Meera fixed all four and added a test for each of his 7 weak spots. Kartik has not rechecked the fixes yet.
+- Meera's own tests also found 17 bugs, all fixed. Proof: `pytest tests/memory tests/api` gives 215 passed, rerun by Janani, who also repeated Kartik's quarantine bypass by hand and saw it detected.
+- Arjun: data and attack generator built, 31 tests passed. His first version failed the length check, so he changed the data, not the limit. The full build has NOT been run.
+- Tara: seven dashboard pages, eight report sections, front matter and threat model. Documentation helper: viva guide with 40 questions, README, data card, model card and demo script (first drafts).
+- Janani: `scripts/verify_all.py` with tests that plant faults; helper for small commits; gaps G2 to G5.
+- Problems found: a fresh copy of the repo has no model weights, so the app cannot check messages until training is done; `run_all --plan` crashes without data; `evaluation.freeze --help` starts the real freeze (it stopped safely).
+- Still running: Veda (training and evaluation code), Arjun (better rewording), Kartik (data review), Tara (document builder).
+- No final results exist. No training has been started. Training time estimate: not known yet.
+- Commits so far: 70, plus this one. Nothing pushed.
