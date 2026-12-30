@@ -16,6 +16,16 @@ data:
 train:
   seeds: [0, 1, 2]
   max_length: 128
+  weight_decay: 0.01
+  warmup_fraction: 0.1
+  max_grad_norm: 1.0
+  max_pos_weight: 10.0
+  checkpoint_minutes: 10
+  lr_stage:  # held fixed while the learning rate is chosen
+    student_labels: {label_smoothing: 0.0, dropout: 0.1}
+    student_distilled: {T: 2, alpha: 0.5}
+  teacher: {lr_grid: [0.00001, 0.00002], epochs: 4, micro_batch: 8, accumulation: 2}
+  student: {lr_grid: [0.00003, 0.00006, 0.0001], epochs: 6, micro_batch: 32, accumulation: 1}
   grid: {T: [1, 2, 4], alpha: [0.5, 0.9]}                          # distilled student, 6 trials
   control_grid: {label_smoothing: [0.0, 0.05, 0.1], dropout: [0.1, 0.2]}  # control, also 6 trials
 source_weights: {user: 1.0, assistant: 0.8, external: 0.5}
