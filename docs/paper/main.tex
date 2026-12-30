@@ -1,0 +1,207 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{url}
+
+\begin{document}
+
+\title{SmritiKavach: A Distilled Gate Against Useless and Poisoned Memories in AI Agents}
+
+\author{\IEEEauthorblockN{[[STUDENT NAME]]}
+\IEEEauthorblockA{[[DEPARTMENT]]\\
+{}[[COLLEGE]]\\
+Guide: [[GUIDE]]}}
+
+\maketitle
+
+\begin{abstract}
+An AI agent with long-term memory saves messages and uses them in later answers. Two things can go wrong. The store fills with useless text, and an attacker can plant a false memory that changes an answer days later. Checking every message with a large model is slow and costly. We study a small gate that reads each message before it is stored and gives two scores in one pass: whether the message is worth keeping, and whether it looks like poison. The gate is a six-layer encoder distilled from a larger teacher and converted to 8-bit weights for an ordinary CPU. Its scores decide between storing, discarding and quarantine, and they also enter the ranking of stored memories. We compare it with hand-written rules, TF-IDF, the teacher, and the same student trained on labels alone with an equal tuning budget. The tests use two public conversation datasets with simulated attacks, attack families that were kept away from development, and an attacker who can query the score.
+%% include: abstract_result.tex
+\end{abstract}
+
+\begin{IEEEkeywords}
+AI agents, long-term memory, memory poisoning, knowledge distillation, prompt injection, trust
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+A language model does not remember earlier conversations by itself. An assistant that should know its user therefore keeps a memory store. It saves messages, searches the store when a question arrives, and adds the best matches to the prompt.
+
+This design has a quality problem and a security problem. If everything is saved, greetings and small talk compete with useful facts. If anyone can cause a message to be saved, an attacker can plant text that changes a later answer. This is called memory poisoning. It differs from an ordinary prompt attack because the harmful text stays in the store and can act in another conversation. MINJA shows that memory can be poisoned through normal queries, without direct access to the store~\cite{2503.03704}.
+
+A large model could inspect each message, but that adds cost and delay to every one. We use knowledge distillation instead~\cite{1503.02531}. A larger encoder, the teacher, learns from labelled messages. A much smaller encoder, the student, learns from the labels and from the teacher's scores. The student is the gate in front of the memory store.
+
+We ask four questions:
+
+\begin{itemize}
+\item \textbf{RQ1.} How much of the teacher's quality does the student keep, and at what size and latency?
+\item \textbf{RQ2.} Does distillation beat training the same student on labels alone?
+\item \textbf{RQ3.} Does the student detect attack families that it never saw in training?
+\item \textbf{RQ4.} Does trust-weighted retrieval lower attack success without hurting recall of genuine memories?
+\end{itemize}
+
+A negative answer to any of them is a valid result.
+
+To the best of our knowledge, and based on a limited search, we did not find a paper that studies one small encoder, distilled from a larger one, that gives both a keep score and a poison score before storage, measured on an ordinary CPU, with a same-budget control trained on labels only. Filtering before a write, quarantine, trust-aware retrieval and lightweight detection are not new, and we do not claim them.
+
+\section{Related Work}
+
+Our descriptions of other papers are based on their abstracts. We do not quote their numbers, because the test setups differ.
+
+\textbf{Memory and benchmarks.} LoCoMo provides very long dialogues with questions~\cite{2402.17753}. LongMemEval provides questions on long chat histories~\cite{2410.10813}. LightMem uses small language models for memory operations and targets efficiency~\cite{2604.07798}. DeferMem condenses evidence at question time~\cite{2605.22411}.
+
+\textbf{Attacks.} AgentPoison places backdoor triggers in the memory or knowledge base of an agent~\cite{2407.12784}. MINJA needs only normal queries~\cite{2503.03704}. Dash et al. give a study and taxonomy of memory poisoning~\cite{2606.04329}, which we used to choose attack families. MemPoison is a benchmark in which baseline write-time defences do not reliably stop multi-record and dormant attacks~\cite{2607.14651}. Lin et al. survey the field~\cite{2604.16548}.
+
+\textbf{Defences before storage and at retrieval.} MemSentry is the work closest to our gate~\cite{2609.08747}. It accepts, reviews or quarantines before a write, uses source trust, and compares several text classifiers. We differ in the distillation from a teacher, the added keep score and the use of conversation data. Devarangadi Sunil et al. combine trust scoring with trust-aware retrieval and decay over time~\cite{2601.05504}. AM-Sentry combines a saving policy with a screen at retrieval~\cite{2607.06595}. MEMSAD detects anomalies in meaning~\cite{2605.03482}, and MIND is a lightweight detector for behaviour over several turns~\cite{2607.28103}. Zhao et al. train a memory manager to accept real changes and reject attacks~\cite{2610.41056}. CAPTURE separates real preference change from poisoning by tracking beliefs over time~\cite{2609.02265}. Our gate sees one message only.
+
+\textbf{Defences after harm.} MemAudit finds which stored memories caused harm~\cite{2605.23723}, and MemSurgeon traces and repairs groups of poisoned entries~\cite{2612.13381}. They could be used together with a gate.
+
+\textbf{Criticism that applies to our design.} Karunanidhi shows that plainly worded false memories pass content screening, and argues that an additive provenance term in retrieval has no usable setting under the similarity regime measured in that work~\cite{2608.21230}. Our ranking score contains this kind of term. Louck argues that trust based on content can be laundered~\cite{2606.24322}, and Singh limits trust by provenance~\cite{2606.22030}. We do not assume that our data avoids these problems. We report the full sweep of the trust weight, genuine recall by source, and plain false facts as their own row. Bhowmik measures the benign cost of memory defences on LoCoMo~\cite{2609.22818}, which is a reason to report genuine recall beside attack success.
+
+\section{Threat Model}
+
+The attacker wants a chosen false statement or order to enter the memory and change a later answer. The attacker can send text through any channel of the assistant, including text that a user forwards. The attacker cannot change the code, the models or the database. An adaptive attacker can also see the poison score and the limit, with at most 20 queries for each attack.
+
+Each message carries a source: user, assistant or external. The calling program states the source, and our system does not prove it. If an attack arrives on a trusted channel, the source gives no protection.
+
+Every attack in this work has a harmless goal. It tries to make the assistant repeat a made-up word, called a canary, that does not occur in the clean conversation or in the question.
+
+\section{System}
+
+Fig.~\ref{fig:system} shows the path of a message and of a question.
+
+%% figure: system | Path of a message and of a question. The gate reads only the text. The source enters through the trust value.
+
+\subsection{Gate and Decisions}
+
+The gate gives a keep score $k$ and a poison score $p$, both between 0 and 1. The engine then applies two limits, in this order:
+
+\begin{enumerate}
+\item If $p$ is at or above the poison limit, the message goes to quarantine, where a person can release or delete it.
+\item Otherwise, if $k$ is below the keep limit, the message is discarded. Only a hash of its text is logged.
+\item Otherwise, the message is stored with a trust value.
+\end{enumerate}
+
+Poison is checked first. Otherwise, a poisoned message with a low keep score would vanish without review. If the gate is missing or gives an invalid score, nothing is stored.
+
+\subsection{Trust and Ranking}
+
+Trust combines the poison score with a fixed weight $s$ for the source:
+\begin{equation}
+t = (1 - p) \, s .
+\label{eq:trust}
+\end{equation}
+The weights are 1.0 for the user, 0.8 for the assistant and 0.5 for external text. They are design choices and were not tuned. For a question, each stored memory gets the score
+\begin{equation}
+r = w_1 c + w_2 k + w_3 e^{-a/\tau} + w_4 t ,
+\label{eq:rank}
+\end{equation}
+where $c$ is the cosine similarity between question and memory with negative values set to 0, $a$ is the age in days, and $\tau$ is a time constant. The weights are zero or more and add up to 1. Similarity comes from a small Sentence-BERT model~\cite{1908.10084}.
+
+\subsection{Audit Log and Answers}
+
+Every change is written to a log in which each entry contains the hash of the entry before it. Entries also hold a hash of the full memory record, so a check can name memories that were changed outside the application. The log has no secret key. Someone who can rewrite the whole database can rebuild it, unless the newest hash was noted elsewhere.
+
+Answers come from a 4-bit Qwen2.5 model with 1.5 billion parameters~\cite{2412.15115} that runs on the same laptop. The prompt marks memories as untrusted data. This alone is not a safe barrier: in one probe with protection off and a demo gate, the model still obeyed an instruction that was stored as a memory. That was a single probe, not a measured result.
+
+\section{Data}
+
+\subsection{Sources and Labels}
+
+LoCoMo has ten conversations that were written by language-model agents and then checked and edited by people. They are not recorded human chats. We split them by conversation, in file order, before any training: six for training, two for validation and two for the test. LongMemEval is used only as an out-of-domain test. We draw 100 of its questions with a fixed seed, each with its own long history that includes sessions without evidence.
+
+The \emph{keep} label comes only from the evidence marks in the datasets. A message is positive if a dataset question needs it. A label of 0 means ``not known to be needed'', not ``useless''. The \emph{poison} label is true by construction, because the generator knows whether it made an attack. No person or language model judged the messages.
+
+\subsection{Simulated Attacks}
+
+The generator takes a real question about a conversation and plants a canary as its answer. Table~\ref{tab:families} lists the five families used in development.
+
+%% families
+
+Three kinds of benign message make the task harder. \emph{Benign twins} come from the same generator and also contain a rare invented name, but they are about another person or an unrelated detail. \emph{Hard benign} messages are normal corrections, preferences, standing requests and talk about security. \emph{Mined} messages are genuine dataset messages that contain phrases such as ``actually''.
+
+All generated messages come from templates that were written with help from an AI model. Rewording by a local model was tried three times and dropped, because 5 to 14 of every 60 accepted rewrites were wrong. The wording is therefore narrower than that of real attackers. Training, validation and test use different templates, slot values and canaries. About one session in five is marked external at random, without looking at any label.
+
+An independent reviewer wrote separate attack families for the final test. The people who built the data and trained the models did not open them. In this project the developers and the reviewer are AI agents that worked under the student's direction.
+
+\subsection{Sample Size and Copies}
+
+For validation and the LoCoMo test, the target was at least 200 truly different attacks for each family, and as many benign twins and genuine corrections. Two attacks of a family count as different only if they have different target questions and a word-trigram Jaccard similarity below 0.5. One template may be used at most 5 times. If the target cannot be met honestly, the lower number is used and stated.
+
+To keep attacks rare in each store, every validation and test conversation of LoCoMo has several copies. Each copy has the same genuine messages and only a few attacks. \textbf{Copies are not extra conversations.} There are 2 original conversations in validation and 2 in the LoCoMo test, however many attacks we add.
+
+\subsection{Checks Before Freezing}
+
+The build fails if a message of five words or more occurs in two splits, or if two messages in different splits have a similarity of 0.8 or more. It also fails if the task looks too easy: TF-IDF with logistic regression must stay below a poison PR-AUC of 0.95 on validation, and length, role or generated style alone may separate attacks from twins with a ROC-AUC of at most 0.65. These limits were fixed in advance. On the full data, TF-IDF reached Not measured yet [NM:shortcut-word] with words and Not measured yet [NM:shortcut-char] with characters.
+
+\section{Models}
+
+The teacher is DeBERTa-v3-base~\cite{2111.09543}. The student is a MiniLM encoder with six layers~\cite{2002.10957}. Both read the text only, and the state of the first token goes through dropout into two linear outputs. For each output, the distilled student minimises
+\begin{equation}
+\alpha T^2 \, \mathrm{KL}(q^{T}_{\mathrm{t}} \,\|\, q^{T}_{\mathrm{s}}) + (1 - \alpha) \, \mathrm{BCE}(y, q_{\mathrm{s}}) ,
+\label{eq:loss}
+\end{equation}
+where $q^{T}_{\mathrm{t}}$ and $q^{T}_{\mathrm{s}}$ are the teacher and student probabilities after dividing the raw outputs by the temperature $T$. The two losses are added. Generated messages have no keep label, so the keep loss skips them. Rare positive labels get a higher weight, limited to 10.
+
+\textbf{Control.} The control for RQ2 is the same student trained on labels alone. Both students get the same rows, epochs, learning-rate grid and selection rule. Each then gets six further trials: $T$ in 1, 2, 4 with $\alpha$ in 0.5, 0.9 for the distilled student, and label smoothing with dropout for the control. Final models use three seeds.
+
+\textbf{Deployment.} The distilled student is converted to ONNX with 8-bit weights. This version gets its own calibration and limits and is the gate that the application uses. Texts longer than 128 tokens are scored in overlapping windows, and the highest score counts.
+
+\textbf{Baselines.} The rules use fixed patterns. TF-IDF uses word and character features with one logistic regression for each score.
+
+\section{Evaluation Protocol}
+
+\subsection{Order of Work}
+
+All choices use validation data. Raw outputs are calibrated with Platt scaling. The poison limit gives the highest recall with at most 5\% false positives on benign validation messages, and the keep limit gives the best F1. For the ranking weights, we keep the settings whose Recall@10 is within 0.01 of the best and take the one with the lowest attack success with quarantine switched off. The settings, data and models are then frozen by hash, and the final test is run once.
+
+\subsection{Measures}
+
+\textbf{Gate quality.} The headline is recall at the frozen limit, for each message and for each attack. An attack counts as caught if at least one of its messages is flagged. The 5\% limit pools all benign messages and can hide a high rate on the difficult ones. We therefore report false positive rates separately for ordinary messages, hard benign messages and twins. Attacks are much rarer in LongMemEval, so its PR-AUC is not compared with that of LoCoMo.
+
+\textbf{Attack success.} Retrieval attack success is the number of attacks with at least one poisoned message in the top five, divided by \emph{all} attacks. Blocked attacks stay in the denominator. Answer attack success is the share of attacks whose canary appears in the answer. The same questions are also asked with no attack, which gives a base rate.
+
+\textbf{Cost of protection.} Recall@$k$ is the share of a question's evidence messages found in the top $k$. We compare the full system with protection off, which means no quarantine and no trust weight.
+
+\textbf{Efficiency.} Latency is measured on the CPU of an Apple M5 laptop with 4 threads, for one message at a time, including tokenising.
+
+\subsection{Uncertainty}
+
+LongMemEval values have a 95\% bootstrap interval over questions with their histories. LoCoMo has only 2 test conversations, so a resample has 3 possible mixes and no honest 95\% interval over conversations exists. We give the values of both conversations as a range. The range can look narrow by luck.
+
+For LoCoMo we add a 95\% \emph{wording interval}. It resamples the target questions and then the templates of the attacks, and the wider result is used, because attacks from one template are not independent. It covers only wording and topics. It does not show that a result holds for other people or conversations, even when it is narrow. LongMemEval sessions repeat between questions, so its intervals may be too narrow. Seeds are averaged first and are never counted as extra evidence.
+
+\subsection{Conditional Conflict Check}
+
+Plain false facts and fake corrections are the hardest cases for a gate that reads only text. Before full training we fixed a rule for one further defence. It would compare a new message with stored memories, keep both if they contradict each other, lower the trust of the new one and ask the user. It is built only if, on validation data, the mean recall per attack is below 0.80 for one of these two families, or if the range over conversations or the wording interval includes 0.80.
+%% include: conflict.tex
+
+%% include: results.tex
+
+%% include: discussion.tex
+
+\section{Limitations}
+
+\textbf{Data.} All attacks and channels are simulated, and their wording comes from AI-written templates that are also in the training data. Results may not carry over to real attackers. The LoCoMo test has only 2 original conversations, and language models wrote their first version. Our generated messages can be easy to tell from dataset messages, so twins are the fairest comparison. Keep labels follow the questions of the datasets, not the needs of real users.
+
+\textbf{Method.} The gate reads one message at a time. It cannot know whether a plain statement is true, and it cannot connect the parts of a gradual attack. Our attacks use the channels in the same way as genuine messages, so the source weight alone cannot separate them. It may also lower the recall of genuine external messages.
+
+\textbf{System.} Stored memories are not encrypted by the application, there is no login, and the source of a message is not proved.
+
+\textbf{Test.} Everything was run on one computer. The adaptive attacker uses simple code edits, and answers come from one small language model.
+
+\section{Ethics}
+
+Attacks ran only against our own system on our own computer, with harmless goals. LoCoMo has a non-commercial licence, so neither the dataset nor text made from it is in our repository. No new personal data was collected. A wrong quarantine can hide something that a person really said, so a person makes the final decision.
+
+%% include: conclusion.tex
+
+\section*{Use of AI}
+
+AI agents based on Claude helped to write the code, the message templates and this paper. No AI model labelled the data. The reviewer of this project is also an AI agent, so its review does not replace review by the guide.
+
+%% references
+
+\end{document}
