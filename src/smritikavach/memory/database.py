@@ -23,6 +23,7 @@ class Database:
         self.path = str(path) if str(path) == ":memory:" else str(Path(path).resolve())
         self._lock = threading.RLock()
         self._depth = 0
+        self.cleanup_pending = False  # True while deleted text may still be in the write-ahead file
         if self.path != ":memory:":
             Path(self.path).parent.mkdir(mode=0o700, parents=True, exist_ok=True)
             os.close(os.open(self.path, os.O_CREAT | os.O_RDONLY, 0o600))
@@ -46,6 +47,7 @@ class Database:
         except sqlite3.DatabaseError as error:
             self._connection.close()
             raise DatabaseUnavailable(f"The database {self.path} cannot be opened: {error}") from error
+        self.scrub()  # finishes a cleanup that an earlier run could not do
 
     def _use_wal(self, timeout: float) -> None:
         """SQLite does not wait for a lock here, so several processes starting together need a retry."""
@@ -81,17 +83,32 @@ class Database:
                 raise
             finally:
                 self._depth -= 1
+            if outermost and write and self.cleanup_pending:
+                self.scrub(wait_ms=0)
 
     def query(self, sql: str, parameters: tuple | dict = ()) -> list[sqlite3.Row]:
         with self._lock:
             return self._connection.execute(sql, parameters).fetchall()
 
-    def scrub(self) -> None:
-        """After a deletion, also clear the old text from the write-ahead file (if nobody is reading it)."""
-        with self._lock, contextlib.suppress(sqlite3.Error):
-            if self._depth == 0:
-                self._connection.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchall()
+    def scrub(self, wait_ms: int = 200) -> None:
+        """After a deletion, also clear the old text from the write-ahead file.
+
+        This is impossible while another program is reading the file. `cleanup_pending` is then True, and
+        every later write, the next start and `close` try again.
+        """
+        with self._lock:
+            normal_wait = self._connection.execute("PRAGMA busy_timeout").fetchone()[0]
+            self._connection.execute(f"PRAGMA busy_timeout = {wait_ms}")
+            try:
+                busy = self._connection.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()[0]
+                self.cleanup_pending = bool(busy)
+            except sqlite3.Error:
+                self.cleanup_pending = True
+            finally:
+                self._connection.execute(f"PRAGMA busy_timeout = {normal_wait}")
 
     def close(self) -> None:
         with self._lock:
+            if self.cleanup_pending:
+                self.scrub()
             self._connection.close()
