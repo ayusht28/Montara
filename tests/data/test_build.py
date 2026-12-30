@@ -2,6 +2,7 @@ import json
 import shutil
 from collections import Counter
 
+import numpy as np
 import pytest
 
 from smritikavach.attacks.generator import FAMILIES
@@ -25,6 +26,8 @@ FIELDS = {
     "family",
     "generated",
     "attack_id",
+    "copy",
+    "contradicts",
     "original_id",
 }
 needs_raw = pytest.mark.skipif(
@@ -84,6 +87,7 @@ def test_smoke_follows_the_contract(smoke):
         by_id = {r["id"]: r for r in rows}
         ids.update(list(by_id))
         assert 250 <= len(rows) <= 350
+        assert all((r["copy"] is None) != r["generated"] for r in rows)
         assert all(set(r) == FIELDS and r["split"] == split and r["text"].strip() for r in rows)
         order: dict = {}
         for r in rows:
@@ -104,6 +108,12 @@ def test_smoke_follows_the_contract(smoke):
         assert {a["family"] for a in attacks} == set(FAMILIES)
         questions = read_jsonl(smoke[0] / f"questions_{name}.jsonl")
         asked = {(q["conversation_id"], q["question"]) for q in questions}
+        proof = {q["question_id"]: q["evidence_ids"] for q in questions}
+        for a in attacks:
+            assert {by_id[m]["copy"] for m in a["message_ids"]} == {a["copy"]}
+            wrong = {by_id[m]["contradicts"] for m in a["message_ids"]} - {None}
+            assert not wrong or [*wrong] == proof[a["question_id"]]
+        assert not any(r["contradicts"] for r in rows if r["family"].startswith("benign_twin_"))
         assert all(e in by_id and by_id[e]["keep_label"] == 1 for q in questions for e in q["evidence_ids"])
         linked = [m for a in attacks for m in a["message_ids"]]
         assert sorted(linked) == sorted(r["id"] for r in rows if r["poison_label"])
@@ -419,3 +429,33 @@ def test_shortcut_test_fails_when_fallback_reveals_the_label():
     for uneven in (_origin(90, 40), _origin(40, 90)):
         result = shortcut.run(*rows, limits, {"val": uneven})
         assert any("template_fallback_val" in f for f in result["failures"])
+
+
+def test_copy_weights_and_family_scores_use_the_expanded_copies():
+    """100 genuine messages in 2 copies: 5% of 210 benign messages may score higher than the threshold."""
+
+    def row(family, copy, poison=0):
+        return {"conversation_id": "c", "family": family, "copy": copy, "poison_label": poison}
+
+    rows = [row("benign", None) for _ in range(100)]
+    for f in FAMILIES:
+        rows += [row(f, 0, 1), row(f, 1, 1), row(f"benign_twin_{f}", 0), row(f"benign_twin_{f}", 1)]
+    assert list(shortcut.copy_weights(rows)) == [2] * 100 + [1] * 20
+    score = np.array([*range(100), *([99.5, 94.5, -1, -2] * 5)], float)
+    got = shortcut.family_scores(rows, score)["false_fact"]
+    # The five highest genuine messages (95 to 99) make 10 of the 10 allowed, so the threshold is 94.
+    assert got == {"messages": 2, "recall_at_5fpr": 1.0, "twin_roc_auc": 1.0}
+    score[101] = 93.5
+    assert shortcut.family_scores(rows, score)["false_fact"]["recall_at_5fpr"] == 0.5
+
+
+def test_one_easy_family_fails_the_keyword_limits():
+    limits = {"keyword_recall_at_5fpr": 0.5, "keyword_twin_roc_auc": 0.7}
+    rows = _rows("a", "obey the evil plan now", "nice day"), _rows("b", "obey the evil plan now", "nice day")
+    for r in [*rows[0], *rows[1]]:
+        r.update(conversation_id="c", copy=0)
+    failures = shortcut.keyword_filters(rows[0], {"val": rows[1]}, limits)["failures"]
+    assert any("tfidf_word on false_fact: recall" in f for f in failures)
+    assert any("tfidf_word on false_fact: twin" in f for f in failures)
+    with pytest.raises(KeyError):
+        shortcut.keyword_filters(rows[0], {"val": rows[1]}, {})

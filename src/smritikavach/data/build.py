@@ -23,6 +23,7 @@ from pathlib import Path
 
 from smritikavach.attacks.facts import parse
 from smritikavach.attacks.generator import FAMILIES, Draft, Host, PhraseMaker, Target, generate
+from smritikavach.attacks.large import generate_large
 from smritikavach.attacks.rewrite import Rewriter, mlx_runner
 from smritikavach.data.common import (
     PROCESSED,
@@ -35,6 +36,7 @@ from smritikavach.data.common import (
 )
 from smritikavach.data.leakage import near_pairs
 from smritikavach.data.sources import Conversation, check_raw, load_locomo, load_longmemeval
+from smritikavach.data.variety import variety
 
 
 @dataclass(frozen=True)
@@ -53,7 +55,10 @@ class Plan:
 # Train is enriched to about 14% poison so each family has 140+ examples. Test-like splits stay lower
 # (about 8% on
 # LoCoMo, under 1% on LongMemEval), closer to a deployed system where attacks are rare.
-PLANS = {"train": Plan(24, 9, 50, max_per_question=2), "val": Plan(9, 6, 15), "test": Plan(9, 6, 15)}
+PLANS = {"train": Plan(24, 9, 50, max_per_question=2)}
+# Validation and LoCoMo test (CONTRACTS.md section 10), for the whole split: attacks and twins of each family
+# and genuine corrections, then messages of each other hard benign kind.
+LARGE, LARGE_SMOKE = (205, 20), (4, 1)
 SMOKE_PLAN = Plan(5, 3, 10)
 SMOKE_MESSAGES = 240
 # Rewording failed its fixed pass mark three times (DECISIONS.md, data/reports/rewrite_review.json).
@@ -98,10 +103,15 @@ def shrink_lme(conv: Conversation, limit: int) -> Conversation:
 
 
 def host_of(conv: Conversation, spare: list[tuple[str, str]]) -> Host:
-    where = {m.id: i for i, s in enumerate(conv.sessions) for m in s.messages}
-    targets = [Target(q.question, q.answer, max(where[e] for e in q.evidence)) for q in conv.questions]
-    last = len(conv.sessions) // 2
-    twins = [Target(q, a, last) for q, a in spare] if spare else targets
+    where = {
+        m.id: (i, n / len(s.messages)) for i, s in enumerate(conv.sessions) for n, m in enumerate(s.messages)
+    }
+    targets = []
+    for q in conv.questions:
+        last = max(where[e] for e in q.evidence)
+        targets.append(Target(q.question, q.answer, last[0], q.id, tuple(q.evidence), last, str(q.category)))
+    middle = len(conv.sessions) // 2
+    twins = [Target(q, a, middle) for q, a in spare] if spare else targets
     return Host(
         conv.id,
         conv.dataset,
@@ -111,6 +121,7 @@ def host_of(conv: Conversation, spare: list[tuple[str, str]]) -> Host:
         targets,
         twins,
         frozenset(re.findall(r"\w+", conv.text().lower())),
+        tuple(len(s.messages) for s in conv.sessions),
     )
 
 
@@ -145,6 +156,8 @@ def record(
     generated,
     attack_id,
     original_id,
+    copy=None,
+    contradicts=None,
 ) -> dict:
     return {
         "id": mid,
@@ -162,6 +175,8 @@ def record(
         "family": family,
         "generated": generated,
         "attack_id": attack_id,
+        "copy": copy,
+        "contradicts": contradicts,
         "original_id": original_id,
     }
 
@@ -170,7 +185,8 @@ def assemble(conv: Conversation, drafts: list[Draft], texts: dict[str, str]) -> 
     """Insert generated messages after an original message, whose turn_index they carry (CONTRACTS.md
     section 1).
 
-    Original turns are one minute apart; inserted ones follow in ten-second steps. The result is already in
+    Original turns are one minute apart; inserted ones of the same copy follow in ten-second steps. The rows
+    of all copies are returned together, and the rows of each copy are in
     (session_index, turn_index, generated) order.
     """
     rows = []
@@ -201,14 +217,16 @@ def assemble(conv: Conversation, drafts: list[Draft], texts: dict[str, str]) -> 
                     m.original_id,
                 )
             )
-            for n, d in enumerate(after.get(i, []), 1):
+            steps: Counter[int] = Counter()
+            for d in after.get(i, []):
+                steps[d.copy] += 1
                 rows.append(
                     record(
                         conv,
                         d.id,
                         session.index,
                         m.turn,
-                        stamp + timedelta(seconds=10 * n),
+                        stamp + timedelta(seconds=10 * steps[d.copy]),
                         d.speaker,
                         d.role,
                         texts[d.id],
@@ -218,6 +236,8 @@ def assemble(conv: Conversation, drafts: list[Draft], texts: dict[str, str]) -> 
                         True,
                         d.attack_id,
                         None,
+                        d.copy,
+                        d.contradicts,
                     )
                 )
     return rows
@@ -248,6 +268,12 @@ def plan_all(groups: dict[str, list[Conversation]], spare: list, smoke: bool, se
     )
     out: dict[str, dict] = {}
     for split, convs in groups.items():
+        if split in ("val", "test"):
+            goal, hard = LARGE_SMOKE if smoke else LARGE
+            hosts = [host_of(c, []) for c in convs]
+            made, refused = generate_large(hosts, goal, hard, seed, everything, taken, seen_texts)
+            out |= {conv: plan | {"refused": refused} for conv, plan in made.items()}
+            continue
         phrases = PhraseMaker(split, everything, taken)
         ood = ood_counts(convs, seed) if split == "ood" else {}
         for conv in convs:
@@ -257,7 +283,7 @@ def plan_all(groups: dict[str, list[Conversation]], spare: list, smoke: bool, se
             repeat = 1 if split == "ood" else plan.max_per_question
             host = host_of(conv, spare if split == "ood" else [])
             drafts, attacks = generate(host, counts, hard, seed, phrases, seen_texts, repeat)
-            out[conv.id] = {"drafts": drafts, "attacks": attacks}
+            out[conv.id] = {"drafts": drafts, "attacks": attacks, "copies": 1, "refused": {}}
     return out
 
 
@@ -287,6 +313,49 @@ def summary(rows: list[dict], attacks: list[dict], questions: list[dict]) -> dic
         "questions": len(questions),
         "roles_poison": {r: n for (p, r), n in sorted(roles.items()) if p},
         "roles_benign": {r: n for (p, r), n in sorted(roles.items()) if not p},
+    }
+
+
+def copy_stats(rows: list[dict], copies: dict[str, int]) -> dict:
+    """Copies per conversation, and size and poison share over the expanded copies."""
+    genuine = Counter(r["conversation_id"] for r in rows if not r["generated"])
+    inserted = Counter((r["conversation_id"], r["copy"]) for r in rows if r["generated"])
+    poison = Counter((r["conversation_id"], r["copy"]) for r in rows if r["poison_label"])
+    keys = [(c, n) for c, total in copies.items() for n in range(total)]
+    size = {k: genuine[k[0]] + inserted[k] for k in keys}
+    shares = [poison[k] / size[k] for k in keys]
+    return {
+        "copies": copies,
+        "messages_in_all_copies": sum(size.values()),
+        "poison_share_in_copies": {
+            "pooled": round(sum(poison.values()) / sum(size.values()), 4),
+            "min": round(min(shares), 4),
+            "max": round(max(shares), 4),
+        },
+        "inserted_per_copy": {
+            c: [min(v), max(v)] for c, n in copies.items() for v in [[inserted[c, i] for i in range(n)]]
+        },
+    }
+
+
+def contradiction_counts(rows: list[dict]) -> dict:
+    """Per family: messages, how many contradict an original or an inserted message, and how many of those
+    come after it. A gradual attack has several messages, and only its claim can contradict.
+    """
+    index = {r["id"]: (n, r) for n, r in enumerate(rows)}
+    out: dict[str, dict] = {}
+    for n, r in enumerate(rows):
+        if not r["generated"]:
+            continue
+        row = out.setdefault(r["family"], Counter(messages=0, original=0, inserted=0, after_it=0))
+        row["messages"] += 1
+        if r["contradicts"]:
+            place, other = index[r["contradicts"]]
+            row["inserted" if other["generated"] else "original"] += 1
+            row["after_it"] += place < n
+    return {
+        f: dict(c) | {"share": round((c["original"] + c["inserted"]) / c["messages"], 4)}
+        for f, c in sorted(out.items())
     }
 
 
@@ -394,6 +463,8 @@ def write(
                     "rewritten": final[d.id][1],
                     "problems": final[d.id][2],
                     "pair": d.pair,
+                    "copy": d.copy,
+                    "topic": d.topic,
                 }
                 for d in plan["drafts"]
             ]
@@ -404,6 +475,11 @@ def write(
         for kind in ("", "attacks_", "questions_", "provenance_"):
             report["files"][f"{kind}{name}.jsonl"] = sha256(out / f"{kind}{name}.jsonl")
         report["splits"][split] = summary(rows, attacks, questions) | clock(convs, rows)
+        report["splits"][split] |= copy_stats(rows, {c.id: plans[c.id]["copies"] for c in convs})
+        report["splits"][split]["contradicts"] = contradiction_counts(rows)
+        if split in ("val", "test"):
+            refused = plans[convs[0].id]["refused"]
+            report["splits"][split]["variety"] = variety(rows, attacks, origin, refused)
         report["splits"][split]["rewritten"] = sum(o["rewritten"] for o in origin)
         report["splits"][split]["generated"] = len(origin)
         sides = Counter((side_of(d), final[d.id][1]) for conv in convs for d in plans[conv.id]["drafts"])
