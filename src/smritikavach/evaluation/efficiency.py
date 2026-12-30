@@ -101,6 +101,8 @@ def run(context: Context, cool_down: float | None = None) -> list:
                 gate = OnnxGate(name, SEED, folder, config, "model.fp32.onnx", settings["threads"])
             else:
                 gate = load_gate(name, SEED, device="cpu")
+            if getattr(gate, "device", "cpu") != "cpu":
+                raise RuntimeError(f"{name} is on {gate.device}; latency is measured on the CPU only")
             load = os.getloadavg()[0]
             metrics = {**size_of(gate), **time_gate(gate, texts, warmup, repeats)}
             if final and power_source() != "mains":
@@ -108,6 +110,8 @@ def run(context: Context, cool_down: float | None = None) -> list:
             config = {
                 "device": f"{cpu_name()} CPU",
                 "threads": settings["threads"],
+                "torch_threads": torch.get_num_threads(),
+                "onnx_providers": gate.session.get_providers() if isinstance(gate, OnnxGate) else None,
                 "warmup": warmup,
                 "repeats": repeats,
                 "batch_size": 1,
