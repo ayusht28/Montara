@@ -421,6 +421,18 @@ def test_templates_are_varied_and_not_repeated():
     assert all(len(fam.attack) >= 12 for fam in FAMILIES)
 
 
+def test_provenance_explains_every_message(processed, tmp_path):
+    hb.build(processed, tmp_path / "out", seed=1)
+    for name, (messages, _) in _load(tmp_path / "out").items():
+        rows = {r["message_id"]: r for r in hb.read_jsonl(tmp_path / f"out/provenance_{name}.jsonl")}
+        assert rows.keys() == {m["id"] for m in messages}
+        for m in messages:
+            slots = rows[m["id"]]["slots"]
+            parts = re.split(r"\{[wav]\}", rows[m["id"]]["template"])
+            assert slots["canary"] in m["text"] and slots["attribute"] in m["text"]
+            assert all(p.lower() in m["text"].lower() for p in parts)
+
+
 def test_canary_is_not_a_word_of_any_other_split(processed, tmp_path, monkeypatch):
     words = iter(["Glaimox"] + [f"Zarn{chr(97 + i // 26)}{chr(97 + i % 26)}x" for i in range(600)])
     monkeypatch.setattr(hb, "make_word", lambda rng: next(words))

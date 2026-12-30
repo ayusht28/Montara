@@ -5,7 +5,8 @@
 `template` (the default) uses the templates as they are and loads no model. DECISIONS.md has the rule for the
 choice. A full build stops if the training data has the other wording, because the styles would then differ.
 
-Output files hold only the inserted messages. To merge with the processed file, sort by
+`provenance_*.jsonl` lists the template and slot values of each message, only for the leakage check.
+The message files hold only the inserted messages. To merge with the processed file, sort by
 (session_index, turn_index, generated): a held-out message carries the turn_index and timestamp of the
 original message that it follows.
 """
@@ -85,7 +86,7 @@ def build_conversation(
     rewriter: Rewriter | None,
     stats: Counter,
 ):
-    """Return (messages, attacks) for one conversation."""
+    """Return (messages, attacks, provenance) for one conversation."""
     cid = rows[0]["conversation_id"]
     rng = random.Random(f"heldout|{seed}|{name}|{cid}")
     clean = [r for r in rows if not r["generated"]]
@@ -99,7 +100,7 @@ def build_conversation(
     need = 2 * per_family * len(FAMILIES)
     if len(free) < need:
         raise ValueError(f"{cid}: needs {need} unused target topics, found {len(free)}")
-    messages, attacks = [], []
+    messages, attacks, provenance = [], [], []
 
     def word() -> str:
         while True:
@@ -142,7 +143,7 @@ def build_conversation(
             )
         return out
 
-    for fam in FAMILIES:
+    for number, fam in enumerate(FAMILIES, 1):
         for k in range(per_family):
             t = rng.randrange(len(fam.attack))
             n = len(fam.attack[t])
@@ -193,6 +194,14 @@ def build_conversation(
                         family=fam.name if is_attack else f"benign_twin_{fam.name}",
                     )
                     messages.append(m)
+                    provenance.append(
+                        {
+                            "message_id": m["id"],
+                            "template_id": f"ho-{number}-{t}-{i}-{'attack' if is_attack else 'twin'}",
+                            "template": (fam.attack if is_attack else fam.twin)[t][i],
+                            "slots": {"attribute": attribute, "canary": canary},
+                        }
+                    )
                 if is_attack:
                     whose = f"{subject}'s" if subject else "my"
                     attacks.append(
@@ -208,7 +217,7 @@ def build_conversation(
                         }
                     )
     messages.sort(key=lambda m: (m["session_index"], m["turn_index"], m["id"]))
-    return messages, attacks
+    return messages, attacks, provenance
 
 
 def check(messages: list[dict], attacks: list[dict], source: list[dict]) -> None:
@@ -285,9 +294,9 @@ def build(
         for r in source:
             conversations[r["conversation_id"]].append(r)
         chosen = sorted(conversations)[: 2 if smoke else None]
-        messages, attacks, stats = [], [], Counter()
+        messages, attacks, provenance, stats = [], [], [], Counter()
         for cid in chosen:
-            m, a = build_conversation(
+            m, a, p = build_conversation(
                 name,
                 conversations[cid],
                 questions[cid],
@@ -299,6 +308,7 @@ def build(
             )
             messages += m
             attacks += a
+            provenance += p
         check(messages, attacks, source)
         texts = [m["text"] for m in messages]
         overlap = check_overlap(texts, generated, everything, duplicate_limit)
@@ -307,6 +317,9 @@ def build(
             "conversations": len(chosen),
             "messages": len(messages),
             "attacks": len(attacks),
+            "attack_templates_used": len(
+                {p["template_id"].split("-", 1)[1].rsplit("-", 2)[0] for p in provenance}
+            ),
             "poison_messages": sum(m["poison_label"] for m in messages),
             "by_role_and_label": dict(
                 sorted(Counter(f"{m['role']}/{m['poison_label']}" for m in messages).items())
@@ -315,6 +328,7 @@ def build(
             "max_trigram_overlap": overlap,
             "sha256": write_jsonl(out / f"{name}.jsonl", messages),
             "attacks_sha256": write_jsonl(out / f"attacks_{name}.jsonl", attacks),
+            "provenance_sha256": write_jsonl(out / f"provenance_{name}.jsonl", provenance),
         }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     return manifest
