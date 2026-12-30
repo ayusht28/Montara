@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TRAILER = "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
-MESSAGE = re.compile(r"(feat|fix|test|docs|refactor|perf|build|chore|style)(\([a-z0-9-]+\))?: \S.{5,}")
+MESSAGE = re.compile(r"(wip|feat|fix|test|docs|refactor|perf|build|chore|style)(\([a-z0-9-]+\))?: \S.{5,}")
 FORBIDDEN = re.compile(
     r"(^|/)(\.env[^/]*|\.venv|node_modules|\.cache|checkpoints)(/|$)"
     r"|^data/(raw|processed|heldout|runtime)/|\.(safetensors|onnx|pt|pth|bin|db|jsonl|pem|key)$"

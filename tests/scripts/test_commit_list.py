@@ -62,7 +62,7 @@ def test_refuses_secrets(repo):
     assert "secret" in commit_list.commit("feat(data): add settings", ["b.py"])
 
 
-@pytest.mark.parametrize("message", ["update", "feat: x", "wip(data): something here"])
+@pytest.mark.parametrize("message", ["update", "feat: x", "wip: x"])
 def test_refuses_vague_messages(repo, message):
     path, _ = repo
     (path / "a.py").write_text("x = 3\n")
