@@ -67,3 +67,11 @@ def test_refuses_vague_messages(repo, message):
     path, _ = repo
     (path / "a.py").write_text("x = 3\n")
     assert commit_list.commit(message, ["a.py"])
+
+
+def test_refuses_files_over_20_mb(repo):
+    path, git = repo
+    with (path / "big.txt").open("wb") as handle:
+        handle.truncate(20 * 1024 * 1024 + 1)
+    assert "over 20 MB" in commit_list.commit("feat(data): add a large file", ["big.txt"])
+    assert git("diff", "--cached", "--name-only") == ""
