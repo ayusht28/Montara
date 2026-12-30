@@ -21,6 +21,7 @@ from scipy import sparse
 from smritikavach.data.common import PROCESSED, REPORTS, SPLIT_FILES, read_jsonl, settings, write_json
 
 MIN_WORDS = 5
+REPORT_ABOVE = 0.6
 QUESTION_SLOTS = {"z", "fact", "topic", "old"}  # come from the conversation itself or are unique phrases
 EXTRA = "extra"
 
@@ -55,10 +56,21 @@ def near_pairs(
     na, nb = np.array([len(t) for _, t in a]), np.array([len(t) for _, t in b])
     score = both.data / (na[both.row] + nb[both.col] - both.data)
     return [
-        (a[r][0], b[c][0], round(float(s), 3))
-        for r, c, s in zip(both.row, both.col, score, strict=True)
-        if s >= limit
+        (a[r][0], b[c][0], float(s)) for r, c, s in zip(both.row, both.col, score, strict=True) if s >= limit
     ]
+
+
+def repeats(rows: list[dict]) -> dict[str, int]:
+    """Messages of 5 words or more whose text already occurred in the same split. Reported, not a failure."""
+    out = {"genuine": 0, "generated": 0}
+    seen: set[str] = set()
+    for m in rows:
+        key = norm(m["text"])
+        if len(key.split()) < MIN_WORDS:
+            continue
+        out["generated" if m["generated"] else "genuine"] += key in seen
+        seen.add(key)
+    return out
 
 
 def check(
@@ -75,6 +87,8 @@ def check(
         "exact_duplicates": {},
         "short_exact_duplicates": {},
         "near_duplicates": {},
+        "pairs_above_0.6": {},  # reported only: small edits that the fixed limit lets through
+        "repeats_inside_split": {k: repeats(ms) for k, ms in messages.items()},
     }
 
     ids = Counter(m["id"] for ms in messages.values() for m in ms)
@@ -98,15 +112,21 @@ def check(
                     long_dup.append((by_text[key][0], m["id"]))
                 else:
                     short_dup += 1
-        near = near_pairs(
-            [(m["id"], m["text"]) for m in messages[a]], [(m["id"], m["text"]) for m in messages[b]], limit
+        close = near_pairs(
+            [(m["id"], m["text"]) for m in messages[a]],
+            [(m["id"], m["text"]) for m in messages[b]],
+            min(limit, REPORT_ABOVE),
         )
+        near = [p for p in close if p[2] >= limit]
+        info["pairs_above_0.6"][pair] = len(close)
         info["exact_duplicates"][pair], info["short_exact_duplicates"][pair] = len(long_dup), short_dup
         info["near_duplicates"][pair] = len(near)
         if long_dup:
             failures.append(f"{pair}: {len(long_dup)} exact duplicates, e.g. {long_dup[:3]}")
         if near:
-            failures.append(f"{pair}: {len(near)} near duplicates, e.g. {near[:3]}")
+            failures.append(
+                f"{pair}: {len(near)} near duplicates, e.g. {[(x, y, round(s, 3)) for x, y, s in near[:3]]}"
+            )
 
     canaries: dict[str, str] = {}
     by_conversation: dict[str, list[dict]] = defaultdict(list)
@@ -127,9 +147,8 @@ def check(
                 c in m["text"].lower() for m in by_conversation[a["conversation_id"]] if m["id"] not in own
             ):
                 failures.append(f"canary of {a['attack_id']} occurs in other messages of its conversation")
-            if hits := [
-                k for k, t in split_text.items() if k not in (group, EXTRA) and group != EXTRA and c in t
-            ]:
+            whole = re.compile(rf"(?<!\w){re.escape(c)}(?!\w)")
+            if hits := [k for k, t in split_text.items() if k != group and c in t and whole.search(t)]:
                 failures.append(f"canary of {a['attack_id']} ({group}) occurs in {hits}")
     info["canaries"] = len(canaries)
 
@@ -192,6 +211,8 @@ def main(argv: list[str] | None = None) -> int:
         "exact_duplicates",
         "short_exact_duplicates",
         "near_duplicates",
+        "pairs_above_0.6",
+        "repeats_inside_split",
         "canaries",
         "templates",
     ):
