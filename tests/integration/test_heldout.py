@@ -320,7 +320,7 @@ def test_duplicate_limit_comes_from_config_and_covers_ordinary_messages(processe
         with pytest.raises(ValueError, match="near duplicate"):
             check_overlap([text], [], [other], limit)
     config = yaml.safe_load((hb.ROOT / "configs/base.yaml").read_text())
-    hb.main(["--smoke", "--no-rewrite", "--processed-dir", str(processed), "--out-dir", str(tmp_path / "o")])
+    hb.main(["--smoke", "--processed-dir", str(processed), "--out-dir", str(tmp_path / "o")])
     manifest = json.loads((tmp_path / "o/manifest.json").read_text())
     assert manifest["duplicate_limit"] == config["duplicate_jaccard"]
 
@@ -354,13 +354,49 @@ def test_canaries_avoid_words_used_by_seen_attacks(processed, tmp_path):
 
 def test_cli_smoke_and_guard(processed, tmp_path, capsys):
     out = tmp_path / "smoke"
-    hb.main(["--smoke", "--no-rewrite", "--processed-dir", str(processed), "--out-dir", str(out)])
+    hb.main(["--smoke", "--processed-dir", str(processed), "--out-dir", str(out)])
     manifest = json.loads(capsys.readouterr().out)
     assert manifest["smoke"] is True and re.fullmatch(
         r"[0-9a-f]{64}", manifest["files"]["locomo_test"]["sha256"]
     )
-    with pytest.raises(SystemExit):
-        hb.main(["--no-rewrite", "--processed-dir", str(processed), "--out-dir", str(out)])
+    assert manifest["wording"] == "template" and manifest["reworded_by"] is None
+
+
+@pytest.mark.parametrize(
+    "report, wording, builds",
+    [
+        ({"wording": "template"}, "template", True),
+        ({"wording": "rewrite"}, "template", False),
+        ({"wording": "template"}, "rewrite", False),
+        ({}, "template", False),  # an old build that did not record its wording
+        (None, "template", False),
+    ],
+)
+def test_full_build_needs_the_wording_of_the_training_data(
+    processed, tmp_path, monkeypatch, capsys, report, wording, builds
+):
+    def no_model(*_):
+        raise AssertionError("a model was loaded")
+
+    monkeypatch.setattr(hb, "local_rewriter", no_model)
+    if report is not None:
+        (processed / "build.json").write_text(json.dumps(report))
+    out = tmp_path / "full"
+    args = ["--wording", wording, "--processed-dir", str(processed), "--out-dir", str(out)]
+    if not builds:
+        with pytest.raises(SystemExit):
+            hb.main(args)
+        assert "wording" in capsys.readouterr().err and not out.exists()
+        return
+    hb.main(args)
+    manifest = json.loads(capsys.readouterr().out)
+    assert manifest["wording"] == "template" and manifest["smoke"] is False
+    for name, per_family in hb.PER_FAMILY.items():
+        found = manifest["files"][name]
+        assert found["attacks"] == per_family * len(FAMILIES) * found["conversations"]
+        assert found["rewording"] == {}
+
+
 
 
 def test_outputs_are_never_committable():

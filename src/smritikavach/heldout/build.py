@@ -1,6 +1,9 @@
 """Build the held-out attack files (owner: Kartik). Arjun and Veda must not open this file.
 
-    python -m smritikavach.heldout.build [--smoke] [--no-rewrite]
+    python -m smritikavach.heldout.build [--smoke] [--wording template|rewrite]
+
+`template` (the default) uses the templates as they are and loads no model. DECISIONS.md has the rule for the
+choice. A full build stops if the training data has the other wording, because the styles would then differ.
 
 Output files hold only the inserted messages. To merge with the processed file, sort by
 (session_index, turn_index, generated): a held-out message carries the turn_index and timestamp of the
@@ -264,6 +267,7 @@ def build(
     manifest = {
         "seed": seed,
         "smoke": smoke,
+        "wording": "rewrite" if rewriter else "template",
         "reworded_by": rewriter.model_id if rewriter else None,
         "duplicate_limit": duplicate_limit,
         "compared_with": {"generated": len(generated), "all": len(everything)},
@@ -313,20 +317,29 @@ def build(
     return manifest
 
 
+def training_wording(processed: Path) -> str | None:
+    """The wording that data.build recorded for the processed files: template, rewrite or None if unknown."""
+    folder = ROOT / "data/reports" if processed.resolve() == ROOT / "data/processed" else processed
+    report = folder / "build.json"
+    return json.loads(report.read_text(encoding="utf-8")).get("wording") if report.exists() else None
+
+
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--smoke", action="store_true", help="tiny build in data/heldout/smoke/")
-    p.add_argument("--no-rewrite", action="store_true", help="templates only; allowed only with --smoke")
+    p.add_argument("--wording", choices=["template", "rewrite"], default="template")
     p.add_argument("--processed-dir", type=Path, default=ROOT / "data/processed")
     p.add_argument("--out-dir", type=Path)
     args = p.parse_args(argv)
-    if args.no_rewrite and not args.smoke:
-        p.error("--no-rewrite is only for --smoke: the real files must be reworded like the training data")
     config = yaml.safe_load((ROOT / "configs/base.yaml").read_text())
+    if not args.smoke and (training := training_wording(args.processed_dir)) != args.wording:
+        p.error(f"the training data has {training!r} wording, so --wording {args.wording} does not match it")
     out = args.out_dir or ROOT / "data/heldout" / ("smoke" if args.smoke else "")
     seed = config["data"]["data_seed"]
     rewriter = (
-        None if args.no_rewrite else local_rewriter(config["models"], out / "cache/rewrites.jsonl", seed)
+        local_rewriter(config["models"], out / "cache/rewrites.jsonl", seed)
+        if args.wording == "rewrite"
+        else None
     )
     print(
         json.dumps(
