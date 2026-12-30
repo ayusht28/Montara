@@ -1,8 +1,8 @@
 import { Check, Copy, Link2, ScrollText, ShieldAlert, ShieldCheck } from "lucide-react";
 import { useState } from "react";
-import { Pager } from "../components/shared";
+import { Pager, SafeText } from "../components/shared";
 import { Button, Empty, ErrorNote, Field, Loading, PageHeader, Panel, TextInput } from "../components/ui";
-import { api, errorText, type AuditEntry, type VerifyResult } from "../lib/api";
+import { api, errorText, type AuditEntry, type MemoryProblem, type VerifyResult } from "../lib/api";
 import { describe, summary } from "../lib/events";
 import { count, when } from "../lib/format";
 import { useLoad } from "../lib/hooks";
@@ -28,20 +28,50 @@ function CopyButton({ value }: { value: string }) {
   );
 }
 
+const PROBLEMS: Record<MemoryProblem["problem"], string> = {
+  changed: "The content was changed",
+  moved: "Moved between the vault and quarantine",
+  added: "Added without a log entry",
+  missing: "Removed without a log entry",
+};
+
 function Verdict({ result }: { result: VerifyResult }) {
   const Icon = result.ok ? ShieldCheck : ShieldAlert;
+  const problems = result.memory_problems;
   return (
     <div className={"flex items-start gap-3 rounded-lg p-4 " + (result.ok ? "bg-accent-wash" : "bg-threat-wash")}>
       <Icon aria-hidden className={"mt-0.5 size-6 shrink-0 " + (result.ok ? "text-accent" : "text-threat")} />
       <div className="min-w-0">
-        <p className="font-semibold">{result.ok ? "The chain is intact" : "The audit log was changed"}</p>
+        <p className="font-semibold">{result.ok
+            ? "The chain is intact"
+            : problems.length > 0
+              ? "Memories were changed outside this app"
+              : "The audit log was changed"}</p>
         <p>
           {result.ok
-            ? `All ${count(result.length)} entries match their hashes.`
-            : result.first_bad_index === null
+            ? `All ${count(result.length)} entries match their hashes, and the memories match the log.`
+            : problems.length > 0
+              ? `The log itself is intact, but ${problems.length === 1 ? "1 memory does" : `${count(problems.length)} memories do`} not match it.`
+              : result.first_bad_index === null
               ? `Problem: ${result.reason}.`
               : `First problem at entry ${result.first_bad_index}: ${result.reason}.`}
         </p>
+        {problems.length > 0 && (
+          <ul
+            tabIndex={0}
+            aria-label="Memories that do not match the log"
+            className="mt-3 max-h-64 space-y-2 overflow-y-auto"
+          >
+            {problems.map(({ id, problem }) => (
+              <li key={id} className="text-sm">
+                <span className="font-medium">{PROBLEMS[problem] ?? problem}</span>
+                <span className="block font-mono wrap-anywhere">
+                  <SafeText>{id}</SafeText>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );
@@ -59,7 +89,7 @@ function Entry({ entry, bad }: { entry: AuditEntry; bad: boolean }) {
           <span className="min-w-0">
             <span className="font-medium">{label}</span>
             {bad && <strong className="ml-3 font-semibold text-threat">Chain breaks here</strong>}
-            {line && <span className="block text-sm text-soft lg:ml-4 lg:inline">{line}</span>}
+            {line && <span className="block text-sm text-soft lg:ml-4 lg:inline"><SafeText>{line}</SafeText></span>}
           </span>
           <time dateTime={entry.time} className="col-start-3 text-sm leading-6 text-soft lg:col-start-4">
             {when(entry.time)}
@@ -76,7 +106,7 @@ function Entry({ entry, bad }: { entry: AuditEntry; bad: boolean }) {
           {Object.entries(entry.payload).map(([key, value]) => (
             <div key={key} className="contents">
               <dt className="text-soft">{key.replaceAll("_", " ")}</dt>
-              <dd className="font-mono wrap-anywhere">{typeof value === "string" ? value : JSON.stringify(value)}</dd>
+              <dd className="font-mono wrap-anywhere"><SafeText>{typeof value === "string" ? value : JSON.stringify(value)}</SafeText></dd>
             </div>
           ))}
         </dl>
@@ -113,7 +143,7 @@ export default function Audit() {
     <>
       <PageHeader
         title="Audit Trail"
-        lead="Every store, block, release, search and deletion is written here. Each entry holds the hash of the one before it, so a later edit breaks the chain."
+        lead="Every store, block, release, search and deletion is written here. Each entry holds the hash of the one before it, so a later edit breaks the chain. The check also compares the stored memories with the log."
       />
 
       <Panel className="mb-10 grid gap-x-10 gap-y-6 p-6 lg:grid-cols-2">
