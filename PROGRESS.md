@@ -154,3 +154,8 @@
 - Not checked yet: Kartik's recheck of N6 (with the Phase 1 review).
 - Still true: the check names a planted trigger but does not remove it.
 - Next: Arjun's first trial of the larger sets, Tara's audit page, then Kartik's Phase 1 review.
+
+## 2026-12-30, 22:40 - Stricter test for easy attacks (Janani)
+- Problem found: the shortcut check allowed a TF-IDF score of up to 0.95 and looked only at all attack types together, so one easy type could stay hidden.
+- Done: limits for each attack type and three simple filters, fixed before any score on the larger sets (`CONTRACTS.md` section 11).
+- Not done yet: the code for it (Arjun) and the first scores.
