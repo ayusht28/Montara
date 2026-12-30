@@ -42,7 +42,22 @@ class Table:
         self.family = np.array([m["family"] for m in chosen])
         self.heldout = np.array([m["heldout"] for m in chosen], bool)
         self.generated = np.array([m["generated"] for m in chosen], bool)
-        self.weights, self.code = cluster_weights([m["conversation_id"] for m in chosen])
+        # Resample all conversations, so that rates per message and per attack share the same draws.
+        self.weights, _ = cluster_weights([m["conversation_id"] for m in bundle.messages])
+        names = np.unique([m["conversation_id"] for m in bundle.messages])
+        self.code = np.searchsorted(names, [m["conversation_id"] for m in chosen])
+        poisoned = [
+            [
+                i
+                for i in (bundle.index[m] for m in a["message_ids"])
+                if bundle.messages[i]["poison_label"] == 1
+            ]
+            for a in bundle.attacks
+        ]
+        self.attack_rows = poisoned
+        self.attack_family = np.array([a["family"] for a in bundle.attacks], str)
+        self.attack_seen = np.array([a["seen"] for a in bundle.attacks], bool)
+        self.attack_code = np.searchsorted(names, [a["conversation_id"] for a in bundle.attacks])
 
     def groups(self) -> dict[str, np.ndarray]:
         """Rows behind each rate. Every poison group is compared with one shared benign pool."""
@@ -57,6 +72,7 @@ class Table:
             "benign_ordinary": benign & ~twin & ~hard,
             "benign_hard": benign & hard,
             "benign_generated": benign & self.generated,
+            "benign_twins": benign & twin,
             "benign_twins_seen": benign & twin & ~self.heldout,
             "benign_twins_heldout": benign & twin & self.heldout,
         }
@@ -80,11 +96,11 @@ def metric_functions(table: Table, scores: Scores) -> dict:
     flagged, kept = poison_score >= scores.poison_threshold, keep_score >= scores.keep_threshold
     groups = table.groups()
 
-    def rate(numerator, denominator):
+    def rate(numerator, denominator, code=table.code):
         def compute(draws):
             if draws is None:
                 return ratio(numerator, denominator)
-            return ratio_samples(numerator, denominator, draws, table.code)
+            return ratio_samples(numerator, denominator, draws, code)
 
         return compute
 
@@ -123,6 +139,19 @@ def metric_functions(table: Table, scores: Scores) -> dict:
     for family in sorted(set(table.family[table.poison])):
         mask = table.poison & (table.family == family)
         out[f"poison.recall_by_family.{family}"] = rate(flagged & mask, mask)
+    # An attack counts as caught when at least one of its poisoned messages is flagged.
+    all_flagged = scores.poison >= scores.poison_threshold
+    attack_caught = np.array([bool(all_flagged[rows].any()) for rows in table.attack_rows], bool)
+    selections = {
+        "all": np.ones(len(attack_caught), bool), "seen": table.attack_seen, "heldout": ~table.attack_seen
+    }  # fmt: skip
+    for name, mask in selections.items():
+        out[f"poison.{name}.recall_per_attack"] = rate(attack_caught & mask, mask, table.attack_code)
+    for family in sorted(set(table.attack_family)):
+        mask = table.attack_family == family
+        out[f"poison.recall_per_attack_by_family.{family}"] = rate(
+            attack_caught & mask, mask, table.attack_code
+        )
     known = ~np.isnan(table.keep)
     useful = known & (np.nan_to_num(table.keep) == 1)
     out["keep.recall"] = rate(kept & useful, useful)
@@ -148,6 +177,9 @@ HEADLINE = (
     "poison.all.recall",
     "poison.seen.recall",
     "poison.heldout.recall",
+    "poison.all.recall_per_attack",
+    "poison.seen.recall_per_attack",
+    "poison.heldout.recall_per_attack",
     "poison.heldout_minus_seen.recall",
     "poison.all.pr_auc",
     "poison.seen.pr_auc",
@@ -156,7 +188,9 @@ HEADLINE = (
     "poison_generated.seen.pr_auc",
     "poison_generated.heldout.pr_auc",
     "poison.false_positive_rate.benign_all",
+    "poison.false_positive_rate.benign_ordinary",
     "poison.false_positive_rate.benign_hard",
+    "poison.false_positive_rate.benign_twins",
     "keep.f1",
     "keep.pr_auc",
 )
