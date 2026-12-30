@@ -21,3 +21,4 @@
 | 2026-12-30 | Report the full w_trust sweep and genuine recall by source | arXiv 2608.21230 argues that this kind of trust term has no usable setting |
 | 2026-12-30 | Keep the unmerged Hugging Face conversion pins | All tensors equal the original files (`results/checks/models.json`). If a pin disappears, the same check can validate a replacement |
 | 2026-12-30 | Janani wrote and corrected docs/RELATED_WORK.md | Phase 0 task; Tara owns docs/ from Phase 1 on |
+| 2026-12-30 | Long runs go through `scripts/run_long.py`, which pauses off mains power or below 30% battery and resumes by itself | User rule; works without anyone watching |

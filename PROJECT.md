@@ -230,7 +230,11 @@ It should look like a polished security product, not a student template.
 
 Update `STATE.md` after every step (phase, done, running, next, exact resume command). If the session restarts, read `STATE.md` first and continue from there.
 
-Also keep `PROGRESS.md` for the user, in simple English. Janani adds a dated entry after every phase, every Kartik verdict, every long run and every failure: what was done, which agent did it, the proof (command or file), problems, and what is next. Never delete old entries. `STATE.md` is the current position; `PROGRESS.md` is the full history.
+**Progress rule.** Keep `PROGRESS.md` in simple English. Janani adds a dated entry after every phase, every Kartik verdict, every long run and every failure. Each entry says what was done, which agent did it, the proof (command or file), problems, and what is next. Never delete old entries. `STATE.md` is the current position; `PROGRESS.md` is the full history.
+
+**Long-run rule.** Before each long training run, write the estimated time in `PROGRESS.md` and confirm that checkpoints and resume work. If the laptop is not on mains power, or the battery is below 30%, save a checkpoint, pause training and continue with other work.
+
+**Git rule.** Local git inside this folder only. Commit after every phase Kartik passes and every major step. Never commit raw data, model weights, caches, `.venv`, `node_modules` or secrets. No push until the user gives the GitHub commands. Never rewrite history.
 
 **Phase 0: Setup (Janani, Kartik)**
 Create the repo, `.gitignore`, environment, agent files, hardware check and `CONTRACTS.md` (data schemas, function signatures, API routes, result file format). Do the literature check, starting with these and then searching for newer work: LoCoMo; LongMemEval; knowledge distillation (arXiv 1503.02531); MINJA (2503.03704); Memory Poisoning Attack and Defense (2601.05504); LightMem (2604.07798); DeferMem (2605.22411); MEMSAD (2605.03482); MIND (2607.28103); tracing and repairing poisoned memory (2612.13381). Write `docs/RELATED_WORK.md` with a comparison table and our narrow contribution.

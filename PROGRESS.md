@@ -36,3 +36,10 @@
 - Proof: 27 of 27 citations match arXiv; Kartik's rerun of the model check gave identical output.
 - Problems: three small items, fixed the same day by Janani.
 - Next: finish Phase 1.
+
+## 2026-12-30 - Charger connected, power rule added (Janani)
+- Done: checked the power (mains, battery 40% and charging). Added the progress, long-run and git rules to `PROJECT.md`. Wrote `scripts/run_long.py`, which pauses a long job when the laptop is off mains power or below 30% battery, then resumes it.
+- Proof: a simulated power cut stopped a test job, saved its position, and the job then continued to the end.
+- Problems: the charger is 30 W, so the battery may still go down under heavy load. The pause rule covers this.
+- Next: Arjun, Veda and Tara finish; then the small end-to-end version goes to Kartik for the Phase 1 review.
+- Training estimate: not known yet. Veda will measure it, and it will be written here before the run starts.
