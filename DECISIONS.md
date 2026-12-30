@@ -30,3 +30,9 @@
 | 2026-12-30 | Twins match the length of their paired attack | The first version failed the length probe (0.752 against a limit of 0.65); the data was improved, the limit was not changed |
 | 2026-12-30 | A search showed Tara two lines of held-out code; nothing from it is used, and she does not build data or models | Reported openly. Arjun and Veda, for whom secrecy matters, are not affected |
 | 2026-12-30 | Rewording gets one third and last attempt. Pass mark fixed in advance: at most 3 bad out of 60 on a new, unseen sample. If it fails, use template wording only, for the training and held-out generators alike | 18% and 23% of accepted rewrites were bad in two samples; wrong labels would harm every result. PROJECT.md allows 3 attempts, then the fallback |
+| 2026-12-30 | Tuning budget: each student gets 3 learning rates plus 6 trials | Equal budget for RQ2 |
+| 2026-12-30 | Long texts are scored in overlapping 128-token windows, keeping the highest score | An attacker cannot hide text after token 128 |
+| 2026-12-30 | The int8 model scores one message at a time and has its own calibration and thresholds, fitted on val | Otherwise a score could depend on the other messages in its batch |
+| 2026-12-30 | Ablations add recency, keep and trust one at a time to similarity, on a store that accepts everything | Shows the effect of each part alone |
+| 2026-12-30 | Retrieval tuning: keep weights with Recall@10 within 0.01 of the best, then take the lowest attack success | Protects genuine recall first; validation data only |
+| 2026-12-30 | Answers are generated only for the int8 distilled student | It is the deployed model, and generation is slow |
