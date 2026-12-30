@@ -4,11 +4,11 @@
 - All agents are paused for the usage limit. After the reset, start with "Next"
 - Next, in order:
   0. Arjun, exact next step: rerun `python -m smritikavach.data.build --out <temp>/large`, then leakage and shortcut on it; record every section 11 score as it is (baseline before redesign 1); then redesign hidden_instruction, false_authority, gradual_planting and false_fact as whole families, using val only. Also open: within-split leakage rule, probes for copy number and position, hidden_instruction twins below 200, clumsy sentences, a proper reading of 50 messages
-  1. Arjun first (hardest): finish the larger val and test sets, then the keyword-filter test. At the same time Kartik's hostile Phase 1 review, and Tara's list in `reviews/dashboard_and_text_todo.md` (misleading labels first, then text, then the redesign)
+  1. ORDER (user, to save the weekly limit): data, Kartik's reviews, training, final evaluation, report and dashboard. One agent at a time, two only if both are needed. After item 0: Kartik's review of the data and of Phase 1. Tara's list in `reviews/dashboard_and_text_todo.md` waits until the final evaluation
   2. Kartik's Phase 1 review of the whole smoke version, including Arjun's M1 to M3 fixes; fix all rejections
   4b. BEFORE the full build: larger val and test sets (CONTRACTS section 10). Arjun: seen families; Kartik: held-out families, separately, and a reading of 50 messages; Veda: metrics over copies and two kinds of interval. Rerun leakage and shortcut
   4c. Keyword-filter test per family (CONTRACTS section 11), built by Arjun into the shortcut check
-  4d. After the usage reset, Kartik's hostile Phase 1 review: every file, N6, Arjun's M1 to M3 fixes, weak tests, unsupported sentences. Veda meanwhile splits any large change and reruns the smoke evaluation on the new data
+  4d. Kartik's hostile Phase 1 review, after the data is fixed: every file, N6, Arjun's M1 to M3 fixes, weak tests, unsupported sentences. Then Veda reruns the smoke evaluation on the new data
   5. Phase 2: `python -m smritikavach.data.build` (about 30 s, template wording only), then `python -m smritikavach.heldout.build`, leakage with heldout files, shortcut, freeze, Kartik's review
   6. Before training: `python -m smritikavach.models.timing --model teacher --minutes 10`, then `--model student_labels`. Provisional estimate: 1.7 to 2 hours for 40 jobs, double if hot. Check that the teacher's validation PR-AUC rises each epoch
   7. Phase 3: write the time estimate in PROGRESS.md, prove stop and resume, then `scripts/run_long.py --name training -- .venv/bin/python -m smritikavach.models.run_all`
@@ -18,7 +18,7 @@
 - Rules: one heavy job at a time; mains power and battery of at least 30%; correctness before speed; small real commits; no push
 - Usage: run `python scripts/usage.py` before each agent and after each task; the rules are in PROJECT.md, "Usage rule"
 - Resume: `cd SmritiKavach && . scripts/env.sh`, then continue with "Next"
-- Git: local commits only, by Janani; no push, no new remote (the user pushes), no history rewriting, no attribution lines, no "Claude" in messages; work towards 1000 real commits, main work first, never padded
+- Git: local commits only, by Janani; no push, no new remote (the user pushes), no history rewriting, no attribution lines, no "Claude" in messages; 1000 commits is only a target, never padded
 
 ## Hardware (tier B)
 Apple M5 MacBook Air (Mac17,3), 10 cores (4+6), 16 GB RAM, integrated GPU via MPS (shared memory), 186 GB free, arm64 Python 3.12.14, torch 2.16.0 with MPS available.
