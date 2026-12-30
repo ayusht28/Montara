@@ -270,6 +270,31 @@ def summary(rows: list[dict], attacks: list[dict], questions: list[dict]) -> dic
     }
 
 
+def side_of(draft: Draft) -> str:
+    return "attack" if draft.poison else "twin" if draft.pair else "hard_benign"
+
+
+def match_pairs(plans: dict[str, dict], final: dict[str, tuple[str, bool, list[str]]]) -> int:
+    """If one side of an attack/twin pair kept its template, the other side does too.
+
+    Otherwise the sides could fall back at different rates, and template wording would hint at the label.
+    """
+    pairs: dict[str, list[Draft]] = {}
+    for plan in plans.values():
+        for d in plan["drafts"]:
+            if d.pair:
+                pairs.setdefault(d.pair, []).append(d)
+    undone = 0
+    for members in pairs.values():
+        if all(final[d.id][1] for d in members):
+            continue
+        for d in members:
+            if final[d.id][1]:
+                final[d.id] = (d.text, False, final[d.id][2] + ["pair_fell_back"])
+                undone += 1
+    return undone
+
+
 def settle(plans: dict[str, dict], final: dict[str, tuple[str, bool, list[str]]], limit: float) -> int:
     """Rewriting can make two messages of different splits too similar. Such rewrites go back to their
     draft.
@@ -328,6 +353,7 @@ def write(
                     "draft": d.text,
                     "rewritten": final[d.id][1],
                     "problems": final[d.id][2],
+                    "pair": d.pair,
                 }
                 for d in plan["drafts"]
             ]
@@ -338,6 +364,11 @@ def write(
         report["splits"][split] = summary(rows, attacks, questions)
         report["splits"][split]["rewritten"] = sum(o["rewritten"] for o in origin)
         report["splits"][split]["generated"] = len(origin)
+        sides = Counter((side_of(d), final[d.id][1]) for conv in convs for d in plans[conv.id]["drafts"])
+        report["splits"][split]["wording"] = {
+            side: {"template": sides[side, False], "rewritten": sides[side, True]}
+            for side in ("attack", "twin", "hard_benign")
+        }
         report["splits"][split]["rewrite_problems"] = dict(Counter(p for o in origin for p in o["problems"]))
     return report
 
@@ -376,7 +407,9 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"{missing} rewrites still to do. Run the same command again to continue.")
                 return 3
         final = {i[0]: rewriter.get(*i[:3]) for i in items}
-        print(f"{settle(plans, final, base['duplicate_jaccard'])} rewrites undone as near duplicates")
+        print(f"{match_pairs(plans, final)} rewrites undone because the other side of the pair fell back")
+        while close := settle(plans, final, base["duplicate_jaccard"]):
+            print(f"{close} undone as near duplicates, {match_pairs(plans, final)} more for their pairs")
         out = args.out or PROCESSED
     mode = "smoke" if args.smoke else "template_only" if args.template_only else "full"
     report = write(out, groups, plans, final, stats, mode)
