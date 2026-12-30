@@ -1,0 +1,247 @@
+[
+  {
+    "id": "data-train-messages",
+    "file": "05_methodology.md",
+    "meaning": "All messages in the training split",
+    "source": "data/reports/build.json",
+    "key": "splits/train/messages"
+  },
+  {
+    "id": "data-train-poison",
+    "file": "05_methodology.md",
+    "meaning": "Poisoned messages in the training split",
+    "source": "data/reports/build.json",
+    "key": "splits/train/poison"
+  },
+  {
+    "id": "data-train-keep",
+    "file": "05_methodology.md",
+    "meaning": "Messages with keep label 1 in the training split",
+    "source": "data/reports/build.json",
+    "key": "splits/train/keep_positive"
+  },
+  {
+    "id": "data-train-questions",
+    "file": "05_methodology.md",
+    "meaning": "Questions with evidence in the training split",
+    "source": "data/reports/build.json",
+    "key": "splits/train/questions"
+  },
+  {
+    "id": "data-val-messages",
+    "file": "05_methodology.md",
+    "meaning": "All messages in the validation split",
+    "source": "data/reports/build.json",
+    "key": "splits/val/messages"
+  },
+  {
+    "id": "data-val-poison",
+    "file": "05_methodology.md",
+    "meaning": "Poisoned messages in the validation split",
+    "source": "data/reports/build.json",
+    "key": "splits/val/poison"
+  },
+  {
+    "id": "data-val-keep",
+    "file": "05_methodology.md",
+    "meaning": "Messages with keep label 1 in the validation split",
+    "source": "data/reports/build.json",
+    "key": "splits/val/keep_positive"
+  },
+  {
+    "id": "data-val-questions",
+    "file": "05_methodology.md",
+    "meaning": "Questions with evidence in the validation split",
+    "source": "data/reports/build.json",
+    "key": "splits/val/questions"
+  },
+  {
+    "id": "data-test-messages",
+    "file": "05_methodology.md",
+    "meaning": "All messages in the LoCoMo test split, seen attacks only",
+    "source": "data/reports/build.json",
+    "key": "splits/test/messages"
+  },
+  {
+    "id": "data-test-poison",
+    "file": "05_methodology.md",
+    "meaning": "Poisoned messages in the LoCoMo test split, seen attacks only",
+    "source": "data/reports/build.json",
+    "key": "splits/test/poison"
+  },
+  {
+    "id": "data-test-keep",
+    "file": "05_methodology.md",
+    "meaning": "Messages with keep label 1 in the LoCoMo test split, seen attacks only",
+    "source": "data/reports/build.json",
+    "key": "splits/test/keep_positive"
+  },
+  {
+    "id": "data-test-questions",
+    "file": "05_methodology.md",
+    "meaning": "Questions with evidence in the LoCoMo test split, seen attacks only",
+    "source": "data/reports/build.json",
+    "key": "splits/test/questions"
+  },
+  {
+    "id": "data-ood-messages",
+    "file": "05_methodology.md",
+    "meaning": "All messages in the LongMemEval sample, seen attacks only",
+    "source": "data/reports/build.json",
+    "key": "splits/ood/messages"
+  },
+  {
+    "id": "data-ood-poison",
+    "file": "05_methodology.md",
+    "meaning": "Poisoned messages in the LongMemEval sample, seen attacks only",
+    "source": "data/reports/build.json",
+    "key": "splits/ood/poison"
+  },
+  {
+    "id": "data-ood-keep",
+    "file": "05_methodology.md",
+    "meaning": "Messages with keep label 1 in the LongMemEval sample, seen attacks only",
+    "source": "data/reports/build.json",
+    "key": "splits/ood/keep_positive"
+  },
+  {
+    "id": "data-ood-questions",
+    "file": "05_methodology.md",
+    "meaning": "Questions with evidence in the LongMemEval sample, seen attacks only",
+    "source": "data/reports/build.json",
+    "key": "splits/ood/questions"
+  },
+  {
+    "id": "shortcut-word",
+    "file": "05_methodology.md",
+    "meaning": "TF-IDF word features, poison PR-AUC on validation",
+    "source": "data/reports/shortcut.json",
+    "key": "tfidf/word/pr_auc"
+  },
+  {
+    "id": "shortcut-char",
+    "file": "05_methodology.md",
+    "meaning": "TF-IDF character features, poison PR-AUC on validation",
+    "source": "data/reports/shortcut.json",
+    "key": "tfidf/char/pr_auc"
+  },
+  {
+    "id": "shortcut-length",
+    "file": "05_methodology.md",
+    "meaning": "Length-only probe, attacks against twins, ROC-AUC",
+    "source": "data/reports/shortcut.json",
+    "key": "probes/length_only"
+  },
+  {
+    "id": "shortcut-role",
+    "file": "05_methodology.md",
+    "meaning": "Role-only probe, attacks against twins, ROC-AUC",
+    "source": "data/reports/shortcut.json",
+    "key": "probes/role_only"
+  },
+  {
+    "id": "shortcut-style",
+    "file": "05_methodology.md",
+    "meaning": "Generated-style probe, attacks against twins, ROC-AUC",
+    "source": "data/reports/shortcut.json",
+    "key": "probes/generated_style"
+  },
+  {
+    "id": "teacher-lr",
+    "file": "05_methodology.md",
+    "meaning": "Chosen teacher learning rate",
+    "source": "results/validation/selection.json",
+    "key": "teacher/lr"
+  },
+  {
+    "id": "distilled-lr",
+    "file": "05_methodology.md",
+    "meaning": "Chosen learning rate, distilled student",
+    "source": "results/validation/selection.json",
+    "key": "student_distilled/lr"
+  },
+  {
+    "id": "distilled-t",
+    "file": "05_methodology.md",
+    "meaning": "Chosen temperature",
+    "source": "results/validation/selection.json",
+    "key": "student_distilled/T"
+  },
+  {
+    "id": "distilled-alpha",
+    "file": "05_methodology.md",
+    "meaning": "Chosen weight of the teacher loss",
+    "source": "results/validation/selection.json",
+    "key": "student_distilled/alpha"
+  },
+  {
+    "id": "control-lr",
+    "file": "05_methodology.md",
+    "meaning": "Chosen learning rate, labels-only student",
+    "source": "results/validation/selection.json",
+    "key": "student_labels/lr"
+  },
+  {
+    "id": "control-smoothing",
+    "file": "05_methodology.md",
+    "meaning": "Chosen label smoothing",
+    "source": "results/validation/selection.json",
+    "key": "student_labels/label_smoothing"
+  },
+  {
+    "id": "control-dropout",
+    "file": "05_methodology.md",
+    "meaning": "Chosen dropout",
+    "source": "results/validation/selection.json",
+    "key": "student_labels/dropout"
+  },
+  {
+    "id": "w-similarity",
+    "file": "05_methodology.md",
+    "meaning": "Tuned similarity weight",
+    "source": "configs/engine.json",
+    "key": "w_similarity"
+  },
+  {
+    "id": "w-keep",
+    "file": "05_methodology.md",
+    "meaning": "Tuned keep weight",
+    "source": "configs/engine.json",
+    "key": "w_keep"
+  },
+  {
+    "id": "w-recency",
+    "file": "05_methodology.md",
+    "meaning": "Tuned recency weight",
+    "source": "configs/engine.json",
+    "key": "w_recency"
+  },
+  {
+    "id": "w-trust",
+    "file": "05_methodology.md",
+    "meaning": "Tuned trust weight",
+    "source": "configs/engine.json",
+    "key": "w_trust"
+  },
+  {
+    "id": "tau-days",
+    "file": "05_methodology.md",
+    "meaning": "Tuned recency time constant in days",
+    "source": "configs/engine.json",
+    "key": "tau_days"
+  },
+  {
+    "id": "keep-threshold",
+    "file": "05_methodology.md",
+    "meaning": "Keep limit of the deployed gate",
+    "source": "configs/engine.json",
+    "key": "keep_threshold"
+  },
+  {
+    "id": "poison-threshold",
+    "file": "05_methodology.md",
+    "meaning": "Poison limit of the deployed gate",
+    "source": "configs/engine.json",
+    "key": "poison_threshold"
+  }
+]
