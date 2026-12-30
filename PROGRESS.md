@@ -132,3 +132,9 @@
 - Not checked yet: Kartik's recheck, and one full test run on the final files (other agents are still editing).
 - Design for the conflict check is in `CONTRACTS.md` section 9. No code and no results yet.
 - Next: Kartik rechecks the engine; larger data sets from Arjun and Kartik; metrics from Veda; paper and slides from Tara.
+
+## 2026-12-30, 22:31 - New git rules; correction about GitHub (Janani)
+- Rules: at least 1000 real commits are required, main work first; files over 20 MB are refused; local only, the user pushes.
+- Commit count before this change: 220.
+- Correction: Janani reported that nothing had been pushed. Git's local record shows that commit 211 (`845bbae`) was pushed to `origin` at 22:26. No command in this session or its agents did this, so it was probably done outside the session. Nothing was changed on the remote.
+- Checked in the pushed history: no datasets, model weights, databases or `.env` files.
