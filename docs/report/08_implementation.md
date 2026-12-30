@@ -32,9 +32,9 @@ All Python versions are pinned in `requirements.txt` and `requirements-mlx.txt`.
 
 `data/sources.py` checks the SHA-256 hash of each raw file and reads the conversations. It repairs evidence references that are written badly and counts those it cannot repair. `attacks/facts.py` turns a dataset question into a statement with grammar rules, so that a canary can take the place of the answer.
 
-`attacks/generator.py` plans every attack, benign twin and hard benign message before any rewording starts. A twin is chosen from several drafts so that its length is close to that of its attack. A canary is accepted only if it does not occur in the clean text and does not overlap with another canary.
+`attacks/generator.py` plans every attack, benign twin and hard benign message before any message is placed. A twin is chosen from several drafts so that its length is close to that of its attack. A canary is accepted only if it does not occur in the clean text and does not overlap with another canary.
 
-`attacks/rewrite.py` can reword the drafts in batches with the local language model. Each result is checked by code for names, numbers, negation, conditions, intention, speaker and word order. After 3 failed tries the template text is kept. Finished batches are saved at once, so an interrupted run continues where it stopped. If one side of an attack and twin pair keeps its template, the other side does too.
+`attacks/rewrite.py` holds the rewording step that was tried and dropped. It is off by default, because too many of its results were wrong. The build uses template wording only.
 
 `data/build.py` places the messages in the conversations and writes one file for each split. `data/freeze.py` refuses to freeze a partial build or a build without the held-out files.
 
