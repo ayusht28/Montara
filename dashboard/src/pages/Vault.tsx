@@ -1,6 +1,6 @@
 import { Archive, MessageSquarePlus, SearchX, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { DecisionBadge, MessageText, Pager, SOURCE_LABEL } from "../components/shared";
+import { DecisionBadge, MessageText, Pager, SafeText, SOURCE_LABEL } from "../components/shared";
 import {
   Badge,
   Button,
@@ -19,6 +19,7 @@ import {
 } from "../components/ui";
 import { api, errorText, type IngestResult, type Memory, type Sort, type Source } from "../lib/api";
 import { score, when } from "../lib/format";
+import { visible } from "../lib/hidden";
 import { useDebounced, useLoad } from "../lib/hooks";
 
 const PAGE = 20;
@@ -108,7 +109,7 @@ function Inspect({ memory, onClose, onDelete }: { memory: Memory; onClose: () =>
         {memory.speaker && (
           <>
             <dt className="text-soft">Speaker</dt>
-            <dd className="wrap-anywhere">{memory.speaker}</dd>
+            <dd className="wrap-anywhere"><SafeText>{memory.speaker}</SafeText></dd>
           </>
         )}
         <dt className="text-soft">Time</dt>
@@ -260,7 +261,7 @@ export default function Vault() {
                   </div>
                   <Button
                     onClick={() => setOpen(memory)}
-                    aria-label={`Inspect memory: ${memory.text.slice(0, 60)}`}
+                    aria-label={`Inspect memory: ${visible(memory.text).slice(0, 60)}`}
                     className="justify-self-start"
                   >
                     Inspect
