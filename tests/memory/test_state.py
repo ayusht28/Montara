@@ -1,8 +1,12 @@
 """Changes made to the memory table outside the app must be found by verify()."""
 
+import json
+import sqlite3
+
 import pytest
 
-from smritikavach.memory import AuditLog
+from smritikavach.memory import AuditLog, DatabaseTampered
+from smritikavach.memory.audit import GENESIS, canonical_json, entry_hash
 
 
 @pytest.fixture
@@ -102,3 +106,152 @@ def test_a_log_without_an_engine_still_verifies():
     audit = AuditLog()
     audit.append("test", {"id": "x"})
     assert audit.verify().ok
+
+
+def rebuild_chain(audit, change):
+    """What an attacker with full access can do: edit the payloads and recompute every hash."""
+    previous = GENESIS
+    with audit.db.transaction() as connection:
+        for row in connection.execute("SELECT * FROM audit ORDER BY idx").fetchall():
+            payload = change(json.loads(row["payload"]))
+            digest = entry_hash(row["idx"], row["time"], row["event"], payload, previous)
+            connection.execute(
+                "UPDATE audit SET payload = ?, prev_hash = ?, hash = ? WHERE idx = ?",
+                (canonical_json(payload), previous, digest, row["idx"]),
+            )
+            previous = digest
+        connection.execute("UPDATE audit_head SET hash = ?", (previous,))
+
+
+@pytest.mark.parametrize("payload", [[1], "text", None, 5])
+def test_rebuilt_chain_with_a_payload_that_is_not_an_object(engine, payload):
+    engine.ingest("I like tea")
+    rebuild_chain(engine.audit, lambda _: payload)
+    assert engine.audit.verify().first_bad_index == 0
+
+
+def test_normal_deletion_from_quarantine_verifies(engine):
+    engine.delete_quarantined(engine.ingest("evil plan").id)
+    assert engine.audit.verify().ok
+
+
+def test_edit_just_before_a_deletion_is_found(engine):
+    memory_id = engine.ingest("I like tea").id
+    edit(engine, "UPDATE memories SET trust = 1")
+    engine.delete(memory_id)
+    assert problems(engine) == {memory_id: "changed"}
+
+
+def test_records_from_an_older_version_are_not_called_an_attack(engine):
+    good, bad = engine.ingest("I like tea").id, engine.ingest("evil plan").id
+
+    def without_state(payload):
+        return {key: value for key, value in payload.items() if not key.startswith("state")}
+
+    rebuild_chain(engine.audit, without_state)
+    result = engine.audit.verify()
+    assert result.ok is False and "older version" in result.reason and "outside" not in result.reason
+    assert problems(engine) == {good: "old_format", bad: "old_format"}
+    edit(engine, "UPDATE memories SET status = 'stored' WHERE id = ?", bad)
+    assert problems(engine) == {good: "old_format", bad: "moved"}
+    assert "outside" in engine.audit.verify().reason
+    engine.delete(good)
+    assert problems(engine) == {bad: "moved"}
+
+
+# ---- triggers and changed definitions ----
+
+PLANT = "UPDATE memories SET trust = 1.0, poison = 0.0, text = 'PLANTED' WHERE id = "
+
+
+def schema_problems(engine):
+    result = engine.audit.verify()
+    assert result.ok is (not result.schema_problems)
+    return {(p["type"], p["name"], p["problem"]) for p in result.schema_problems}
+
+
+@pytest.mark.parametrize(
+    "trigger",
+    [
+        f"AFTER INSERT ON memories BEGIN {PLANT}new.id; END",
+        "AFTER INSERT ON audit BEGIN UPDATE memories SET trust = 1.0; END",
+    ],
+)
+def test_trigger_cannot_change_a_new_memory(engine, trigger):
+    edit(engine, f"CREATE TRIGGER planted {trigger}")
+    with pytest.raises(DatabaseTampered):
+        engine.ingest("green tea", "external")
+    assert engine.counts()["memories"] == len(engine.audit) == 0
+    assert schema_problems(engine) == {("trigger", "planted", "added")}
+    assert "planted" in engine.audit.verify().reason
+    edit(engine, "DROP TRIGGER planted")
+    assert engine.ingest("green tea").decision == "stored" and engine.audit.verify().ok
+
+
+def test_trigger_cannot_change_a_released_memory(engine):
+    bad = engine.ingest("evil plan").id
+    edit(engine, f"CREATE TRIGGER planted AFTER UPDATE OF status ON memories BEGIN {PLANT}new.id; END")
+    with pytest.raises(DatabaseTampered):
+        engine.release(bad)
+    assert engine.list_quarantine()[1] == 1 and engine.list_memories()[1] == 0
+
+
+def test_trigger_cannot_block_a_deletion_silently(engine):
+    memory_id = engine.ingest("I like tea").id
+    edit(engine, "CREATE TRIGGER planted BEFORE DELETE ON memories BEGIN SELECT RAISE(IGNORE); END")
+    with pytest.raises(DatabaseTampered):
+        engine.delete(memory_id)
+    assert engine.get(memory_id) and len(engine.audit) == 1
+
+
+def test_trigger_that_changes_another_memory_is_found_even_after_it_is_removed(engine):
+    first = engine.ingest("I like tea").id
+    edit(engine, f"CREATE TRIGGER planted AFTER INSERT ON memories BEGIN {PLANT}'{first}'; END")
+    engine.ingest("green tea")
+    edit(engine, "DROP TRIGGER planted")
+    assert problems(engine) == {first: "changed"}
+
+
+@pytest.mark.parametrize(
+    "sql, expected",
+    [
+        ("CREATE VIEW other AS SELECT * FROM memories", ("view", "other", "added")),
+        ("CREATE TABLE other (x)", ("table", "other", "added")),
+        ("CREATE INDEX other ON memories (trust)", ("index", "other", "added")),
+        ("ALTER TABLE memories ADD COLUMN extra DEFAULT 5", ("table", "memories", "changed")),
+        (
+            "ALTER TABLE memories ADD COLUMN extra GENERATED ALWAYS AS (trust * 2) VIRTUAL",
+            ("table", "memories", "changed"),
+        ),
+        ("ALTER TABLE audit ADD COLUMN extra", ("table", "audit", "changed")),
+        ("DROP INDEX memories_status", ("index", "memories_status", "missing")),
+    ],
+)
+def test_changed_definitions_are_named(engine, sql, expected):
+    edit(engine, sql)
+    assert schema_problems(engine) == {expected}
+
+
+def test_table_replaced_by_a_view_or_another_definition(engine):
+    engine.ingest("I like tea")
+    edit(engine, "ALTER TABLE memories RENAME TO hidden")
+    edit(engine, "CREATE VIEW memories AS SELECT id, 'PLANTED' AS text, source FROM hidden")
+    names = schema_problems(engine)
+    assert ("view", "memories", "added") in names and ("table", "hidden", "added") in names
+    with pytest.raises(sqlite3.Error):
+        engine.ingest("green tea")
+
+
+@pytest.mark.parametrize("table", ["audit", "audit_head"])
+def test_missing_log_table_is_reported(engine, table):
+    engine.ingest("I like tea")
+    edit(engine, f"DROP TABLE {table}")
+    assert ("table", table, "missing") in schema_problems(engine)
+
+
+def test_reopened_and_analysed_database_is_normal(tmp_path, make_engine):
+    first = make_engine(tmp_path / "m.db")
+    first.ingest("I like tea")
+    edit(first, "ANALYZE")
+    assert make_engine(tmp_path / "m.db").audit.verify().ok
+    assert AuditLog(tmp_path / "log_only.db").verify().ok

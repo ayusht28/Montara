@@ -8,12 +8,14 @@ from .llm import Answer, LocalLLM, build_messages, extractive_answer
 from .ranking import RankWeights, rank, recency
 from .scoring import score_texts
 from .settings import EngineSettings
+from .state import DatabaseTampered
 
 __all__ = [
     "Answer",
     "AuditEntry",
     "AuditLog",
     "Database",
+    "DatabaseTampered",
     "Embedder",
     "EngineSettings",
     "IngestResult",

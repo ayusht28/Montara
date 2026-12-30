@@ -1,6 +1,7 @@
 """Hash-chained audit log.
 
-`verify()` checks the chain, and also that the memory table is in the state the log implies.
+`verify()` checks the chain, that the memory table is in the state the log implies, and that nothing
+(such as a trigger) was added to the database.
 
 Limits:
 - Someone who rewrites the table and rebuilds the whole chain to match is not detected, unless `head_hash`
@@ -12,11 +13,12 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from . import schema
 from .database import Database
 from .state import compare, read_table
 
@@ -41,6 +43,7 @@ class VerifyResult:
     head_hash: str
     reason: str = ""
     memory_problems: list[dict[str, str]] = field(default_factory=list)  # {id, problem}
+    schema_problems: list[dict[str, str]] = field(default_factory=list)  # {type, name, problem}
 
 
 def canonical_json(value: Any) -> str:
@@ -63,15 +66,8 @@ class AuditLog:
     def __init__(self, db: Database | str | Path = ":memory:") -> None:
         self.db = db if isinstance(db, Database) else Database(db)
         with self.db.transaction() as connection:
-            connection.execute(
-                "CREATE TABLE IF NOT EXISTS audit (idx INTEGER PRIMARY KEY, time TEXT NOT NULL,"
-                " event TEXT NOT NULL, payload TEXT NOT NULL, prev_hash TEXT NOT NULL, hash TEXT NOT NULL)"
-            )
-            # Remembers the newest entry, so that cutting entries off the end is also noticed.
-            connection.execute(
-                "CREATE TABLE IF NOT EXISTS audit_head (id INTEGER PRIMARY KEY CHECK (id = 1),"
-                " length INTEGER NOT NULL, hash TEXT NOT NULL)"
-            )
+            for statement in schema.AUDIT:
+                connection.execute(statement)
             connection.execute("INSERT OR IGNORE INTO audit_head VALUES (1, 0, ?)", (GENESIS,))
 
     def append(self, event: str, payload: dict[str, Any]) -> AuditEntry:
@@ -95,12 +91,31 @@ class AuditLog:
         If the chain is good, also report memories that were changed, moved, added or removed outside the
         app. `first_bad_index` is then None and `memory_problems` names them.
 
+        `schema_problems` names every trigger, view, table or index that was added, changed or removed.
+
         `noted_head` is a head hash saved earlier outside this database. It must still be in the chain.
         """
         with self.db.transaction(write=False) as connection:
-            rows = connection.execute("SELECT * FROM audit ORDER BY idx").fetchall()
-            head = connection.execute("SELECT length, hash FROM audit_head WHERE id = 1").fetchone()
-            memories = read_table(connection)
+            schema_problems = schema.find_problems(connection)
+            tables = {r[0] for r in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+            readable = {"audit", "audit_head"} <= tables
+            if readable:
+                rows = connection.execute("SELECT * FROM audit ORDER BY idx").fetchall()
+                head = connection.execute("SELECT length, hash FROM audit_head WHERE id = 1").fetchone()
+                memories = read_table(connection)
+        # The slow part runs after the lock is released, so messages can still be saved.
+        if readable:
+            result = self._check(rows, head, memories, noted_head)
+        else:
+            result = VerifyResult(False, 0, 0, GENESIS, "a table of the audit log is missing")
+        if not schema_problems:
+            return result
+        names = ", ".join(f"{p['type']} {p['name']} ({p['problem']})" for p in schema_problems[:10])
+        reasons = [result.reason, f"the structure of the database was changed: {names}"]
+        reason = "; ".join(filter(None, reasons))
+        return replace(result, ok=False, reason=reason, schema_problems=schema_problems)
+
+    def _check(self, rows: list[Any], head: Any, memories: list[Any], noted_head: str | None) -> VerifyResult:
         prev_hash = GENESIS
         length = len(rows)
         head_hash = str(rows[-1]["hash"]) if rows else GENESIS
@@ -121,7 +136,13 @@ class AuditLog:
             )
         problems = compare(((r["event"], json.loads(r["payload"])) for r in rows), memories)
         if problems:
-            reason = f"{len(problems)} memories do not match the log: they were changed outside the app"
+            old = sum(p["problem"] == "old_format" for p in problems)
+            changed = len(problems) - old
+            reasons = [
+                f"memories changed outside the app: {changed}" if changed else "",
+                f"memories saved by an older version, which cannot be checked: {old}" if old else "",
+            ]
+            reason = "; ".join(filter(None, reasons))
             return VerifyResult(False, None, length, head_hash, reason, problems)
         return VerifyResult(True, None, length, head_hash)
 
@@ -133,8 +154,10 @@ class AuditLog:
             return "this entry does not follow the one before it"
         try:
             payload = json.loads(row["payload"])
-            unchanged = row["payload"] == canonical_json(payload) and row["hash"] == entry_hash(
-                position, row["time"], row["event"], payload, prev_hash
+            unchanged = (
+                isinstance(payload, dict)
+                and row["payload"] == canonical_json(payload)
+                and row["hash"] == entry_hash(position, row["time"], row["event"], payload, prev_hash)
             )
         except (TypeError, ValueError, RecursionError):
             unchanged = False

@@ -12,13 +12,14 @@ from typing import Any
 
 import numpy as np
 
+from . import schema
 from .audit import AuditLog, text_hash
 from .database import Database
 from .embedder import Embedder
 from .ranking import RankWeights, rank, recency
 from .scoring import score_texts
 from .settings import SOURCES, EngineSettings
-from .state import current_hash
+from .state import confirm, read_record, record_hash
 
 _COLUMNS = "id, text, source, speaker, timestamp, created_at, keep, poison, trust, released"
 _SORTS = {
@@ -114,14 +115,8 @@ class MemoryEngine:
         self._revision = 0
         self._cache: tuple[Any, ...] | None = None
         with self.db.transaction() as connection:
-            connection.execute(
-                "CREATE TABLE IF NOT EXISTS memories (id TEXT PRIMARY KEY, text TEXT NOT NULL,"
-                " source TEXT NOT NULL, speaker TEXT, timestamp TEXT NOT NULL, created_at TEXT NOT NULL,"
-                " keep REAL NOT NULL, poison REAL NOT NULL, trust REAL NOT NULL,"
-                " released INTEGER NOT NULL DEFAULT 0, embedding BLOB NOT NULL,"
-                " status TEXT NOT NULL CHECK (status IN ('stored', 'quarantined')))"
-            )
-            connection.execute("CREATE INDEX IF NOT EXISTS memories_status ON memories (status, timestamp)")
+            for statement in schema.MEMORIES:
+                connection.execute(statement)
 
     # ---- writing ----
 
@@ -166,14 +161,27 @@ class MemoryEngine:
             other = connection.execute("SELECT length(embedding) FROM memories LIMIT 1").fetchone()
             if other and other[0] != len(embedding):
                 raise RuntimeError("stored memories were embedded with a different model")
-            connection.execute(
-                f"INSERT INTO memories ({_COLUMNS}, embedding, status)"
-                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)",
-                (memory_id, text, source, speaker, when, _iso(datetime.now(UTC)))
-                + (keep, poison, trust, embedding, decision),
+            record = {
+                "id": memory_id,
+                "text": text,
+                "source": source,
+                "speaker": speaker,
+                "timestamp": when,
+                "created_at": _iso(datetime.now(UTC)),
+                "keep": keep,
+                "poison": poison,
+                "trust": trust,
+                "released": 0,
+                "embedding": embedding,
+                "status": decision,
+            }
+            names = ", ".join(record)
+            values = ", ".join(f":{name}" for name in record)
+            connection.execute(f"INSERT INTO memories ({names}) VALUES ({values})", record)
+            self.audit.append(
+                f"memory.{decision}", {"id": memory_id, **details, "state": record_hash(record)}
             )
-            state = current_hash(connection, memory_id)
-            self.audit.append(f"memory.{decision}", {"id": memory_id, **details, "state": state})
+            confirm(connection, memory_id, record)
             self._revision += 1
         return IngestResult(decision, memory_id, keep, poison, trust, reason)
 
@@ -187,7 +195,8 @@ class MemoryEngine:
         """A person decided this memory is safe. It keeps its original, low trust."""
         with self.db.transaction() as connection:
             memory = self._get(memory_id, "quarantined")
-            before = current_hash(connection, memory_id)
+            before = read_record(connection, memory_id)
+            after = {**before, "status": "stored", "released": 1}
             connection.execute("UPDATE memories SET status='stored', released=1 WHERE id=?", (memory_id,))
             self.audit.append(
                 "quarantine.released",
@@ -197,21 +206,23 @@ class MemoryEngine:
                     "decided_by": "human",
                     "poison": memory.poison,
                     "trust": memory.trust,
-                    "state_before": before,
-                    "state": current_hash(connection, memory_id),
+                    "state_before": record_hash(before),
+                    "state": record_hash(after),
                 },
             )
+            confirm(connection, memory_id, after)
             self._revision += 1
             return self._get(memory_id, "stored")
 
     def _remove(self, memory_id: str, status: str, event: str) -> None:
         with self.db.transaction() as connection:
             memory = self._get(memory_id, status)
-            before = current_hash(connection, memory_id)
+            before = record_hash(read_record(connection, memory_id))
             connection.execute("DELETE FROM memories WHERE id = ? AND status = ?", (memory_id, status))
             self.audit.append(
                 event, {"id": memory_id, "text_hash": text_hash(memory.text), "state_before": before}
             )
+            confirm(connection, memory_id, None)
             self._revision += 1
         self.db.scrub()
 

@@ -22,8 +22,15 @@ CHANGES = {
 }
 
 
-def record_hash(row: sqlite3.Row) -> str:
-    """SHA-256 over every column of one memory, including its status and its embedding."""
+class DatabaseTampered(RuntimeError):
+    """The database did not keep what the engine wrote, so the write was rolled back."""
+
+
+def record_hash(row: sqlite3.Row | dict[str, Any]) -> str:
+    """SHA-256 over every column of one memory, including its status and its embedding.
+
+    A dict of the intended values and the stored row give the same hash.
+    """
     record = {}
     for name in row.keys():  # noqa: SIM118  (a Row iterates over values)
         value = row[name]
@@ -37,8 +44,19 @@ def record_hash(row: sqlite3.Row) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def current_hash(connection: sqlite3.Connection, memory_id: str) -> str:
-    return record_hash(connection.execute("SELECT * FROM memories WHERE id = ?", (memory_id,)).fetchone())
+def read_record(connection: sqlite3.Connection, memory_id: str) -> dict[str, Any] | None:
+    row = connection.execute("SELECT * FROM memories WHERE id = ?", (memory_id,)).fetchone()
+    return dict(row) if row else None
+
+
+def confirm(connection: sqlite3.Connection, memory_id: str, intended: dict[str, Any] | None) -> None:
+    """Last step of a write: what is stored must be exactly what was intended (None: nothing)."""
+    stored = read_record(connection, memory_id)
+    if (stored and record_hash(stored)) != (intended and record_hash(intended)):
+        raise DatabaseTampered(
+            "The database changed this record while it was being saved, so nothing was saved. "
+            "Use Verify on the Audit page to see what was added to the database."
+        )
 
 
 def read_table(connection: sqlite3.Connection) -> list[sqlite3.Row]:
@@ -47,7 +65,7 @@ def read_table(connection: sqlite3.Connection) -> list[sqlite3.Row]:
 
 
 def compare(entries: Iterable[tuple[str, dict[str, Any]]], rows: list[sqlite3.Row]) -> list[dict[str, str]]:
-    """Problems as {id, problem}; problem is changed, moved, added or missing."""
+    """Problems as {id, problem}; problem is changed, moved, added, missing or old_format."""
     expected: dict[str, tuple[str, Any]] = {}
     problems: dict[str, str] = {}
     for event, payload in entries:
@@ -56,7 +74,8 @@ def compare(entries: Iterable[tuple[str, dict[str, Any]]], rows: list[sqlite3.Ro
         memory_id = str(payload.get("id"))
         if "state_before" in payload:
             before = expected.pop(memory_id, None)
-            if before is None or before[1] != payload["state_before"]:
+            old_format = before is not None and before[1] is None  # nothing to compare with
+            if not old_format and (before is None or before[1] != payload["state_before"]):
                 problems[memory_id] = "changed"  # edited before it was released or deleted
         status = CHANGES[event]
         if status:
@@ -70,6 +89,8 @@ def compare(entries: Iterable[tuple[str, dict[str, Any]]], rows: list[sqlite3.Ro
             problems[memory_id] = "added"
         elif known[0] != row["status"]:
             problems[memory_id] = "moved"
+        elif known[1] is None:
+            problems[memory_id] = "old_format"  # saved before the log held a hash of the record
         elif known[1] != record_hash(row):
             problems[memory_id] = "changed"
     problems.update(dict.fromkeys(expected, "missing"))
