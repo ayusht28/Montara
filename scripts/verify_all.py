@@ -29,7 +29,7 @@ from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parent.parent
 PY = sys.executable
-MAX_BYTES = 50 * 1024 * 1024
+MAX_BYTES = 20 * 1024 * 1024
 DEPLOYED = "student_distilled_int8"
 MODELS = ("rules", "tfidf", "teacher", "student_labels", "student_distilled", DEPLOYED)
 SETUPS = (
@@ -137,8 +137,8 @@ def check_tests() -> str:
         for n in run("git", "ls-files", "-z").split("\0")
         if n and (ROOT / n).exists() and (ROOT / n).stat().st_size > MAX_BYTES
     ]
-    need(not big, f"tracked files over 50 MB: {big}")
-    return f"{last.strip('= ')}; ruff clean; no tracked file over 50 MB"
+    need(not big, f"tracked files over 20 MB: {big}")
+    return f"{last.strip('= ')}; ruff clean; no tracked file over 20 MB"
 
 
 # 2 -----------------------------------------------------------------------------------------------
