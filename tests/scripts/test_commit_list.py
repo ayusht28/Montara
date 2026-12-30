@@ -76,3 +76,19 @@ def test_refuses_files_over_20_mb(repo):
         handle.truncate(20 * 1024 * 1024 + 1)
     assert "over 20 MB" in commit_list.commit("feat(data): add a large file", ["big.txt"])
     assert git("diff", "--cached", "--name-only") == ""
+
+
+def test_refuses_the_assistant_name(repo):
+    path, git = repo
+    (path / "a.py").write_text("x = 4\n")
+    assert "must not contain" in commit_list.commit("feat(usage): show Claude usage", ["a.py"])
+    assert git("diff", "--cached", "--name-only") == ""
+
+
+def test_finds_attribution_lines_and_other_identities(repo):
+    path, git = repo
+    assert commit_list.attribution_problems(1) == []
+    git("commit", "-q", "--allow-empty", "-m", "feat: x\n\nCo-Authored-By: Someone <a@example.invalid>")
+    assert "attribution line" in commit_list.attribution_problems(1)[0]
+    git("commit", "-q", "--allow-empty", "--author", "Other <o@example.invalid>", "-m", "feat: y")
+    assert "identity" in commit_list.attribution_problems(1)[0]
