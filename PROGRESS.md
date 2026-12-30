@@ -125,3 +125,10 @@
 - New: (N1) a trigger planted in the database file could change each new memory without the audit check noticing; (N5) the full test run never ends. Meera is fixing both, and three smaller points. Proof: `reviews/component_engine_api.md`.
 - Kartik also corrected the statistics plan: two conversations cannot give a real 95% interval, so both values will be shown as a range. `CONTRACTS.md` section 10 is changed, before any new data was built.
 - Correction: the times "about 22:05", "about 22:10", "about 22:15" and "about 22:40" in the entries above were guesses and too late. The git commit times are the correct ones. From now on, times come from the clock.
+
+## 2026-12-30, 22:29 - Engine fixes after the second review; conflict check designed (Meera)
+- Done: planted database triggers are found and changed writes are undone; the crash tests can no longer hang; three smaller points and the missing tests.
+- Proof: `pytest tests/memory tests/api`: 244 passed, rerun by Janani. Meera also ran five test folders together on a clean copy: 438 passed, no hang.
+- Not checked yet: Kartik's recheck, and one full test run on the final files (other agents are still editing).
+- Design for the conflict check is in `CONTRACTS.md` section 9. No code and no results yet.
+- Next: Kartik rechecks the engine; larger data sets from Arjun and Kartik; metrics from Veda; paper and slides from Tara.
