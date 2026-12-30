@@ -86,7 +86,7 @@ If the model is not available, or does not answer within 90 seconds, the system 
 
 ## Storage
 
-The database is one SQLite file that only the user account can read. Deleted rows are overwritten, and the write-ahead file is emptied after a deletion when no other program is reading it. The text is not encrypted (gap G2).
+The database is one SQLite file that only the user account can read. Deleted rows are overwritten, and the write-ahead file, a side file of the database, is emptied after a deletion. While another program is reading it, this is not possible. The API then reports `cleanup_pending`, the dashboard says that the deleted text may still be on the disk, and the engine tries again after the next change, when it closes and when it starts. The text is not encrypted (gap G2).
 
 ## Protecting the local API
 
