@@ -193,7 +193,11 @@ def _pronouns(rest: str, old: str, new: str) -> str:
         return re.sub(r"\bI\b", "they", rest)
     if new == "I":
         rest = re.sub(r"\b(?:him|her)self\b", "myself", rest)
-        return re.sub(r"\b(her|his|their)\b(?= (?!a\b|an\b|the\b|to\b|on\b|in\b)\w)", "my", rest)
+        return re.sub(
+            r"\b(her|his|their)\b(?= (?!(?:a|an|the|to|on|in|of|for|with|about|from|by|at|when|and)\b)\w)",
+            "my",
+            rest,
+        )
     return rest
 
 
