@@ -13,6 +13,7 @@
 - Tara next: (1) dashboard: weight contributions in Chat, adaptive result in Attack Lab, `memory_problems` in Audit, safe display of direction-changing characters; (2) give every open id and fixed decimal a source; (3) output for the w_trust sweep; (4) docs/report/08_implementation.md. Missing report sections: abstract, implementation, results, discussion, conclusion, future scope. Also missing: paper.tex, slides.pptx, screenshots
 - Open: how a fresh copy gets model weights; Tara should show memory text safely with direction-changing characters and handle `memory_problems`; no licence file for the project
 - Rules: one heavy job at a time; mains power and battery of at least 30%; correctness before speed; small real commits; no push
+- Usage: run `python scripts/usage.py` before each agent and after each task; the rules are in PROJECT.md, "Usage rule"
 - Resume: `cd SmritiKavach && . scripts/env.sh`, then continue with "Next"
 - Git: local commits only, by Janani; no push, no history rewriting
 
