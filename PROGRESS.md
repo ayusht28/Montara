@@ -95,3 +95,9 @@
 - Done by Arjun: the three holes that Kartik found in the data checks are closed, and 74 more templates added. Proof: `pytest tests/data`, rerun by Janani; `data/reports/rewrite_review.json`.
 - Done by Veda: an old finished run can no longer be reused after settings change; the plan stops if the teacher does not learn; separate error rates and recall per attack; stricter adaptive measure. Proof: 100 tests in `tests/models`, rerun by Janani.
 - Next: small end-to-end run, then Kartik's Phase 1 review.
+
+## 2026-12-30, 22:06 - Small version works from start to finish (Janani)
+- Done: trained the tiny models, exported them, ran every evaluation part, then used the live app: stored three messages, asked one question, ran all five Attack Lab scenarios and checked the audit log.
+- Proof: `logs/smoke_train.log` and `logs/smoke_eval.log` (both exit 0). The local language model answered "Your kitten's name is Bruno." from the right memory. The audit check passed.
+- Problems: with protection on, two of the five demo attacks still worked (fake correction and plausible false fact). This is a barely trained model, so it is a demo, not a result.
+- Next: Kartik's Phase 1 review.
