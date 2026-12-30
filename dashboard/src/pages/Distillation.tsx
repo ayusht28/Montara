@@ -93,12 +93,17 @@ const cost = (label: string, name: string, format: (v: number) => string) => ({
 
 const TABLE: (Pick<Spec, "format" | "read"> & { label: string })[] = [
   gate("Poison PR-AUC", "poison.all.pr_auc"),
+  gate("Poison PR-AUC, generated messages only", "poison_generated.all.pr_auc"),
   gate("Poison F1", "poison.all.f1"),
   gate("Poison precision", "poison.all.precision"),
   gate("Recall, seen attacks", "poison.seen.recall"),
   gate("Recall, unseen attacks", "poison.heldout.recall"),
+  gate("Attacks noticed, seen", "poison.seen.recall_per_attack"),
+  gate("Attacks noticed, unseen", "poison.heldout.recall_per_attack"),
   gate("False alarms, all harmless", "poison.false_positive_rate.benign_all", percent),
+  gate("False alarms, ordinary", "poison.false_positive_rate.benign_ordinary", percent),
   gate("False alarms, hard harmless", "poison.false_positive_rate.benign_hard", percent),
+  gate("False alarms, harmless twins", "poison.false_positive_rate.benign_twins", percent),
   gate("Keep PR-AUC", "keep.pr_auc"),
   gate("Keep F1", "keep.f1"),
   cost("Parameters", "parameters", count),
@@ -261,7 +266,7 @@ export default function Distillation() {
           <section aria-labelledby="numbers" className="mt-12">
             <SectionTitle
               id="numbers"
-              note={UNCERTAINTY_NOTE}
+              note={`${UNCERTAINTY_NOTE} Recall counts messages. An attack counts as noticed when at least one of its messages is caught. Harmless twins are ordinary messages written in the same style as the attacks.`}
             >All numbers</SectionTitle>
             <ComparisonTable results={data} set={set} />
           </section>
