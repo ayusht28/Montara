@@ -80,3 +80,12 @@
 - Done as well: attack and benign partner now always use the same kind of wording; five kinds of new tests. Proof: `pytest tests/data`, rerun by Janani; verdicts in `data/reports/rewrite_review.json`.
 - Decision: one last attempt, with the pass mark fixed in advance (at most 3 bad out of 60). If it fails, only template wording is used.
 - Next: this blocks the full data build. It continues after the usage limit resets.
+
+## 2026-12-30, 21:43 - Training and evaluation code finished (Veda)
+- Done: teacher, labels-only student, distilled student, int8 export, equal tuning, all evaluation parts, and a guarded final test. Only tiny smoke models have been trained.
+- Proof: `pytest tests/models` gives 60 passed, rerun by Janani. Veda stopped smoke training in the middle and started it again: the final losses matched an uninterrupted run to within 0.000001.
+- Problems: on the last smoke run the teacher's loss did not clearly fall (only 24 steps). This must be watched in the real run. In an earlier smoke run every adaptive attack got past the gate; that model was barely trained, so this is not a result.
+- Training estimate, provisional: about 1.7 to 2 hours, double if the laptop gets hot. A 10-minute timing comes first.
+- Correction: the four entries above marked 21:42 to 21:45 were written between 21:41 and 21:43.
+- Commits so far: 128, before this entry's commits. Nothing pushed.
+- Next: continue from `STATE.md` after the usage limit resets.
