@@ -89,3 +89,9 @@
 - Correction: the four entries above marked 21:42 to 21:45 were written between 21:41 and 21:43.
 - Commits so far: 128, before this entry's commits. Nothing pushed.
 - Next: continue from `STATE.md` after the usage limit resets.
+
+## 2026-12-30, about 22:05 - Rewording dropped; data checks repaired (Arjun, Veda)
+- Failure: the third and last rewording attempt had 5 bad messages out of 60. The limit, fixed in advance, was 3. So only template wording is used. Gap G1 is now larger and has been rewritten.
+- Done by Arjun: the three holes that Kartik found in the data checks are closed, and 74 more templates added. Proof: `pytest tests/data`, rerun by Janani; `data/reports/rewrite_review.json`.
+- Done by Veda: an old finished run can no longer be reused after settings change; the plan stops if the teacher does not learn; separate error rates and recall per attack; stricter adaptive measure. Proof: 100 tests in `tests/models`, rerun by Janani.
+- Next: small end-to-end run, then Kartik's Phase 1 review.
