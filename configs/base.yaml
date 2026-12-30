@@ -34,4 +34,5 @@ adaptive: {query_limit: 20}
 latency: {threads: 4, warmup: 50, repeats: 1000}
 shortcut_limits: {tfidf_poison_pr_auc: 0.95, probe_roc_auc: 0.65}
 duplicate_jaccard: 0.8
-answer_sample: {longmemeval_attacks: 100, seed: 20261230, k: 5}
+answer_sample: {locomo_per_family: 50, longmemeval_attacks: 100, seed: 20261230, k: 5}
+conflict_check: {recall_limit: 0.80}  # CONTRACTS.md section 9, fixed before full training
