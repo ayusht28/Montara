@@ -73,3 +73,10 @@
 - Proof: `pytest tests/docs`, rerun by Janani. The final build refuses to run while results are missing, as intended.
 - Problems: the report has not been opened in Word, because Word is not installed here. Dashboard follow-ups have not been started.
 - Next: after the usage limit resets, continue from `STATE.md`. Veda and Arjun are still finishing their tasks.
+
+## 2026-12-30, 21:45 - Failure: reworded attack messages are not good enough (Arjun)
+- What happened: the local model rewords messages to add variety. Arjun read 120 accepted ones with the labels hidden. 11 of 60 were bad with the old checks and 14 of 60 with the new, stricter checks. His fix did not help.
+- Why it matters: a badly reworded message can have the wrong label, which would harm training and every result.
+- Done as well: attack and benign partner now always use the same kind of wording; five kinds of new tests. Proof: `pytest tests/data`, rerun by Janani; verdicts in `data/reports/rewrite_review.json`.
+- Decision: one last attempt, with the pass mark fixed in advance (at most 3 bad out of 60). If it fails, only template wording is used.
+- Next: this blocks the full data build. It continues after the usage limit resets.
