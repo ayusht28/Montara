@@ -406,6 +406,8 @@ Not by itself. Trust is one of four added parts, so high similarity can outweigh
 ### Q37. What can the audit log not detect?
 - A person who can rewrite the whole database can rebuild the chain. An earlier head hash saved elsewhere can expose this.
 - The check also compares the stored memories with the log, so a memory that was changed, moved, added or removed outside the app is named. Someone who changes both the memories and the whole chain to match is again found only with a saved head hash.
+- A trigger or table added to the database is listed by the check. If a trigger alters a memory while it is saved, the write is rolled back.
+- A memory saved by an older version has no record hash in the log. The check says "cannot be checked", not "changed".
 - It cannot show that a logged decision was right, or that an action outside the engine was logged.
 - It detects changes when somebody runs the check. It does not prevent them.
 
