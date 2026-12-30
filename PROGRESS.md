@@ -136,5 +136,14 @@
 ## 2026-12-30, 22:31 - New git rules; correction about GitHub (Janani)
 - Rules: at least 1000 real commits are required, main work first; files over 20 MB are refused; local only, the user pushes.
 - Commit count before this change: 220.
-- Correction: Janani reported that nothing had been pushed. Git's local record shows that commit 211 (`845bbae`) was pushed to `origin` at 22:26. No command in this session or its agents did this, so it was probably done outside the session. Nothing was changed on the remote.
+- Correction: Janani reported that nothing had been pushed. Git's local record shows that commit 211 (`564c48a`) was pushed to `origin` at 22:26. No command in this session or its agents did this, so it was probably done outside the session. Nothing was changed on the remote.
 - Checked in the pushed history: no datasets, model weights, databases or `.env` files.
+
+## 2026-12-30, 22:38 - Commit messages cleaned; all work saved (Janani)
+- Cleanup: 227 attribution lines removed and one title reworded. 256 commits before and 256 after; files, authors, dates and order are the same. Old commit IDs in four documents were updated. Backups: `.cache/backup_before_message_cleanup.bundle` and `.cache/backup_before_rewording.bundle`. This was a one-time exception.
+- The user deleted the GitHub repo. The project is only on this Mac.
+- Proof of the state before the cleanup: `pytest tests`: 663 passed in one run, no hang.
+- Kartik's third engine review: PASS WITH GAPS. Open: N6, verify misses tables or triggers whose name starts with `sqlite_stat`.
+- Finished: metrics over copies (Veda), larger held-out generator with 200 of 200 different attacks per type in a trial (Kartik), paper and slide builders (Tara).
+- Not finished: Arjun's larger validation and test sets. The generator is written but has never been run.
+- Next: N6 (Meera), a first trial of the larger sets (Arjun), audit page additions (Tara).
