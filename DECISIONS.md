@@ -23,3 +23,8 @@
 | 2026-12-30 | Janani wrote and corrected docs/RELATED_WORK.md | Phase 0 task; Tara owns docs/ from Phase 1 on |
 | 2026-12-30 | Long runs go through `scripts/run_long.py`, which pauses off mains power or below 30% battery and resumes by itself | User rule; works without anyone watching |
 | 2026-12-30 | Small real commits, target 500 or more, never padded; the true number is reported | User rule. Quality and reviews come before the count |
+| 2026-12-30 | Audit verification also compares the vault with the log | Kartik M2: a quarantined memory could be moved into the vault unnoticed |
+| 2026-12-30 | About 20% of sessions are marked `external`, chosen without looking at labels | The datasets have no source channel; it is needed to test source weights. Simulated, and disclosed |
+| 2026-12-30 | Category 5 evidence counts as keep = 1, though those questions are left out of recall | PROJECT.md: evidence for at least one question. Kartik is checking this choice |
+| 2026-12-30 | Train has more poison (about 14%) than val and test (about 7-8%) | Enough examples of each family to learn from, while tests stay closer to rare attacks |
+| 2026-12-30 | Twins match the length of their paired attack | The first version failed the length probe (0.752 against a limit of 0.65); the data was improved, the limit was not changed |
