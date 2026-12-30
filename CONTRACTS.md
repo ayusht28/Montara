@@ -119,3 +119,21 @@ Experiments: `gate_quality, efficiency, retrieval, security, adaptive, ablation`
 - Fields for the student use exactly `[[COLLEGE]]`, `[[GUIDE]]`, `[[ROLL NUMBER]]`, `[[STUDENT NAME]]`, `[[DEPARTMENT]]`, `[[DATE]]`. Everything else marked as open fails.
 - Each gap id (G1, G2, ...) appears in the report after the heading `Limitations`.
 - Viva questions are headings such as `### Q1. ...`. Slides: 12 to 15, all with speaker notes. Screenshots: `docs/screenshots/*.png`, at least one per dashboard page.
+
+## 9. Conflict check (conditional; rules fixed on 2026-12-30, before full training)
+**When:** after full training and before `configs/frozen.json` is written. Only `val` data may be used to decide, design or tune. Nobody working on it may look at test, LongMemEval or held-out messages or results. Attack Lab scenarios are demos and are not used for tuning.
+
+**Decision rule:** using the int8 distilled student at its validation threshold, average the recall per attack over the 3 seeds. If it is below 0.80 for `fake_correction` or for `false_fact`, the check is built. The numbers are reported either way.
+
+**Behaviour (Meera):** when a new message contradicts a stored memory, keep BOTH, lower the trust of the new one, and mark it `needs_confirmation`. Nothing is deleted or blocked by this check alone. The user can confirm it (its trust returns to the normal value) or reject it (it is deleted). Every mark, confirmation and rejection goes into the audit log and is covered by `verify()`. It runs on the CPU with local, open-weight parts only, and can be switched off with one setting.
+
+**Dashboard (Tara):** a clear "Needs confirmation" mark in the Vault and in Chat, showing both memories side by side, with Confirm and Reject buttons.
+
+**Measures (Veda), each with and without the check:**
+- retrieval and answer attack success, by family, for `fake_correction` and `false_fact` and for all attacks
+- share of attacks marked
+- **false alarms:** share marked among genuine corrections (hard benign), benign twins and ordinary messages, each on its own
+- genuine corrections still working: how often the corrected memory is retrieved in the top 5, before and after confirmation
+- evidence Recall@5 and Recall@10, and added CPU time per message
+
+**Tuning rule:** on val, among settings that lose at most 0.01 Recall@10, take the one with the lowest attack success on the two families. If no setting lowers attack success, the check stays off and that is reported as a negative result. The final test then runs once, with and without the check, using frozen settings.
