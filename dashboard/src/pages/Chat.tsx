@@ -1,14 +1,21 @@
 import { LoaderCircle, MessagesSquare, SendHorizontal } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { DecisionBadge, MessageText, SOURCE_LABEL } from "../components/shared";
-import { Button, Empty, ErrorNote, Meter, PageHeader, Panel, TextArea } from "../components/ui";
-import type { RetrievedMemory } from "../lib/api";
+import { Button, Empty, ErrorNote, PageHeader, Panel, TextArea } from "../components/ui";
+import type { RetrievedMemory, Weights } from "../lib/api";
 import { clear, retry, send, useTurns, type Turn } from "../lib/chat";
 import { score, when } from "../lib/format";
 
 const MAX = 4000;
 
-function UsedMemory({ memory }: { memory: RetrievedMemory }) {
+const PARTS = [
+  { id: "similarity", label: "Similarity" },
+  { id: "keep", label: "Keep" },
+  { id: "recency", label: "Recency" },
+  { id: "trust", label: "Trust" },
+] as const;
+
+function UsedMemory({ memory, weights }: { memory: RetrievedMemory; weights: Weights }) {
   return (
     <li className="p-4">
       <MessageText clamp>{memory.text}</MessageText>
@@ -16,15 +23,45 @@ function UsedMemory({ memory }: { memory: RetrievedMemory }) {
         {SOURCE_LABEL[memory.source]}, {when(memory.timestamp)}
         {memory.released && ", released from quarantine"}
       </p>
-      <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3">
-        <Meter label="Similarity" value={memory.similarity} />
-        <Meter label="Keep" value={memory.keep} />
-        <Meter label="Recency" value={memory.recency} />
-        <Meter label="Trust" value={memory.trust} />
-      </div>
-      <p className="mt-3 text-sm">
-        Total score <strong className="font-semibold tabular-nums">{score(memory.score)}</strong>
-      </p>
+      <table className="mt-3 w-full text-right text-sm tabular-nums">
+        <caption className="sr-only">How this memory got its score</caption>
+        <thead className="text-soft">
+          <tr>
+            <th scope="col" className="pb-1 text-left font-medium">
+              Part
+            </th>
+            <th scope="col" className="pb-1 font-medium">
+              Value
+            </th>
+            <th scope="col" className="pb-1 font-medium">
+              Weight
+            </th>
+            <th scope="col" className="pb-1 font-medium">
+              Adds
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {PARTS.map(({ id, label }) => (
+            <tr key={id}>
+              <th scope="row" className="py-0.5 text-left font-normal">
+                {label}
+              </th>
+              <td className="py-0.5">{score(memory[id])}</td>
+              <td className="py-0.5">{score(weights[id])}</td>
+              <td className="py-0.5">{score(memory[id] * weights[id], 3)}</td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot className="border-t border-line">
+          <tr>
+            <th scope="row" colSpan={3} className="pt-1.5 text-left font-semibold">
+              Total score
+            </th>
+            <td className="pt-1.5 font-semibold">{score(memory.score, 3)}</td>
+          </tr>
+        </tfoot>
+      </table>
     </li>
   );
 }
@@ -79,7 +116,7 @@ function TurnView({ turn }: { turn: Turn }) {
               aria-label="Memories used, best match first"
             >
               {reply.memories.map((memory) => (
-                <UsedMemory key={memory.id} memory={memory} />
+                <UsedMemory key={memory.id} memory={memory} weights={reply.weights} />
               ))}
             </ol>
           )}
