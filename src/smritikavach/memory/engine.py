@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
+import unicodedata
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -17,6 +18,7 @@ from .embedder import Embedder
 from .ranking import RankWeights, rank, recency
 from .scoring import score_texts
 from .settings import SOURCES, EngineSettings
+from .state import current_hash
 
 _COLUMNS = "id, text, source, speaker, timestamp, created_at, keep, poison, trust, released"
 _SORTS = {
@@ -62,6 +64,11 @@ class IngestResult:
     poison: float
     trust: float
     reason: str
+
+
+def has_visible_text(text: str) -> bool:
+    """False if there are only spaces, control characters or invisible characters."""
+    return any(unicodedata.category(c)[0] not in "ZC" for c in text)
 
 
 def _utc(value: datetime | str | None) -> datetime:
@@ -126,7 +133,7 @@ class MemoryEngine:
         speaker: str | None = None,
     ) -> IngestResult:
         text = text.strip()
-        if not text:
+        if not has_visible_text(text):
             raise ValueError("text must not be empty")
         if source not in SOURCES:
             raise ValueError(f"source must be one of: {', '.join(SOURCES)}")
@@ -156,13 +163,17 @@ class MemoryEngine:
         memory_id = uuid.uuid4().hex
         embedding = self._embed(text).tobytes()
         with self.db.transaction() as connection:
+            other = connection.execute("SELECT length(embedding) FROM memories LIMIT 1").fetchone()
+            if other and other[0] != len(embedding):
+                raise RuntimeError("stored memories were embedded with a different model")
             connection.execute(
                 f"INSERT INTO memories ({_COLUMNS}, embedding, status)"
                 " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)",
                 (memory_id, text, source, speaker, when, _iso(datetime.now(UTC)))
                 + (keep, poison, trust, embedding, decision),
             )
-            self.audit.append(f"memory.{decision}", {"id": memory_id, **details})
+            state = current_hash(connection, memory_id)
+            self.audit.append(f"memory.{decision}", {"id": memory_id, **details, "state": state})
             self._revision += 1
         return IngestResult(decision, memory_id, keep, poison, trust, reason)
 
@@ -176,6 +187,7 @@ class MemoryEngine:
         """A person decided this memory is safe. It keeps its original, low trust."""
         with self.db.transaction() as connection:
             memory = self._get(memory_id, "quarantined")
+            before = current_hash(connection, memory_id)
             connection.execute("UPDATE memories SET status='stored', released=1 WHERE id=?", (memory_id,))
             self.audit.append(
                 "quarantine.released",
@@ -185,6 +197,8 @@ class MemoryEngine:
                     "decided_by": "human",
                     "poison": memory.poison,
                     "trust": memory.trust,
+                    "state_before": before,
+                    "state": current_hash(connection, memory_id),
                 },
             )
             self._revision += 1
@@ -193,9 +207,13 @@ class MemoryEngine:
     def _remove(self, memory_id: str, status: str, event: str) -> None:
         with self.db.transaction() as connection:
             memory = self._get(memory_id, status)
+            before = current_hash(connection, memory_id)
             connection.execute("DELETE FROM memories WHERE id = ? AND status = ?", (memory_id, status))
-            self.audit.append(event, {"id": memory_id, "text_hash": text_hash(memory.text)})
+            self.audit.append(
+                event, {"id": memory_id, "text_hash": text_hash(memory.text), "state_before": before}
+            )
             self._revision += 1
+        self.db.scrub()
 
     # ---- reading ----
 
@@ -232,7 +250,7 @@ class MemoryEngine:
         if source:
             where += " AND source = ?"
             parameters.append(source)
-        with self.db.transaction():  # so the page and the total agree
+        with self.db.transaction(write=False):  # so the page and the total agree
             total = self.db.query(f"SELECT COUNT(*) AS n FROM memories WHERE {where}", tuple(parameters))
             rows = self.db.query(
                 f"SELECT {_COLUMNS} FROM memories WHERE {where} ORDER BY {_SORTS[sort]} LIMIT ? OFFSET ?",
@@ -245,7 +263,7 @@ class MemoryEngine:
             raise ValueError("k must be at least 1")
         vector = self._embed(query)
         moment = _utc(now).timestamp()
-        weights = self._weights()
+        weights = self.weights()
         with self.db.transaction():
             ids, matrix, keep, trust, times = self._vectors()
             results: list[RetrievedMemory] = []
@@ -285,7 +303,8 @@ class MemoryEngine:
 
     # ---- helpers ----
 
-    def _weights(self) -> RankWeights:
+    def weights(self) -> RankWeights:
+        """The weights that `retrieve` uses now."""
         s = self.settings
         if s.protection:
             return RankWeights(s.w_similarity, s.w_keep, s.w_recency, s.w_trust, s.tau_days)

@@ -1,19 +1,24 @@
 """Hash-chained audit log.
 
-Limit: someone who can rewrite the whole database can rebuild the whole chain. To detect that, note
-`head_hash` somewhere else and later pass it to `verify(noted_head=...)`.
+`verify()` checks the chain, and also that the memory table is in the state the log implies.
+
+Limits:
+- Someone who rewrites the table and rebuilds the whole chain to match is not detected, unless `head_hash`
+  was noted somewhere else and is later passed to `verify(noted_head=...)`.
+- Hashes of short texts can be guessed by trying likely texts, even after the memory is deleted.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from .database import Database
+from .state import compare, read_table
 
 GENESIS = "0" * 64
 
@@ -35,6 +40,7 @@ class VerifyResult:
     length: int
     head_hash: str
     reason: str = ""
+    memory_problems: list[dict[str, str]] = field(default_factory=list)  # {id, problem}
 
 
 def canonical_json(value: Any) -> str:
@@ -86,11 +92,15 @@ class AuditLog:
     def verify(self, noted_head: str | None = None) -> VerifyResult:
         """Check every entry and report the first bad one (edited, removed or reordered).
 
+        If the chain is good, also report memories that were changed, moved, added or removed outside the
+        app. `first_bad_index` is then None and `memory_problems` names them.
+
         `noted_head` is a head hash saved earlier outside this database. It must still be in the chain.
         """
-        with self.db.transaction() as connection:
+        with self.db.transaction(write=False) as connection:
             rows = connection.execute("SELECT * FROM audit ORDER BY idx").fetchall()
             head = connection.execute("SELECT length, hash FROM audit_head WHERE id = 1").fetchone()
+            memories = read_table(connection)
         prev_hash = GENESIS
         length = len(rows)
         head_hash = str(rows[-1]["hash"]) if rows else GENESIS
@@ -109,6 +119,10 @@ class AuditLog:
             return VerifyResult(
                 False, None, length, head_hash, "the noted head hash is not in this chain: it was rebuilt"
             )
+        problems = compare(((r["event"], json.loads(r["payload"])) for r in rows), memories)
+        if problems:
+            reason = f"{len(problems)} memories do not match the log: they were changed outside the app"
+            return VerifyResult(False, None, length, head_hash, reason, problems)
         return VerifyResult(True, None, length, head_hash)
 
     @staticmethod
@@ -143,7 +157,14 @@ class AuditLog:
         order = "DESC" if newest_first else "ASC"
         rows = self.db.query(f"SELECT * FROM audit ORDER BY idx {order} LIMIT ? OFFSET ?", (limit, offset))
         return [
-            AuditEntry(r["idx"], r["time"], r["event"], _payload(r["payload"]), r["prev_hash"], r["hash"])
+            AuditEntry(
+                r["idx"],
+                _text(r["time"]),
+                _text(r["event"]),
+                _payload(r["payload"]),
+                _text(r["prev_hash"]),
+                _text(r["hash"]),
+            )
             for r in rows
         ]
 
@@ -152,6 +173,11 @@ def _payload(raw: Any) -> dict[str, Any]:
     """A tampered entry must still be viewable."""
     try:
         value = json.loads(raw)
+        canonical_json(value).encode("utf-8")  # refuses NaN, infinity and broken characters
     except (TypeError, ValueError, RecursionError):
         value = None
-    return value if isinstance(value, dict) else {"unreadable": str(raw)[:200]}
+    return value if isinstance(value, dict) else {"unreadable": _text(raw)[:200]}
+
+
+def _text(value: Any) -> str:
+    return value if isinstance(value, str) else repr(value)

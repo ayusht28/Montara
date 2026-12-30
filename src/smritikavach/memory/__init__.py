@@ -3,7 +3,7 @@
 from .audit import AuditEntry, AuditLog, VerifyResult
 from .database import Database
 from .embedder import Embedder, SentenceEmbedder
-from .engine import IngestResult, Memory, MemoryEngine, MemoryNotFound, RetrievedMemory
+from .engine import IngestResult, Memory, MemoryEngine, MemoryNotFound, RetrievedMemory, has_visible_text
 from .llm import Answer, LocalLLM, build_messages, extractive_answer
 from .ranking import RankWeights, rank, recency
 from .scoring import score_texts
@@ -27,6 +27,7 @@ __all__ = [
     "VerifyResult",
     "build_messages",
     "extractive_answer",
+    "has_visible_text",
     "rank",
     "recency",
     "score_texts",
