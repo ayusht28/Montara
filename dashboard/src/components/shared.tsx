@@ -37,6 +37,20 @@ export function Note({ children }: { children: ReactNode }) {
   );
 }
 
+/** Shown while the text of a deleted memory may still be on the disk. */
+export function CleanupNote() {
+  return (
+    <Note>
+      <p className="font-medium">The deleted text may still be on this computer</p>
+      <p>
+        The memory is deleted and the assistant cannot use it. Its text may stay in the database's side file until the
+        next cleanup, usually because another program is reading the file. The app tries again after the next change,
+        when it closes and when it starts.
+      </p>
+    </Note>
+  );
+}
+
 /**
  * Text from people and attackers. React renders it as plain text, so markup in it never runs. It is kept
  * apart from the text around it, and hidden or direction-changing characters are replaced by a visible mark.

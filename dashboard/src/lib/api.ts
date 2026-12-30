@@ -26,6 +26,8 @@ export interface Stats {
   deleted: number;
   retrievals: number;
   audit_length: number;
+  /** Text of a deleted memory may still be in the side file of the database. */
+  cleanup_pending: boolean;
   protection: boolean;
   keep_threshold: number;
   poison_threshold: number;
@@ -193,7 +195,8 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 const post = <T>(path: string, body?: unknown) =>
   call<T>(path, { method: "POST", body: body === undefined ? undefined : JSON.stringify(body) });
-const remove = (path: string) => call<{ deleted: string }>(path, { method: "DELETE" });
+const remove = (path: string) =>
+  call<{ deleted: string; cleanup_pending: boolean }>(path, { method: "DELETE" });
 
 function query(values: Record<string, string | number | undefined>): string {
   const params = new URLSearchParams();

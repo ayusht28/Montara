@@ -1,6 +1,6 @@
 import { Archive, MessageSquarePlus, SearchX, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { DecisionBadge, MessageText, Pager, SafeText, SOURCE_LABEL } from "../components/shared";
+import { CleanupNote, DecisionBadge, MessageText, Pager, SafeText, SOURCE_LABEL } from "../components/shared";
 import {
   Badge,
   Button,
@@ -148,13 +148,22 @@ export default function Vault() {
     JSON.stringify([q, source, sort, offset]),
   );
   const filtered = Boolean(q || source);
+  const stats = useLoad(api.stats);
+  const [pending, setPending] = useState<boolean | null>(null); // the answer to the last deletion
+  const cleaning = pending ?? stats.data?.cleanup_pending ?? false;
+
+  const refresh = () => {
+    list.reload();
+    stats.reload();
+    setPending(null);
+  };
 
   const remove = async () => {
     if (!doomed) return;
     setBusy(true);
     setFailure(null);
     try {
-      await api.deleteMemory(doomed.id);
+      setPending((await api.deleteMemory(doomed.id)).cleanup_pending);
       setDoomed(null);
       if (list.data?.items.length === 1 && offset > 0) setOffset(Math.max(0, offset - PAGE));
       else list.reload();
@@ -224,6 +233,10 @@ export default function Vault() {
         </Field>
       </div>
 
+      <div role="status" className={cleaning ? "mb-6" : undefined}>
+        {cleaning && <CleanupNote />}
+      </div>
+
       {list.error ? (
         <ErrorNote title="The memories could not be loaded" message={list.error} onRetry={list.reload} />
       ) : !list.data ? (
@@ -274,7 +287,7 @@ export default function Vault() {
         </>
       )}
 
-      {adding && <AddMessage onClose={() => setAdding(false)} onAdded={list.reload} />}
+      {adding && <AddMessage onClose={() => setAdding(false)} onAdded={refresh} />}
       {open && (
         <Inspect
           memory={open}
