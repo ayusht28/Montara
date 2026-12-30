@@ -54,3 +54,4 @@
 | 2026-12-30 | One-time cleanup of commit messages: attribution lines removed and one title reworded | User request, an exception to the history rule. 256 commits before and after; files, authors, dates and order unchanged; two verified backups in `.cache/`. History is not rewritten again |
 | 2026-12-30 | 1000 commits is a goal for 2026-12-31, continued later if needed, never padded | User rule. Replaces "required" |
 | 2026-12-30 | Genuine corrections correct an inserted everyday detail, not a LoCoMo fact | Otherwise the dataset's own answers would become wrong. Reported separately |
+| 2026-12-30 | Keyword filters may catch at most 50% of each seen attack family at 5% false positives, and separate attacks from twins with ROC-AUC of at most 0.70, on val | User rule: attacks that a keyword filter catches are useless. Fixed before any score on the larger sets. Whole families are redesigned, never single messages removed, so the comparison stays fair |
