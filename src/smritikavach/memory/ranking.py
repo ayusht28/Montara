@@ -33,7 +33,8 @@ def check_weights(weights: tuple[float, ...], tau_days: float) -> None:
 
 def recency(age_days: Any, tau_days: float) -> np.ndarray:
     """exp(-age / tau); a date in the future counts as age 0, so it gains nothing."""
-    return np.exp(-np.maximum(np.asarray(age_days, dtype=np.float64), 0.0) / tau_days)
+    with np.errstate(over="ignore"):  # a huge age divided by a tiny tau is infinity, which gives 0
+        return np.exp(-np.maximum(np.asarray(age_days, dtype=np.float64), 0.0) / tau_days)
 
 
 def rank(similarity: Any, keep: Any, age_days: Any, trust: Any, weights: Any) -> np.ndarray:
