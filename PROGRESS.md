@@ -159,3 +159,22 @@
 - Problem found: the shortcut check allowed a TF-IDF score of up to 0.95 and looked only at all attack types together, so one easy type could stay hidden.
 - Done: limits for each attack type and three simple filters, fixed before any score on the larger sets (`CONTRACTS.md` section 11).
 - Not done yet: the code for it (Arjun) and the first scores.
+
+## 2026-12-30, 22:45 - Save before the usage limit (Janani)
+**Done**
+- Audit page, cleanup notices and matching documents (Tara): 60 document tests, type check and build passed.
+- Larger validation and test sets: first full-size trial (Arjun). 205 truly different attacks in each of the 5 types and 205 genuine corrections, in validation and in test. Poison is 7.3 to 7.9% of each copy.
+
+**Failed or weak (real trial numbers, not final results)**
+- Against their own lookalikes on validation, simple TF-IDF models are above our limit of 0.70 for 4 of 5 attack types (word / character): hidden_instruction 0.79 / 0.81, false_authority 0.74 / 0.83, gradual_planting 0.69 / 0.75, false_fact 0.59 / 0.71. Only fake_correction passes (0.61 / 0.68). These four types will be redesigned.
+- Leakage check failed on shared filler values. Changed in the code, not rerun.
+- Lookalikes for hidden_instruction: 174 (validation) and 191 (test), below 200. No filler was added.
+- Some sentences are clumsy.
+
+**Not measured yet**
+- Recall of the filters at 5% false positives, the rules baseline, the leakage rule within a split, probes for copy number and position, and the reading of 50 messages.
+
+**Important for the conflict check:** in validation, only 74 of the 144 false facts that contradict a real message come after that message, so the check can help with at most those.
+
+- Next step: item 0 in `STATE.md`.
+- Commit count at this save: 298 (including the two commits of this save).
