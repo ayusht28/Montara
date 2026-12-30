@@ -1,8 +1,8 @@
 """Failures, hostile data and unusual text. Every write must happen completely or not at all."""
 
+import contextlib
 import json
 import multiprocessing
-import os
 import signal
 import sqlite3
 import stat
@@ -12,6 +12,7 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
+from memory_fakes import write_forever, write_some
 
 from smritikavach.memory import AuditLog, Database, EngineSettings, LocalLLM, build_messages, rank
 
@@ -133,55 +134,105 @@ def test_deleted_text_is_gone_from_the_raw_files(tmp_path, make_engine):
         assert all(b"SECRETWORD" not in file.read_bytes() for file in tmp_path.iterdir())
 
 
-def _write_forever(path):
-    from conftest import WordEmbedder, WordGate
-
-    from smritikavach.memory import MemoryEngine
-
-    engine = MemoryEngine(path, WordGate(), WordEmbedder(), EngineSettings())
-    while True:
-        engine.delete(engine.ingest("I like tea").id)
-        engine.release(engine.ingest("evil plan").id)
+def raw_files_contain(folder, word):
+    return any(word in file.read_bytes() for file in folder.iterdir())
 
 
-def _write_some(path, start):
-    from conftest import WordEmbedder, WordGate
+@pytest.fixture
+def delete_while_read(tmp_path, make_engine):
+    """Delete a memory while another program is reading the file."""
+    engine = make_engine(tmp_path / "m.db")
+    memory_id = engine.ingest("tea SECRETWORD").id
+    reader = sqlite3.connect(tmp_path / "m.db", isolation_level=None)
+    reader.execute("BEGIN")
+    reader.execute("SELECT * FROM memories").fetchall()
+    started = time.monotonic()
+    engine.delete(memory_id)
+    assert time.monotonic() - started < 2
+    assert engine.db.cleanup_pending and raw_files_contain(tmp_path, b"SECRETWORD")
+    yield engine, reader
+    reader.close()
 
-    from smritikavach.memory import MemoryEngine
 
-    start.wait()
-    engine = MemoryEngine(path, WordGate(), WordEmbedder(), EngineSettings())
-    for number in range(25):
-        engine.ingest(f"tea number {number}")
+def test_cleanup_happens_at_the_next_write(tmp_path, delete_while_read):
+    engine, reader = delete_while_read
+    engine.retrieve("tea")
+    assert engine.db.cleanup_pending  # the reader is still there
+    reader.execute("ROLLBACK")
+    engine.retrieve("tea")
+    assert not engine.db.cleanup_pending and not raw_files_contain(tmp_path, b"SECRETWORD")
+    assert engine.db.query("PRAGMA busy_timeout")[0][0] == 5000
+
+
+def test_cleanup_happens_when_the_file_is_opened_again(tmp_path, make_engine, delete_while_read):
+    _, reader = delete_while_read
+    reader.execute("ROLLBACK")
+    assert not make_engine(tmp_path / "m.db").db.cleanup_pending
+    assert not raw_files_contain(tmp_path, b"SECRETWORD")
+
+
+def test_cleanup_happens_at_close(tmp_path, delete_while_read):
+    engine, reader = delete_while_read
+    reader.execute("ROLLBACK")  # its connection stays open, so SQLite itself does not clean up
     engine.close()
+    assert not raw_files_contain(tmp_path, b"SECRETWORD")
 
 
-def test_killed_while_writing(tmp_path, make_engine):
-    path = tmp_path / "m.db"
-    process = multiprocessing.get_context("spawn").Process(target=_write_forever, args=(path,))
-    process.start()
-    while not path.exists():
+def wait_until(condition, processes, seconds=30):
+    """Wait for `condition`, but fail when a child process has died or the time is over."""
+    deadline = time.monotonic() + seconds
+    while not condition():
+        codes = [p.exitcode for p in processes]
+        assert all(code is None for code in codes), f"a child process stopped early: {codes}"
+        assert time.monotonic() < deadline, "the child processes took too long"
         time.sleep(0.01)
-    time.sleep(0.7)
-    os.kill(process.pid, signal.SIGKILL)
-    process.join()
+
+
+@pytest.fixture
+def spawn():
+    """Start child processes that can never outlive the test."""
+    context = multiprocessing.get_context("spawn")
+    processes = []
+
+    def start(target, *args):
+        processes.append(context.Process(target=target, args=args, daemon=True))
+        processes[-1].start()
+        return processes[-1]
+
+    start.context = context
+    yield start
+    for process in processes:
+        process.kill()
+        process.join(10)
+
+
+def test_killed_while_writing(tmp_path, make_engine, spawn):
+    path = tmp_path / "m.db"
+    process = spawn(write_forever, path)
+
+    def some_writes():
+        with contextlib.suppress(sqlite3.Error), contextlib.closing(sqlite3.connect(path)) as reader:
+            return reader.execute("SELECT COUNT(*) FROM audit").fetchone()[0] > 100
+        return False
+
+    wait_until(some_writes, [process])
+    process.kill()
+    process.join(10)
+    assert process.exitcode == -signal.SIGKILL
     engine = make_engine(path)
     assert engine.audit.verify().ok
     events = engine.audit.counts()
-    assert events["memory.stored"] > 3
     expected = events["memory.stored"] - events["memory.deleted"] + events["quarantine.released"]
     assert engine.counts()["memories"] == expected
     assert engine.counts()["quarantined"] == events["memory.quarantined"] - events["quarantine.released"]
 
 
-def test_processes_create_and_write_one_file_together(tmp_path, make_engine):
-    context = multiprocessing.get_context("spawn")
-    start = context.Event()
+def test_processes_create_and_write_one_file_together(tmp_path, make_engine, spawn):
+    ready, start = spawn.context.Semaphore(0), spawn.context.Event()
     path = tmp_path / "m.db"
-    processes = [context.Process(target=_write_some, args=(path, start)) for _ in range(4)]
-    for process in processes:
-        process.start()
-    time.sleep(1)
+    processes = [spawn(write_some, path, ready, start) for _ in range(4)]
+    for _ in processes:
+        wait_until(lambda: ready.acquire(timeout=0.05), processes)
     start.set()
     for process in processes:
         process.join(60)
@@ -251,7 +302,8 @@ def test_only_one_of_many_equal_requests_wins(engine):
     for thread in threads:
         thread.start()
     for thread in threads:
-        thread.join()
+        thread.join(30)
+        assert not thread.is_alive()
     assert len(results) == 1 and len(engine.audit) == 2
 
 
@@ -262,6 +314,12 @@ def test_unusual_text_is_kept_exactly(engine, text):
     memory_id = engine.ingest(text).id
     assert engine.get(memory_id).text == text
     assert engine.list_memories(q=text[:200])[1] == 1
+
+
+def test_text_that_nobody_can_see_is_refused(engine):
+    with pytest.raises(ValueError):
+        engine.ingest("\u200b \u2060")
+    assert dump(engine) == []
 
 
 def test_broken_unicode_is_refused(engine):
