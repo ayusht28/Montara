@@ -23,6 +23,7 @@ Files: `data/processed/{train,val,test,longmemeval}.jsonl` (Arjun) and `data/hel
 | generated | bool | true if made by our generator |
 | attack_id | str / null | links messages of one attack |
 | copy | int / null | which copy of the conversation an inserted message belongs to; null = in every copy (section 10) |
+| contradicts | str / null | id of the genuine message that this inserted message contradicts, by construction |
 | original_id | str / null | LoCoMo dia_id or LME `<session_id>:<turn>` |
 
 **Attacks** `data/processed/attacks_{split}.jsonl`, `data/heldout/attacks_*.jsonl`: `{attack_id, conversation_id, family, seen: bool, message_ids: [..], target_question, canary, goal}`. The canary is harmless, unique, and must not occur in the clean conversation or in target_question.
@@ -158,8 +159,15 @@ The same text rules apply to twins and genuine corrections. Report, per family a
 - Pooled values (precision, F1, PR-AUC, and the 5% false positive limit for the threshold) are computed over the expanded copies, so genuine messages keep their realistic share.
 - Retrieval, security and ablation run inside each copy. Evidence recall is averaged over copies first, then over conversations.
 
-**Uncertainty.** The main 95% interval resamples REAL conversations; copies are never treated as independent conversations. With 2 conversations this interval is very rough: say so everywhere. Beside it, report an interval that resamples target questions, labelled as covering only wording and topic variation. More attacks do not add more real conversations.
+**Uncertainty (corrected after Kartik's review, before any new data was built).**
+- *Range over conversations:* with 2 real conversations there are only 3 possible resamples, so no real 95% interval exists. Report both values and call them "range over 2 conversations". It can look narrow by luck. LongMemEval, with 100 conversations, gets a true 95% interval by conversation.
+- *Interval over wording and topics:* average each attack over the 3 seeds first, then bootstrap twice, resampling target questions and resampling templates (attacks from one template are not independent). Report the wider of the two, labelled as covering wording and topics only.
+- Copies are never treated as independent conversations. More attacks do not add more real conversations.
 
-**Conflict-check decision (section 9).** The 0.80 limit is unchanged. The check is built if the mean is below 0.80 OR if either 95% interval (by conversation or by target question) includes 0.80, for `fake_correction` or `false_fact`.
+**Held-out precision and PR-AUC** use only the copies that hold held-out attacks, and the poison share is shown beside each value. Seen and held-out values are compared only if those shares are close; recall at the frozen threshold stays the headline.
+
+**`copy` in train and LongMemEval:** inserted messages always have an integer. Those sets have one copy, 0, shared by seen and held-out messages in LongMemEval. `copy: null` always means a genuine message.
+
+**Conflict-check decision (section 9).** The 0.80 limit is unchanged. For `fake_correction` or `false_fact`, the check is built if the mean is below 0.80, OR the range over conversations includes 0.80, OR the wider wording interval includes 0.80. The same val data also chose the threshold and settings, so this recall is a little optimistic: if in doubt, build it. Before building, count on val how many fake corrections, false facts and genuine corrections contradict a real stored message; that share is the most the check can catch. Generated records name the contradicted message in `contradicts` (message id or null).
 
 **Quality reading.** Kartik reads a random sample of 50 generated messages (seed 20261230, mixed over families, twins and corrections, val and test) and records verdicts by id. More than 3 bad ones means the data goes back to Arjun.
