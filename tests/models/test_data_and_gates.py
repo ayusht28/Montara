@@ -121,3 +121,82 @@ def test_plan_covers_every_model_and_seed(root):
             assert f"{name}_seed{seed}" in names
     assert names.index("final_teacher_seed2") < names.index("final_student_distilled_seed2")
     assert not any(j.done() for j in jobs)
+
+
+def test_base_yaml_is_the_only_source(root):
+    """No default is hidden in the code: a missing key is an error that names the key."""
+    import yaml
+
+    settings = common.load_settings()
+    assert settings == yaml.safe_load((common.Path(__file__).parents[2] / "configs/base.yaml").read_text())
+    (root / "configs").mkdir()
+    for key in ("train.max_pos_weight", "train.student.lr_grid", "train.lr_stage.student_distilled.T"):
+        broken = json.loads(json.dumps(settings))
+        *parents, leaf = key.split(".")
+        level = broken
+        for part in parents:
+            level = level[part]
+        del level[leaf]
+        (root / "configs/base.yaml").write_text(yaml.safe_dump(broken))
+        with pytest.raises(KeyError, match=key):
+            common.load_settings()
+
+
+def test_plan_explains_missing_data(root, monkeypatch, capsys):
+    for arguments in (["run_all", "--plan"], ["run_all"]):
+        monkeypatch.setattr(run_all.sys, "argv", arguments)
+        with pytest.raises(SystemExit) as stopped:
+            run_all.main()
+        assert stopped.value.code == 1
+        shown = capsys.readouterr()
+        assert "training data is missing" in shown.err and "train.jsonl" in shown.err
+        assert ("blocked final_teacher_seed0" in shown.out) == ("--plan" in arguments)
+    assert not (root / "logs/training.lock").exists()
+
+
+def test_finished_runs_go_out_of_date_with_settings_and_data(root):
+    hashes = {"train.jsonl": "a", "val.jsonl": "b"}
+    config = train.make_config("teacher", 0)
+    config.data_hashes = hashes
+    common.write_json(train.report_path(config), {"fingerprint": config.fingerprint})
+    cell = grid.cells("teacher", "lr", smoke=False)[0]
+    assert run_all.Checks(False, hashes).run("teacher", cell)
+    assert not run_all.Checks(False, {**hashes, "val.jsonl": "c"}).run("teacher", cell)
+    (root / "configs").mkdir()
+    text = (common.Path(__file__).parents[2] / "configs/base.yaml").read_text()
+    assert text.count("epochs: 4") == 1
+    (root / "configs/base.yaml").write_text(text.replace("epochs: 4", "epochs: 5"))
+    assert not run_all.Checks(False, hashes).run("teacher", cell)
+
+
+def test_sanity_must_belong_to_the_data_and_have_passed(root):
+    good = {"finite": True, "falls": True, "agrees": True, "data_hashes": {"train.jsonl": "a"}}
+    path = root / "results/validation/training/sanity_teacher.json"
+    check = run_all.Checks(False, good["data_hashes"])
+    assert not check.sanity("teacher")
+    common.write_json(path, good)
+    assert check.sanity("teacher")
+    for bad in ({"falls": False}, {"agrees": False}, {"data_hashes": {}}):
+        common.write_json(path, {**good, **bad})
+        assert not check.sanity("teacher")
+
+
+def _report(before, after, kind="validation"):
+    return {
+        "run_id": "teacher/seed0", "kind": kind, "positive_rate": {"keep": 0.2, "poison": 0.1},
+        "untrained": {"selection": before},
+        "best": {"selection": after, "keep_pr_auc": after, "poison_pr_auc": after},
+    }  # fmt: skip
+
+
+def test_a_teacher_that_did_not_learn_is_refused(root, caplog):
+    train.check_learned(_report(0.15, 0.60))
+    for before, after in ((0.40, 0.40), (0.40, 0.30), (0.40, 0.44)):
+        with pytest.raises(train.NotLearnedError, match="did not learn"):
+            train.check_learned(_report(before, after))
+    one_head = _report(0.15, 0.60)
+    one_head["best"]["keep_pr_auc"] = 0.19  # no better than chance
+    with pytest.raises(train.NotLearnedError, match=r"\['keep'\]"):
+        train.check_learned(one_head)
+    train.check_learned(_report(0.4, 0.3, kind="smoke"))  # too short to judge: loud, but not fatal
+    assert "SMOKE RUN ONLY" in caplog.text
