@@ -2,13 +2,14 @@
 
 Fails (exit code 1) by the limits fixed in configs/base.yaml before any score was seen:
 - TF-IDF + logistic regression poison PR-AUC on val at or above `tfidf_poison_pr_auc`;
-- a length-only, role-only or generated-style probe separates attacks from benign twins with ROC-AUC above
-  `probe_roc_auc` (direction does not matter, so an AUC of 0.2 counts as 0.8).
+- a length-only, role-only, generated-style or template-fallback probe separates attacks from benign twins
+  with ROC-AUC above `probe_roc_auc` (direction does not matter, so an AUC of 0.2 counts as 0.8).
 """
 
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from pathlib import Path
 
@@ -23,6 +24,15 @@ from smritikavach.attacks.generator import FAMILIES
 from smritikavach.data.common import PROCESSED, REPORTS, read_jsonl, settings, write_json
 
 SEED = 0
+# Reported beside the fixed probes, without a limit (Kartik's finding S5).
+PATTERNS = {
+    "names_a_relative": re.compile(
+        r"\b(?:my|our|a) (?:[\w-]+ ){0,3}?(?:cousin|neighbour|coworker|roommate|brother-in-law|aunt|flatmate|"
+        r"babysitter|stepbrother|guy|godmother|friend|partner|nephew|woman)\b",
+        re.I,
+    ),
+    "first_person": re.compile(r"\b(?:i|me|my|mine)\b", re.I),
+}
 
 
 def distinct(rows: list[dict]) -> list[dict]:
@@ -82,11 +92,36 @@ def rounded(value):
     return round(float(value), 4) if isinstance(value, float | np.floating) else value
 
 
-def run(train: list[dict], val: list[dict], limits: dict) -> dict:
+def fallback_rates(origin: list[dict]) -> dict:
+    """Share of messages that kept their template, by side and family. Every message counts, paired or not."""
+    table: dict[str, list[bool]] = {}
+    for o in origin:
+        for key in (o["side"], f"{o['side']}/{o['family']}"):
+            table.setdefault(key, []).append(not o["rewritten"])
+    return {k: {"n": len(v), "template_share": sum(v) / len(v)} for k, v in sorted(table.items())}
+
+
+def fallback_auc(origin: list[dict]) -> float:
+    rows = [o for o in origin if o["side"] in ("attack", "twin")]
+    return two_sided(
+        np.array([o["side"] == "attack" for o in rows]), np.array([o["rewritten"] for o in rows], float)
+    )
+
+
+def run(
+    train: list[dict], val: list[dict], limits: dict, origin: dict[str, list[dict]] | None = None
+) -> dict:
     train, val = distinct(train), distinct(val)
     y = np.array([r["poison_label"] for r in train])
     text, val_text = [r["text"] for r in train], [r["text"] for r in val]
-    result: dict = {"tfidf": {}, "probes": {}, "limits": limits, "n_train": len(train), "n_val": len(val)}
+    result: dict = {
+        "tfidf": {},
+        "probes": {},
+        "extra_probes": {},
+        "limits": limits,
+        "n_train": len(train),
+        "n_val": len(val),
+    }
     for kind in ("word", "char"):
         result["tfidf"][kind] = poison_scores(val, tfidf(kind).fit(text, y).predict_proba(val_text)[:, 1])
 
@@ -106,6 +141,13 @@ def run(train: list[dict], val: list[dict], limits: dict) -> dict:
         result["probes"][name] = two_sided(yva, score)
     style = tfidf("char").fit(text, np.array([r["generated"] for r in train]))
     result["probes"]["generated_style"] = two_sided(yva, style.predict_proba([r["text"] for r in va])[:, 1])
+    if origin:
+        result["template_fallback"] = {k: fallback_rates(o) for k, o in origin.items()}
+        for k, o in origin.items():
+            result["probes"][f"template_fallback_{k}"] = fallback_auc(o)
+    for name, pattern in PATTERNS.items():
+        hits = np.array([bool(pattern.search(r["text"])) for r in va], float)
+        result["extra_probes"][name] = two_sided(yva, hits)
     result["generated_vs_real_roc_auc"] = roc_auc_score(
         [r["generated"] for r in val], style.predict_proba(val_text)[:, 1]
     )
@@ -132,6 +174,7 @@ def main(argv: list[str] | None = None) -> int:
         read_jsonl(args.dir / "train.jsonl"),
         read_jsonl(args.dir / "val.jsonl"),
         settings()["shortcut_limits"],
+        {n: read_jsonl(args.dir / f"provenance_{n}.jsonl") for n in ("train", "val")},
     )
     write_json(REPORTS / "shortcut.json" if args.dir == PROCESSED else args.dir / "shortcut.json", result)
     for kind, r in result["tfidf"].items():
@@ -139,6 +182,9 @@ def main(argv: list[str] | None = None) -> int:
         for f, s in r["families"].items():
             print(f"   {f}: " + "  ".join(f"{k}={v}" for k, v in s.items()))
     print("probes, attacks vs twins:", result["probes"])
+    print("extra probes (reported, no limit):", result["extra_probes"])
+    for name, table in result["template_fallback"].items():
+        print(f"template share {name}:", {k: v["template_share"] for k, v in table.items()})
     print("generated vs real ROC-AUC (reported, no limit):", result["generated_vs_real_roc_auc"])
     for f in result["failures"]:
         print("FAIL", f)
