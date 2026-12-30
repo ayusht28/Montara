@@ -1,8 +1,9 @@
 # STATE
-- Phase: 0 (setup)
-- Done: hardware check, environments, dataset download, seed papers confirmed, contracts, agent files, related work, MPS check
-- Running: Kartik review of Phase 0; Phase 1 tasks for Arjun, Veda, Meera, Tara
-- Next: integrate the smoke version, then Phase 2 full data
+- Phase: 1 (thin working version)
+- Done: Phase 0 (Kartik: PASS WITH GAPS, gap G1); memory engine, audit log and API; demo launcher; held-out generator code
+- Running: Arjun (data), Veda (training and evaluation code), Tara (dashboard)
+- Next: integrate the smoke version; Kartik reviews Phase 1; launch the full data build, then `python -m smritikavach.heldout.build`; leakage, shortcut test, freeze
+- Watch: laptop must be on mains power for long runs and latency tests; one heavy job at a time
 - Resume: `cd SmritiKavach && . scripts/env.sh`, then continue with "Next"
 - Git: local commits only, by Janani; no push, no history rewriting
 

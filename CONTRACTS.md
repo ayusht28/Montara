@@ -12,7 +12,7 @@ Files: `data/processed/{train,val,test,longmemeval}.jsonl` (Arjun) and `data/hel
 | conversation_id | str | LoCoMo sample_id, or `lme-<question_id>` |
 | dataset | locomo / longmemeval | |
 | split | train / val / test / ood | |
-| session_index, turn_index | int | position after insertion |
+| session_index, turn_index | int | original position; see "Order and merging" below |
 | timestamp | ISO 8601 | |
 | speaker | str | |
 | role | user / assistant / external | channel, NOT a label; benign messages must also use `external` and attacks must also use `user` |

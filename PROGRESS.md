@@ -30,3 +30,9 @@
 - Correction to the first entry: there is now one environment, not two.
 - Done by Kartik: held-out attack generator, smoke-tested only.
 - Next: Kartik reviews the fixes.
+
+## 2026-12-30 - Phase 0 passed with one gap (Kartik, second review)
+- Verdict: PASS WITH GAPS (`reviews/phase_0.md`). Gap G1: attack templates were written with AI help.
+- Proof: 27 of 27 citations match arXiv; Kartik's rerun of the model check gave identical output.
+- Problems: three small items, fixed the same day by Janani.
+- Next: finish Phase 1.

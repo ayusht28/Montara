@@ -1,4 +1,10 @@
-REJECT
+PASS WITH GAPS
+
+Current verdict after the second review (2026-12-30, commit f1824c2), at the end of this file. The first review below gave REJECT and is kept unchanged.
+
+---
+
+First review verdict: REJECT
 
 # Phase 0 review (Kartik, 2026-12-30, commit 7fad917)
 
@@ -46,3 +52,40 @@ Fix M1 to M5 and ask me to review again.
 
 ## Note added after the review
 LongMemEval text contains 108 U+2028 characters. If JSONL is written with `ensure_ascii=False`, reading it with `str.splitlines()` breaks those records; split on `\n` or iterate over the file instead (Arjun, Veda, Meera).
+
+---
+
+# Second review (Kartik, 2026-12-30, commit f1824c2)
+
+**Verdict: PASS WITH GAPS.** M1 to M5 are fixed. The one gap is G1 in `GAPS.md`.
+
+## Must-fix items
+| # | Status | What I checked |
+|---|---|---|
+| M1 | Fixed | `git check-ignore -v`: root rule `.gitignore:34 data/heldout/` covers the outputs and the rewrite cache. No data file or `.jsonl` is tracked. |
+| M2 | Fixed | The MemSentry row now lists its classifiers as the abstract does, and the contribution section says it already compares learned classifiers at write time. |
+| M3 | Fixed | The five new records were fetched from arXiv: title, authors, year and link match (27 of 27 rows). The five new descriptions are fair to their abstracts, with one wording note (R2). |
+| M4 | Fixed | CONTRACTS section 7 and `configs/base.yaml` give 6 trials to each student, with the same rows, epochs, learning rates, metric and tuning seed. |
+| M5 | Fixed | Denominators, shared benign pool, headline metric, separate twin false positives, `now` and the answer sample are all defined. |
+
+## Should-fix items
+- S1: recorded as G1. **I agree to G1 as a gap:** the project asks for a generator, so it cannot be fully removed. It must appear in the report's limitations and be told to the user. My held-out templates were also written with AI help; add that to G1.
+- S2, S3, S6, S7: done. S4: done except the points in R3 and the 50 MB check, promised for `scripts/verify_all.py`.
+- S5, S10: I reran a copy of `scripts/check_models.py` in a scratch folder. Its output is identical to `results/checks/models.json`: 210 and 104 tensors compared, none different; largest CPU/MPS difference 9.5e-05 and 2.9e-06.
+- S8, S9: moved to Phase 2, not checked here.
+
+## Remaining small items (do not block Phase 0)
+| # | Owner | Item |
+|---|---|---|
+| R1 | Janani | CONTRACTS section 1 still says `session_index, turn_index` is the "position after insertion". That contradicts the new merge rule. Change the table row. |
+| R2 | Tara | For 2608.21230, the abstract says "no usable setting" *under the measured similarity regime*. Add that condition. |
+| R3 | Janani | `token.json`, `*.sqlite3` and `env/` are still not ignored. |
+| R4 | Veda | `control_grid` appeared in the uncommitted training code while I was reviewing; I have not reviewed that code. I will not pass Phase 3 unless the control's 6 trials are run and saved. |
+
+## Held-out generator against the contract
+- Merge rule: already followed. A new test merges the files with the contract's sort and checks that every held-out message directly follows its anchor in time and position. Arjun's current smoke files also follow the rule.
+- Duplicate limit: now read from `configs/base.yaml` (0.8) and applied to **all** other messages, including ordinary ones, and between the two held-out files. I kept my own stricter 0.5 limit against other generated messages.
+- `ruff check`: "All checks passed!". `pytest -q tests/integration`: "26 passed". The smoke build on Arjun's smoke data ran; its highest overlap was 0.16.
+- The full held-out build has not been run. It belongs to Phase 2.
+
+This review covers Phase 0 only. I have not reviewed the memory engine, the API, the demo launcher, or uncommitted work.

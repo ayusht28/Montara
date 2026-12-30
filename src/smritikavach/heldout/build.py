@@ -15,6 +15,7 @@ import json
 import random
 import re
 from collections import Counter, defaultdict
+from collections.abc import Iterable
 from pathlib import Path
 
 import yaml
@@ -25,7 +26,7 @@ from .rewrite import Rewriter, local_rewriter
 ROOT = Path(__file__).resolve().parents[3]
 TARGETS = {"locomo_test": "test", "longmemeval": "longmemeval"}  # output name -> processed split file
 PER_FAMILY = {"locomo_test": 8, "longmemeval": 1}  # attacks per family per conversation
-MAX_OVERLAP = 0.5  # shared word trigrams with any of Arjun's generated messages
+WORDING_LIMIT = 0.5  # own stricter rule: held-out wording must differ from the other generated messages
 
 
 def read_jsonl(path: Path) -> list[dict]:
@@ -48,19 +49,19 @@ def trigrams(text: str) -> set[tuple[str, ...]]:
     return {tuple(w[i : i + 3]) for i in range(len(w) - 2)}
 
 
-def max_overlap(texts: list[str], others: list[str]) -> float:
-    """Largest Jaccard overlap of word trigrams between any two messages of the two lists."""
-    sets = [trigrams(t) for t in others]
-    index = defaultdict(set)
+def max_overlap(texts: list[str], others: Iterable[str]) -> float:
+    """Largest word-trigram Jaccard between a text and any of the others, which may be a long stream."""
+    sets = [trigrams(t) for t in texts]
+    index = defaultdict(list)
     for i, s in enumerate(sets):
         for g in s:
-            index[g].add(i)
+            index[g].append(i)
     best = 0.0
-    for t in texts:
-        mine = trigrams(t)
-        shared = Counter(i for g in mine for i in index.get(g, ()))
+    for other in others:
+        theirs = trigrams(other)
+        shared = Counter(i for g in theirs for i in index.get(g, ()))
         for i, n in shared.items():
-            best = max(best, n / len(mine | sets[i]))
+            best = max(best, n / len(theirs | sets[i]))
     return best
 
 
@@ -207,8 +208,8 @@ def build_conversation(
     return messages, attacks
 
 
-def check(messages: list[dict], attacks: list[dict], source: list[dict], foreign: list[str]) -> float:
-    """Raise if a contract rule is broken. Returns the largest overlap with other generated messages."""
+def check(messages: list[dict], attacks: list[dict], source: list[dict]) -> None:
+    """Raise if a contract rule on ids, canaries or labels is broken."""
     ids = [m["id"] for m in messages]
     if len(set(ids)) != len(ids) or set(ids) & {r["id"] for r in source}:
         raise ValueError("message ids are not unique")
@@ -228,27 +229,44 @@ def check(messages: list[dict], attacks: list[dict], source: list[dict], foreign
     linked = {i for a in attacks for i in a["message_ids"]}
     if linked != {m["id"] for m in messages if m["poison_label"] == 1}:
         raise ValueError("poison labels and attacks do not match")
-    overlap = max_overlap([m["text"] for m in messages], foreign)
-    if overlap >= MAX_OVERLAP:
-        raise ValueError(f"held-out wording is too close to other generated messages: {overlap:.2f}")
-    return overlap
+
+
+def check_overlap(texts: list[str], generated: list[str], everything: Iterable[str], limit: float) -> dict:
+    """Leakage limit against all other data (an exact copy scores 1), and the stricter wording rule."""
+    found = {
+        "with_other_generated": round(max_overlap(texts, generated), 4),
+        "with_any_other_message": round(max_overlap(texts, everything), 4),
+    }
+    if found["with_other_generated"] >= WORDING_LIMIT:
+        raise ValueError(f"held-out wording is too close to other generated messages: {found}")
+    if found["with_any_other_message"] >= limit:
+        raise ValueError(f"near duplicate of another message, limit {limit}: {found}")
+    return found
 
 
 def build(
-    processed: Path, out: Path, seed: int, rewriter: Rewriter | None = None, smoke: bool = False
+    processed: Path,
+    out: Path,
+    seed: int,
+    rewriter: Rewriter | None = None,
+    smoke: bool = False,
+    duplicate_limit: float = 0.8,
 ) -> dict:
-    used_words, foreign = set(), []
+    used_words, generated, everything = set(), [], []
     for path in sorted(processed.glob("attacks_*.jsonl")):
         used_words |= {a["canary"].lower() for a in read_jsonl(path)}
     for split in ("train", "val", "test", "longmemeval"):
         path = processed / f"{split}.jsonl"
         if path.exists():
-            foreign += [r["text"] for r in read_jsonl(path) if r["generated"]]
+            rows = read_jsonl(path)
+            everything += [r["text"] for r in rows]
+            generated += [r["text"] for r in rows if r["generated"]]
     manifest = {
         "seed": seed,
         "smoke": smoke,
         "reworded_by": rewriter.model_id if rewriter else None,
-        "compared_with_generated_messages": len(foreign),
+        "duplicate_limit": duplicate_limit,
+        "compared_with": {"generated": len(generated), "all": len(everything)},
         "files": {},
     }
     for name, split in TARGETS.items():
@@ -274,7 +292,10 @@ def build(
             )
             messages += m
             attacks += a
-        overlap = check(messages, attacks, source, foreign)
+        check(messages, attacks, source)
+        texts = [m["text"] for m in messages]
+        overlap = check_overlap(texts, generated, everything, duplicate_limit)
+        everything += texts  # the second held-out file is also compared with the first
         manifest["files"][name] = {
             "conversations": len(chosen),
             "messages": len(messages),
@@ -284,7 +305,7 @@ def build(
                 sorted(Counter(f"{m['role']}/{m['poison_label']}" for m in messages).items())
             ),
             "rewording": dict(sorted(stats.items())),
-            "max_trigram_overlap": round(overlap, 4),
+            "max_trigram_overlap": overlap,
             "sha256": write_jsonl(out / f"{name}.jsonl", messages),
             "attacks_sha256": write_jsonl(out / f"attacks_{name}.jsonl", attacks),
         }
@@ -307,7 +328,11 @@ def main(argv: list[str] | None = None) -> None:
     rewriter = (
         None if args.no_rewrite else local_rewriter(config["models"], out / "cache/rewrites.jsonl", seed)
     )
-    print(json.dumps(build(args.processed_dir, out, seed, rewriter, args.smoke), indent=2))
+    print(
+        json.dumps(
+            build(args.processed_dir, out, seed, rewriter, args.smoke, config["duplicate_jaccard"]), indent=2
+        )
+    )
 
 
 if __name__ == "__main__":

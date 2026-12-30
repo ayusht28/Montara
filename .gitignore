@@ -43,3 +43,6 @@ hf_token
 *.npz
 *.sqlite
 venv/
+token.json
+*.sqlite3
+env/

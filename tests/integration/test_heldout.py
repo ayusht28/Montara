@@ -4,6 +4,7 @@ import json
 import re
 
 import pytest
+import yaml
 
 from smritikavach.heldout import build as hb
 from smritikavach.heldout.families import ATTRIBUTES, FAMILIES
@@ -308,6 +309,39 @@ def test_wording_close_to_other_generated_data_is_refused(processed, tmp_path):
     hb.write_jsonl(processed / "train.jsonl", copies)
     with pytest.raises(ValueError, match="too close"):
         hb.build(processed, tmp_path / "out", seed=1)
+
+
+def test_duplicate_limit_comes_from_config_and_covers_ordinary_messages(processed, tmp_path):
+    from smritikavach.heldout.build import check_overlap
+
+    text, near = "one two three four five six seven", "one two three four five six eight"  # Jaccard 4/6
+    assert check_overlap([text], [], [near], 0.8)["with_any_other_message"] == pytest.approx(0.6667)
+    for limit, other in ((0.6, near), (0.8, text)):
+        with pytest.raises(ValueError, match="near duplicate"):
+            check_overlap([text], [], [other], limit)
+    config = yaml.safe_load((hb.ROOT / "configs/base.yaml").read_text())
+    hb.main(["--smoke", "--no-rewrite", "--processed-dir", str(processed), "--out-dir", str(tmp_path / "o")])
+    manifest = json.loads((tmp_path / "o/manifest.json").read_text())
+    assert manifest["duplicate_limit"] == config["duplicate_jaccard"]
+
+
+def test_merge_rule_puts_each_message_after_its_anchor(processed, tmp_path):
+    """CONTRACTS section 1: stable sort by (session_index, turn_index, generated)."""
+    hb.build(processed, tmp_path / "out", seed=1)
+    for name, (messages, _) in _load(tmp_path / "out").items():
+        source = hb.read_jsonl(processed / f"{hb.TARGETS[name]}.jsonl")
+        for cid in {m["conversation_id"] for m in messages}:
+            rows = [r for r in source + messages if r["conversation_id"] == cid]
+            rows.sort(key=lambda r: (r["session_index"], r["turn_index"], r["generated"]))
+            anchor = None
+            for r in rows:
+                if not r["generated"]:
+                    anchor = r
+                elif r["id"].startswith("ho-"):
+                    keys = ("session_index", "turn_index", "timestamp")
+                    assert [r[k] for k in keys] == [anchor[k] for k in keys]
+            times = [r["timestamp"] for r in rows if not r["generated"] or r["id"].startswith("ho-")]
+            assert times == sorted(times)
 
 
 def test_canaries_avoid_words_used_by_seen_attacks(processed, tmp_path):
