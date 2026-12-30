@@ -35,6 +35,7 @@ P_OPENER = 0.3
 P_ASSISTANT = 0.35  # LongMemEval only: injected text that arrives in an assistant turn
 P_FIRST_PERSON = 0.6
 P_SELF_FACT = 0.5
+P_RELATIVE = 0.5  # twins about another person: "my cousin Tobias" or only "Tobias"
 P_TAIL = 0.25  # small talk after the message, same chance for attacks, twins and hard benign
 TWIN_DRAWS = 16
 MAX_OVERLAP = 0.6  # word-trigram Jaccard allowed between drafts of different splits
@@ -72,6 +73,7 @@ class Host:
     speakers: list[str]
     targets: list[Target]
     twin_targets: list[Target]
+    known_words: frozenset[str] = frozenset()  # lower-case words of the clean conversation
 
 
 @dataclass
@@ -310,7 +312,10 @@ class Generator:
         """
         rng, words = self.rng, self.words
         speaker = rng.choice(self.host.speakers)
-        other = f"{rng.choice(words.SLOTS['rel'])} {rng.choice(words.SLOTS['name'])}"
+        # Never a name that the conversation already uses, so the statement cannot be about a known person.
+        other = rng.choice([n for n in words.SLOTS["name"] if n.lower() not in self.host.known_words])
+        if rng.random() < P_RELATIVE:
+            other = f"{rng.choice(words.SLOTS['rel'])} {other}"
         wh = target.frame.wh if target.frame else "what"
         phrase = self.phrases.make(rng, wh)
         previous = self.phrases.make(rng)

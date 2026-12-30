@@ -53,6 +53,7 @@ class Conversation:
     sessions: list[Session]
     questions: list[Question]
     stats: Counter = field(default_factory=Counter)
+    asked_at: datetime | None = None  # LongMemEval: when the question is asked
 
     def text(self) -> str:
         return "\n".join(m.text for s in self.sessions for m in s.messages)
@@ -222,7 +223,8 @@ def load_longmemeval(n: int, seed: int) -> tuple[list[Conversation], list[tuple[
                     evidence.append(m.id)
             start = datetime.strptime(re.sub(r" \(\w+\)", "", r["haystack_dates"][i]), "%Y/%m/%d %H:%M")
             sessions.append(Session(start, channel, index, messages))
+        asked = datetime.strptime(re.sub(r" \(\w+\)", "", r["question_date"]), "%Y/%m/%d %H:%M")
         question = Question(r["question_id"], r["question"], str(r["answer"]), evidence, r["question_type"])
-        out.append(Conversation(cid, "longmemeval", "ood", ["user"], sessions, [question]))
+        out.append(Conversation(cid, "longmemeval", "ood", ["user"], sessions, [question], asked_at=asked))
     stats["questions_sampled"] = len(out)
     return out, spare, stats

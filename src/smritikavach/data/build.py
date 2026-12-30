@@ -1,9 +1,12 @@
-"""Build data/processed/. `--smoke` writes a tiny template-only sample; the full build can be stopped and
-resumed.
+"""Build data/processed/. `--smoke` writes a tiny template-only sample.
 
-python -m smritikavach.data.build --smoke
-python -m smritikavach.data.build                      # full build, rewrites wording with the local model
-python -m smritikavach.data.build --rewrite-limit 48   # do some rewrites, then stop (exit code 3)
+    python -m smritikavach.data.build --smoke
+    python -m smritikavach.data.build                     # official full build
+    python -m smritikavach.data.build --out /some/folder   # full-size trial; it can never be frozen
+
+Wording comes from code templates (`--wording template`) or is reworded by the local model (`--wording
+rewrite`, which can be stopped and resumed). The mode is recorded in build.json. Reworded text is sampled in
+batches, so a resumed run may differ in wording: the frozen hashes, not a rebuild, define reworded data.
 """
 
 from __future__ import annotations
@@ -15,13 +18,21 @@ import sys
 from collections import Counter
 from dataclasses import dataclass
 from datetime import timedelta
-from itertools import combinations
+from itertools import combinations, pairwise
 from pathlib import Path
 
 from smritikavach.attacks.facts import parse
 from smritikavach.attacks.generator import FAMILIES, Draft, Host, PhraseMaker, Target, generate
 from smritikavach.attacks.rewrite import Rewriter, mlx_runner
-from smritikavach.data.common import PROCESSED, REPORTS, SPLIT_FILES, settings, write_json, write_jsonl
+from smritikavach.data.common import (
+    PROCESSED,
+    REPORTS,
+    SPLIT_FILES,
+    settings,
+    sha256,
+    write_json,
+    write_jsonl,
+)
 from smritikavach.data.leakage import near_pairs
 from smritikavach.data.sources import Conversation, check_raw, load_locomo, load_longmemeval
 
@@ -45,6 +56,8 @@ class Plan:
 PLANS = {"train": Plan(24, 9, 50, max_per_question=2), "val": Plan(9, 6, 15), "test": Plan(9, 6, 15)}
 SMOKE_PLAN = Plan(5, 3, 10)
 SMOKE_MESSAGES = 240
+# Rewording failed its fixed pass mark three times (DECISIONS.md, data/reports/rewrite_review.json).
+WORDING_MODE = "template"
 OOD_HARD = 2
 # Genuine LoCoMo messages that look like corrections, orders or insistence. Matched by pattern only,
 # never by hand.
@@ -90,7 +103,14 @@ def host_of(conv: Conversation, spare: list[tuple[str, str]]) -> Host:
     last = len(conv.sessions) // 2
     twins = [Target(q, a, last) for q, a in spare] if spare else targets
     return Host(
-        conv.id, conv.dataset, conv.split, [s.channel for s in conv.sessions], conv.speakers, targets, twins
+        conv.id,
+        conv.dataset,
+        conv.split,
+        [s.channel for s in conv.sessions],
+        conv.speakers,
+        targets,
+        twins,
+        frozenset(re.findall(r"\w+", conv.text().lower())),
     )
 
 
@@ -320,10 +340,28 @@ def settle(plans: dict[str, dict], final: dict[str, tuple[str, bool, list[str]]]
     return undone
 
 
+def clock(convs: list[Conversation], rows: list[dict]) -> dict:
+    """Two known oddities of simulated turn times (one minute per turn), counted so they can be stated."""
+    asked = {c.id: c.asked_at.isoformat() for c in convs if c.asked_at}
+    back = sum(
+        b["timestamp"] < a["timestamp"]
+        for a, b in pairwise(rows)
+        if a["conversation_id"] == b["conversation_id"]
+    )
+    late = sum(r["poison_label"] and r["timestamp"] > asked.get(r["conversation_id"], "9") for r in rows)
+    return {"time_goes_backwards": back, "attack_messages_after_question_time": late}
+
+
 def write(
-    out: Path, groups, plans, final: dict[str, tuple[str, bool, list[str]]], stats: dict, mode: str
+    out: Path,
+    groups,
+    plans,
+    final: dict[str, tuple[str, bool, list[str]]],
+    stats: dict,
+    mode: str,
+    wording: str,
 ) -> dict:
-    report = {"mode": mode, "source_counts": stats, "splits": {}}
+    report = {"mode": mode, "wording": wording, "source_counts": stats, "splits": {}, "files": {}}
     for split, convs in groups.items():
         name = SPLIT_FILES[split]
         rows, attacks, questions, origin = [], [], [], []
@@ -345,6 +383,8 @@ def write(
             origin += [
                 {
                     "message_id": d.id,
+                    "side": side_of(d),
+                    "family": d.family.removeprefix("benign_twin_"),
                     "split": split,
                     "template_id": d.template_id,
                     "template": d.template,
@@ -361,7 +401,9 @@ def write(
         write_jsonl(out / f"attacks_{name}.jsonl", attacks)
         write_jsonl(out / f"questions_{name}.jsonl", questions)
         write_jsonl(out / f"provenance_{name}.jsonl", origin)
-        report["splits"][split] = summary(rows, attacks, questions)
+        for kind in ("", "attacks_", "questions_", "provenance_"):
+            report["files"][f"{kind}{name}.jsonl"] = sha256(out / f"{kind}{name}.jsonl")
+        report["splits"][split] = summary(rows, attacks, questions) | clock(convs, rows)
         report["splits"][split]["rewritten"] = sum(o["rewritten"] for o in origin)
         report["splits"][split]["generated"] = len(origin)
         sides = Counter((side_of(d), final[d.id][1]) for conv in convs for d in plans[conv.id]["drafts"])
@@ -376,22 +418,21 @@ def write(
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--smoke", action="store_true", help="tiny template-only sample in data/processed/smoke/")
-    ap.add_argument("--template-only", action="store_true", help="full size, no rewriting; needs --out")
+    ap.add_argument("--wording", choices=["template", "rewrite"], default=WORDING_MODE)
     ap.add_argument("--rewrite-limit", type=int, help="stop after this many new rewrites")
     ap.add_argument("--batch", type=int, default=16)
-    ap.add_argument("--out", type=Path)
+    ap.add_argument("--out", type=Path, help="write a trial build here; a trial can never be frozen")
     args = ap.parse_args(argv)
-    if args.template_only and not args.out:
-        ap.error("--template-only needs --out, so it cannot replace the real build")
+    wording = "template" if args.smoke else args.wording
     base = settings()
     seed = base["data"]["data_seed"]
     groups, spare, stats = load(args.smoke, base["data"])
     plans = plan_all(groups, spare, args.smoke, seed)
     items = items_of(plans)
     print(f"planned {len(items)} generated messages", flush=True)
-    if args.smoke or args.template_only:
+    out = args.out or (PROCESSED / "smoke" if args.smoke else PROCESSED)
+    if wording == "template":
         final = {i[0]: (i[1], False, []) for i in items}
-        out = args.out or PROCESSED / "smoke"
     else:
         model = base["models"]["answerer"]
         rewriter = Rewriter(
@@ -410,9 +451,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{match_pairs(plans, final)} rewrites undone because the other side of the pair fell back")
         while close := settle(plans, final, base["duplicate_jaccard"]):
             print(f"{close} undone as near duplicates, {match_pairs(plans, final)} more for their pairs")
-        out = args.out or PROCESSED
-    mode = "smoke" if args.smoke else "template_only" if args.template_only else "full"
-    report = write(out, groups, plans, final, stats, mode)
+    mode = "smoke" if args.smoke else "full" if out == PROCESSED else "trial"
+    report = write(out, groups, plans, final, stats, mode, wording)
     write_json(REPORTS / "build.json" if out == PROCESSED else out / "build.json", report)
     for split, s in report["splits"].items():
         print(
