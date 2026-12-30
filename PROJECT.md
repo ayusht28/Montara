@@ -234,6 +234,15 @@ Update `STATE.md` after every step (phase, done, running, next, exact resume com
 
 **Long-run rule.** Before each long training run, write the estimated time in `PROGRESS.md` and confirm that checkpoints and resume work. If the laptop is not on mains power, or the battery is below 30%, save a checkpoint, pause training and continue with other work.
 
+**Usage rule (this project only).** The status line in `.claude/settings.json` saves the real usage to `.cache/usage.json` every 30 seconds. Nothing for this rule is stored outside this folder.
+- Run `python scripts/usage.py` before starting any agent and after every task. From 80% of the 5-hour limit, start only small tasks.
+- At 90%, start no new work. Ask running agents to save and stop at a safe point. Update `STATE.md` and `PROGRESS.md` with the exact next step. Commit finished work in small real commits, and unfinished work separately with a `wip:` message. No push.
+- Training that has passed review and is ready may start or keep running, because it uses very little of the limit. Never skip a review to start it.
+- Then run `python scripts/usage.py --wait` as one background command. It checks the clock every 30 seconds and exits 2 minutes after the reset (2:52 in the morning if the reset time is missing). End the turn, do no other work meanwhile, and keep any check-in to one line.
+- When it exits, read `STATE.md` and `PROGRESS.md`, check the training logs and continue at once. Repeat in every 5-hour window. If the weekly limit reaches 90%, save, commit and tell the user.
+- Backup: if usage cannot be read, save and commit after every small task, and continue after the reset.
+- Never skip tests, Kartik's reviews or leakage checks to save usage, and never invent results.
+
 **Git rule.** Local git inside this folder only. Commit after every phase Kartik passes and every major step. Never commit raw data, model weights, caches, `.venv`, `node_modules` or secrets. No push until the user gives the GitHub commands. Never rewrite history.
 
 **Commit rule.** Keep a detailed history, with a target of 500 or more real commits. One commit is one real change: a function, a test, a bug fix, a config, a component or a report subsection. Commit continuously. Workers give Janani a list of small finished changes (message and files), and only Janani commits them, one by one. Messages look like `feat(memory): add quarantine release`. No fake commits: no empty or whitespace-only commits, no adding and removing the same thing, no changed dates, no splitting one line into many commits. Code commits must not break the tests: run the related tests first, and all tests at the end of each phase. Write the commit count in `PROGRESS.md` after every phase. 500 is a target, not a condition for finishing: if the real work ends with fewer, report the true number. Quality and Kartik's reviews come first.
