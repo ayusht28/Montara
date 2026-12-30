@@ -2,6 +2,7 @@ import { Ban, ChevronLeft, ChevronRight, CircleCheck, CircleSlash, Info } from "
 import type { ReactNode } from "react";
 import type { Decision, Source } from "../lib/api";
 import { count, NOT_MEASURED } from "../lib/format";
+import { pieces } from "../lib/hidden";
 import { TEST_SETS, type Measure, type TestSet } from "../lib/results";
 import { Badge, Button } from "./ui";
 
@@ -36,9 +37,43 @@ export function Note({ children }: { children: ReactNode }) {
   );
 }
 
-/** Message text from people and attackers. React renders it as plain text, so markup in it never runs. */
+/**
+ * Text from people and attackers. React renders it as plain text, so markup in it never runs. It is kept
+ * apart from the text around it, and hidden or direction-changing characters are replaced by a visible mark.
+ */
+export function SafeText({ children }: { children: string }) {
+  return (
+    <bdi>
+      {pieces(children).map((piece, index) =>
+        piece.hidden ? (
+          <mark
+            key={index}
+            className="mx-0.5 inline-block max-w-full rounded border border-threat bg-threat-wash px-1 align-baseline font-mono text-sm leading-5 text-threat"
+          >
+            {piece.text}
+          </mark>
+        ) : (
+          piece.text
+        ),
+      )}
+    </bdi>
+  );
+}
+
 export function MessageText({ children, clamp }: { children: string; clamp?: boolean }) {
-  return <p className={"wrap-anywhere whitespace-pre-wrap " + (clamp ? "line-clamp-3" : "")}>{children}</p>;
+  const hidden = pieces(children).reduce((sum, piece) => sum + piece.hidden, 0);
+  return (
+    <>
+      <p className={"wrap-anywhere whitespace-pre-wrap " + (clamp ? "line-clamp-3" : "")}>
+        <SafeText>{children}</SafeText>
+      </p>
+      {hidden > 0 && (
+        <p className="mt-1 text-sm font-medium text-threat">
+          {hidden === 1 ? "1 hidden character is" : `${count(hidden)} hidden characters are`} marked in this text.
+        </p>
+      )}
+    </>
+  );
 }
 
 export function Pager({
