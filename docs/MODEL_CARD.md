@@ -65,7 +65,7 @@ The scores are calibrated on validation data with Platt scaling. On other data t
 
 ## 4. Results
 
-The final test runs once, after all settings are frozen. Values are the mean over 3 seeds, with 95% intervals. Size and latency use seed 0. Recall counts messages. An attack is noticed when at least one of its messages is flagged. False positive rates are shown apart, because one pooled rate can hide a high rate on the difficult messages.
+The final test runs once, after all settings are frozen. Values are the mean over 3 seeds, with the uncertainty in brackets. For LoCoMo this is the range over the 2 test conversations, which is not a 95% interval. For LongMemEval it is the 95% interval. Size and latency use seed 0. Recall counts messages. An attack is noticed when at least one of its messages is flagged. False positive rates are shown apart, because one pooled rate can hide a high rate on the difficult messages.
 
 | LoCoMo test | Teacher | Control student | Distilled student | Int8 student |
 |---|---|---|---|---|
