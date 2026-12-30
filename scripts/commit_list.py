@@ -33,6 +33,8 @@ def git(*args: str) -> bytes:
 def commit(message: str, paths: list[str]) -> str:
     if not MESSAGE.fullmatch(message):
         return "message must look like 'feat(memory): add quarantine release'"
+    if "claude" in message.lower():
+        return "the message must not contain the word 'Claude'"
     git("add", "--", *paths)
     names = [n for n in git("diff", "--cached", "--name-only", "-z").decode().split("\0") if n]
     problem = None
@@ -53,19 +55,39 @@ def commit(message: str, paths: list[str]) -> str:
     return ""
 
 
+def attribution_problems(count: int) -> list[str]:
+    """Look at the newest commits: no attribution lines, and only the user's own git identity."""
+    user = " ".join(git("config", key).decode().strip() for key in ("user.name", "user.email"))
+    problems = []
+    for entry in (
+        git("log", f"-{count}", "--format=%h%x1f%an %ae%x1f%cn %ce%x1f%B%x1e").decode().split("\x1e")
+    ):
+        if not entry.strip():
+            continue
+        commit_id, author, committer, body = entry.strip("\n").split("\x1f")
+        if re.search(r"co-authored-by|generated with", body, re.IGNORECASE):
+            problems.append(f"{commit_id}: attribution line")
+        if author != user or committer != user:
+            problems.append(f"{commit_id}: not the user's git identity")
+    return problems
+
+
 def main() -> int:
     if git("diff", "--cached", "--name-only").strip():
         sys.exit("something is already staged; commit or unstage it first")
-    refused = 0
+    refused = done = 0
     for line in Path(sys.argv[1]).read_text(encoding="utf-8").splitlines():
         if not line.strip() or line.startswith("#"):
             continue
         message, _, paths = line.partition("|")
         problem = commit(message.strip(), paths.split())
         refused += bool(problem)
+        done += not problem
         print(f"{'REFUSED' if problem else 'ok     '} {message.strip()}{': ' + problem if problem else ''}")
+    problems = attribution_problems(done) if done else []
+    print("\n".join(problems) or "attribution check: ok")
     print(f"commits so far: {git('rev-list', '--count', 'HEAD').decode().strip()}")
-    return 1 if refused else 0
+    return 1 if refused or problems else 0
 
 
 if __name__ == "__main__":
