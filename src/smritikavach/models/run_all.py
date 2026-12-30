@@ -36,6 +36,7 @@ from .dataset import data_dir
 from .gate import gate_folder
 
 STOPPED = 3
+NOT_LEARNED = 4  # both codes come from train.py
 
 
 @dataclass
@@ -59,17 +60,29 @@ class Checks:
         path = gate_folder("teacher", seed, self.smoke) / "model.safetensors"
         return sha256_file(path) if path.exists() else None
 
+    def expected(self, model: str, seed: int, cell: dict | None = None) -> str:
+        """Fingerprint of the run that the current settings, data, code version and teacher ask for."""
+        from .train import make_config
+
+        config = make_config(model, seed, smoke=self.smoke, **(cell or {}))
+        config.data_hashes = self.hashes
+        if model == "student_distilled":
+            config.teacher_sha256 = self.teacher_sha(seed)
+        return config.fingerprint
+
     def run(self, model: str, cell: dict) -> bool:
         from .train import make_config, report_path
 
         path = report_path(make_config(model, 0, smoke=self.smoke, **cell))
+        return path.exists() and read_json(path)["fingerprint"] == self.expected(model, 0, cell)
+
+    def sanity(self, model: str) -> bool:
+        path = stage_dir("results", self.smoke, "validation") / f"training/sanity_{model}.json"
         if not path.exists():
             return False
-        config = read_json(path)["config"]
-        fresh = config["data_hashes"] == self.hashes
-        if model == "student_distilled":
-            fresh = fresh and config["teacher_sha256"] == self.teacher_sha(0)
-        return fresh
+        report = read_json(path)
+        passed = report["finite"] and report["falls"] and report["agrees"]
+        return passed and report.get("data_hashes") == self.hashes
 
     def selection(self, model: str, stage: str) -> bool:
         from .grid import cells, trial_rows, winner
@@ -89,37 +102,37 @@ class Checks:
         )
 
     def gate(self, model: str, seed: int) -> bool:
-        from .train import make_config
-
         path = gate_folder(model, seed, self.smoke) / "gate.json"
         if not path.exists():
             return False
         gate = read_json(path)
         if gate.get("data_hashes") != self.hashes:
             return False
-        if (
-            model in TRAINED_MODELS
-            and gate.get("run_id") != make_config(model, seed, smoke=self.smoke).run_id
-        ):
-            return False
-        if model == "student_distilled":
-            return gate["run_config"]["teacher_sha256"] == self.teacher_sha(seed)
+        if model in TRAINED_MODELS:
+            return gate.get("fingerprint") == self.expected(model, seed)
         if model == "student_distilled_int8":
             source = gate_folder("student_distilled", seed, self.smoke) / "model.safetensors"
             return source.exists() and gate.get("source_sha256") == sha256_file(source)
         return True
 
 
+def missing_data(smoke: bool, data_override=None) -> list[Path]:
+    folder = data_dir(smoke, data_override)
+    return [p for p in (folder / "train.jsonl", folder / "val.jsonl") if not p.exists()]
+
+
 def plan(smoke: bool, data_override=None) -> list[Job]:
     from .grid import cells, stages
 
     folder = data_dir(smoke, data_override)
-    check = Checks(smoke, {f"{s}.jsonl": sha256_file(folder / f"{s}.jsonl") for s in ("train", "val")})
+    hashes = {}  # stays empty while data is missing, so that no job counts as done
+    if not missing_data(smoke, data_override):
+        hashes = {f"{s}.jsonl": sha256_file(folder / f"{s}.jsonl") for s in ("train", "val")}
+    check = Checks(smoke, hashes)
     common = ["--smoke"] if smoke else []
     data = common + (["--data-dir", str(data_override)] if data_override else [])
     seeds = [0] if smoke else load_settings()["train"]["seeds"]
     module = "smritikavach.models"
-    sanity = stage_dir("results", smoke, "validation") / "training"
 
     jobs = [
         Job(
@@ -130,7 +143,7 @@ def plan(smoke: bool, data_override=None) -> list[Job]:
     ]
     for model in ("teacher", "student_labels"):
         command = [f"{module}.sanity", "--model", model, *data]
-        jobs.append(Job(f"sanity_{model}", command, (sanity / f"sanity_{model}.json").exists))
+        jobs.append(Job(f"sanity_{model}", command, lambda m=model: check.sanity(m)))
     for model in TRAINED_MODELS:
         train = [f"{module}.train", "--model", model, *data]
         for stage in stages(model):
@@ -199,11 +212,14 @@ def run(jobs: list[Job], log_file: Path) -> int:
                 if keeper:
                     keeper.wait()
             say(f"{label}: exit {code} after {(time.monotonic() - started) / 60:.1f} min")
-            if code in (0, STOPPED):
+            if code in (0, STOPPED, NOT_LEARNED):
                 break
         if current["stop"] or code == STOPPED:
             say("stopped; run the same command to continue")
             return STOPPED
+        if code == NOT_LEARNED:
+            say(f"FAILED: {job.name}: the teacher did not learn, so nothing is distilled; see {log_file}")
+            return 1
         if code != 0 or not job.done():
             say(f"FAILED: {job.name}; see {log_file}")
             return 1
@@ -220,10 +236,21 @@ def main() -> None:
     if args.smoke:
         os.environ["SMRITI_SMOKE"] = "1"
     jobs = plan(args.smoke, args.data_dir)
+    missing = missing_data(args.smoke, args.data_dir)
+    if missing:
+        print("training data is missing: " + ", ".join(map(str, missing)), file=sys.stderr)
+        print("Build the data first (smritikavach.data), then run this command again.", file=sys.stderr)
     if args.plan:
         for job in jobs:
-            print("done   " if job.done() else "pending", job.name, "|", " ".join(job.command))
-        return
+            print(
+                "blocked" if missing else "done   " if job.done() else "pending",
+                job.name,
+                "|",
+                " ".join(job.command),
+            )
+        sys.exit(1 if missing else 0)
+    if missing:
+        sys.exit(1)
     logs = project_root() / "logs"
     logs.mkdir(exist_ok=True)
     with open(logs / "training.lock", "w") as lock:
