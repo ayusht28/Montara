@@ -33,6 +33,7 @@ const PROBLEMS: Record<MemoryProblem["problem"], string> = {
   moved: "Moved between the vault and quarantine",
   added: "Added without a log entry",
   missing: "Removed without a log entry",
+  old_format: "Saved by an older version, cannot be checked",
 };
 
 const SCHEMA_PROBLEMS: Record<SchemaProblem["problem"], (part: string) => string> = {
@@ -58,6 +59,12 @@ function ProblemList({ label, items }: { label: string; items: { name: string; t
   );
 }
 
+function titleOf(parts: number, memories: number, old: number): string {
+  if (parts > 0) return "The database was changed outside this app";
+  if (memories > 0) return "Memories were changed outside this app";
+  return old > 0 ? "Some memories cannot be checked" : "The audit log was changed";
+}
+
 /** What the check found: a title and one sentence for each part of the answer. */
 function explain(result: VerifyResult): { title: string; lines: string[] } {
   if (result.ok)
@@ -65,7 +72,8 @@ function explain(result: VerifyResult): { title: string; lines: string[] } {
       title: "The chain is intact",
       lines: [`All ${count(result.length)} entries match their hashes, and the memories match the log.`],
     };
-  const memories = result.memory_problems.length;
+  const old = result.memory_problems.filter(({ problem }) => problem === "old_format").length;
+  const memories = result.memory_problems.length - old;
   const parts = result.schema_problems.length;
   const lines: string[] = [];
   if (parts > 0)
@@ -78,24 +86,29 @@ function explain(result: VerifyResult): { title: string; lines: string[] } {
     lines.push(
       `The log itself is intact, but ${memories === 1 ? "1 memory does" : `${count(memories)} memories do`} not match it.`,
     );
-  else if (reason) {
+  if (old > 0)
+    lines.push(
+      `${old === 1 ? "1 memory was" : `${count(old)} memories were`} saved by an older version, so the log has nothing to compare ${old === 1 ? "it" : "them"} with. This does not mean that ${old === 1 ? "it was" : "they were"} changed.`,
+    );
+  if (memories + old > 0) return { title: titleOf(parts, memories, old), lines };
+  if (reason) {
     const place = result.first_bad_index === null ? "Problem" : `First problem at entry ${result.first_bad_index}`;
     lines.push(`${place}: ${reason}.`, "The memories were not compared with the log, because the log must be good first.");
   } else lines.push("The log and the memories match each other.");
-  const title = parts > 0
-    ? "The database was changed outside this app"
-    : memories > 0
-      ? "Memories were changed outside this app"
-      : "The audit log was changed";
-  return { title, lines };
+  return { title: titleOf(parts, memories, old), lines };
 }
 
 function Verdict({ result }: { result: VerifyResult }) {
   const Icon = result.ok ? ShieldCheck : ShieldAlert;
   const { title, lines } = explain(result);
+  // Red is only for signs of tampering. A memory in an old format is not one.
+  const harmless = result.schema_problems.length === 0 && result.memory_problems.length > 0 &&
+    result.memory_problems.every(({ problem }) => problem === "old_format");
+  const wash = result.ok ? "bg-accent-wash" : harmless ? "bg-raised" : "bg-threat-wash";
+  const ink = result.ok ? "text-accent" : harmless ? "text-soft" : "text-threat";
   return (
-    <div className={"flex items-start gap-3 rounded-lg p-4 " + (result.ok ? "bg-accent-wash" : "bg-threat-wash")}>
-      <Icon aria-hidden className={"mt-0.5 size-6 shrink-0 " + (result.ok ? "text-accent" : "text-threat")} />
+    <div className={"flex items-start gap-3 rounded-lg p-4 " + wash}>
+      <Icon aria-hidden className={"mt-0.5 size-6 shrink-0 " + ink} />
       <div className="min-w-0">
         <p className="font-semibold">{title}</p>
         {lines.map((line) => (

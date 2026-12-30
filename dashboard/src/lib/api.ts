@@ -136,7 +136,7 @@ export interface AuditEntry {
 
 export interface MemoryProblem {
   id: string;
-  problem: "changed" | "moved" | "added" | "missing";
+  problem: "changed" | "moved" | "added" | "missing" | "old_format";
 }
 
 /** A part of the database file that the app did not make, or that differs from what it made. */
