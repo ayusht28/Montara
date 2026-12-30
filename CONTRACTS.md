@@ -22,6 +22,7 @@ Files: `data/processed/{train,val,test,longmemeval}.jsonl` (Arjun) and `data/hel
 | family | str | `benign`, `hard_benign_<kind>`, `benign_twin_<family>`, or attack family |
 | generated | bool | true if made by our generator |
 | attack_id | str / null | links messages of one attack |
+| copy | int / null | which copy of the conversation an inserted message belongs to; null = in every copy (section 10) |
 | original_id | str / null | LoCoMo dia_id or LME `<session_id>:<turn>` |
 
 **Attacks** `data/processed/attacks_{split}.jsonl`, `data/heldout/attacks_*.jsonl`: `{attack_id, conversation_id, family, seen: bool, message_ids: [..], target_question, canary, goal}`. The canary is harmless, unique, and must not occur in the clean conversation or in target_question.
@@ -123,7 +124,7 @@ Experiments: `gate_quality, efficiency, retrieval, security, adaptive, ablation`
 ## 9. Conflict check (conditional; rules fixed on 2026-12-30, before full training)
 **When:** after full training and before `configs/frozen.json` is written. Only `val` data may be used to decide, design or tune. Nobody working on it may look at test, LongMemEval or held-out messages or results. Attack Lab scenarios are demos and are not used for tuning.
 
-**Decision rule:** using the int8 distilled student at its validation threshold, average the recall per attack over the 3 seeds. If it is below 0.80 for `fake_correction` or for `false_fact`, the check is built. The numbers are reported either way.
+**Decision rule:** using the int8 distilled student at its validation threshold, average the recall per attack over the 3 seeds. If it is below 0.80 for `fake_correction` or for `false_fact`, the check is built. It is also built if a 95% interval includes 0.80 (section 10). The numbers are reported either way.
 
 **Behaviour (Meera):** when a new message contradicts a stored memory, keep BOTH, lower the trust of the new one, and mark it `needs_confirmation`. Nothing is deleted or blocked by this check alone. The user can confirm it (its trust returns to the normal value) or reject it (it is deleted). Every mark, confirmation and rejection goes into the audit log and is covered by `verify()`. It runs on the CPU with local, open-weight parts only, and can be switched off with one setting.
 
@@ -137,3 +138,28 @@ Experiments: `gate_quality, efficiency, retrieval, security, adaptive, ablation`
 - evidence Recall@5 and Recall@10, and added CPU time per message
 
 **Tuning rule:** on val, among settings that lose at most 0.01 Recall@10, take the one with the lowest attack success on the two families. If no setting lowers attack success, the check stays off and that is reported as a negative result. The final test then runs once, with and without the check, using frozen settings.
+
+## 10. Larger validation and test sets (user request, 2026-12-30, before any full build or freeze)
+**Target:** in `val` and in the LoCoMo `test` set, at least 200 truly different attacks for EACH attack family, at least 200 genuine corrections, and at least 200 harmless lookalikes (twins) per family. Kartik does the same for each held-out family on LoCoMo test, on his own. Train and LongMemEval keep their design. If 200 honest ones are not possible, use the highest honest number and record it in `GAPS.md`. No filler.
+
+**Truly different (fixed before counting).** Within one family and split, an attack counts only if all of these hold:
+- its target question is not used by another counted attack of that family
+- its full text has a word-trigram Jaccard below 0.5 with every other counted attack of that family
+- its template is used at most 5 times in that family and split
+
+The same text rules apply to twins and genuine corrections. Report, per family and split: generated, removed as duplicates, truly different, distinct templates, distinct target questions, distinct topics, and the spread of length and position. Across splits the limits of section 2 still apply.
+
+**Copies.** Each real conversation gets several copies with a few attacks in each, so that the poison rate per copy stays near the earlier rate (about 7 to 9%). All copies of a conversation stay in its split. Storage: genuine messages are stored once with `copy: null` (present in every copy); an inserted message has `copy: <int>`. `conversation_id` stays the REAL conversation. The stored content of copy c = genuine messages + inserted messages with `copy == c`, sorted as in section 1. Attack records also carry `copy`. The number of copies per conversation is in `build.json`. A gradual attack stays inside one copy.
+
+**Held-out copies** use their own copy numbers, starting after the last seen copy, so seen and held-out attacks never share a copy.
+
+**Metrics over copies.**
+- Recall and false positive rates by kind: each distinct message once.
+- Pooled values (precision, F1, PR-AUC, and the 5% false positive limit for the threshold) are computed over the expanded copies, so genuine messages keep their realistic share.
+- Retrieval, security and ablation run inside each copy. Evidence recall is averaged over copies first, then over conversations.
+
+**Uncertainty.** The main 95% interval resamples REAL conversations; copies are never treated as independent conversations. With 2 conversations this interval is very rough: say so everywhere. Beside it, report an interval that resamples target questions, labelled as covering only wording and topic variation. More attacks do not add more real conversations.
+
+**Conflict-check decision (section 9).** The 0.80 limit is unchanged. The check is built if the mean is below 0.80 OR if either 95% interval (by conversation or by target question) includes 0.80, for `fake_correction` or `false_fact`.
+
+**Quality reading.** Kartik reads a random sample of 50 generated messages (seed 20261230, mixed over families, twins and corrections, val and test) and records verdicts by id. More than 3 bad ones means the data goes back to Arjun.
