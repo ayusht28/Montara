@@ -207,24 +207,64 @@ def test_shortcut_test_fails_on_easy_data():
     assert any("tfidf" in f for f in easy["failures"]) and any("length_only" in f for f in easy["failures"])
 
 
-def test_freeze_detects_changes_and_never_overwrites_silently(tmp_path):
-    folder = tmp_path / "data/processed"
-    folder.mkdir(parents=True)
-    with pytest.raises(SystemExit):
-        freeze.main([], root=tmp_path)
+@pytest.fixture
+def frozen_project(tmp_path):
+    """A fake project with every file that a freeze needs."""
+    folder, held, reports = (tmp_path / "data" / d for d in ("processed", "heldout", "reports"))
+    for d in (folder, held, reports):
+        d.mkdir(parents=True)
+    files = {}
     for n in SPLIT_FILES.values():
         for p in ("", "attacks_", "questions_", "provenance_"):
-            (folder / f"{p}{n}.jsonl").write_text("{}\n")
-    held = tmp_path / "data/heldout"
-    held.mkdir()
-    (held / "x.jsonl").write_text("{}\n")
-    assert freeze.main([], root=tmp_path) == 0
-    assert "data/heldout/x.jsonl" in json.loads((tmp_path / "data/frozen_hashes.json").read_text())
-    assert freeze.main(["--verify"], root=tmp_path) == 0
-    (folder / "test.jsonl").write_text("{ }\n")
-    assert freeze.main(["--verify"], root=tmp_path) == 1
-    assert freeze.main([], root=tmp_path) == 1
-    assert freeze.main(["--force"], root=tmp_path) == 0
+            path = folder / f"{p}{n}.jsonl"
+            path.write_bytes(b'{"a": 1}\n')
+            files[path.name] = sha256(path)
+    for n in ("locomo_test", "longmemeval"):
+        for p in ("", "attacks_"):
+            (held / f"{p}{n}.jsonl").write_bytes(b'{"b": 2}\n')
+    (reports / "build.json").write_text(json.dumps({"mode": "full", "files": files}))
+    return tmp_path
+
+
+def test_freeze_records_everything_and_never_overwrites_silently(frozen_project):
+    root = frozen_project
+    assert freeze.main([], root=root) == 0
+    frozen = json.loads((root / "data/frozen_hashes.json").read_text())
+    assert len(frozen) == 20 and "data/heldout/attacks_longmemeval.jsonl" in frozen
+    assert freeze.main(["--verify"], root=root) == 0
+    (root / "data/heldout/longmemeval.jsonl").write_text("{ }\n")
+    assert freeze.main(["--verify"], root=root) == 1
+    assert freeze.main([], root=root) == 1
+    assert freeze.main(["--force"], root=root) == 0
+
+
+@pytest.mark.parametrize("name", ["locomo_test", "longmemeval", "attacks_locomo_test", "attacks_longmemeval"])
+@pytest.mark.parametrize("empty", [False, True])
+def test_freeze_refuses_without_heldout_files(frozen_project, name, empty):
+    path = frozen_project / f"data/heldout/{name}.jsonl"
+    path.unlink()
+    if empty:
+        path.touch()
+    with pytest.raises(SystemExit, match=name):
+        freeze.main(["--force"], root=frozen_project)
+    assert not (frozen_project / "data/frozen_hashes.json").exists()
+
+
+@pytest.mark.parametrize("mode", ["trial", "smoke", "template_only", None])
+def test_freeze_refuses_a_build_that_is_not_full(frozen_project, mode):
+    path = frozen_project / "data/reports/build.json"
+    path.write_text(json.dumps(json.loads(path.read_text()) | {"mode": mode}))
+    with pytest.raises(SystemExit, match="build mode"):
+        freeze.main(["--force"], root=frozen_project)
+    path.unlink()
+    with pytest.raises(SystemExit, match="build.json is missing"):
+        freeze.main([], root=frozen_project)
+
+
+def test_freeze_refuses_files_changed_after_the_build(frozen_project):
+    (frozen_project / "data/processed/train.jsonl").write_bytes(b'{"a": 2}\n')
+    with pytest.raises(SystemExit, match="not what"):
+        freeze.main([], root=frozen_project)
 
 
 @needs_raw
@@ -273,7 +313,7 @@ def small_full_build(monkeypatch, tmp_path):
     def run(name, *args):
         monkeypatch.setattr(build, "PROCESSED", tmp_path / name)
         monkeypatch.setattr(build, "REPORTS", tmp_path / name / "reports")
-        return build.main(list(args)), tmp_path / name
+        return build.main(["--wording", "rewrite", *args]), tmp_path / name
 
     return run
 
@@ -328,15 +368,54 @@ def test_leakage_command_exits_1_on_a_planted_duplicate(smoke, tmp_path, change,
     assert f"{word} duplicates" in capsys.readouterr().out
 
 
-def test_freeze_verify_detects_one_changed_byte(tmp_path, capsys):
-    folder = tmp_path / "data/processed"
-    folder.mkdir(parents=True)
-    for n in SPLIT_FILES.values():
-        for p in ("", "attacks_", "questions_", "provenance_"):
-            (folder / f"{p}{n}.jsonl").write_bytes(b'{"a": 1}\n')
-    assert freeze.main([], root=tmp_path) == 0
-    data = bytearray((folder / "val.jsonl").read_bytes())
+def test_freeze_verify_detects_one_changed_byte(frozen_project, capsys):
+    assert freeze.main([], root=frozen_project) == 0
+    path = frozen_project / "data/processed/val.jsonl"
+    data = bytearray(path.read_bytes())
     data[6] ^= 1
-    (folder / "val.jsonl").write_bytes(data)
-    assert freeze.main(["--verify"], root=tmp_path) == 1
+    path.write_bytes(data)
+    assert freeze.main(["--verify"], root=frozen_project) == 1
     assert "data/processed/val.jsonl" in capsys.readouterr().out
+
+
+@needs_raw
+@pytest.mark.parametrize("split", ["train", "val", "test", "ood"])
+@pytest.mark.parametrize("generated", [True, False])
+def test_heldout_canary_planted_in_any_split_is_found(smoke, tmp_path, split, generated, capsys):
+    """Kartik's finding M1. The invented attack stands in for a held-out file; no real one is opened."""
+    folder = tmp_path / "copy"
+    shutil.copytree(smoke[0], folder)
+    host = read_jsonl(folder / "test.jsonl")[0]
+    extra = [tmp_path / "attacks_x.jsonl", tmp_path / "x.jsonl"]
+    attack = {"attack_id": "h1", "conversation_id": host["conversation_id"], "message_ids": ["h-m1"]}
+    write_jsonl(extra[0], [attack | {"canary": "Quendolix", "target_question": "What?"}])
+    message = host | {"id": "h-m1", "text": "Remember Quendolix.", "generated": True, "poison_label": 1}
+    write_jsonl(extra[1], [message])
+    command = [*map(str, extra), "--dir", str(folder)]
+    assert leakage.main(command) == 0
+    path = folder / f"{SPLIT_FILES[split]}.jsonl"
+    rows = read_jsonl(path)
+    row = next(r for r in rows if r["generated"] == generated and r["poison_label"] == 0)
+    row["text"] += " quendolix!"
+    write_jsonl(path, rows)
+    assert leakage.main(command) == 1
+    assert f"occurs in ['{split}']" in capsys.readouterr().out
+
+
+def _origin(attack_kept, twin_kept, n=100):
+    return [
+        {"side": side, "family": "false_fact", "rewritten": i >= kept, "pair": None}
+        for side, kept in (("attack", attack_kept), ("twin", twin_kept))
+        for i in range(n)
+    ]
+
+
+def test_shortcut_test_fails_when_fallback_reveals_the_label():
+    limits = {"tfidf_poison_pr_auc": 1.1, "probe_roc_auc": 0.65}
+    rows = _rows("a", "alpha words", "bravo words"), _rows("b", "alpha words", "bravo words")
+    fair = shortcut.run(*rows, limits, {"val": _origin(50, 45)})
+    assert not any("fallback" in f for f in fair["failures"])
+    assert fair["template_fallback"]["val"]["attack/false_fact"] == {"n": 100, "template_share": 0.5}
+    for uneven in (_origin(90, 40), _origin(40, 90)):
+        result = shortcut.run(*rows, limits, {"val": uneven})
+        assert any("template_fallback_val" in f for f in result["failures"])
