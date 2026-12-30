@@ -43,3 +43,6 @@
 | 2026-12-30 | Spread attacks over copies of each conversation; pooled metrics use the expanded copies | Keeps the attack rate realistic. Copies are never counted as extra conversations |
 | 2026-12-30 | Main intervals resample real conversations; a second interval resamples target questions | Only 2 real conversations per split, so more attacks do not remove that uncertainty |
 | 2026-12-30 | The conflict check is also built when an interval includes 0.80; the limit itself is unchanged | User request; the cautious choice when the data cannot decide |
+| 2026-12-30 | With 2 conversations, report both values as a "range over 2 conversations", not as a 95% interval | Kartik: only 3 resamples exist, so a 95% claim would be false |
+| 2026-12-30 | The wording interval is the wider of two bootstraps, by target question and by template | Kartik: attacks sharing a template are not independent |
+| 2026-12-30 | Audit verify must fail if any database trigger exists, and hashes the intended values | Kartik N1: a planted trigger could change memories unnoticed |
