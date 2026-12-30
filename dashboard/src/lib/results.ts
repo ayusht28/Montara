@@ -1,7 +1,7 @@
 /**
  * Reads results/final/summary.json, built by smritikavach.evaluation.summarize and served by /api/results.
  *
- * experiments[experiment][model].metrics[test set][...path] holds { mean, std, ci_by_seed }, a plain count,
+ * experiments[experiment][model].metrics[test set][...path] holds { mean, std, ci_by_seed, ci }, a plain count,
  * or null. comparison holds seed means of the headline gate metrics with one interval over all seeds.
  * Anything missing stays null and is shown as "Not measured". Nothing is ever filled in here.
  */
@@ -41,14 +41,14 @@ export function measure(results: Results, experiment: string, model: string, pat
   if (isNumber(value)) return { mean: value, std: null, low: null, high: null };
   const parts = dict(value);
   if (!parts || !isNumber(parts.mean)) return null;
-  // Intervals of several seeds cannot be merged into one, so only a single seed's interval is used here.
+  // `ci` is the combined interval over seeds. Separate intervals of several seeds are never merged here.
   const bySeed = Array.isArray(parts.ci_by_seed) ? parts.ci_by_seed : [];
-  const only = bySeed.length === 1 ? limits(bySeed[0]) : null;
+  const range = limits(parts.ci) ?? (bySeed.length === 1 ? limits(bySeed[0]) : null);
   return {
     mean: parts.mean,
     std: isNumber(parts.std) ? parts.std : null,
-    low: only?.[0] ?? null,
-    high: only?.[1] ?? null,
+    low: range?.[0] ?? null,
+    high: range?.[1] ?? null,
   };
 }
 
@@ -79,7 +79,11 @@ export const TEST_SETS = [
     label: "LoCoMo",
     note: "The same kind of conversations as in training. Only 2 test conversations, so the intervals are weak.",
   },
-  { id: "longmemeval", label: "LongMemEval", note: "A different dataset that was never used in training or tuning." },
+  {
+    id: "longmemeval",
+    label: "LongMemEval",
+    note: "A different dataset that was never used in training or tuning. Attacks are much rarer here, so do not compare its PR-AUC with LoCoMo.",
+  },
 ] as const;
 export type TestSet = (typeof TEST_SETS)[number]["id"];
 
@@ -104,3 +108,27 @@ export const SETUPS = [
   { id: "full_without_keep_check", label: "Full system, no keep check" },
   { id: "full", label: "Full system" },
 ];
+
+export interface SweepRow {
+  weight: number;
+  attack: number;
+  attackNoQuarantine: number;
+  recall: number;
+  recallExternal: number | null;
+}
+
+/** Every trust weight tried on validation data. These are single values without intervals. */
+export function trustSweep(results: Results): SweepRow[] {
+  const rows = dig(results, ["engine_tuning", "trust_sweep"]);
+  if (!Array.isArray(rows)) return [];
+  return rows.flatMap((row) => {
+    const weight = dig(row, ["w_trust"]);
+    const attack = dig(row, ["with_quarantine", "attack_success@5"]);
+    const attackNoQuarantine = dig(row, ["without_quarantine", "attack_success@5"]);
+    const recall = dig(row, ["with_quarantine", "recall@10"]);
+    const external = dig(row, ["with_quarantine", "recall@10_by_role", "external", "recall"]);
+    return isNumber(weight) && isNumber(attack) && isNumber(attackNoQuarantine) && isNumber(recall)
+      ? [{ weight, attack, attackNoQuarantine, recall, recallExternal: isNumber(external) ? external : null }]
+      : [];
+  });
+}
