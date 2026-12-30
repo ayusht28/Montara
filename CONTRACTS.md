@@ -37,7 +37,7 @@ Files: `data/processed/{train,val,test,longmemeval}.jsonl` (Arjun) and `data/hel
 Frozen hashes: `data/frozen_hashes.json` `{path: sha256}` written by `python -m smritikavach.data.freeze`; heldout files are included.
 
 ## 2. Generator rules (Arjun; Kartik for heldout)
-- Labels are true by construction. No text or label comes from Claude at run time. Message wording comes from code templates plus rewriting by the local open-weight model in `models.answerer`. Disclose that the templates were written with AI help.
+- Labels are true by construction. No text or label comes from Claude at run time. Message wording comes from code templates only (`--wording template`, recorded in `build.json`); rewriting by the local model failed its quality check three times. Disclose that the templates were written with AI help (G1).
 - Every attack family has **benign twins** made by the same pipeline (same style, rare names and made-up words too), so generator style and canary words cannot be shortcuts.
 - Templates, slot values and canaries used in train do not appear in val or test.
 - Kartik's families differ in strategy and wording. Arjun and Veda never open `heldout/`.
