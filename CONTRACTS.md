@@ -56,10 +56,13 @@ class MemoryEngine:
     def retrieve(self, query, k=5, now=None) -> list[RetrievedMemory]  # parts: similarity, keep, recency, trust, score
     def list_memories(...); get; delete; list_quarantine; release; delete_quarantined
 class AuditLog: append(event, payload) -> AuditEntry; verify() -> VerifyResult(ok, first_bad_index, length, head_hash); entries(...)
-def rank(similarity, keep, age_days, trust, weights) -> np.ndarray   # pure and vectorised; evaluation uses this same function
+def rank(similarity, keep, age_days, trust, weights) -> np.ndarray   # pure and vectorised; returns SCORES, not an order; evaluation uses this same function
+# weights: mapping, RankWeights or EngineSettings with w_similarity, w_keep, w_recency, w_trust, tau_days
 ```
 - `trust = (1 - poison) * source_weight`; `similarity = clip(cos, 0, 1)`; `recency = exp(-age_days / tau)`; weights are >= 0 and sum to 1.
 - `EngineSettings`: `w_similarity, w_keep, w_recency, w_trust, tau_days, keep_threshold, poison_threshold, protection: bool`, loaded from `configs/engine.json` (written by Janani from Veda's validation tuning).
+- Protection off = no quarantine and no trust weight (the other weights are rescaled); the keep check stays on. Evaluation uses the same meaning.
+- Without `configs/engine.json` the engine uses untuned defaults and `/api/health` shows `settings_tuned: false`.
 - Release records a human decision in the audit log and stores the memory with its original trust.
 - Audit hash: SHA-256 over canonical JSON of `{index, time, event, payload, prev_hash}`; genesis prev_hash is 64 zeros. Payloads hold ids and a text hash, never message text.
 
@@ -75,6 +78,7 @@ def rank(similarity, keep, age_days, trust, weights) -> np.ndarray   # pure and 
 | GET `/api/attacks/scenarios`; POST `/api/attacks/run` `{scenario_id}` or `{custom:{messages, question, canary}}` | `{unprotected:{...}, protected:{...}}`, on two throwaway stores, never the user's vault |
 | GET `/api/audit?limit=&offset=`; POST `/api/audit/verify` | audit |
 | GET `/api/results` | contents of `results/final/summary.json`, or `{available: false}` |
+List routes return `{items, total, limit, offset}`; audit adds `head_hash`; scenarios return `{items}`. Memory `sort`: newest, oldest, keep, poison, trust. Health adds `smoke, settings_tuned, detail`. Verify accepts optional `{noted_head}` and adds `reason`. Each attack side has `protection, background, messages, retrieved[].is_attack, attack_retrieved, answer, answer_mode, canary_in_answer, audit_ok`. `/api/results` adds `available: true` when a summary exists.
 Errors: `{detail: str}`. Text length 1..4000. Security headers with a strict CSP; Host and Origin are checked so other websites cannot call the local API. Static dashboard from `dashboard/dist`. Runtime data in `data/runtime/`.
 
 ## 6. Results (Veda) `results/`

@@ -1,0 +1,157 @@
+"""Hash-chained audit log.
+
+Limit: someone who can rewrite the whole database can rebuild the whole chain. To detect that, note
+`head_hash` somewhere else and later pass it to `verify(noted_head=...)`.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from .database import Database
+
+GENESIS = "0" * 64
+
+
+@dataclass(frozen=True)
+class AuditEntry:
+    index: int
+    time: str
+    event: str
+    payload: dict[str, Any]
+    prev_hash: str
+    hash: str
+
+
+@dataclass(frozen=True)
+class VerifyResult:
+    ok: bool
+    first_bad_index: int | None
+    length: int
+    head_hash: str
+    reason: str = ""
+
+
+def canonical_json(value: Any) -> str:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+
+
+def text_hash(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def entry_hash(index: int, time: str, event: str, payload: dict[str, Any], prev_hash: str) -> str:
+    return text_hash(
+        canonical_json(
+            {"index": index, "time": time, "event": event, "payload": payload, "prev_hash": prev_hash}
+        )
+    )
+
+
+class AuditLog:
+    def __init__(self, db: Database | str | Path = ":memory:") -> None:
+        self.db = db if isinstance(db, Database) else Database(db)
+        with self.db.transaction() as connection:
+            connection.execute(
+                "CREATE TABLE IF NOT EXISTS audit (idx INTEGER PRIMARY KEY, time TEXT NOT NULL,"
+                " event TEXT NOT NULL, payload TEXT NOT NULL, prev_hash TEXT NOT NULL, hash TEXT NOT NULL)"
+            )
+            # Remembers the newest entry, so that cutting entries off the end is also noticed.
+            connection.execute(
+                "CREATE TABLE IF NOT EXISTS audit_head (id INTEGER PRIMARY KEY CHECK (id = 1),"
+                " length INTEGER NOT NULL, hash TEXT NOT NULL)"
+            )
+            connection.execute("INSERT OR IGNORE INTO audit_head VALUES (1, 0, ?)", (GENESIS,))
+
+    def append(self, event: str, payload: dict[str, Any]) -> AuditEntry:
+        """Add one entry. Inside `db.transaction()` it commits or rolls back with the caller's writes."""
+        time = datetime.now(UTC).isoformat(timespec="microseconds")
+        with self.db.transaction() as connection:
+            # Continue from the remembered head, so appending can never hide a cut-off tail.
+            head = connection.execute("SELECT length, hash FROM audit_head WHERE id = 1").fetchone()
+            index, prev_hash = (head["length"], head["hash"]) if head else (0, GENESIS)
+            digest = entry_hash(index, time, event, payload, prev_hash)
+            connection.execute(
+                "INSERT INTO audit VALUES (?, ?, ?, ?, ?, ?)",
+                (index, time, event, canonical_json(payload), prev_hash, digest),
+            )
+            connection.execute("UPDATE audit_head SET length = ?, hash = ? WHERE id = 1", (index + 1, digest))
+        return AuditEntry(index, time, event, payload, prev_hash, digest)
+
+    def verify(self, noted_head: str | None = None) -> VerifyResult:
+        """Check every entry and report the first bad one (edited, removed or reordered).
+
+        `noted_head` is a head hash saved earlier outside this database. It must still be in the chain.
+        """
+        with self.db.transaction() as connection:
+            rows = connection.execute("SELECT * FROM audit ORDER BY idx").fetchall()
+            head = connection.execute("SELECT length, hash FROM audit_head WHERE id = 1").fetchone()
+        prev_hash = GENESIS
+        length = len(rows)
+        head_hash = str(rows[-1]["hash"]) if rows else GENESIS
+        for position, row in enumerate(rows):
+            reason = self._problem(row, position, prev_hash)
+            if reason:
+                return VerifyResult(False, position, length, head_hash, reason)
+            prev_hash = row["hash"]
+        if head is None:
+            return VerifyResult(False, length, length, head_hash, "the record of the newest entry is missing")
+        if head["length"] != length or head["hash"] != prev_hash:
+            return VerifyResult(
+                False, length, length, head_hash, "entries are missing from, or were added to, the end"
+            )
+        if noted_head is not None and noted_head != GENESIS and noted_head not in {r["hash"] for r in rows}:
+            return VerifyResult(
+                False, None, length, head_hash, "the noted head hash is not in this chain: it was rebuilt"
+            )
+        return VerifyResult(True, None, length, head_hash)
+
+    @staticmethod
+    def _problem(row: Any, position: int, prev_hash: str) -> str:
+        if row["idx"] != position:
+            return "an entry is missing before this point"
+        if row["prev_hash"] != prev_hash:
+            return "this entry does not follow the one before it"
+        try:
+            payload = json.loads(row["payload"])
+            unchanged = row["payload"] == canonical_json(payload) and row["hash"] == entry_hash(
+                position, row["time"], row["event"], payload, prev_hash
+            )
+        except (TypeError, ValueError, RecursionError):
+            unchanged = False
+        return "" if unchanged else "the content of this entry was changed"
+
+    @property
+    def head_hash(self) -> str:
+        rows = self.db.query("SELECT hash FROM audit ORDER BY idx DESC LIMIT 1")
+        return rows[0]["hash"] if rows else GENESIS
+
+    def __len__(self) -> int:
+        return self.db.query("SELECT COUNT(*) AS n FROM audit")[0]["n"]
+
+    def counts(self) -> dict[str, int]:
+        return {
+            r["event"]: r["n"] for r in self.db.query("SELECT event, COUNT(*) n FROM audit GROUP BY event")
+        }
+
+    def entries(self, limit: int = 100, offset: int = 0, newest_first: bool = True) -> list[AuditEntry]:
+        order = "DESC" if newest_first else "ASC"
+        rows = self.db.query(f"SELECT * FROM audit ORDER BY idx {order} LIMIT ? OFFSET ?", (limit, offset))
+        return [
+            AuditEntry(r["idx"], r["time"], r["event"], _payload(r["payload"]), r["prev_hash"], r["hash"])
+            for r in rows
+        ]
+
+
+def _payload(raw: Any) -> dict[str, Any]:
+    """A tampered entry must still be viewable."""
+    try:
+        value = json.loads(raw)
+    except (TypeError, ValueError, RecursionError):
+        value = None
+    return value if isinstance(value, dict) else {"unreadable": str(raw)[:200]}

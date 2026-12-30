@@ -12,3 +12,7 @@
 | 2026-12-30 | Attack wording: code templates plus rewriting by local Qwen2.5-1.5B, with benign twins from the same pipeline | Stops generator style and rare canary words becoming shortcuts. Templates are written with AI help, and this will be disclosed |
 | 2026-12-30 | Keep loss, hard and soft, is masked on generated messages | They have no dataset keep label; masking both keeps the control comparison fair |
 | 2026-12-30 | Phase 1 workers start while Kartik reviews Phase 0 | Saves time; his findings are applied to running work |
+| 2026-12-30 | Protection off = no quarantine and no trust weight; the keep check stays on | Makes protection the only difference between the two sides |
+| 2026-12-30 | Smoke mode uses its own database file | Demo scores can never enter the real vault |
+| 2026-12-30 | Discarded messages are not stored; the audit log keeps only a text hash | Data minimisation |
+| 2026-12-30 | Chat retrieves before storing; assistant answers are not stored | A message cannot retrieve itself |

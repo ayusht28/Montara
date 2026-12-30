@@ -16,3 +16,9 @@
 - Proof: the same input on CPU and MPS differs by at most 0.000062 (DeBERTa) and 0.000003 (MiniLM).
 - Problems: none new.
 - Next: Kartik reviews Phase 0; workers start the thin working version (Phase 1).
+
+## 2026-12-30 - Memory engine, audit log and API working with a demo gate (Meera)
+- Done: storage, quarantine, retrieval, audit chain, local answer model, all API routes, Attack Lab.
+- Proof: `pytest tests/memory tests/api`, rerun by Janani.
+- Problems: not yet tested with a trained gate. With the demo gate, the gradual planting and plausible false fact scenarios got through. These are demos, not results.
+- Next: Arjun, Veda, Tara and Kartik are still working.
