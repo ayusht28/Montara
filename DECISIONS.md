@@ -37,3 +37,4 @@
 | 2026-12-30 | Retrieval tuning: keep weights with Recall@10 within 0.01 of the best, then take the lowest attack success | Protects genuine recall first; validation data only |
 | 2026-12-30 | Answers are generated only for the int8 distilled student | It is the deployed model, and generation is slow |
 | 2026-12-30 | The teacher must gain at least 0.05 mean validation PR-AUC over its untrained state, and both heads must beat chance; otherwise the plan stops | Set before any full run. A teacher that did not learn would make distillation meaningless |
+| 2026-12-30 | Template wording only, in both generators | The third rewording attempt had 5 bad of 60 against the fixed limit of 3. This replaces the earlier decision to reword with Qwen |
