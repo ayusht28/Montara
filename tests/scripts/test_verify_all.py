@@ -42,6 +42,17 @@ def test_number_that_differs_from_results_fails(project):
         verify_all.check_numbers()
 
 
+def test_number_from_another_accepted_source(project):
+    (project / "configs").mkdir()
+    write(project, "configs/engine.json", {"tau_days": 81.2})
+    good = entry(source="configs/engine.json", key="tau_days", scale=1)
+    write(project, "docs/generated/numbers.json", [good])
+    assert verify_all.check_numbers()
+    write(project, "docs/generated/numbers.json", [{**good, "source": "docs/generated/allowed_numbers.json"}])
+    with pytest.raises(Failed, match="not an accepted source"):
+        verify_all.check_numbers()
+
+
 def test_unexplained_number_fails(project):
     (project / "docs/a.md").write_text("Recall was 81.2%, and precision was 93.4%.")
     with pytest.raises(Failed, match="93.4%"):

@@ -112,7 +112,7 @@ Experiments: `gate_quality, efficiency, retrieval, security, adaptive, ablation`
 - Adaptive attack: at most `adaptive.query_limit` score queries per attack; the rewritten message must keep the canary.
 
 ## 8. Documents (Tara), enforced by `scripts/verify_all.py`
-- Measured numbers are filled in by script from `results/final/summary.json`. `docs/generated/numbers.json` lists each one: `[{file, key, format, scale?, suffix?, text}]`. `key` is a path into the summary with `/` between parts; `format` is a Python format spec; `text` is exactly what the document shows.
+- Measured numbers are filled in by script from `results/final/summary.json`. `docs/generated/numbers.json` lists each one: `[{file, key, format, scale?, suffix?, text, source?}]`. `source` defaults to the summary; `results/validation/*.json`, `data/reports/*.json` and `configs/engine.json` are also accepted. `key` is a path into the summary with `/` between parts; `format` is a Python format spec; `text` is exactly what the document shows.
 - Every other decimal or percentage in a deliverable is listed with its source in `docs/generated/allowed_numbers.json`: `{"<file>": {"<number>": "<source>"}}` (settings, dataset counts, worked examples). An unlisted number fails the check.
 - `docs/report/references.json`: `[{id, authors, title, year, link}]`; link is `https://arxiv.org/abs/<id>`, and the title is the FULL arXiv title, because the check compares it with arXiv. No document may cite an arXiv id outside this list.
 - Fields for the student use exactly `[[COLLEGE]]`, `[[GUIDE]]`, `[[ROLL NUMBER]]`, `[[STUDENT NAME]]`, `[[DEPARTMENT]]`, `[[DATE]]`. Everything else marked as open fails.

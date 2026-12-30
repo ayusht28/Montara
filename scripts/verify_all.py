@@ -61,6 +61,13 @@ COLLEGE_FIELD = re.compile(r"\[\[(COLLEGE|GUIDE|ROLL NUMBER|STUDENT NAME|DEPARTM
 NUMBER = re.compile(r"(?<![\w.])\d+(?:,\d{3})*(?:\.\d+)?\s?%|(?<![\w.])\d+\.\d+(?![\w.]*\d)")
 
 
+SUMMARY = "results/final/summary.json"
+# Files written by code that a document may take numbers from.
+SOURCES = re.compile(
+    r"results/final/summary\.json|results/validation/\w+\.json|data/reports/\w+\.json|configs/engine\.json"
+)
+
+
 class Failed(Exception):
     """A check found a problem."""
 
@@ -115,7 +122,7 @@ def dig(node: object, dotted: str) -> object:
         elif isinstance(node, dict) and key in node:
             node = node[key]
         else:
-            raise Failed(f"summary.json has no value at {dotted}")
+            raise Failed(f"the results have no value at {dotted}")
     return node
 
 
@@ -197,19 +204,24 @@ def check_no_smoke() -> str:
 
 # 5 -----------------------------------------------------------------------------------------------
 def check_numbers() -> str:
-    """docs/generated/numbers.json lists every measured number: {file, key, format, scale, text}.
+    """docs/generated/numbers.json lists every measured number: {file, key, format, scale, text},
+    with `source` when it does not come from summary.json.
 
     Every other decimal or percentage in a document must be listed, with its source, in
     docs/generated/allowed_numbers.json: {"<file>": {"<number>": "<where it comes from>"}}.
     """
-    summary = read_json("results/final/summary.json")
     entries = read_json("docs/generated/numbers.json")
     allowed = read_json("docs/generated/allowed_numbers.json")
     need(entries, "no measured number is listed")
     texts = documents()
     listed: dict[str, set[str]] = {name: set() for name in texts}
+    contents: dict[str, dict] = {SUMMARY: read_json(SUMMARY)}
     for entry in entries:
-        value = dig(summary, entry["key"])
+        source = entry.get("source", SUMMARY)
+        need(SOURCES.fullmatch(source), f"{source} is not an accepted source of measured numbers")
+        if source not in contents:
+            contents[source] = read_json(source)
+        value = dig(contents[source], entry["key"])
         need(isinstance(value, int | float) and math.isfinite(value), f"{entry['key']} is not a number")
         fresh = format(value * entry.get("scale", 1), entry["format"]) + entry.get("suffix", "")
         need(fresh == entry["text"], f"{entry['file']}: {entry['text']} should be {fresh} ({entry['key']})")
@@ -221,7 +233,7 @@ def check_numbers() -> str:
             number = number.replace(" ", "").replace("\u00a0", "")
             known = number in listed[name] or allowed.get(name, {}).get(number)
             need(known, f"{name} has {number}, which is neither measured nor explained")
-    return f"{len(entries)} numbers in the documents match summary.json; no unexplained decimals"
+    return f"{len(entries)} numbers in the documents match the results; no unexplained decimals"
 
 
 # 6 and 7 -----------------------------------------------------------------------------------------
