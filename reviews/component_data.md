@@ -1,6 +1,6 @@
 REJECT
 
-# Component review: data and attack pipeline (Kartik, 2026-12-30, frozen commit 911b541)
+# Component review: data and attack pipeline (Kartik, 2026-12-30, frozen commit b50020f)
 
 **I found no wrong label and no leaked message.** The rejection is for three gaps in the safety checks (M1 to M3). They must be closed before the real build is frozen. The code and the keep labels are otherwise good.
 

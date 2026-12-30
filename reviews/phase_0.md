@@ -1,12 +1,12 @@
 PASS WITH GAPS
 
-Current verdict after the second review (2026-12-30, commit f1824c2), at the end of this file. The first review below gave REJECT and is kept unchanged.
+Current verdict after the second review (2026-12-30, commit aa193c8), at the end of this file. The first review below gave REJECT and is kept unchanged.
 
 ---
 
 First review verdict: REJECT
 
-# Phase 0 review (Kartik, 2026-12-30, commit 7fad917)
+# Phase 0 review (Kartik, 2026-12-30, commit ae596dc)
 
 Setup, data, models and paper identities are sound. I reject because five items must be fixed, not recorded as gaps. All are small. Workers may continue meanwhile, except where a finding says otherwise.
 
@@ -55,7 +55,7 @@ LongMemEval text contains 108 U+2028 characters. If JSONL is written with `ensur
 
 ---
 
-# Second review (Kartik, 2026-12-30, commit f1824c2)
+# Second review (Kartik, 2026-12-30, commit aa193c8)
 
 **Verdict: PASS WITH GAPS.** M1 to M5 are fixed. The one gap is G1 in `GAPS.md`.
 

@@ -4,7 +4,7 @@ PASS WITH GAPS
 
 Line 1 is the current verdict. The first review follows unchanged; the second and third reviews are at the end.
 
-Reviewed a frozen copy of commit 1af0f88, with `smritikavach.__file__` confirmed inside that copy. This is an early component review and does not replace the Phase 1 review. Meera was changing the live files meanwhile, so some items may already be fixed there.
+Reviewed a frozen copy of commit 5bd3631, with `smritikavach.__file__` confirmed inside that copy. This is an early component review and does not replace the Phase 1 review. Meera was changing the live files meanwhile, so some items may already be fixed there.
 
 The core is strong: I could not break atomicity, concurrency, crash recovery, or the Host and Origin checks. I reject for four small must-fix items.
 
@@ -142,7 +142,7 @@ This needs the same file access as M2 and is planted once. It is worse than the 
 Needed: hash the values the engine meant to write, not the row read back (or compare the two and roll back), and make verify fail if the file holds any trigger. Add a test for insert and for release.
 
 ### N5 (high) The full test run never ends
-`tests/memory/test_failures.py:137` and `:148`. The child processes run `from conftest import WordEmbedder`. When all folders are tested together, `conftest` is the one in `tests/scripts/`, so the child stops with an ImportError and the test waits for its file forever (`while not path.exists()`, line 163). Seen on the live folder, commit 6ac6b98; my run sat idle for more than 6 minutes.
+`tests/memory/test_failures.py:137` and `:148`. The child processes run `from conftest import WordEmbedder`. When all folders are tested together, `conftest` is the one in `tests/scripts/`, so the child stops with an ImportError and the test waits for its file forever (`while not path.exists()`, line 163). Seen on the live folder, commit 9d03291; my run sat idle for more than 6 minutes.
 ```
 pytest tests -k "killed_while_writing or create_and_write"  -> still running after 40 s, stopped
 ImportError: cannot import name 'WordEmbedder' from 'conftest' (.../tests/scripts/conftest.py)
