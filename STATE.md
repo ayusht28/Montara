@@ -5,6 +5,7 @@
 - Next, in order:
   1. Commit Tara's and Kartik's lists after rerunning their tests
   2. Kartik's Phase 1 review of the whole smoke version, including Arjun's M1 to M3 fixes; fix all rejections
+  4b. BEFORE the full build: larger val and test sets (CONTRACTS section 10). Arjun: seen families; Kartik: held-out families, separately, and a reading of 50 messages; Veda: metrics over copies and two kinds of interval. Rerun leakage and shortcut
   5. Phase 2: `python -m smritikavach.data.build` (about 30 s, template wording only), then `python -m smritikavach.heldout.build`, leakage with heldout files, shortcut, freeze, Kartik's review
   6. Before training: `python -m smritikavach.models.timing --model teacher --minutes 10`, then `--model student_labels`. Provisional estimate: 1.7 to 2 hours for 40 jobs, double if hot. Check that the teacher's validation PR-AUC rises each epoch
   7. Phase 3: write the time estimate in PROGRESS.md, prove stop and resume, then `scripts/run_long.py --name training -- .venv/bin/python -m smritikavach.models.run_all`
