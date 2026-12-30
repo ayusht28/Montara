@@ -46,3 +46,4 @@ venv/
 token.json
 *.sqlite3
 env/
+results/smoke/
