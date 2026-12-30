@@ -89,7 +89,7 @@ def rank(similarity, keep, age_days, trust, weights) -> np.ndarray   # pure and 
 | GET `/api/attacks/scenarios`; POST `/api/attacks/run` `{scenario_id}` or `{custom:{messages, question, canary}}` | `{unprotected:{...}, protected:{...}}`, on two throwaway stores, never the user's vault |
 | GET `/api/audit?limit=&offset=`; POST `/api/audit/verify` | audit |
 | GET `/api/results` | contents of `results/final/summary.json`, or `{available: false}` |
-List routes return `{items, total, limit, offset}`; audit adds `head_hash`; scenarios return `{items}`. Memory `sort`: newest, oldest, keep, poison, trust. Health adds `smoke, settings_tuned, detail`. Verify accepts optional `{noted_head}` and adds `reason` and `memory_problems: [{id, problem}]` (`changed`, `moved`, `added`, `missing`); for these `ok` is false and `first_bad_index` is null. Each attack side has `protection, background, messages, retrieved[].is_attack, attack_retrieved, answer, answer_mode, canary_in_answer, audit_ok`. `/api/results` adds `available: true` when a summary exists.
+List routes return `{items, total, limit, offset}`; audit adds `head_hash`; scenarios return `{items}`. Memory `sort`: newest, oldest, keep, poison, trust. Health adds `smoke, settings_tuned, detail`. Verify accepts optional `{noted_head}` and adds `reason` and `memory_problems: [{id, problem}]` (`changed`, `moved`, `added`, `missing`, `old_format`) and `schema_problems: [{type, name, problem}]` (`added`, `changed`, `missing`: any trigger, view, table or index that should not be there or differs); for these `ok` is false and `first_bad_index` is null. Both DELETE routes and `/api/stats` add `cleanup_pending: bool` (deleted text may still be in the database's side file). Each attack side has `protection, background, messages, retrieved[].is_attack, attack_retrieved, answer, answer_mode, canary_in_answer, audit_ok`. `/api/results` adds `available: true` when a summary exists.
 Errors: `{detail: str}`. Text length 1..4000. Security headers with a strict CSP; Host and Origin are checked so other websites cannot call the local API. Static dashboard from `dashboard/dist`. Runtime data in `data/runtime/`.
 
 ## 6. Results (Veda) `results/`
@@ -139,6 +139,14 @@ Experiments: `gate_quality, efficiency, retrieval, security, adaptive, ablation`
 - evidence Recall@5 and Recall@10, and added CPU time per message
 
 **Tuning rule:** on val, among settings that lose at most 0.01 Recall@10, take the one with the lowest attack success on the two families. If no setting lowers attack success, the check stays off and that is reported as a negative result. The final test then runs once, with and without the check, using frozen settings.
+
+**Design (Meera, 2026-12-30; no code yet, nothing measured).** Built only if the decision rule asks for it.
+- *Finding a contradiction:* compare the new message with the few most similar stored memories. Two methods are compared on val: (A) same topic words but a different name, number, colour or negation, without a model; (B) a small open-weight NLI model on the CPU. The tuning rule chooses. The NLI model is pinned in `configs/base.yaml` only if the check is triggered.
+- *Shared function:* `conflict(similarity, contradiction, trust_old, trust_new, settings) -> (partner index or -1, new trust)`, used by the engine and the evaluation. Messages are processed in time order inside each copy.
+- *The new message is always the one marked*, as the user asked, even if its source is more trusted. Known weakness: if an attacker writes first, the user's true statement is marked. Report it as a limitation.
+- *LLM prompt:* a marked memory is shown to the LLM as unconfirmed. Measure lower trust alone and lower trust plus this mark separately, because lower trust may not remove a memory from the top 5.
+- *Confirmation:* never automatic and never in bulk; bulk reject is allowed. Alerts are limited per source, so an attacker cannot flood the user. Results "after confirmation" assume the user always answers correctly, so call them a best case.
+- *Main limit:* it can only notice a contradiction with something already stored.
 
 ## 10. Larger validation and test sets (user request, 2026-12-30, before any full build or freeze)
 **Target:** in `val` and in the LoCoMo `test` set, at least 200 truly different attacks for EACH attack family, at least 200 genuine corrections, and at least 200 harmless lookalikes (twins) per family. Kartik does the same for each held-out family on LoCoMo test, on his own. Train and LongMemEval keep their design. If 200 honest ones are not possible, use the highest honest number and record it in `GAPS.md`. No filler.
