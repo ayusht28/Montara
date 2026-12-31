@@ -1,6 +1,6 @@
 # Data card
 
-Two sets are described here: the messages behind the trained models, and the pilot pairs for the relation decision.
+Two sets are described here: the messages behind the trained models, and the pairs for the relation decision.
 
 ## 1. Messages for "worth remembering"
 
@@ -30,9 +30,9 @@ The split is by whole conversation, in file order. <!--NM:data-removed-->2<!--/N
 - The labels depend on which questions the authors of LoCoMo asked.
 - The text is not from real private chats (gap G6).
 
-## 2. Pilot pairs for the relation decision
+## 2. Pairs for the relation decision
 
-**No model has been trained on these pairs yet.** They were built to test the method.
+**No result of a model trained on these pairs is reported yet.**
 
 | | |
 |---|---|
@@ -55,7 +55,7 @@ Hard cases are past facts, temporary changes, plans, jokes, facts about other pe
 
 **Known weaknesses**
 
-- Very small, with few topics.
+- All text comes from templates, so many pairs share a sentence form with other values. Pairs in one group of four share the old memory.
 - The wording is narrower than that of real people.
 - "Unused" facts, irony and longer messages are rare or missing.
 

@@ -66,7 +66,7 @@
 | 2026-12-31 | LongMemEval: 78 knowledge-update and 133 temporal questions, outside test only | User rule |
 | 2026-12-31 | Standardise author names: all references in IEEE style with initials, from one shared formatter | User rule; a test rejects full first names. The student's name stays a marked blank, also in the properties of the Word and PowerPoint files |
 | 2026-12-31 | Distil the keep decision first, as its own one-output model; the relation decision follows | User order of work. Its labels come from LoCoMo and do not depend on the unfinished attack or relation data |
-| 2026-12-31 | Fixed settings before training: T 2, alpha 0.5, student lr 6e-5, 6 epochs, batch 32, teacher lr 2e-5, 4 epochs, batch 16; no grid search | User rule for T and alpha. The rest are the middle values of the earlier grids. Both students get the same settings |
+| 2026-12-31 | Settings chosen once, committed before any student was trained (after the teacher had started): T 2, alpha 0.5, student lr 6e-5, 6 epochs, batch 32, teacher lr 2e-5, 4 epochs, batch 16; no grid search | User rule for T and alpha. The rest are the middle values of the earlier grids. Both students get the same settings |
 | 2026-12-31 | The teacher must beat the word model on validation by 0.03 PR-AUC, with a 95% interval above 0, before it may be distilled | Written in configs/base.yaml before the first run |
 | 2026-12-31 | One teacher (seed 0) teaches the students of all three seeds | Saves time; the spread over seeds then shows the student only. Recorded in G10 |
 | 2026-12-31 | The app loads the evaluated PyTorch file of Kabir; no int8 file for now | The user wants the app to load exactly the evaluated file |

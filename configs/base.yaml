@@ -39,7 +39,7 @@ conflict_check: {recall_limit: 0.80}  # CONTRACTS.md section 9, fixed before ful
 names:  # the display names of the student model; change them only here
   student: Kabir
   student_labels: Kabir-Base
-distill:  # the "worth remembering" decision; fixed before the first training run
+distill:  # the "worth remembering" decision; not tuned
   temperature: 2.0
   alpha: 0.5
   dropout: 0.1

@@ -16,7 +16,7 @@ Everything runs on one laptop. No chat leaves the computer.
 | Teacher, Kabir and Kabir-Base for "worth remembering" | See [Results](#results) |
 | Versioned memory: close, merge, link, archive, undo, questions about the past, log | Built and tested |
 | Application with dashboard | Built |
-| Model that decides if a message is new, repeats, extends or replaces a memory | **Not available yet.** Only pilot data exists |
+| Model that decides if a message is new, repeats, extends or replaces a memory | **Not available yet.** The data for it is built |
 | Measured effect of the memory on answers | **Not available yet** |
 
 In the real application, repeated or outdated facts therefore stay side by side for now. The [demo mode](#demo-mode) shows the full behaviour with simple rules.

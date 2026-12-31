@@ -20,7 +20,7 @@ The display names are set in `configs/base.yaml`, under `names`.
 |---|---|
 | Data | LoCoMo messages, see the [data card](DATA_CARD.md) |
 | Loss of Kabir | `alpha x T^2 x KL(teacher, Kabir) + (1 - alpha) x label loss` |
-| Temperature, alpha | T = 2, alpha = 0.5, fixed before training |
+| Temperature, alpha | T = 2, alpha = 0.5, not tuned, saved before any student was trained |
 | Students | 6 epochs, 32 messages in one step, learning rate 0.00006, seeds 0, 1 and 2 |
 | Teacher | 4 epochs, 16 messages in one step, learning rate 0.00002, seed 0 |
 | Selection | Best epoch by PR-AUC on validation |
