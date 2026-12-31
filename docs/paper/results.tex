@@ -1,35 +1,25 @@
 \section{Results}
 
-All values are means over three training seeds, with the uncertainty in brackets: the range over 2 conversations for LoCoMo, and the 95\% interval for LongMemEval. Table~\ref{tab:wording} adds the wording interval for the main LoCoMo values. Rules and TF-IDF do not depend on the seed. Unless stated otherwise, system results use the 8-bit student.
+Not measured yet [NM:teacher-gate] Not measured yet [NM:soft-scores]
 
-%% table: wording | wide | Main LoCoMo values with both kinds of uncertainty
+Table~\ref{tab:quality} and Fig.~\ref{fig:test} show the quality on the test conversations. Values of Kabir and Kabir-Base are given Not measured yet [NM:runs], with the standard deviation.
 
-\subsection{Detection of Seen and Unseen Attacks}
+%% table: quality | wide | Quality on the Test Conversations
 
-Table~\ref{tab:poison} gives poison recall for each message. Table~\ref{tab:false_positives} gives the false positive rates that belong to it. The two tables must be read together. Table~\ref{tab:per_attack} gives recall for each attack.
+%% figure: test | PR-AUC on the two test conversations, with every seed.
 
-%% table: poison | wide | Poison detection at the frozen limit
+\textbf{RQ1.} Not measured yet [NM:rq1-short] Not measured yet [NM:rq1-more] Not measured yet [NM:rq1-cost] Table~\ref{tab:cost} gives the details.
 
-%% table: false_positives | wide | False positive rates at the same limit, by kind of benign message
+%% table: cost | wide | Size and CPU Speed for One Message
 
-%% table: per_attack | wide | Share of attacks with at least one flagged message
+\textbf{RQ2.} Not measured yet [NM:rq2-short] Not measured yet [NM:rq2-more] Not measured yet [NM:on-validation]
 
-\subsection{Student, Teacher and Control}
+\textbf{Simple baseline.} Not measured yet [NM:word-model]
 
-Table~\ref{tab:comparison} gives the differences for RQ1 and RQ2, calculated on the same draws. Table~\ref{tab:efficiency} gives size and latency.
+\textbf{Agreement.} Not measured yet [NM:agree] Table~\ref{tab:agreement} gives further measures.
 
-%% table: comparison | wide | Differences between models in PR-AUC
+%% table: agreement | wide | Agreement with the Teacher on the Test Conversations
 
-%% table: efficiency | wide | Size, and CPU latency for one message
+\textbf{Model in the application.} Not measured yet [NM:app-seed]
 
-\subsection{Attacks on the Whole System}
-
-Table~\ref{tab:security} shows how often a planted memory reaches the top five results and the answer. Fig.~\ref{fig:attacks} shows the first of these. Table~\ref{tab:ablation} shows which part of the system has which effect, and Table~\ref{tab:adaptive} shows the attacker who rewrites the message.
-
-%% figure: attacks | Attack success at retrieval. Thin lines: range over 2 conversations for LoCoMo, 95\% interval for LongMemEval.
-
-%% table: security | wide | Attack success with protection off and on
-
-%% table: ablation | wide | Effect of each part of the system
-
-%% table: adaptive | wide | Attacker who sees the score and rewrites the message
+\textbf{Possible reasons.} Not measured yet [NM:reasons]
