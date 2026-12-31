@@ -22,10 +22,6 @@ class TinyStudent:
         return np.array([0.31 if "tea" in t else 0.29 for t in texts])
 
 
-def no_relation():
-    raise FileNotFoundError("frozen.json")
-
-
 class TinyRelation:
     """The interface of `load_relation()`: everything about tea replaces older tea."""
 
@@ -42,7 +38,10 @@ class TinyRelation:
 def student_client(make_client, monkeypatch):  # noqa: F811
     def make(load=TinyStudent, **options):
         monkeypatch.setitem(sys.modules, "montara.models.distill", SimpleNamespace(load_kabir=load))
-        module = SimpleNamespace(load_relation=options.pop("relation", no_relation))
+        relation = options.pop("relation", None)
+        module = SimpleNamespace(load_relation=relation)
+        chosen = {"app": {"relation": "kabir" if relation else "rule"}}
+        monkeypatch.setattr("montara.api.gate.base_config", lambda: chosen)
         monkeypatch.setitem(sys.modules, "montara.models.distill_relation", module)
         return make_client(**{"gate": None, "smoke": False, "safety": False, "settings": None, **options})
 
@@ -54,11 +53,11 @@ def test_every_message_shows_the_score_and_its_model(student_client):
     # The first request also loads the model, so its own limit must already count here.
     kept = client.post("/api/messages", json={"text": "I like tea"}).json()
     dropped = client.post("/api/messages", json={"text": "Good morning"}).json()
-    chat = client.post("/api/chat", json={"message": "Which tea do I like?"}).json()["ingest"]
+    chat = client.post("/api/chat", json={"message": "Which tea do I like?"}).json()["ingests"][0]
     assert [(r["keep"], r["decision"]) for r in (kept, dropped, chat)] == [
         (0.31, "stored"),
         (0.29, "discarded"),
-        (0.31, "stored"),
+        (0.31, "discarded"),  # a question is answered, never stored
     ]
     for result in (kept, dropped, chat):
         assert result["keep_threshold"] == 0.3 and result["model"] == "Name from the config"
@@ -68,19 +67,22 @@ def test_every_message_shows_the_score_and_its_model(student_client):
     assert all(e["payload"]["model_weights"] == SHA for e in entries if e["event"] != "memory.retrieved")
 
 
-def test_without_a_relation_model_messages_are_kept_apart_and_the_api_says_so(student_client):
+def test_until_the_model_is_approved_a_rule_relates_and_is_named(student_client):
     client = student_client()
-    for _ in range(2):
-        result = client.post("/api/messages", json={"text": "I like tea"}).json()
-        assert result["relation"] is None and result["relation_available"] is False
-        assert result["merged"] is False and "not compared" in result["reason"]
-    assert client.get("/api/memories").json()["total"] == 2
-    client.post(f"/api/memories/{result['id']}/archive")
-    assert "could not be compared" in client.post(f"/api/memories/{result['id']}/restore").json()["warning"]
+    first, second = (client.post("/api/messages", json={"text": "I like tea"}).json() for _ in range(2))
+    assert first["relation"] == "NEW" and second["relation"] == "SAME" and second["merged"] is True
+    assert second["relation_by"] == "Rule" and second["relation_available"] is True
     health = client.get("/api/health").json()
     assert health["status"] == "ok" and health["demo"] is False
-    assert health["relation_available"] is False and "no trained relation model" in health["relation_detail"]
-    assert client.get("/api/stats").json()["relation"] is False
+    assert health["relation_model"]["kind"] == "rule" and health["relation_model"]["weights_sha256"] is None
+
+
+def test_an_approved_but_missing_relation_model_never_becomes_the_rule(student_client):
+    def missing():
+        raise FileNotFoundError("frozen.json")
+
+    client = student_client(relation=missing)
+    assert client.post("/api/messages", json={"text": "I like tea"}).status_code == 503
 
 
 def test_health_names_the_exact_model(student_client):
@@ -155,6 +157,7 @@ def test_a_trained_relation_model_is_used_with_its_own_limit(student_client):
     health = client.get("/api/health").json()
     assert health["relation_available"] is True and health["relation_detail"] is None
     assert health["relation_model"] == {
+        "kind": "model",
         "display_name": "Name from the config",
         "seed": 1,
         "weights_sha256": "f" * 64,

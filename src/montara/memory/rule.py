@@ -1,3 +1,4 @@
+# ruff: noqa: E501  (long sentence patterns are easier to read on one line)
 """The relation decision as a simple rule, labelled "rule" wherever it is shown. It compares the facts that
 `facts.read` finds in two texts. No numbers are learnt, so its probabilities only name the chosen class."""
 
@@ -20,8 +21,10 @@ _FILLER = set(
 
 def same_subject(a: Fact, b: Fact) -> bool:
     names = {a.subject, a.name} & {b.subject, b.name} - {""}
-    return a.subject == b.subject and (not a.name or not b.name or a.name == b.name) or (
-        bool(names) and ME not in names
+    return (
+        a.subject == b.subject
+        and (not a.name or not b.name or a.name == b.name)
+        or (bool(names) and ME not in names)
     )
 
 
@@ -38,7 +41,11 @@ def compare(old: Fact, new: Fact, new_text: str = "") -> str:
         named = same or new.attribute == ANY
         if old.status == ENDED and same and _alike(old, new):
             return "SAME"
-        return "REPLACES" if named and old.status in (NOW, STAY) and (not new.value or _alike(old, new)) else "NEW"
+        return (
+            "REPLACES"
+            if named and old.status in (NOW, STAY) and (not new.value or _alike(old, new))
+            else "NEW"
+        )
     if new.status == CANCELLED:
         if old.status == PLAN and _alike(old, new) and (same or ANY in (old.attribute, new.attribute)):
             return "REPLACES"

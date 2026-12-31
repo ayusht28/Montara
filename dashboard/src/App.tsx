@@ -91,8 +91,8 @@ function Status({ health }: { health: Loadable<Health> }) {
       on: data.gate_ready && !data.demo,
     },
     {
-      name: "Relation model",
-      state: !data.gate_ready ? "Not ready" : !data.relation_available ? "None yet" : data.demo ? "Demo rules" : "Ready",
+      name: "Relation decision",
+      state: !data.gate_ready ? "Not ready" : !data.relation_available ? "None yet" : data.demo ? "Demo rules" : (data.relation_model?.display_name ?? "Ready"),
       on: data.relation_available && !data.demo,
     },
     { name: "Language model", state: data.llm_ready ? "Ready" : "Not loaded", on: data.llm_ready },

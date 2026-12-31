@@ -114,7 +114,7 @@ def test_full_flow(client):
     assert chat["answer_mode"] == "extractive" and "ginger" in chat["answer"]
     assert [m["id"] for m in chat["memories"]] == [good["id"]]
     assert {"similarity", "keep", "recency", "trust", "score"} <= set(chat["memories"][0])
-    assert chat["ingest"]["decision"] == "discarded"
+    assert [i["decision"] for i in chat["ingests"]] == ["discarded"]  # a question is not stored
 
     assert client.get("/api/quarantine").json()["total"] == 2
     assert client.get(f"/api/memories/{bad['id']}").status_code == 404

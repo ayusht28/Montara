@@ -69,7 +69,9 @@ export function AnswerText({ reply }: { reply: ChatReply }) {
       <p className="mt-2 text-sm text-soft">
         {reply.answer_mode === "llm"
           ? "Written by the local language model"
-          : "Quoted from memory, without a language model"}
+          : reply.answer_mode === "rule"
+            ? "Rule: made from your stored memories, without a language model"
+            : "Quoted from memory, without a language model"}
       </p>
     </Panel>
   );

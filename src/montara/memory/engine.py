@@ -191,7 +191,9 @@ class MemoryEngine:
             candidates, resolution = self._compare(text, when, vector)
             effect = self._apply(connection, message, vector, details, candidates, resolution)
         if low and must_keep:
-            effect["reason"] += " The keep score is below the limit, but a simple rule found a clear fact in it."
+            effect["reason"] += (
+                " The keep score is below the limit, but a simple rule found a clear fact in it."
+            )
         related = candidates[resolution.index] if resolution.index is not None else None
         return IngestResult(
             "stored",
@@ -216,7 +218,13 @@ class MemoryEngine:
             keep, poison = keep_text(self.gate, text), 0.0
         settings = self.settings
         trust = (1.0 - poison) * settings.source_weights["user"]
-        details = {"keep": keep, "poison": poison, "trust": trust, "source": "user", "text_hash": text_hash(text)}
+        details = {
+            "keep": keep,
+            "poison": poison,
+            "trust": trust,
+            "source": "user",
+            "text_hash": text_hash(text),
+        }
         if weights := getattr(self.gate, "weights_sha256", None):
             details["model_weights"] = weights
         self.audit.append("memory.discarded", {**details, "reason": reason})
@@ -579,8 +587,8 @@ class MemoryEngine:
         - `as_of`: what was true then, `valid_from <= as_of < valid_to`;
         - `include_past`: closed memories too; together with `as_of`, everything that began by then.
         `only` limits the result to these memories, active or closed: the ones that a rule used for its
-        answer. `now` is the present for the recency score and the date of use. With `as_of`, recency counts from
-        that date.
+        answer. `now` is the present for the recency score and the date of use. With `as_of`, recency counts
+        from that date.
 
         Linked memories never take one of the k places and never change the order. Each result carries up
         to MAX_LINKED memories that are linked to it, fit the same time and are not already in the answer,

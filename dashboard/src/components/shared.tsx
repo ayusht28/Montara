@@ -64,6 +64,7 @@ export function DecisionDetails({ result, onOpen }: { result: IngestResult; onOp
       <div className="flex flex-wrap items-center gap-2">
         <DecisionBadge decision={result.decision} />
         {result.relation && <Badge>{RELATION[result.relation]}</Badge>}
+        {result.relation && result.relation_by && <Badge>Decided by: {result.relation_by}</Badge>}
         {result.demo && <DemoBadge />}
       </div>
       <Meter label="Keep score" value={result.keep} limit={result.keep_threshold} digits={3} />
@@ -87,7 +88,7 @@ export function DecisionDetails({ result, onOpen }: { result: IngestResult; onOp
       ) : (
         <p>{result.reason}</p>
       )}
-      {chances && (
+      {chances && result.relation_by !== "Rule" && (
         <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1">
           <dt className="col-span-2 font-medium">Compared with a stored memory</dt>
           {(Object.keys(RELATION) as Relation[]).map((name) => (

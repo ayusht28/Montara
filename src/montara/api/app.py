@@ -304,7 +304,9 @@ def create_app(
                 "tau_days": weights.tau_days,
             },
             # A message can hold several statements and questions; each has its own decision.
-            "ingests": [{**with_model(r), "text": t} for t, r in zip(reply.texts, reply.ingests, strict=True)],
+            "ingests": [
+                {**with_model(r), "text": t} for t, r in zip(reply.texts, reply.ingests, strict=True)
+            ],
             "as_of": body.as_of,
             "include_past": body.include_past,
             "smoke": smoke,

@@ -16,6 +16,7 @@ export interface Health {
   demo: boolean;
   model: { name: string; display_name: string; seed: number | null; weights_sha256: string | null; keep_threshold: number } | null;
   relation_available: boolean;
+  relation_model: { kind: "rule" | "model"; display_name: string } | null;
   relation_detail: string | null;
   settings_tuned: boolean;
   detail: string | null;
@@ -107,6 +108,8 @@ export interface IngestResult {
   model_weights: string | null;
   demo: boolean;
   relation_available: boolean;
+  /** What decided the relation: "Rule", or the display name of the trained model. */
+  relation_by: string | null;
   /** "off": the poison score was not measured. */
   safety_check: "off" | "rule" | "model";
 }
@@ -122,10 +125,11 @@ export interface Weights {
 
 export interface ChatReply {
   answer: string;
-  answer_mode: "llm" | "extractive";
+  answer_mode: "rule" | "llm" | "extractive";
   memories: RetrievedMemory[];
   weights: Weights;
-  ingest: IngestResult;
+  /** One decision for each statement and question of the message. */
+  ingests: (IngestResult & { text: string })[];
   as_of: string | null;
   include_past: boolean;
 }

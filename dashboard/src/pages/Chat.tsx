@@ -9,7 +9,7 @@ import { clear, retry, send, useTurns, type Turn } from "../lib/chat";
 import { endOfDay, onDay } from "../lib/format";
 
 const MAX = 4000;
-const EXAMPLES = ["I live in Pune.", "I have moved to Mumbai.", "Where do I live?"];
+const EXAMPLES = ["I live in Surat", "I moved to Pune", "I would like to move to Washington DC", "Where do I live now?"];
 type Time = "now" | "day" | "all";
 
 const momentText = ({ as_of, include_past }: Moment) =>
@@ -41,7 +41,14 @@ function TurnView({ turn, onOpen }: { turn: Turn; onOpen: (id: string) => void }
         <Panel>
           <section aria-label="Decision on this message" className="p-4">
             <h2 className="mb-3 font-semibold">Is your message worth remembering?</h2>
-            <DecisionDetails result={reply.ingest} onOpen={onOpen} />
+            <div className="space-y-5">
+              {reply.ingests.map((result, index) => (
+                <div key={index}>
+                  {reply.ingests.length > 1 && <MessageText clamp>{result.text}</MessageText>}
+                  <DecisionDetails result={result} onOpen={onOpen} />
+                </div>
+              ))}
+            </div>
           </section>
           <h2 className="border-y border-line px-4 py-3 font-semibold">Memories used for the answer ({reply.memories.length})</h2>
           <UsedMemories reply={reply} />
@@ -92,7 +99,7 @@ export default function Chat() {
 
       {turns.length === 0 ? (
         <Empty icon={MessagesSquare} title="No messages yet">
-          <p>Try these three in order. A click puts the text into the box below.</p>
+          <p>Try these in order. A click puts the text into the box below.</p>
           <div className="mt-4 flex flex-wrap gap-2">
             {EXAMPLES.map((example) => (
               <Button

@@ -89,8 +89,8 @@ export default function Timeline() {
                 <AnswerText reply={reply} />
                 <p className="flex flex-wrap items-center gap-2 text-sm text-soft">
                   Your question was checked like any message:
-                  <DecisionBadge decision={reply.ingest.decision} />
-                  keep score {score(reply.ingest.keep, 3)}, limit {score(reply.ingest.keep_threshold, 3)}
+                  <DecisionBadge decision={reply.ingests[0]!.decision} />
+                  keep score {score(reply.ingests[0]!.keep, 3)}, limit {score(reply.ingests[0]!.keep_threshold, 3)}
                 </p>
               </div>
               <div className="rounded-lg border border-line">
