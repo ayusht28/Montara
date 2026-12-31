@@ -58,7 +58,9 @@ if largest > 1e-5:
 PY
 
 echo "4/4 Testing the app"
-.venv/bin/python scripts/verify_all.py --only 6
+# A partial run of verify_all.py never ends with exit code 0, so the line of this one check is read.
+result="$(.venv/bin/python scripts/verify_all.py --only 6 2>&1 || true)"
+if ! grep -F "[ 6/11] PASS" <<<"$result"; then echo "$result"; exit 1; fi
 
 rm -rf .venv.old
 echo "Everything works in $(pwd)"
