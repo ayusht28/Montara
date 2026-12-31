@@ -218,3 +218,11 @@
 - Arjun started redesign 1 of all five attack types, with the measured cause as the target: generated messages must stop sounding different from the original chat.
 - Rule for this step: at most three rounds, every round's scores are logged, and only validation scores are used.
 - Power: on battery at 69%. Training will not start without mains power.
+
+## 2026-12-31, 09:58 - Change of focus (user decision, carried out by Janani)
+- The project is now a B.Tech project about keeping an agent's memory correct with a small distilled model. Attack detection becomes a small optional part.
+- MemWeight: found in `memweight/`, ignored by git before any other commit, never tracked. Read only, nothing run or copied. Comparison: `docs/DIFFERENCE_FROM_MEMWEIGHT.md`. It already has forgetting, weighted ranking, an attack check and a yes/no replacement check, so these are not claimed as new.
+- Related work: all seven papers were found on arXiv with matching titles. MemLoRA is the closest: it trains separate adapters for small generative models, for extraction, update and answering.
+- Attack redesign stopped by the change (G7). Last full scores: two of five types passed, three failed.
+- Failing now: 3 tests in `tests/data`, from the stopped redesign.
+- Next: the pilot. Arjun makes about 400 relation pairs; Meera builds the versioned memory.
