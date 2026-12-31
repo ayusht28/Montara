@@ -22,6 +22,10 @@ restore() {
 }
 trap restore EXIT
 
+# Caches that only remember the old folder; they are made again when needed.
+find src tests scripts -type d -name __pycache__ -prune -exec rm -rf {} +
+rm -rf .ruff_cache .pytest_cache .cache/npm/_logs .cache/hf/xet/logs .cache/uv/interpreter-v*
+
 echo "1/4 Building .venv from the pinned versions"
 files=(-r requirements.txt)
 if [ "$(uname -sm)" = "Darwin arm64" ]; then files+=(-r requirements-mlx.txt); fi
