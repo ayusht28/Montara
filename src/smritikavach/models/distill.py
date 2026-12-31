@@ -138,6 +138,10 @@ class Rows:
         return len(self.ids)
 
 
+def best_device() -> str:
+    return "mps" if torch.backends.mps.is_available() else "cpu"
+
+
 # ---- scoring --------------------------------------------------------------------------------------
 def keep_logits(model, tokenizer, texts: list[str], device: str, batch_size: int = 32) -> np.ndarray:
     """One logit per text: the highest over its windows, so long messages are read completely."""
@@ -332,7 +336,7 @@ def train_model(name: str, seed: int, deadline: float | None = None) -> dict:
     """Trains one model, fits its calibration and threshold on val, and only then publishes its folder."""
     settings = load_settings()["distill"]
     block = settings["teacher" if name == "teacher" else "student"]
-    device = "mps" if torch.backends.mps.is_available() else "cpu"
+    device = best_device()
     train, val = Rows("train"), Rows("val")
     plan = {
         "name": name,
@@ -446,7 +450,7 @@ def run_baseline() -> dict:
 def teacher_check(repeats: int = 1000) -> dict:
     """The teacher may only be distilled if it clearly beats the word model on val."""
     val, settings = Rows("val"), load_settings()["distill"]
-    device = "mps" if torch.backends.mps.is_available() else "cpu"
+    device = best_device()
     teacher = KeepModel("teacher", settings["teacher"]["seed"], device).keep(val.texts)
     words = word_model()[1].decision_function(val.texts)
     gain = average_precision_score(val.labels, teacher) - average_precision_score(val.labels, words)
@@ -480,7 +484,7 @@ def save_soft_scores() -> dict:
     if not read_json(report_path("teacher_check"))["passed"]:
         raise RuntimeError("the teacher does not clearly beat the word model, so it is not distilled")
     train = Rows("train")
-    device = "mps" if torch.backends.mps.is_available() else "cpu"
+    device = best_device()
     teacher = KeepModel("teacher", load_settings()["distill"]["teacher"]["seed"], device)
     logits = keep_logits(teacher.model, teacher.tokenizer, train.texts, device)
     np.savez(
