@@ -64,3 +64,4 @@
 | 2026-12-31 | Limits for relation data (word models on one text: 0.50 and 0.35 macro-F1) and at most 2% wrong replacements on val | Fixed before any relation data exists |
 | 2026-12-31 | Correctness of memory is checked by value, not by a language model | Repeatable, and does not mix memory errors with language errors |
 | 2026-12-31 | LongMemEval: 78 knowledge-update and 133 temporal questions, outside test only | User rule |
+| 2026-12-31 | Standardise author names: all references in IEEE style with initials, from one shared formatter | User rule; a test rejects full first names. The student's name stays a marked blank, also in the properties of the Word and PowerPoint files |
