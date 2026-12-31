@@ -50,9 +50,13 @@ def main() -> None:
             "messages": int(member.sum()),
             "share_worth_remembering": float(labels[member].mean()),
             "missed": int((missed & member).sum()),
-            "missed_share_of_its_useful_messages": float((missed & member).sum() / max(1, (labels & member).sum())),
+            "missed_share_of_its_useful_messages": float(
+                (missed & member).sum() / max(1, (labels & member).sum())
+            ),
             "wrongly_kept": int((extra & member).sum()),
-            "pr_auc_in_group": float(np.mean([average_precision_score(labels[member], s[member]) for s in scores])),
+            "pr_auc_in_group": float(
+                np.mean([average_precision_score(labels[member], s[member]) for s in scores])
+            ),
         }
     wrong = missed | extra
     report = {

@@ -31,6 +31,7 @@ from .facts import (
     part_of,
     plain,
     read,
+    same_attribute,
     same_value,
     split,
 )  # fmt: skip
@@ -83,6 +84,13 @@ _ACTIONS = (
 _ACTIONS += "|try|cook|play|marry|sell|take|watch|complete|pursue|win"
 
 
+_DATE = re.compile(
+    r"(?:\d{1,2}(?:st|nd|rd|th)? )?(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|(?:\d{1,2}(?:st|nd|rd|th)? )?(?:january|february"
+    r"|march|april|may|june|july|august|september|october|november|december)\b",
+    re.I,
+)
+
+
 def shown(fact: Fact) -> str:
     if fact.attribute not in _PROPER or fact.value != fact.value.lower():
         return fact.value
@@ -115,7 +123,20 @@ def sentence(fact: Fact, status: str = "") -> str:
     """The fact in the second person: "you live in Pune", "your sister lives in Delhi"."""
     status, value = status or fact.status, shown(fact)
     when = 2 if status in (PLAN, CANCELLED) else 1 if status in (PAST, ENDED) else 0
-    owner = "your" if fact.subject == ME else f"your {fact.subject}'s"
+    person = (
+        f"{fact.subject} {fact.name.capitalize()}"
+        if fact.name and fact.name != fact.subject
+        else fact.subject
+    )
+    owner = "your" if fact.subject == ME else f"your {person}'s"
+    if fact.was == "denied":
+        denied = _SAY.get(fact.attribute, ("", "", ""))[0].format(v=value, a="a")
+        if denied:
+            verb, _, rest = denied.partition(" ")
+            you = "you" if fact.subject == ME else f"your {person}"
+            if verb == "are":
+                return f"{you} {'are' if fact.subject == ME else 'is'} not {rest}"
+            return f"{you} {'do' if fact.subject == ME else 'does'} not {denied}"
     if re.fullmatch(_ACTIONS, fact.attribute):
         phrase = ("{x} {v}", "{x} {v}", "want to {x} {v}")[when].replace("{x}", fact.attribute)
     elif fact.attribute in _SAY and not (fact.attribute == "name"):
@@ -127,12 +148,14 @@ def sentence(fact: Fact, status: str = "") -> str:
             f"want to {fact.attribute} at {{v}}",
         )[when]
     else:
-        return f"{owner} {fact.attribute} {('is', 'was', 'should become')[when]} {value}"
+        if _DATE.match(value):
+            value = "on " + re.sub(r"[a-z]{3,}", lambda m: m[0].capitalize(), value)
+        return f"{owner} {fact.label or fact.attribute} {('is', 'was', 'should become')[when]} {value}"
     article = "an" if re.match(r"[aeiou]", value, re.I) else "a"
     phrase = phrase.format(v=value, a=article)
     if fact.subject == ME:
         return f"you {phrase}"
-    who = f"your {fact.subject}" if re.fullmatch(_PEOPLE, fact.subject) else fact.subject.capitalize()
+    who = f"your {person}" if re.fullmatch(_PEOPLE, fact.subject) else fact.subject.capitalize()
     return f"{who} {phrase if fact.subject == 'parents' else _third(phrase)}"
 
 
@@ -152,6 +175,8 @@ class Query:
     time: str  # now | past | plan | all | when
     value: str = ""  # "Do I live in Pune?"
     before: str = ""  # "Where did I live before Pune?"
+    wish: bool = False  # "When am I planning to move?"
+    here: bool = False  # "Where am I right now?"
 
 
 _WISHES = re.compile(r"\b(?:want|wants|wanted|would|like to|love to|plan|plans|planning|planned|going to|hope|hoping|wish"
@@ -162,11 +187,13 @@ _ALL = re.compile(r"\b(?:all (?:the |my )?(?:places|cities|homes|jobs|companies)
                   r"|(?:places|cities|companies) (?:have|did|i))\b", re.I)  # fmt: skip
 _TOPICS = (
     ("home", r"live|living|lived|lives|stay|staying|stayed|stays|reside|residing|resided|move|moving|moved|shift|shifting"
-             r"|shifted|relocate|relocating|relocated|home|based|settled|settle|which city|what city|place"),
+             r"|shifted|relocate|relocating|relocated|home|based|settled|settle"
+             r"|(?:which|what) (?:city|place|town) (?:am i|do i|did i|is my|was i)"),
     ("job", r"do for (?:a )?living|profession|occupation|job title|do for work|my job|'s job|his job|her job"
             r"|kind of work|what work|my role"),
-    ("employer", r"work|working|worked|works|employer|company|employed|job|join|joined|intern"),
-    ("college", r"stud(?:y|ying|ied|ies)|college|university"),
+    ("employer", r"work|working|worked|works|employer|employed|job|join|joined|intern"),
+    ("college", r"college|university"),
+    ("studies", r"stud(?:y|ying|ied|ies)|doing (?:my|a) degree"),
     ("age", r"how old|age"),
     ("hometown", r"from"),
 )  # fmt: skip
@@ -246,10 +273,22 @@ def understand(question: str) -> Query | None:
             )
             return Query(subject, kind, "past" if past else "now")
         return Query(subject, attribute, "plan" if wish else "past" if old else "now")
-    if re.search(r"\bwho am i\b|\bmy name\b|\bam i called\b", text, re.I):
+    if re.search(r"\bwho am i\W*$|\bmy name\b|\bam i called\b", text, re.I):
         return Query(ME, "name", "now")
+    if re.search(r"\b(?:people|everyone|friends|they|family) call me\b", text, re.I):
+        return Query(ME, "nickname", "now")
+    if wish and re.search(
+        r"\bto (?:become|be)\W*(?:in the future|later|one day|when i grow up)?\W*$", text, re.I
+    ):
+        return Query(who, "job", "plan")
+    if re.search(
+        r"\b(?:which|what) (?:city|place|town) did i (?:leave|move from)\b|\bwhere did i (?:leave|move from|come from)\b",
+        text,
+        re.I,
+    ):
+        return Query(ME, "home", "past")
     if re.search(r"\bwhere am i\W*(?:now|right now|currently)?\W*$", text, re.I):
-        return Query(ME, "home", "now")
+        return Query(ME, "home", "now", here=True)
     if match := re.search(
         r"\bwhat (?:\w+ )?(?:do|does|did) (?:i|my \w+|\w+) (?P<not>not )?(?P<verb>like|love|enjoy|hate|dislike)\W*$",
         text,
@@ -291,32 +330,55 @@ def understand(question: str) -> Query | None:
     ):
         return None
     for attribute, words in _TOPICS:
-        if found := re.search(rf"\b(?:{words})\b", text, re.I):
+        if found := re.search(rf"\b(?:{words})\b" if not words.endswith("$)") else words, text, re.I):
+            if attribute == "studies" and re.search(
+                r"\bwhere\b|\bwhich (?:college|university|school)\b", text, re.I
+            ):
+                attribute = "college"
             if attribute == "home" and not re.search(r"\b(?:where|which|what|when|how long)\b", text, re.I):
+                return None
+            if (
+                attribute == "home"
+                and re.match(r"which|what", found[0], re.I)
+                and re.search(r"\b(?:like|love|visit|go|hate|born|travel|win|trip)\b", text, re.I)
+            ):
+                return None
+            if attribute != "age" and re.search(r"\b(?:who|why|how(?! (?:long|old)))\b", text, re.I):
                 return None
             if attribute == "hometown" and not re.search(r"\bwhere (?:am|is|are) .*\bfrom\W*$", text, re.I):
                 continue
+            moving = attribute == "home" and re.match(r"move|moving|shift|relocat", found[0], re.I)
             if (
-                attribute == "home"
-                and re.match(r"(?:move|shift|relocat)", found[0], re.I)
+                moving
                 and time == "past"
                 and not re.search(r"\b(?:before|previous|earlier|from|used)\b", text, re.I)
             ):
                 time = "now"  # "Where did I move?" asks for the new place
-            if (
-                attribute == "home"
-                and re.search(r"\bfrom\W*$", text)
-                and re.match(r"(?:move|shift|relocat)", found[0], re.I)
-            ):
+            if moving and re.search(r"\bfrom\W*$", text):
                 time = "past"
             before = re.search(r"\bbefore (?:i (?:moved|shifted|came|went|joined) (?:to )?|moving to |shifting to |joining |living in )?"
                                r"(?P<v>(?!that|this|now|it|i\b)[\w .]+?)\W*$", text, re.I)  # fmt: skip
             to = (
-                re.search(r"\b(?:to|in|at|join) (?P<v>[A-Za-z][\w .]*?)\W*$", text)
+                re.search(
+                    r"\b(?:to|in|at|join) (?P<v>(?!(?:move|shift|relocate|live|stay|work|join|start|go|be)\b)[A-Za-z][\w .]*?)\W*$",
+                    text,
+                )
                 if time == "when"
                 else None
             )
-            return Query(who, attribute, time, to["v"] if to else "", before["v"] if before else "")
+            return Query(
+                who,
+                attribute,
+                time,
+                to["v"] if to else "",
+                before["v"] if before else "",
+                wish,
+                bool(
+                    re.search(
+                        r"\b(?:right now|currently|at the moment|these days|today|staying)\b", text, re.I
+                    )
+                ),
+            )
     return None
 
 
@@ -376,7 +438,7 @@ def _about(facts: list[Known], subject: str, attribute: str) -> list[Known]:
     # "My sister Meena lives in Delhi" also tells who Meena is.
     subject = next((k.fact.subject for k in facts if k.fact.name == subject), subject)
     asked = Fact(subject, attribute, "", NOW)
-    return [k for k in facts if k.fact.attribute == attribute and same_subject(asked, k.fact)]
+    return [k for k in facts if same_attribute(k.fact.attribute, attribute) and same_subject(asked, k.fact)]
 
 
 def _unique(items: list[Known]) -> list[Known]:
@@ -411,7 +473,7 @@ def state_of(facts: list[Known], subject: str, attribute: str) -> State:
         same_value(k.fact.value, current[0].fact.value) and k.order > current[0].order for k in ended
     ):
         past, current = [*current, *past], []
-    past += [k for k in rows if k.fact.status in (PAST, ENDED) and k.fact.value]
+    past += [k for k in rows if k.fact.status in (PAST, ENDED) and k.fact.value and k.fact.was != "denied"]
     past = [k for k in _unique(past) if not any(same_value(k.fact.value, c.fact.value) for c in current)]
     plans = _unique([k for k in rows if k.fact.status == PLAN and not k.end])
     plans = [k for k in plans if not any(same_value(k.fact.value, c.fact.value) for c in current)]
@@ -453,17 +515,24 @@ def answer_from_facts(query: Query, facts: list[Known]) -> tuple[str, list[Known
     if query.attribute == "employer" and not any((state.now, state.past, state.plans, state.over)):
         other = state_of(facts, query.subject, "workplace")
         state = other if any((other.now, other.past, other.plans)) else state_of(facts, query.subject, "job")
-    if query.attribute == "job" and not (state.now or state.past or state.plans):
-        state = state_of(facts, query.subject, "employer")
+    if query.attribute == "job" and not state.now and query.time != "plan":
+        other = state_of(facts, query.subject, "employer")
+        state = other if other.now or not (state.past or state.over) else state
     now, past, plans = state.now, state.past, state.plans
-    if query.value:
-        return _yes_or_no(query, state)
     if query.time == "when":
-        first = (now or plans)[:1]
+        rows = plans if query.wish else [*now, *past]
+        first = [k for k in rows if not query.value or _alike(k, query.value)][:1]
         if not first:
             return None
-        day = _day(first[0].start)
-        return f"You told me on {day} that {sentence(first[0].fact)}. I don't know an earlier date.", first
+        return f'You told me on {_day(first[0].start)}: "{first[0].memory.text}"', first
+    if query.value:
+        if query.attribute in ("like", "dislike"):
+            other = state_of(facts, query.subject, "dislike" if query.attribute == "like" else "like").now
+            if not any(_alike(k, query.value) for k in now) and (
+                hit := [k for k in other if _alike(k, query.value)]
+            ):
+                return f"No. {_capital(sentence(hit[0].fact, NOW))}.", hit[:1]
+        return _yes_or_no(query, state)
     if query.time == "plan":
         if not plans:
             return None
@@ -478,12 +547,7 @@ def answer_from_facts(query: Query, facts: list[Known]) -> tuple[str, list[Known
             past = line[:place][::-1] if place else []
         if not past:
             return None
-        text = _capital(sentence(past[0].fact, PAST))
-        text += (
-            f" before {shown(now[0].fact)}."
-            if now and now[0].fact.single and not query.before and past[0].fact.status == NOW
-            else " before."
-        )
+        text = _capital(sentence(past[0].fact, PAST)) + " before."
         if past[1:]:
             text += " Earlier: " + _join([shown(k.fact) for k in past[1:5]]) + "."
         return text, [*past[:5]]
@@ -497,13 +561,16 @@ def answer_from_facts(query: Query, facts: list[Known]) -> tuple[str, list[Known
         return text, rows[:9]
     if now:
         text = _capital(_list(now[:8], NOW)) + "."
-        if state.stay and not same_value(state.stay[0].fact.value, now[0].fact.value):
+        if query.here and state.stay and not same_value(state.stay[0].fact.value, now[0].fact.value):
             text += f" You also told me on {_day(state.stay[0].start)} that {sentence(state.stay[0].fact)}."
             return text, [*now[:8], *state.stay]
         return text, now[:8]
     hints = []
     if state.over and state.over[0].fact.value:
-        hints.append((f"{sentence(state.over[0].fact, PAST)}, but not any more", state.over[0]))
+        over = state.over[0]
+        hints.append(
+            (sentence(over.fact, PAST) + ("" if over.fact.was == "denied" else ", but not any more"), over)
+        )
     elif past:
         hints.append((sentence(past[0].fact, PAST), past[0]))
     if state.stay:
@@ -571,6 +638,29 @@ _BYE = re.compile(r"^\W*(?:bye+|good ?night|see (?:you|ya)|talk to you later|tty
 _KEEP_THIS = re.compile(r"^\W*(?:please )?(?:remember|note|save|don'?t forget)\b(?! me)", re.I)
 
 
+_ABOUT_APP = re.compile(
+    r"^\W*(?:(?:hey|hi|hello)\W+)?(?:how are you|how is it going|what is up|sup|who are you|what are you|what can you do|what do you do|what is your name)\b.{0,12}$",
+    re.I,
+)
+ABOUT_APP = (
+    "I am Montara, an assistant with a memory. Tell me facts about yourself, and ask me about them later."
+)
+_CORRECTION = re.compile(
+    r"^\W*(?:(?:oh|no|nope|sorry|oops|wait|actually|my bad|correction|i made a mistake|typo)\b[,:. ]*)*"
+    r"(?:(?:i (?:meant|mean)|it is|it was|make that|that should be|should be)(?: to (?:say|write|type))?|(?<=[,:. ])(?=[A-Za-z0-9]+,? not\b))"
+    r" ?(?:in |at |to )?(?P<new>[\w .'-]+?)(?:,? (?:and )?not (?:in |at |to )?(?P<old>[\w .'-]+?)|,? instead of (?P<other>[\w .'-]+?))?\W*$",
+    re.I,
+)
+_CONCRETE = re.compile(r"(?<=[a-z,] )[A-Z][a-z]+|\d")
+
+
+def concrete(text: str) -> bool:
+    """A statement of the speaker that names somebody, something or a number."""
+    return bool(re.search(r"\b(?:I|i|my|My|we|We|our|Our)\b", text)) and bool(
+        _CONCRETE.search(clean(text).replace(" I ", " i "))
+    )
+
+
 def confirm(part: Part, result: IngestResult, closed: Sequence[Memory], facts: list[Known]) -> str:
     """A short sentence about what was done with a statement."""
     if result.decision == "quarantined":
@@ -612,7 +702,9 @@ def confirm(part: Part, result: IngestResult, closed: Sequence[Memory], facts: l
             else "Got it. I will remember that this plan is off."
         )
     if main.status == ENDED:
-        return f"Got it. {_capital(sentence(main, PAST))}, but not any more."
+        return (
+            f"Got it. {_capital(sentence(main, PAST))}{'' if main.was == 'denied' else ', but not any more'}."
+        )
     text = f"Got it. {_capital(_join([sentence(f) for f in (now or named[:1])]))}"
     old = [
         f
@@ -664,6 +756,7 @@ def quote(memories: Sequence[Memory]) -> str:
 class Conversation:
     def __init__(self, engine: Any, llm: Any) -> None:
         self.engine, self.llm = engine, llm
+        self._last: list[str] = []  # the memories of the answer before, for "who am I going with?"
 
     def reply(self, message: str, as_of: str | None = None, include_past: bool = False, k: int = 5) -> Reply:
         parts = split(message) or [Part(message, False)]
@@ -673,6 +766,7 @@ class Conversation:
             out.texts.append(part.text)
             if part.question:
                 text, mode, memories = self._answer(part.text, as_of, include_past, k)
+                self._last = [m.id for m in memories]
                 seen = {m.id for m in out.memories}
                 out.memories += [m for m in memories if m.id not in seen]
                 out.ingests.append(self.engine.skip(part.text, "A question is answered, not stored."))
@@ -690,13 +784,40 @@ class Conversation:
         return known_facts(memories, as_of), memories
 
     def _store(self, part: Part, out: Reply) -> str:
-        must = bool(part.facts) or bool(_KEEP_THIS.match(part.text))
+        if fixed := self._correct(part, out):
+            return fixed
+        must = bool(part.facts) or bool(_KEEP_THIS.match(part.text)) or concrete(part.text)
         result = self.engine.ingest(part.text, "user", must_keep=must)
         out.ingests.append(result)
         closed = [self.engine.get(i) for i in result.closed_ids]
         return confirm(part, result, closed, self._facts()[0])
 
+    def _correct(self, part: Part, out: Reply) -> str:
+        """ "Sorry, I meant Oslo, not Lima": the newest memory with the wrong value is written again with the
+        right one. The wrong one was never true, so it goes to the archive, not into the past."""
+        match = _CORRECTION.match(clean(part.text))
+        if not match or part.facts:
+            return ""
+        wrong, right = match["old"] or match["other"] or "", match["new"].strip()
+        for memory in sorted(
+            self.engine.all_memories(), key=lambda m: (m.timestamp, m.created_at), reverse=True
+        ):
+            facts = [f for f in read(memory.text) if f.value and (not wrong or same_value(f.value, wrong))]
+            if memory.status == "active" and facts:
+                text = re.sub(re.escape(facts[0].value), lambda _: right, memory.text, count=1, flags=re.I)
+                if text == memory.text or not read(text):
+                    return ""
+                self.engine.archive(memory.id)
+                result = self.engine.ingest(text, "user", must_keep=True)
+                out.ingests.append(result)
+                return "Got it, I corrected that. " + _capital(sentence(read(text)[0])) + "."
+            if not wrong:
+                return ""  # only the very last message can be meant
+        return ""
+
     def _answer(self, question: str, as_of: str | None, include_past: bool, k: int) -> tuple[str, str, list]:
+        if _ABOUT_APP.match(clean(question)):
+            return ABOUT_APP, "rule", []
         query = understand(question)
         if query and include_past and query.time == "now":
             query = Query(query.subject, query.attribute, "all", query.value)
@@ -714,6 +835,9 @@ class Conversation:
         memories = [m for m in memories if fits(question, m)]
         if query:  # a fact was asked for that no pattern found: another kind of fact is not an answer
             memories = [m for m in memories if not read(m.text) and _content(question) & _content(m.text)]
+        if not memories and not query and self._last:
+            again = self.engine.retrieve(question, k, as_of=as_of, only=self._last)
+            memories = [m for m in again if m.status == "active" and _content(question) & _content(m.text)]
         if not memories:
             return (
                 (
@@ -727,4 +851,4 @@ class Conversation:
         answer = self.llm.answer(question, [*memories, *(x for m in memories for x in m.linked)])
         if answer.mode == "llm" and not grounded(answer.text, question, memories):
             return quote(memories[:1]), "extractive", memories
-        return answer.text, answer.mode, memories
+        return _capital(answer.text), answer.mode, memories

@@ -9,7 +9,7 @@ pattern gives no fact, and the caller must then say so or use another method.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from functools import cache, lru_cache
 
 from .embedder import local_snapshot
@@ -28,7 +28,8 @@ class Fact:
     status: str
     name: str = ""  # "my sister Meena": subject "sister", name "meena"
     single: bool = True  # only one value can be true at a time
-    was: str = ""  # "used to": says that this value is over
+    was: str = ""  # "over": "used to" says that this value is over; "denied": "I don't live in Pune"
+    label: str = field(default="", compare=False)  # the attribute as it was written: "DBMS exam"
 
     @property
     def key(self) -> tuple[str, str]:
@@ -56,7 +57,8 @@ _SHORT = {
     r"where['’]?s": "where is", r"who['’]?s": "who is", r"when['’]?s": "when is", r"u": "you", r"ur": "your",
     r"fav|favorite|favourit": "favourite", r"colou?r": "colour", r"rn": "right now", r"nd|n|&": "and",
     r"bday": "birthday", r"sis": "sister", r"bro": "brother", r"mom|mum|mummy": "mother", r"dad|papa": "father",
-    r"cuz|coz|bcoz": "because", r"b4": "before", r"thats": "that is", r"any ?more|any ?longer": "anymore",
+    r"cuz|coz|bcoz": "because", r"b4": "before", r"hav|hv": "have", r"wher|whr": "where", r"wat|wht": "what", r"abt": "about", r"bfr": "before",
+    r"jst": "just", r"yrs": "years", r"yr": "year", r"thats": "that is", r"any ?more|any ?longer": "anymore",
 }  # fmt: skip
 _SHORT = {re.compile(rf"(?<![\w'’])(?:{k})(?![\w'’])", re.I): v for k, v in _SHORT.items()}
 
@@ -132,7 +134,7 @@ _TIME = (
 _STOP = re.compile(
     rf"\s*(?:[,;:!?()\n]|\.(?=\s|$)|\s-+\s|\s(?=(?:{_TIME})(?:\W|$))"
     r"|\s(?:and|but|because|since|so|with|when|where|which|who|while|though|although|if|or|as|after|before|then"
-    r"|yet|too|also|please|bro|yaar|lol|haha|not|near|from|to|that|is|was|are|by|just|actually|btw|though)\b).*$",
+    r"|yet|too|also|please|bro|yaar|lol|haha|not|near|from|to|that|is|was|are|by|just|actually|btw|though|a lot|so much|very much|the most|more than)\b).*$",
     re.I | re.S,
 )
 _ALIAS = {"bombay": "mumbai", "bengaluru": "bangalore", "calcutta": "kolkata", "madras": "chennai",
@@ -158,7 +160,9 @@ def _place(raw: str) -> str:
         return value
     if re.match(r"(?:a|an|the|my|our|his|her|their|this|that|it|here|there|some|new (?:flat|house|home|place"
                 r"|city|apartment)|different|another|bigger|smaller|same)\b", value, re.I):  # fmt: skip
-        inside = re.search(r"\b(?:in|at) (?!a\b|the\b|my\b)(.+)", raw, re.I)
+        inside = re.search(
+            r"\b(?:in|at) (?!a\b|the\b|my\b)(.+)", re.split(r"\s(?:and|but|then)\s", raw)[0], re.I
+        )
         return _place(inside[1]) if inside else ""
     return value if value and len(value.split()) <= 5 and not value.isdigit() else ""
 
@@ -166,8 +170,15 @@ def _place(raw: str) -> str:
 def plain(value: str) -> str:
     value = " ".join(re.findall(r"\w+", value.lower().replace(".", " ")))
     value = re.sub(r"\bwashington d c\b", "washington dc", value)
-    value = re.sub(r"^(?:the|a|an) ", "", value)
+    value = re.sub(r"^(?:(?:on|at|in) )?(?:the |a |an )?", "", value)
     return " ".join(_ALIAS.get(value, value).split())
+
+
+def same_attribute(a: str, b: str) -> bool:
+    """ "DBMS exam" and "exam" are the same event, unless both are named more closely."""
+    return a == b or (
+        bool(_EVENT.search(a) and _EVENT.search(b)) and (a.endswith(" " + b) or b.endswith(" " + a))
+    )
 
 
 def same_value(a: str, b: str) -> bool:
@@ -185,6 +196,10 @@ def part_of(a: str, b: str) -> bool:
 _UNREAL = re.compile(
     r"^\s*(?:\w+ )?(?:if|suppose|imagine|assume|pretend)\b|\b(?:kidding|joking|just a joke|jk|in my dreams?|dreamt"
     r"|as if|in a (?:movie|game|story)|hypothetically)\b",
+    re.I,
+)
+_HEARSAY = re.compile(  # what somebody else thinks or says about the speaker is not the speaker's own fact
+    r"\b(?:thinks?|says?|said|believes?|suggest(?:s|ed)|asked|asks|wants|told|tells|insists?|expects?)(?: that| me| me to)? (?:i|me to)\b(?<!i think i)(?<!i said i)(?<!i say i)(?<!i told i)",
     re.I,
 )
 _WISH = re.compile(
@@ -227,9 +242,14 @@ _NO_NAME = (
     "|got|left|joined|thinking|planning|moved|shifted|shifting|moving|living|working|started|switched|bought|quit"
     "|lived|worked|staying|hoping|looking|trying|studying|relocated|feeling|having|being|getting|city|house|address"
 )
+_VERBS = (
+    "wants|wanted|plans|planned|hopes|wishes|thinks|might|may|could|should|will|would|lives|stays|works|moves|shifts"
+    "|resides|studies|likes|loves|hates|enjoys|uses|drives|joins|became|becomes|recently|just|also|is|was|has|had"
+    "|home|place|flat|month|week|year|day|time|yo|bro|dude|lol|today|going|used|said|says|told|and|got|gets|quits"
+)
 _WHO = (
-    rf"(?P<who>(?:my|our) (?P<rel>{_PEOPLE})(?P<name>,? (?!(?:{_NO_NAME})\b)[A-Za-z]+(?=,? )(?!'))?"
-    rf"|i|we|(?!(?:{_NO_NAME})\b)(?P<only>[A-Za-z]+))"
+    rf"(?P<who>(?:my|our) (?P<rel>{_PEOPLE})(?P<name>,? (?!(?:{_NO_NAME}|{_VERBS})\b)[A-Za-z]+(?=,? )(?!'))?"
+    rf"|i|we|(?!(?:{_NO_NAME}|{_VERBS})\b)(?P<only>[A-Za-z]+))"
 )
 _MORE = (
     r"(?P<aux>(?:,? (?:am|is|are|was|were|be|been|being|have|has|had|having|do|does|did|not|never|no longer|now"
@@ -238,7 +258,7 @@ _MORE = (
     r"|could|should|consider|considering|dream|dreams|dreaming|intend|intending|decided|need|needs|soon|used|get"
     r"|getting|trying|try|looking|forward|always|only|permanently|temporarily|probably|definitely|even|both|all"
     r"|today|someday|one day|that|i|we|stopped|once|originally|previously|formerly|earlier|recently|then|ready"
-    r"|excited|supposed|due|aiming|aim|prefer|shall|too|so|at|the|moment|these|days|right|a|bit|lot|bought|flat"
+    r"|excited|supposed|due|cancelled|canceled|dropped|my|idea|aiming|aim|prefer|shall|too|so|at|the|moment|these|days|right|a|bit|lot|bought|flat"
     r"|and|yesterday|last|week|month|year|back|have|completely|officially|very|much|seriously|eventually))*?)"
 )
 
@@ -258,7 +278,7 @@ def _pattern(verbs: str, rest: str = r"(?P<rest>.*)") -> re.Pattern:
 
 
 _MOVE = _pattern(
-    r"move|moves|moving|moved|shift|shifts|shifting|shifted|relocate|relocates|relocating|relocated|migrate"
+    r"returned|came back|went back|coming back|going back|return|go back|move|moves|moving|moved|shift|shifts|shifting|shifted|relocate|relocates|relocating|relocated|migrate"
     r"|migrated|migrating|settle|settled|settling"
 )
 _LIVE = _pattern(
@@ -271,6 +291,11 @@ _JOIN = _pattern(
 )
 _LEAVE = _pattern(r"left|leaving|leave|quit|quitting|resigned|resign|resigning|moved out|moving out|move out")
 _STUDY = _pattern(r"study|studies|studying|studied")
+_DEGREE = _pattern(
+    r"do|does|doing|did|pursue|pursuing|completed|complete|finished|finishing|graduated",
+    r"(?P<rest>(?= (?:\w+ ){0,3}(?:mba|b\.?sc|m\.?sc|b\.?tech|m\.?tech|b\.?e|b\.?a|m\.?a|b\.?com|m\.?com|bca|mca|bba|ph\.?d|degree"
+    r"|masters?|bachelors?|diploma|engineering|law|medicine|mbbs)\b).*)",
+)
 _BE = _pattern(r"am|is|are|was|were|became|become|becoming|be|turned|turning|got|get|getting|been")
 _LIKE = _pattern(r"like|likes|love|loves|enjoy|enjoys|hate|hates|dislike|dislikes|adore|liked|loved")
 _USE = _pattern(r"drive|drives|driving|drove|ride|rides|riding|rode|use|uses|using|speak|speaks")
@@ -311,7 +336,8 @@ _SINGLE = re.compile(
 )
 _HOLDER = re.compile(rf"^(?P<who>{_PEOPLE}|\w+)'s (?P<attr>.+)$", re.I)
 _MY = re.compile(
-    r"(?<![\w'])(?:my|our) (?P<attr>(?!name is not)[a-z][\w']*(?: (?!is\b|are\b|was\b|were\b|has\b|have\b|will\b"
+    r"(?<![\w'])(?:my|our|the(?= (?:\w+ ){0,2}(?:exam|meeting|appointment|interview|flight|train|deadline|wedding|class"
+    r"|trip|viva)\b)) (?P<attr>(?!name is not)[a-z][\w']*(?: (?!is\b|are\b|was\b|were\b|has\b|have\b|will\b"
     r"|got\b|changed\b|moved\b|shifted\b|and\b|in\b|to\b|at\b|used\b)[\w']+){0,3})"
     r"(?P<aux>(?: (?:has|have|had|been|is|are|was|were|will|be|got|now|just|recently|also|still|not|no longer"
     r"|might|may|used|to|would|currently))*?) "
@@ -341,7 +367,11 @@ def _status(aux: str, verb: str, rest: str) -> str:
     wish = _WISH.search(words)
     if wish and re.search(r"\b(?:was|were|had|almost|nearly)\b", words):
         return ""  # "I was going to move": it did not happen, and it says nothing about now
-    denied = _NOT.search(words) or re.search(r"\banymore\b", rest, re.I)
+    denied = (
+        _NOT.search(words)
+        or re.search(r"\b(?:cancell?ed|dropped)\b", words)
+        or re.search(r"\banymore\b", rest, re.I)
+    )
     if wish:
         return CANCELLED if denied else PLAN
     if denied:
@@ -355,13 +385,20 @@ def _status(aux: str, verb: str, rest: str) -> str:
     return NOW
 
 
+def _was(aux: str, rest: str, status: str) -> str:
+    if status == ENDED:
+        return "" if re.search(r"\b(?:anymore|no longer|stopped|now)\b", f"{aux} {rest}", re.I) else "denied"
+    return "over" if re.search(r"\bused to\b", aux, re.I) else ""
+
+
 def _find(pattern: re.Pattern, text: str) -> re.Match | None:
     """The first match whose subject can be a person. A single unknown word counts as a name only if it is
     written with a capital letter or stands directly before a verb such as "lives" or "moved"."""
     match = pattern.search(text)
     while match:
         name, verb = match["only"], match["verb"].lower()
-        if not name or name[0].isupper() or (not match["aux"] and re.search(r"(?:s|ed)$", verb)):
+        first = not re.search(r"\w", text[: match.start()])
+        if not name or name[0].isupper() or (first and not match["aux"] and re.search(r"(?:s|ed)$", verb)):
             return match
         match = pattern.search(text, match.start() + 1)
     return None
@@ -381,6 +418,10 @@ def _home(text: str) -> list[Fact]:
             r"^(?: (?:back|down|here|permanently|happily))? in(?P<old>)? (?P<new>.+)$", rest, re.I | re.S
         )
         if status and target and (place := _place(target["new"])):
+            if status == ENDED:  # "I am not moving to Oslo": a plan that is off, not a home that was left
+                status = CANCELLED if verb.endswith("ing") else ""
+            if not status:
+                return []
             if status == NOW and (verb.endswith("ing") or (not verb.endswith("ed") and _FUTURE.search(rest))):
                 status = PLAN  # "I am moving", "I move next week"
             if status == NOW and _SHORT_STAY.search(rest) and not re.search(r"\bpermanent", rest, re.I):
@@ -405,8 +446,7 @@ def _home(text: str) -> list[Fact]:
                 status = NOW if had and re.search(r"\b(?:for|since)\b", rest, re.I) else PAST
             if status == NOW and _SHORT_STAY.search(rest) and not had:
                 return [Fact(subject, "stay", place, STAY, name)]
-            over = "over" if re.search(r"\bused to\b", match["aux"], re.I) else ""
-            return [Fact(subject, "home", place, status, name, was=over)]
+            return [Fact(subject, "home", place, status, name, was=_was(match["aux"], rest, status))]
     return []
 
 
@@ -473,7 +513,7 @@ def _being(text: str) -> list[Fact]:
     rest = match["rest"].strip()
     denied = re.match(r"(?:not|no longer)\b", rest, re.I)
     if denied:
-        rest, status = rest[denied.end() :].strip(), ENDED if status == NOW else ""
+        rest, status = rest[denied.end() :].strip(), ENDED if status in (NOW, ENDED) else ""
     rest = re.sub(
         r"^(?:now|currently|still|also|just|finally|actually|already|really|a proud)\s+", "", rest, flags=re.I
     )
@@ -483,6 +523,16 @@ def _being(text: str) -> list[Fact]:
         r"(\d{1,3})(?: years? old| yrs?(?: old)?|\s*$|[.,!]| now| today| years? of age)", rest, re.I
     ):
         return [Fact(subject, "age", age[1], status, name)]
+    if (
+        subject == ME
+        and status == NOW
+        and (found := re.match(r"((?-i:[A-Z][a-z]+)(?: (?-i:[A-Z][a-z]+))?)\W*$", rest))
+    ):
+        if (
+            not re.search(r"(?:an|ish|ese|day|ry|li|u|ed)$", found[1])
+            or found[1].lower() not in _known_words()
+        ):
+            return [Fact(subject, "name", found[1], NOW)]
     if found := _DIET.match(rest):
         return [Fact(subject, "diet", found[1].lower(), status, name)]
     if (found := _BOND.match(rest)) and verb not in ("getting",):
@@ -562,14 +612,15 @@ def _mine(text: str) -> list[Fact]:
         rest = changed["new"]
     elif verb not in ("is", "are", "was", "were", "be", "called", "named"):
         return []
-    rest = re.sub(r"^(?:on|at|in|called|named)\s+", "", rest, flags=re.I)
+    rest = re.sub(r"^(?:called|named)\s+", "", rest, flags=re.I)
     if attribute == "home":
-        place = _place(rest)
+        place = _place(re.sub(r"^(?:in|at) ", "", rest, flags=re.I))
         return [Fact(subject, "home", place, status)] if place else []
-    value = _date_value(rest) if _EVENT.search(attribute) else _value(rest, True)
+    value = _date_value(rest) if _EVENT.search(attribute) else _value(rest)
     if not value or len(value.split()) > 10:
         return []
-    return [Fact(subject, attribute, value, status, single=bool(_SINGLE.search(attribute)))]
+    label = next((m[0] for m in [re.search(re.escape(attribute), text, re.I)] if m), "")
+    return [Fact(subject, attribute, value, status, single=bool(_SINGLE.search(attribute)), label=label)]
 
 
 _EVENT = re.compile(
@@ -600,9 +651,14 @@ def _attribute(name: str) -> str:
 
 
 def _called(text: str) -> list[Fact]:
-    match = re.search(
-        r"\b(?:call me|i am called|people call me|this is) (?P<v>[A-Za-z]+)(?: here)?\W*$", text, re.I
+    known = re.search(
+        r"\b(?:everyone|everybody|people|friends|family|they|all|mother|father|sister|brother) (?:just )?calls? me (?P<v>[A-Za-z]+)",
+        text,
+        re.I,
     )
+    if known:
+        return [Fact(ME, "nickname", known["v"], NOW)]
+    match = re.search(r"\b(?:call me|i am called|this is) (?P<v>[A-Za-z]+)(?: here)?\W*$", text, re.I)
     if not match or re.match(
         r"(?:a|the|when|later|back|great|good|nice|fun|it|bad|crazy)$", match["v"], re.I
     ):
@@ -643,22 +699,42 @@ def _other(text: str) -> list[Fact]:
                 return [Fact(subject, "employer", value, status, name)]
             if thing in ("home", "house", "city", "cities"):
                 return [Fact(subject, "home", value, status, name)]
+            if thing in ("branch", "major", "course", "stream", "subject") or (
+                not thing and re.search(r"\b(?:semester|branch|major|course|stream|degree)\b", text, re.I)
+            ):
+                return [Fact(subject, "studies", value, status, name)]
             if thing and _SINGLE.search(thing):
                 return [Fact(subject, _attribute(thing), value, status, name)]
             found = [Fact(subject, ANY, value, status, name)]
             if both["old"] and status == NOW:
                 found.append(Fact(subject, ANY, _value(both["old"], True), ENDED, name))
             return found
+    if match := _find(_DEGREE, text):
+        status = _status(match["aux"], match["verb"], match["rest"])
+        if status == NOW and re.match(r"(?:did|completed|finished|graduated)", match["verb"], re.I):
+            status = PAST
+        subject, name = _subject(match)
+        if status:
+            course = re.split(r"\s+(?:at|from|in \d)\b", match["rest"].strip(), flags=re.I)[0]
+            return [Fact(subject, "studies", _value(course, True), status, name)]
     if match := _find(_STUDY, text):
         status = _status(match["aux"], match["verb"], match["rest"])
         if status == NOW and match["verb"].lower() == "studied":
             status = PAST
         subject, name = _subject(match)
+        found = []
         at = re.search(r"\b(?:at|in) (?P<v>.+)$", match["rest"], re.I | re.S)
         if status and at and _is_name(value := _value(at["v"])) and value:
-            return [Fact(subject, "college", value, status, name)]
-        if status and (value := _value(match["rest"], True)):
-            return [Fact(subject, "studies", value, status, name)]
+            found.append(Fact(subject, "college", value, status, name))
+        course = re.split(r"\s*\b(?:at|in)\b", match["rest"], flags=re.I)[0]
+        if (
+            status
+            and (value := _value(course, True))
+            and not re.match(r"(?:hard|a lot|alone|late|well|for)\b", value, re.I)
+        ):
+            found.append(Fact(subject, "studies", value, status, name))
+        if found:
+            return found
     if match := _find(_HABIT, text):
         status = _status(match["aux"], match["verb"], match["rest"])
         at = re.match(r"^ (?:at|by|around) (?P<v>[\w:. ]+)", match["rest"], re.I)
@@ -677,6 +753,11 @@ def _other(text: str) -> list[Fact]:
         if status == NOW and verb in ("drove", "rode"):
             status = PAST
         value = _value(match["rest"], True)
+        several = re.match(r" (?P<v>[A-Za-z]+(?:(?:, | and |, and )[A-Z][a-z]+)+)", match["rest"])
+        if status and verb[0] == "s" and several:
+            subject, name = _subject(match)
+            tongues = re.split(r",? and |, ", several["v"])
+            return [Fact(subject, "speak", t, status, name, single=False) for t in tongues]
         root = {"d": "drive", "r": "ride", "u": "use", "s": "speak"}[verb[0]]
         if (
             status
@@ -698,7 +779,10 @@ def _other(text: str) -> list[Fact]:
             past = verb in ("liked", "loved") or "used to" in aux
             attribute = "dislike" if bad != denied else "like"
             status, over = (PAST, "over" if "used to" in aux else "") if past else (NOW, "")
-            things = re.match(r" (?P<v>[\w' ]+(?:(?:, | and )[\w' ]+)*)", match["rest"])
+            things = re.match(
+                r" (?P<v>[\w' ]+?(?:(?:, | and |, and )(?!(?:i|my|we|he|she|they|now|but|and|so)\b)[\w' ]+?)*)(?=[.!?;,]|$| and | but )",
+                match["rest"],
+            )
             several = re.split(r", (?:and )?| and ", things["v"]) if things else [value]
             values = [v for t in several if (v := _value(t, True)) and len(v.split()) <= 3] or [value]
             return [Fact(subject, attribute, v, status, name, single=False, was=over) for v in values]
@@ -730,20 +814,38 @@ _BARE = re.compile(
 def read(text: str) -> tuple[Fact, ...]:
     """The facts of one statement. Empty if it fits no pattern, or if it is a joke or a condition."""
     text = clean(text)
-    if _UNREAL.search(text):
+    if _UNREAL.search(text) or _HEARSAY.search(text):
         return ()
     text = re.sub(r"^(?:(?:hey|hi|hello|ok|okay|yes|yeah|no|nope|well|so|oh|btw|by the way|fyi|also|and|but|then|now"
                   r"|actually|sorry|listen|guess what|please|kindly|note that|remember(?: that)?|just so you know"
-                  r"|for your information|i mean|i think|i forgot to say|did you know(?: that)?|update|good news|currently"
+                  r"|(?:can|could|will|would) you (?:please )?(?:remember|note|save|keep in mind) that|for your information|i mean|i think|i forgot to say|did you know(?: that)?|update|good news|currently"
                   r"|from now on|as of now|to be clear|correction|save(?: that)?|let me tell you(?: that)?"
                   r"|i (?:just )?(?:want|wanted) (?:you )?to (?:tell you|know|say)(?: that)?|i told you(?: that)?"
                   r"|nowadays|these days|today|recently|finally)[,:!. ]+)+", "", text, flags=re.I)  # fmt: skip
+    text = re.sub(
+        r"^(?P<v>[\w ,.']+?) is (?:the (?:city|place|town) )?where i (?P<verb>live|stay|work)\b",
+        r"I \g<verb> in \g<v>",
+        text,
+        flags=re.I,
+    )
+    text = re.sub(
+        r"^the (?:city|place|town) (?:where )?i (?P<verb>live|stay|work)(?: in)?(?: now)? is (?P<v>.+)$",
+        r"I \g<verb> in \g<v>",
+        text,
+        flags=re.I,
+    )
     text = _BARE.sub(lambda m: "I " + m[0], text)
     facts: list[Fact] = []
     facts += _home(text)
     facts += _job(text)
     if not facts:
         facts += _being(text)
+        if (
+            facts
+            and facts[0].attribute == "hometown"
+            and re.search(r"\b(?:live|living|stay|staying) (?:there|here)\b", text, re.I)
+        ):
+            facts.append(replace(facts[0], attribute="home"))
     if not facts:
         facts += _mine(text)
     if not facts:
@@ -760,7 +862,7 @@ _ASKS = re.compile(
     r"|(?:where|what|who|which|when|how|why|whose)(?: \w+){0,3}? (?:do|does|did|am|is|are|was|were|have|has|had"
     r"|will|would|can|could|should|old|many|much)\b"
     r"|(?:do|does|did|am|is|are|was|were|have|has|had|will|would|can|could|should) (?:i|we|my|you|it|he|she|they"
-    r"|there|[a-z]+)\b"
+    r"|there)\b|(?:do|does|did|is|are|was|has) [a-z]+\b"
     r"|(?:where|what|which|who) (?:i|we|my)\b|which \w+ (?:i|we)\b|any idea\b)",
     re.I,
 )
@@ -768,6 +870,12 @@ _ASKS = re.compile(
 
 def is_question(text: str) -> bool:
     text = clean(text)
+    if re.match(
+        r"\W*(?:(?:can|could|will|would) you )?(?:please )?(?:remember|note|save|keep in mind) that\b",
+        text,
+        re.I,
+    ):
+        return False
     if re.search(r"\b(?:did you know|do you know what)\b(?!.*\?)", text, re.I):
         return False
     if text.rstrip(" )\"'").endswith("?"):
@@ -795,7 +903,21 @@ def split(message: str) -> list[Part]:
             left = clean(group[-1])
             if is_question(piece) and (is_question(left) or read(left) or not left.strip()):
                 group.append(piece)
-            elif not is_question(left) and read(left) and (own := _standing_alone(piece, left)):
+            elif (
+                not is_question(left)
+                and not _UNREAL.search(clean(sentence))
+                and re.match(r"(?:(?:now|so|then|also) )*(?:i|my|we)\b \w+ ?\w", clean(piece), re.I)
+                and len(left.split()) > 1
+                and (read(left) or read(piece))
+            ):
+                group.append(piece)
+            elif not is_question(left) and not _UNREAL.search(left) and (own := _standing_alone(piece, left)):
+                if (
+                    own.startswith("I am ")
+                    and (who := re.search(r"\bi am ([A-Za-z]+)$", left, re.I))
+                    and not read(left)
+                ):
+                    group[-1] = f"My name is {who[1]}"  # "I am Asha, 20 years old"
                 group.append(own)
             else:
                 group[-1] += joint + piece
@@ -813,6 +935,15 @@ def _standing_alone(piece: str, left: str) -> str:
     """The second half as its own sentence with the subject (and the wish) of the first, or ""."""
     if _OWN_SUBJECT.match(clean(piece)) and read(piece):
         return piece
+    if re.match(r"(?:\d{1,3} (?:years? old|yrs?)|from [A-Z])", piece) and re.match(
+        r"(?:\W|hey|hi|hello|so|myself)*i am ", left, re.I
+    ):
+        return f"I am {piece}"
+    if not read(left):  # "I sold my flat and now live in Oslo"
+        whole = f"I {piece}"
+        return (
+            whole if re.match(r"(?:i|we) \w+", left, re.I) and not _WISH.search(left) and read(whole) else ""
+        )
     match = next(
         (
             m

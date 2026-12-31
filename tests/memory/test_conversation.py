@@ -56,7 +56,7 @@ def test_a_move_a_wish_and_the_three_questions(chat, first, second, wish):
     assert first in chat.say(f"I moved to {second}")
     assert "plan" in chat.say(f"I would like to move to {wish}")
     assert chat.say("Where do I live now?") == f"You live in {second}."
-    assert chat.say("Where did I live before?") == f"You lived in {first} before {second}."
+    assert chat.say("Where did I live before?") == f"You lived in {first} before."
     assert chat.say("Where do I want to move?") == f"You want to move to {wish}."
 
 
@@ -149,3 +149,51 @@ def test_other_people_and_split():
     assert sentence(read("My sister moved to Oslo")[0]) == "your sister lives in Oslo"
     assert [p.question for p in split("I moved to Pune. Where did I live before?")] == [False, True]
     assert len(split("I like tea and coffee")) == 1
+
+
+def test_a_correction_replaces_the_wrong_value_and_leaves_no_past(chat):
+    chat.say("I live in Oslo")
+    assert "Lima" in chat.say("Sorry, I meant Lima, not Oslo")
+    assert chat.say("Where do I live?") == "You live in Lima."
+    assert chat.say("Where did I live before?").startswith("I don't know yet")
+
+
+def test_a_denied_home_was_never_a_home(chat):
+    chat.say("I don't live in Oslo")
+    assert "lived" not in chat.say("Where do I live?")
+
+
+def test_a_plan_that_is_off_and_a_question_about_its_date(chat):
+    chat.say("I'm planning to shift to Lima in March")
+    assert "March" in chat.say("When am I planning to shift?")
+    chat.say("I'm not moving to Lima anymore")
+    assert not chat.say("Am I moving to Lima?").startswith("Yes")
+
+
+def test_wishes_and_opinions_of_others(chat):
+    chat.say("My roommate wants to move to Oslo")
+    assert "lives" not in chat.say("Where does my roommate live?").split("only know")[0].replace(
+        "roommate lives.", ""
+    )
+    assert read("My mother thinks I should move to Oslo") == ()
+
+
+def test_the_end_of_something_without_a_pattern(chat):
+    chat.say("Remember that I play chess every Sunday")
+    chat.engine.ingest("I stopped playing chess", must_keep=True)
+    assert [m.status for m in chat.engine.all_memories()] == ["closed", "active"]
+
+
+@pytest.mark.parametrize(
+    ("text", "facts"),
+    [
+        ("I live in Patna and will shift to Gaya in May", [("home", "now"), ("home", "plan")]),
+        ("I moved out of my hostel and now live in a flat in Baner", [("home", "now")]),
+        ("hey i am rahul, 20 yrs old, from Lucknow", [("name", "now"), ("age", "now"), ("hometown", "now")]),
+        ("I study physics at Christ University", [("college", "now"), ("studies", "now")]),
+        ("I don't like coffee anymore, I drink tea now", [("dislike", "now")]),
+    ],
+)
+def test_long_messages(text, facts):
+    found = [(f.attribute, f.status) for part in split(text) for f in part.facts]
+    assert found == facts and not any(part.question for part in split(text))

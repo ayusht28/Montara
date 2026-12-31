@@ -8,7 +8,22 @@ import re
 
 import numpy as np
 
-from .facts import ANY, CANCELLED, ENDED, ME, NOW, PAST, PLAN, STAY, Fact, clean, part_of, read, same_value
+from .facts import (
+    ANY,
+    CANCELLED,
+    ENDED,
+    ME,
+    NOW,
+    PAST,
+    PLAN,
+    STAY,
+    Fact,
+    clean,
+    part_of,
+    read,
+    same_attribute,
+    same_value,
+)
 from .relation import RELATIONS
 
 _INSTEAD = re.compile(r"\b(?:instead|changed my mind|rather than|not anymore)\b", re.I)
@@ -36,7 +51,7 @@ def compare(old: Fact, new: Fact, new_text: str = "") -> str:
     """The relation of one new fact to one old fact."""
     if not same_subject(old, new):
         return "NEW"
-    same = old.attribute == new.attribute
+    same = same_attribute(old.attribute, new.attribute)
     if new.status == ENDED:
         named = same or new.attribute == ANY
         if old.status == ENDED and same and _alike(old, new):
@@ -86,12 +101,43 @@ def _words(text: str) -> set[str]:
     return set(re.findall(r"\w+", clean(text).lower()))
 
 
+_OVER = re.compile(
+    r"\b(?:stopped|quit|gave up|no longer|not .+ anymore|sold|lost|cancell?ed|deleted|returned my)\b", re.I
+)
+
+
+def _stems(text: str) -> set[str]:
+    drop = _FILLER | {"stopped", "quit", "gave", "up", "no", "longer", "not", "anymore", "sold", "lost", "do", "last",
+                      "cancelled", "canceled", "deleted", "week", "month", "year", "every", "yesterday", "today", "old"}  # fmt: skip
+    return {re.sub(r"(?:ing|es|ed|s)$", "", w) for w in _words(text) - drop}
+
+
+def _ended(old: str, new: str, old_facts: tuple[Fact, ...]) -> bool:
+    """ "I stopped playing chess" ends "I play chess every Sunday", "I sold my car" ends "My car is a Swift"."""
+    old_clean, new_clean = clean(old), clean(new)
+    if (
+        not _OVER.search(new_clean)
+        or _OVER.search(old_clean)
+        or not re.match(r"(?:\w+ ){0,3}?(?:i|we|my|our)\b", new_clean, re.I)
+    ):
+        return False
+    left = _stems(new)
+    if not left or any(f.status not in (NOW, STAY) or f.subject != ME for f in old_facts):
+        return False
+    known = {w for f in old_facts for w in _stems(f.attribute)} if old_facts else _stems(old)
+    return (
+        left == known if old_facts else left <= known and bool(re.search(r"\b(?:i|my|we)\b", old_clean, re.I))
+    )
+
+
 def relation(old: str, new: str) -> str:
     """The relation of a new text to an older one."""
     before, after = _words(old), _words(new)
     if before == after:
         return "SAME"
     old_facts, new_facts = read(old), read(new)
+    if not new_facts and _ended(old, new, old_facts):
+        return "REPLACES"
     if not old_facts or not new_facts:
         if bool(old_facts) != bool(new_facts):
             return "NEW"
@@ -111,8 +157,15 @@ def relation(old: str, new: str) -> str:
 def same_fact(new: str, old: str) -> bool:
     """True if both texts speak about the same attribute of the same person, however different the words are.
     The search by similarity alone can miss such a pair."""
+    if not read(new) and _ended(old, new, read(old)):
+        return True
     return any(
-        same_subject(o, n) and (o.attribute == n.attribute or ANY in (o.attribute, n.attribute))
+        same_subject(o, n)
+        and (
+            same_attribute(o.attribute, n.attribute)
+            or {o.attribute, n.attribute} == {"like", "dislike"}
+            or ANY in (o.attribute, n.attribute)
+        )
         for n in read(new)
         for o in read(old)
     )

@@ -31,8 +31,9 @@ def talk(page, url: str, messages: list[str]) -> list[str]:
         box.press("Enter")
         turn = page.locator("ol[aria-live] > li").nth(number - 1)
         answer = turn.get_by_text("The assistant answered").locator("xpath=following-sibling::*[1]")
-        answer.wait_for(timeout=120_000)
-        answers.append(answer.inner_text().strip())
+        failed = turn.get_by_text("No answer to this message")
+        answer.or_(failed).first.wait_for(timeout=120_000)
+        answers.append("[NO ANSWER]" if failed.count() else answer.inner_text().strip())
     return answers
 
 
