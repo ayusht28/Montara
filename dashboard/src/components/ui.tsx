@@ -161,17 +161,21 @@ export function Badge({
   );
 }
 
-/** A 0 to 1 score with its number. Red is only for poison. */
+/** A 0 to 1 score with its number, and a line at the limit if there is one. Red is only for poison. */
 export function Meter({
   label,
   value,
   threat,
   detail,
+  limit,
+  digits = 2,
 }: {
   label: string;
   value: number | null | undefined;
   threat?: boolean;
   detail?: string;
+  limit?: number;
+  digits?: number;
 }) {
   const known = isNumber(value);
   const width = known ? Math.min(100, Math.max(0, value * 100)) : 0;
@@ -179,11 +183,12 @@ export function Meter({
     <div className="min-w-0">
       <div className="flex items-baseline justify-between gap-3 text-sm">
         <span className="text-soft">{label}</span>
-        <span className="font-medium tabular-nums">{known ? value.toFixed(2) : NOT_MEASURED}</span>
+        <span className="font-medium tabular-nums">{known ? value.toFixed(digits) : NOT_MEASURED}</span>
       </div>
       <svg aria-hidden className="mt-1.5 block h-1.5 w-full" preserveAspectRatio="none" viewBox="0 0 100 6">
         <rect width="100" height="6" className="fill-raised" />
         <rect width={width} height="6" className={threat ? "fill-threat" : "fill-accent"} />
+        {isNumber(limit) && <rect x={limit * 100 - 0.5} width="1" height="6" className="fill-ink" />}
       </svg>
       {detail && <p className="mt-1 text-sm text-soft">{detail}</p>}
     </div>

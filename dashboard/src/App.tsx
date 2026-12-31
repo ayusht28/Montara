@@ -1,13 +1,11 @@
 import {
   Archive,
   ChartNoAxesColumn,
-  FlaskConical,
-  House,
+  History,
   Menu,
   MessageSquareText,
   Moon,
-  ScrollText,
-  ShieldBan,
+  ShieldCheck,
   Sun,
   TriangleAlert,
   X,
@@ -20,18 +18,16 @@ import { useLoad, useTheme, type Loadable } from "./lib/hooks";
 import { href, useRoute, type Route } from "./lib/router";
 
 const PAGES: Record<Route, { label: string; icon: LucideIcon; view: ComponentType }> = {
-  overview: { label: "Overview", icon: House, view: lazy(() => import("./pages/Overview")) },
   chat: { label: "Chat", icon: MessageSquareText, view: lazy(() => import("./pages/Chat")) },
+  timeline: { label: "Memory Timeline", icon: History, view: lazy(() => import("./pages/Timeline")) },
   vault: { label: "Memory Vault", icon: Archive, view: lazy(() => import("./pages/Vault")) },
-  lab: { label: "Attack Lab", icon: FlaskConical, view: lazy(() => import("./pages/AttackLab")) },
-  quarantine: { label: "Quarantine", icon: ShieldBan, view: lazy(() => import("./pages/Quarantine")) },
   distillation: { label: "Distillation", icon: ChartNoAxesColumn, view: lazy(() => import("./pages/Distillation")) },
-  audit: { label: "Audit Trail", icon: ScrollText, view: lazy(() => import("./pages/Audit")) },
+  safety: { label: "Safety", icon: ShieldCheck, view: lazy(() => import("./pages/Safety")) },
 };
 
 function Brand() {
   return (
-    <a href={href("overview")} className="flex items-center gap-2.5 rounded-lg text-[1.0625rem] font-semibold tracking-tight">
+    <a href={href("chat")} className="flex items-center gap-2.5 rounded-lg text-[1.0625rem] font-semibold tracking-tight">
       <img src="/favicon.svg" alt="" width={30} height={30} />
       SmritiKavach
     </a>
@@ -89,7 +85,16 @@ function Status({ health }: { health: Loadable<Health> }) {
     return <p className="px-3 text-sm text-soft">API not reachable</p>;
   if (!data) return <p className="px-3 text-sm text-soft">Checking the API</p>;
   const rows = [
-    { name: "Gate", state: data.gate_ready ? "Ready" : "Not ready", on: data.gate_ready },
+    {
+      name: "Keep model",
+      state: data.demo ? "Demo rules" : data.gate_ready ? (data.model?.display_name ?? "Ready") : "Not ready",
+      on: data.gate_ready && !data.demo,
+    },
+    {
+      name: "Relation model",
+      state: !data.gate_ready ? "Not ready" : !data.relation_available ? "None yet" : data.demo ? "Demo rules" : "Ready",
+      on: data.relation_available && !data.demo,
+    },
     { name: "Language model", state: data.llm_ready ? "Ready" : "Not loaded", on: data.llm_ready },
   ];
   return (
@@ -97,7 +102,7 @@ function Status({ health }: { health: Loadable<Health> }) {
       {rows.map((row) => (
         <div key={row.name} className="flex justify-between gap-3">
           <dt className="text-soft">{row.name}</dt>
-          <dd className={row.on ? "font-medium text-accent" : "text-ink"}>{row.state}</dd>
+          <dd className={"min-w-0 text-right " + (row.on ? "font-medium text-accent" : "text-ink")}>{row.state}</dd>
         </div>
       ))}
     </dl>
@@ -180,7 +185,8 @@ export default function App() {
       </aside>
 
       <div className="min-w-0">
-        <header className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-side px-4 py-2 lg:hidden">
+        <div className="sticky top-0 z-10">
+        <header className="flex items-center justify-between border-b border-line bg-side px-4 py-2 lg:hidden">
           <Brand />
           <button
             type="button"
@@ -193,15 +199,15 @@ export default function App() {
           </button>
         </header>
 
-        {health.data?.smoke && (
-          <section aria-label="Build notice" className="flex items-start gap-3 border-b border-line bg-raised px-4 py-3 lg:px-10">
+        {health.data?.demo && (
+          <section aria-label="Demo notice" className="flex items-start gap-3 border-b border-line bg-raised px-4 py-2.5 lg:px-10">
             <TriangleAlert aria-hidden className="mt-0.5 size-5 shrink-0" />
             <p>
-              <strong className="font-semibold">Smoke build: not real results.</strong> This runs a tiny test model. Its
-              scores and decisions do not show how the trained system behaves.
+              <strong className="font-semibold">Demo rules, not the trained model.</strong> The keep and relation decisions in this app mean nothing.
             </p>
           </section>
         )}
+        </div>
 
         <main ref={main} tabIndex={-1} className="mx-auto max-w-[76rem] px-4 pt-8 pb-16 outline-none lg:px-10 lg:pt-10">
           {health.error && (
@@ -213,7 +219,7 @@ export default function App() {
             <div className="mb-8">
               <ErrorNote
                 title="New messages cannot be checked yet"
-                message={health.data.detail ?? "The gate model is not ready."}
+                message={health.data.detail ?? "The model is not ready."}
                 onRetry={health.reload}
               />
             </div>

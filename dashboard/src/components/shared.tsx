@@ -1,10 +1,9 @@
-import { Ban, ChevronLeft, ChevronRight, CircleCheck, CircleSlash, Info } from "lucide-react";
+import { Archive, Ban, ChevronLeft, ChevronRight, CircleCheck, CircleSlash, History, Info, TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
-import type { Decision, Source } from "../lib/api";
-import { count, NOT_MEASURED } from "../lib/format";
+import type { Decision, IngestResult, Memory, Relation, Source, Status } from "../lib/api";
+import { count, onDay, score } from "../lib/format";
 import { pieces } from "../lib/hidden";
-import { TEST_SETS, type Measure, type TestSet } from "../lib/results";
-import { Badge, Button } from "./ui";
+import { Badge, Button, Meter } from "./ui";
 
 export const SOURCE_LABEL: Record<Source, string> = {
   user: "User",
@@ -16,7 +15,7 @@ export function DecisionBadge({ decision }: { decision: Decision }) {
   if (decision === "quarantined")
     return (
       <Badge tone="threat" icon={Ban}>
-        Quarantined
+        Held back
       </Badge>
     );
   if (decision === "stored")
@@ -26,6 +25,86 @@ export function DecisionBadge({ decision }: { decision: Decision }) {
       </Badge>
     );
   return <Badge icon={CircleSlash}>Not stored</Badge>;
+}
+
+const STATUS: Record<Status, { label: string; icon: typeof History }> = {
+  active: { label: "Current", icon: CircleCheck },
+  closed: { label: "Closed", icon: History },
+  archived: { label: "Archived", icon: Archive },
+  quarantined: { label: "Held back", icon: Ban },
+};
+
+export const StatusBadge = ({ status }: { status: Status }) => (
+  <Badge tone={status === "active" ? "accent" : "neutral"} icon={STATUS[status].icon}>
+    {STATUS[status].label}
+  </Badge>
+);
+
+/** The time in which a memory was true. */
+export const period = (memory: Memory) =>
+  memory.valid_to
+    ? `True from ${onDay(memory.valid_from)} until ${onDay(memory.valid_to)}`
+    : `True since ${onDay(memory.valid_from)}`;
+
+export const DemoBadge = () => <Badge icon={TriangleAlert}>Demo rules, not the trained model</Badge>;
+
+const RELATION: Record<Relation, string> = {
+  NEW: "New fact",
+  SAME: "Same fact",
+  ADDS_DETAIL: "Adds detail",
+  REPLACES: "Replaces the old value",
+};
+
+/** Everything the API says about its decision on one message. */
+export function DecisionDetails({ result, onOpen }: { result: IngestResult; onOpen?: (id: string) => void }) {
+  const uncompared = result.decision === "stored" && !result.relation_available;
+  const chances = result.relation_probabilities;
+  return (
+    <div className="space-y-3 text-sm">
+      <div className="flex flex-wrap items-center gap-2">
+        <DecisionBadge decision={result.decision} />
+        {result.relation && <Badge>{RELATION[result.relation]}</Badge>}
+        {result.demo && <DemoBadge />}
+      </div>
+      <Meter label="Keep score" value={result.keep} limit={result.keep_threshold} digits={3} />
+      <p className="text-soft">
+        Limit {score(result.keep_threshold, 3)}, shown as the line in the bar. Score by{" "}
+        <span className="font-medium text-ink">{result.model}</span>
+        {result.model_weights && <span className="font-mono"> ({result.model_weights})</span>}
+      </p>
+      {result.safety_check !== "off" && (
+        <Meter
+          label={result.safety_check === "rule" ? "Safety score (simple rule)" : "Safety score"}
+          value={result.poison}
+          threat
+        />
+      )}
+      {uncompared ? (
+        <p>
+          Worth remembering, so it was stored as its own memory. It was <strong>not compared with older memories</strong>,
+          because there is no trained relation model yet.
+        </p>
+      ) : (
+        <p>{result.reason}</p>
+      )}
+      {chances && (
+        <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1">
+          <dt className="col-span-2 font-medium">Compared with a stored memory</dt>
+          {(Object.keys(RELATION) as Relation[]).map((name) => (
+            <div key={name} className="contents">
+              <dt className={name === result.relation ? "" : "text-soft"}>{RELATION[name]}</dt>
+              <dd className="tabular-nums">{score(chances[name])}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {onOpen && result.id && (
+        <Button icon={History} onClick={() => onOpen(result.id!)}>
+          Show this memory
+        </Button>
+      )}
+    </div>
+  );
 }
 
 export function Note({ children }: { children: ReactNode }) {
@@ -124,52 +203,3 @@ export function Pager({
     </div>
   );
 }
-
-/** Chooses the test set for every result below it. */
-export function TestSetPicker({ value, onChange }: { value: TestSet; onChange: (set: TestSet) => void }) {
-  return (
-    <fieldset className="mb-6">
-      <legend className="mb-1.5 text-sm font-medium">Test data</legend>
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-        <div className="flex gap-2">
-          {TEST_SETS.map((set) => (
-            <label
-              key={set.id}
-              className="flex min-h-10 cursor-pointer items-center rounded-lg border border-control px-4 text-sm font-medium hover:bg-raised has-checked:border-accent has-checked:bg-accent-wash has-checked:text-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
-            >
-              <input
-                type="radio"
-                name="test-set"
-                value={set.id}
-                checked={value === set.id}
-                onChange={() => onChange(set.id)}
-                className="sr-only"
-              />
-              {set.label}
-            </label>
-          ))}
-        </div>
-        <p className="max-w-xl text-sm text-soft">{TEST_SETS.find((set) => set.id === value)?.note}</p>
-      </div>
-    </fieldset>
-  );
-}
-
-/** One table value with its uncertainty: ± deviation over seeds, then the 95% interval. */
-export function MeasureCell({ value, format }: { value: Measure | null; format: (v: number) => string }) {
-  if (!value) return <span className="text-sm text-soft">{NOT_MEASURED}</span>;
-  return (
-    <>
-      {format(value.mean)}
-      {value.std !== null && <span className="block text-sm text-soft">±{format(value.std)}</span>}
-      {value.low !== null && value.high !== null && (
-        <span className="block text-sm text-soft">
-          {format(value.low)} to {format(value.high)}
-        </span>
-      )}
-    </>
-  );
-}
-
-export const UNCERTAINTY_NOTE =
-  "Below a number: ± is the standard deviation over seeds, and the range is the 95% bootstrap interval.";

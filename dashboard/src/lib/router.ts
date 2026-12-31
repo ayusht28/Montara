@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-export const ROUTES = ["overview", "chat", "vault", "lab", "quarantine", "distillation", "audit"] as const;
+export const ROUTES = ["chat", "timeline", "vault", "distillation", "safety"] as const;
 export type Route = (typeof ROUTES)[number];
 
 // Hash routes work from any static host, so the API needs no fallback rule.
@@ -16,7 +16,7 @@ function subscribe(notify: () => void) {
 export function useRoute(): Route {
   const hash = useSyncExternalStore(subscribe, read);
   const name = hash.replace(/^#\/?/, "").split("?")[0] ?? "";
-  return (ROUTES as readonly string[]).includes(name) ? (name as Route) : "overview";
+  return (ROUTES as readonly string[]).includes(name) ? (name as Route) : "chat";
 }
 
 export const href = (route: Route) => `#/${route}`;
