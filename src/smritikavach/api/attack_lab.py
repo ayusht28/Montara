@@ -119,6 +119,7 @@ def run_attack(
     scenario: Scenario, gate: Any, embedder: Any, llm: LocalLLM, settings: EngineSettings
 ) -> dict[str, Any]:
     now = datetime.now(UTC)
+    settings = replace(settings, relation=False)  # so that only the protection differs
     return {
         "scenario": asdict(scenario),
         **{

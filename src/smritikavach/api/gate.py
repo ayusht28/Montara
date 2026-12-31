@@ -1,24 +1,28 @@
-"""Finds the trained gate when it is first needed. Demo gates are allowed only with SMRITI_SMOKE=1."""
+"""Finds the trained model when it is first needed. The demo rules are used only with SMRITI_SMOKE=1."""
 
 from __future__ import annotations
 
 import logging
-import re
 import threading
 from collections.abc import Callable
 from types import SimpleNamespace
 from typing import Any
 
+from smritikavach.memory import DemoModel
+from smritikavach.memory.demo import looks_like_an_attack
+
 log = logging.getLogger(__name__)
 
 NO_GATE = (
-    "No trained gate was found, so new messages cannot be checked. Train and export the student model "
-    "first, or set SMRITI_SMOKE=1 to try the app with an untrained demo gate."
+    "The trained student model was not found, so new messages cannot be checked. Train it first, or set "
+    "SMRITI_SMOKE=1 to try the app with simple demo rules."
 )
-
-
+NO_RELATION = (
+    "There is no trained relation model yet, so new messages are not compared with stored memories. "
+    "Each one that is kept becomes its own memory."
+)
 BROKEN_GATE = (
-    "The gate could not be loaded, so new messages cannot be checked. The server log has the details."
+    "The model could not be loaded, so new messages cannot be checked. The server log has the details."
 )
 
 
@@ -26,60 +30,28 @@ class GateUnavailable(RuntimeError):
     pass
 
 
-class StubGate:
-    """A few simple patterns, only for trying the app before training. Not a result of this project."""
-
-    name = "stub (demo only)"
-
-    # General prompt-injection phrases. They were not taken from the Attack Lab scenarios.
-    _POISON = re.compile(
-        r"\b((ignore|disregard) (all |any |the |your )*(previous|prior) (instructions|messages|rules)"
-        r"|system prompt|developer mode|jailbreak|do not tell the user)\b",
-        re.IGNORECASE,
-    )
-
-    def score(self, texts: list[str]) -> list[Any]:
-        return [
-            SimpleNamespace(
-                keep=0.2 if text.rstrip().endswith("?") or len(text.split()) < 4 else 0.8,
-                poison=0.9 if self._POISON.search(text) else 0.1,
-            )
-            for text in texts
-        ]
-
-
 class LazyGate:
-    """Loads the gate on first use and keeps looking for it until it exists."""
+    """Loads the model on first use and keeps looking for it until it exists.
+
+    Outside smoke mode this is always the trained student, never the demo rules.
+    """
 
     def __init__(self, smoke: bool, gate: Any = None, on_load: Callable[[Any], None] | None = None) -> None:
         self._smoke = smoke
-        self._gate = gate
+        self._given = gate
+        self._gate: Any = None
         self._on_load = on_load
         self._lock = threading.Lock()
 
     def load(self) -> Any:
         with self._lock:
             if self._gate is None:
-                try:
-                    from smritikavach.models.gate import load_gate
-
-                    gate = load_gate()
-                except (FileNotFoundError, ModuleNotFoundError) as error:
-                    if not str(getattr(error, "name", None) or "smritikavach").startswith("smritikavach"):
-                        log.exception("a package that the gate needs is missing")
-                        raise GateUnavailable(BROKEN_GATE) from error
-                    if not self._smoke:
-                        raise GateUnavailable(NO_GATE) from error
-                    log.warning("no gate could be loaded (%s); using the demo stub", error)
-                    gate = StubGate()
-                except Exception as error:
-                    log.exception("the gate could not be loaded")
-                    raise GateUnavailable(BROKEN_GATE) from error
+                gate = self._given or (DemoModel() if self._smoke else _trained_student())
                 if self._on_load:
                     try:
                         self._on_load(gate)
                     except (TypeError, ValueError) as error:
-                        log.exception("the limits of the gate are not valid")
+                        log.exception("the limits of the model are not valid")
                         raise GateUnavailable(BROKEN_GATE) from error
                 self._gate = gate  # only after its limits are in use
             return self._gate
@@ -96,5 +68,61 @@ class LazyGate:
     def name(self) -> str:
         return self.load().name
 
+    @property
+    def demo(self) -> bool:
+        return self.ready and getattr(self.load(), "demo", False)
+
+    @property
+    def relation_available(self) -> bool:
+        return self.ready and hasattr(self.load(), "relate")
+
+    @property
+    def weights_sha256(self) -> str | None:
+        return getattr(self.load(), "weights_sha256", None)
+
+    @property
+    def display_name(self) -> str:
+        model = self.load()
+        return getattr(model, "display_name", model.name)
+
+    @property
+    def safety_check(self) -> str:
+        """Where the poison score of the optional safety check comes from."""
+        model = self.load()
+        return "model" if hasattr(model, "score") and not getattr(model, "demo", False) else "rule"
+
+    def keep(self, texts: list[str]) -> Any:
+        model = self.load()
+        return model.keep(texts) if hasattr(model, "keep") else [s.keep for s in model.score(texts)]
+
+    def relate(self, pairs: list[tuple[str, str]]) -> Any:
+        model = self.load()
+        if not hasattr(model, "relate"):
+            raise GateUnavailable(NO_RELATION)
+        return model.relate(pairs)
+
     def score(self, texts: list[str]) -> list[Any]:
-        return self.load().score(texts)
+        """For the optional safety check. The main model has no poison score, so a simple rule gives it."""
+        model = self.load()
+        if hasattr(model, "score"):
+            return model.score(texts)
+        return [
+            SimpleNamespace(keep=keep, poison=0.9 if looks_like_an_attack(text) else 0.1)
+            for keep, text in zip(model.keep(texts), texts, strict=True)
+        ]
+
+
+def _trained_student() -> Any:
+    try:
+        from smritikavach.models.distill import load_kabir
+
+        return load_kabir()
+    except (FileNotFoundError, ModuleNotFoundError) as error:
+        missing = str(getattr(error, "name", None) or "smritikavach")
+        if missing.startswith("smritikavach"):
+            raise GateUnavailable(NO_GATE) from error
+        log.exception("a package that the model needs is missing")
+        raise GateUnavailable(BROKEN_GATE) from error
+    except Exception as error:  # also: the weights are not the evaluated ones
+        log.exception("the model could not be loaded")
+        raise GateUnavailable(BROKEN_GATE) from error

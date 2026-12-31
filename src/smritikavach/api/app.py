@@ -1,4 +1,4 @@
-"""FastAPI application: every route in CONTRACTS.md section 5, plus the built dashboard."""
+"""FastAPI application: every route in CONTRACTS.md A5 and section 5, plus the built dashboard."""
 
 from __future__ import annotations
 
@@ -20,16 +20,19 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validat
 from smritikavach.memory import (
     DatabaseTampered,
     EngineSettings,
+    IngestResult,
+    InvalidChange,
     LocalLLM,
     MemoryEngine,
     MemoryNotFound,
     SentenceEmbedder,
     has_visible_text,
 )
+from smritikavach.memory.records import utc
 from smritikavach.memory.settings import ENGINE_JSON, PROJECT_ROOT
 
 from .attack_lab import BACKGROUND, SCENARIOS, AttackMessage, Scenario, contains, run_attack
-from .gate import GateUnavailable, LazyGate
+from .gate import NO_RELATION, GateUnavailable, LazyGate
 from .security import LocalOnly
 
 log = logging.getLogger(__name__)
@@ -49,6 +52,17 @@ def _clean(value: str) -> str:
 Text = Annotated[str, Field(min_length=1, max_length=4000), AfterValidator(_clean)]
 Source = Literal["user", "assistant", "external"]
 MemoryId = Annotated[str, PathParam(pattern=r"^[0-9a-f]{32}$")]
+
+
+def _date(value: str) -> str:
+    try:
+        return utc(value).isoformat()
+    except ValueError as error:
+        raise ValueError("must be a date such as 2026-03-01 or 2026-03-01T18:30:00+05:30") from error
+
+
+Date = Annotated[str, Field(min_length=8, max_length=40), AfterValidator(_date)]
+Status = Literal["active", "closed", "archived", "all"]
 Limit = Annotated[int, Query(ge=1, le=200)]
 Offset = Annotated[int, Query(ge=0, le=1_000_000_000)]
 
@@ -60,10 +74,21 @@ class Body(BaseModel):
 class MessageIn(Body):
     text: Text
     source: Source = "user"
+    timestamp: Date | None = None  # when it was said; now if missing
 
 
 class ChatIn(Body):
     message: Text
+    as_of: Date | None = None
+    include_past: bool = False
+
+
+class UnmergeIn(Body):
+    source_id: Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")]
+
+
+class ForgetIn(Body):
+    apply: bool = False
 
 
 class CustomMessage(Body):
@@ -111,21 +136,38 @@ def create_app(
     llm: Any = None,
     settings: EngineSettings | None = None,
     smoke: bool | None = None,
+    safety: bool | None = None,
     results_file: Path = PROJECT_ROOT / "results" / "final" / "summary.json",
     dashboard_dir: Path = PROJECT_ROOT / "dashboard" / "dist",
 ) -> FastAPI:
     """All arguments are optional; tests use them to pass in small replacements."""
     smoke = os.environ.get("SMRITI_SMOKE") == "1" if smoke is None else smoke
-    # engine.json is tuned for the final gate. Without it, or with a demo gate, use the gate's own limits.
+    safety = os.environ.get("SMRITI_SAFETY") == "1" if safety is None else safety
+    # The keep limit always belongs to the trained model, which was evaluated with it. The other limits come
+    # from engine.json, or from the model while there is no engine.json.
     tuned = settings is not None or (ENGINE_JSON.exists() and not smoke)
 
     def use_gate_thresholds(loaded: Any) -> None:
-        if not tuned and hasattr(loaded, "poison_threshold"):
-            engine.settings = replace(
-                engine.settings,
-                keep_threshold=loaded.keep_threshold,
-                poison_threshold=loaded.poison_threshold,
-            )
+        names = ("keep_threshold", "poison_threshold", "replace_threshold")
+        own = {name: getattr(loaded, name) for name in names if hasattr(loaded, name)}
+        if tuned:
+            own = {k: v for k, v in own.items() if k == "keep_threshold"}
+        if not hasattr(loaded, "relate"):
+            own["relation"] = False
+        engine.settings = replace(engine.settings, **own)
+
+    def with_model(result: IngestResult) -> dict[str, Any]:
+        """The result, and which model gave the keep score."""
+        weights = lazy_gate.weights_sha256
+        return {
+            **asdict(result),
+            "model": lazy_gate.display_name,
+            "model_weights": weights and weights[:12],
+            "demo": lazy_gate.demo,
+            "relation_available": lazy_gate.relation_available,
+            # Where the poison score comes from. "off": it was not measured, and 0 means nothing.
+            "safety_check": lazy_gate.safety_check if engine.settings.protection else "off",
+        }
 
     lazy_gate = LazyGate(smoke, gate, use_gate_thresholds)
     if db_path is None:
@@ -133,9 +175,10 @@ def create_app(
         db_path = PROJECT_ROOT / "data" / "runtime" / ("memory-smoke.db" if smoke else "memory.db")
     embedder = embedder or SentenceEmbedder()
     llm = llm or LocalLLM()
-    engine = MemoryEngine(
-        db_path, lazy_gate, embedder, settings or EngineSettings.load(None if smoke else ENGINE_JSON)
-    )
+    chosen = settings or EngineSettings.load(None if smoke else ENGINE_JSON)
+    if safety:
+        chosen = replace(chosen, protection=True)
+    engine = MemoryEngine(db_path, lazy_gate, embedder, chosen)
     audit = engine.audit
 
     app = FastAPI(title="SmritiKavach", version=VERSION, docs_url=None, redoc_url=None, openapi_url=None)
@@ -174,9 +217,15 @@ def create_app(
     def missing(_: Request, __: MemoryNotFound) -> JSONResponse:
         return JSONResponse({"detail": "There is no memory with this id here."}, 404)
 
+    @app.exception_handler(InvalidChange)
+    def not_possible(_: Request, error: InvalidChange) -> JSONResponse:
+        return JSONResponse({"detail": str(error)}, 409)
+
     @app.get("/api/health")
     def health() -> dict[str, Any]:
         ready = lazy_gate.ready
+        model = lazy_gate.load() if ready else None
+        relation = lazy_gate.relation_available
         return {
             "status": "ok" if ready else "degraded",
             "gate": lazy_gate.name if ready else None,
@@ -185,6 +234,17 @@ def create_app(
             "llm_ready": llm.ready,
             "version": VERSION,
             "smoke": smoke,
+            "demo": lazy_gate.demo,  # True: simple rules instead of a trained model
+            "model": model
+            and {
+                "name": model.name,
+                "display_name": lazy_gate.display_name,
+                "seed": getattr(model, "seed", None),
+                "weights_sha256": lazy_gate.weights_sha256,
+                "keep_threshold": engine.settings.keep_threshold,
+            },
+            "relation_available": relation,
+            "relation_detail": NO_RELATION if ready and not relation else None,
             "settings_tuned": tuned,
             "detail": None if ready else _gate_problem(lazy_gate),
         }
@@ -199,12 +259,20 @@ def create_app(
             "quarantined_total": events.get("memory.quarantined", 0),
             "released": events.get("quarantine.released", 0),
             "deleted": events.get("memory.deleted", 0) + events.get("quarantine.deleted", 0),
+            "replaced": events.get("memory.closed", 0),
+            "merged": events.get("memory.merged", 0),
+            "linked": events.get("memory.linked", 0),
             "retrievals": events.get("memory.retrieved", 0),
             "audit_length": len(audit),
             # True while deleted text may still be on disk, because another program is reading the file
             "cleanup_pending": engine.db.cleanup_pending,
             "gate_ready": ready,
             "protection": engine.settings.protection,
+            "relation": engine.settings.relation,
+            "versions": engine.settings.versions,
+            "consolidation": engine.settings.consolidation,
+            "forgetting": engine.settings.forgetting,
+            "replace_threshold": engine.settings.replace_threshold,
             "keep_threshold": engine.settings.keep_threshold,
             "poison_threshold": engine.settings.poison_threshold,
             "smoke": smoke,
@@ -212,16 +280,19 @@ def create_app(
 
     @app.post("/api/messages")
     def add_message(body: MessageIn) -> dict[str, Any]:
-        return asdict(engine.ingest(body.text, body.source))
+        return with_model(engine.ingest(body.text, body.source, body.timestamp))
 
     @app.post("/api/chat")
     def chat(body: ChatIn) -> dict[str, Any]:
         lazy_gate.load()  # fail before anything is written
         # Search first, so the message cannot be found as its own memory.
-        memories = engine.retrieve(body.message, CHAT_MEMORIES)
+        memories = engine.retrieve(
+            body.message, CHAT_MEMORIES, as_of=body.as_of, include_past=body.include_past
+        )
         weights = engine.weights()
         ingest = engine.ingest(body.message, "user")
-        answer = llm.answer(body.message, memories)
+        # The ranked memories first, then the details that are linked to them.
+        answer = llm.answer(body.message, [*memories, *(link for m in memories for link in m.linked)])
         return {
             "answer": answer.text,
             "answer_mode": answer.mode,
@@ -234,7 +305,9 @@ def create_app(
                 "trust": weights.w_trust,
                 "tau_days": weights.tau_days,
             },
-            "ingest": asdict(ingest),
+            "ingest": with_model(ingest),
+            "as_of": body.as_of,
+            "include_past": body.include_past,
             "smoke": smoke,
         }
 
@@ -243,10 +316,11 @@ def create_app(
         q: Annotated[str, Query(max_length=200)] = "",
         source: Source | None = None,
         sort: Literal["newest", "oldest", "keep", "poison", "trust"] = "newest",
+        status: Status = "active",
         limit: Limit = 50,
         offset: Offset = 0,
     ) -> dict[str, Any]:
-        items, total = engine.list_memories(q.strip(), source, sort, limit, offset)
+        items, total = engine.list_memories(q.strip(), source, sort, limit, offset, status)
         return {"items": [asdict(m) for m in items], "total": total, "limit": limit, "offset": offset}
 
     @app.get("/api/memories/{memory_id}")
@@ -257,6 +331,43 @@ def create_app(
     def delete_memory(memory_id: MemoryId) -> dict[str, Any]:
         engine.delete(memory_id)
         return {"deleted": memory_id, "cleanup_pending": engine.db.cleanup_pending}
+
+    @app.get("/api/memories/{memory_id}/history")
+    def history(memory_id: MemoryId) -> dict[str, Any]:
+        versions = engine.history(memory_id)
+        return {"items": [asdict(m) for m in versions], "total": len(versions)}
+
+    @app.post("/api/memories/{memory_id}/reopen")
+    def reopen(memory_id: MemoryId) -> dict[str, Any]:
+        return asdict(engine.reopen(memory_id))
+
+    @app.post("/api/memories/{memory_id}/archive")
+    def archive(memory_id: MemoryId) -> dict[str, Any]:
+        return asdict(engine.archive(memory_id))
+
+    @app.post("/api/memories/{memory_id}/restore")
+    def restore(memory_id: MemoryId) -> dict[str, Any]:
+        return asdict(engine.restore(memory_id))
+
+    @app.post("/api/memories/{memory_id}/unmerge")
+    def unmerge(memory_id: MemoryId, body: UnmergeIn) -> dict[str, Any]:
+        return asdict(engine.unmerge(memory_id, body.source_id))
+
+    @app.get("/api/timeline")
+    def timeline(
+        q: Annotated[str, Query(max_length=200)] = "",
+        changed_only: bool = False,
+        limit: Limit = 50,
+        offset: Offset = 0,
+    ) -> dict[str, Any]:
+        items, total = engine.timeline(q.strip(), changed_only, limit, offset)
+        return {"items": [asdict(t) for t in items], "total": total, "limit": limit, "offset": offset}
+
+    @app.post("/api/forget")
+    def forget(body: ForgetIn) -> dict[str, Any]:
+        """Without `apply`, only shows what would be archived. Nothing is ever deleted here."""
+        items = engine.forget(apply=body.apply)
+        return {"applied": body.apply, "items": [asdict(m) for m in items], "total": len(items)}
 
     @app.get("/api/quarantine")
     def quarantine(limit: Limit = 50, offset: Offset = 0) -> dict[str, Any]:
