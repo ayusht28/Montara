@@ -24,6 +24,7 @@ import sys
 import tempfile
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -570,6 +571,46 @@ def check_deliverables() -> str:
 
 
 # 10 ----------------------------------------------------------------------------------------------
+def fetch(url: str) -> bytes:
+    with urllib.request.urlopen(url, timeout=60) as reply:
+        return reply.read()
+
+
+def arxiv_records(ids: list[str]) -> dict[str, tuple[str, str, list[str]]]:
+    """Title, year of the first version and authors of each paper."""
+    feed = ElementTree.fromstring(
+        fetch("https://export.arxiv.org/api/query?max_results=100&id_list=" + ",".join(ids))
+    )
+    atom, found = "{http://www.w3.org/2005/Atom}", {}
+    for entry in feed.findall(atom + "entry"):
+        number = re.search(r"(\d{4}\.\d{5})", entry.findtext(atom + "id", ""))
+        if number:
+            names = [a.findtext(atom + "name", "") for a in entry.findall(atom + "author")]
+            year = entry.findtext(atom + "published", "")[:4]
+            found[number.group(1)] = (entry.findtext(atom + "title", ""), year, names)
+    return found
+
+
+def datacite_records(ids: list[str]) -> dict[str, tuple[str, str, list[str]]]:
+    """The same from the official DOI record that arXiv registers for every paper."""
+    base, found = "https://api.datacite.org/dois", {}
+    dois = urllib.parse.quote(",".join(f"10.48550/arxiv.{i}" for i in ids))
+    records = json.loads(fetch(f"{base}?page%5Bsize%5D=100&ids={dois}"))["data"]
+    answered = {r["attributes"]["doi"].split("arxiv.")[1] for r in records}
+    for number in set(ids) - answered:  # the common answer can be incomplete, so ask for these one by one
+        try:
+            records.append(json.loads(fetch(f"{base}/10.48550/arxiv.{number}"))["data"])
+        except urllib.error.HTTPError as error:
+            if error.code != 404:  # 404: there really is no such paper
+                raise
+    for record in records:
+        about = record["attributes"]
+        first = min(d["date"] for d in about["dates"] if d["dateType"] == "Submitted")
+        names = [f"{a.get('givenName', '')} {a.get('familyName') or a['name']}" for a in about["creators"]]
+        found[about["doi"].split("arxiv.")[1]] = (about["titles"][0]["title"], first[:4], names)
+    return found
+
+
 def check_references() -> str:
     references = read_json("docs/report/references.json")
     references = references["references"] if isinstance(references, dict) else references
@@ -579,33 +620,23 @@ def check_references() -> str:
         match = re.fullmatch(r"https://arxiv\.org/abs/(\d{4}\.\d{5})", item.get("link", ""))
         need(match, f"reference without a confirmed arXiv link: {item.get('title')}")
         ids[match.group(1)] = item
-    url = "https://export.arxiv.org/api/query?max_results=100&id_list=" + ",".join(ids)
-    waits = (30, 60, 120)  # arXiv limits how often it may be asked
-    for attempt in range(len(waits) + 1):
+    try:
+        source, records = "arXiv", arxiv_records(list(ids))
+    except (OSError, ElementTree.ParseError):  # arXiv limits how often it may be asked
         try:
-            with urllib.request.urlopen(url, timeout=60) as reply:
-                feed = ElementTree.fromstring(reply.read())
-            break
-        except (OSError, ElementTree.ParseError) as error:
-            need(attempt < len(waits), f"arXiv could not be reached: {error}")
-            time.sleep(waits[attempt])
-    atom = "{http://www.w3.org/2005/Atom}"
+            source, records = "DataCite (the registry of arXiv's DOIs)", datacite_records(list(ids))
+        except (OSError, ValueError) as error:
+            raise Failed(f"neither arXiv nor DataCite could be reached: {error}") from error
 
     def plain(text: str) -> str:
         return re.sub(r"\W+", " ", text).strip().lower()
 
-    found = {}
-    for entry in feed.findall(atom + "entry"):
-        number = re.search(r"(\d{4}\.\d{5})", entry.findtext(atom + "id", ""))
-        if number:
-            found[number.group(1)] = entry
     for number, item in ids.items():
-        need(number in found, f"arXiv has no record {number}")
-        entry = found[number]
-        real = plain(entry.findtext(atom + "title", ""))
-        need(plain(item["title"]) == real, f"{number}: title differs from arXiv")
-        need(str(item["year"]) == entry.findtext(atom + "published", "")[:4], f"{number}: year differs")
-        names = [plain(a.findtext(atom + "name", "")) for a in entry.findall(atom + "author")]
+        need(number in records, f"{source} has no record {number}")
+        title, year, authors = records[number]
+        need(plain(item["title"]) == plain(title), f"{number}: title differs from {source}")
+        need(str(item["year"]) == year, f"{number}: year differs")
+        names = [plain(name) for name in authors]
         first = item["authors"][0] if isinstance(item["authors"], list) else item["authors"]
         need(
             plain(first).split()[-1] in " ".join(names) or names[0] in plain(first),
@@ -614,7 +645,7 @@ def check_references() -> str:
     for name, text in documents().items():
         unknown = set(re.findall(r"\b(2[0-9]{3}\.\d{5}|1[0-9]{3}\.\d{5})\b", text)) - set(ids)
         need(not unknown, f"{name} cites papers that are not in references.json: {sorted(unknown)}")
-    return f"{len(ids)} references match their arXiv records"
+    return f"{len(ids)} references match their records at {source}"
 
 
 # 11 ----------------------------------------------------------------------------------------------
