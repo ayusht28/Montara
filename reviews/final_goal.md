@@ -1,4 +1,35 @@
-VERDICT: REJECT
+VERDICT: PASS WITH GAPS
+
+Recheck of HEAD a2b32bc. Only the rejected points were checked again; the rest is in the first verdict below.
+
+## Recheck
+
+- **Sentences:** all listed ones are corrected in the sources and in the rebuilt `report.docx`, `paper.tex` and `slides.pptx`. The slides now say that AI helped with the relation pairs.
+- **One small error is left**, in `docs/report/11_ethics.md:38`: "The relation models are **therefore** not used in the application." The real reason is that Kabir failed the review on short chat messages, not where the templates came from. Remove "therefore" or give the real reason.
+- **verify_all.py:** I ran it myself on HEAD: exit code 0, 11 of 11 passed, 968 tests.
+
+**"I'm not sure, please confirm" is better, but not reliable.** I tried 8 changes of my own in the real app. After 5 the later answer carried the warning; after 3 the outdated fact was stated with certainty:
+
+| Said | Then asked | Answer without a warning |
+|---|---|---|
+| history bores me these days, it's all about geography now | What is my favourite subject? | Your favourite subject is history. |
+| packed my bags, Mumbai is my new address | Where do I live? | You live in Nagpur. |
+| got sacked yesterday | What is my job? | You are a waiter. |
+
+- With the warning: a stolen scooter, leaving a band, a moved flight, a break-up, an allergy that is gone. Only the flight and the break-up answers also gave the new state. The other three still said "Yes" to the old fact.
+- False alarm: "I live in Kochi", then "My cousin got a new bike" and "It was a long day at college" -> the right answer "You live in Kochi" with the warning.
+- "I have a scooter" -> "Your scooter is a scooter."
+- Eight changes are a probe, not a rate. The limit is described correctly in G12.
+
+## Gaps
+
+1. The Chat target was missed: 22, 22 and 20 of 40; the goal was 36. The strict count of round 3 is 15. No new list was run after the last changes.
+2. Wrong answers can still sound certain (table above). The user's rule on this is not met.
+3. Version 2 of the keep model is not finished. Version 1 stays.
+4. The relation model and the whole memory were tested only on generated data. The training templates were written with Claude's help, against the project rule. This is disclosed, and the model is not used in the app.
+5. No LongMemEval result.
+
+# First verdict (history): REJECT, HEAD 9b0d679
 
 HEAD 9b0d679. The numbers, the checks and the choice to keep the rule are sound. The reason is the text: two documents say that Claude gave no training data to the models, which is not true for the relation models, and three places describe the app wrongly. These are text fixes. When they are made and `verify_all.py` passes again, I expect PASS WITH GAPS, with the gaps below.
 

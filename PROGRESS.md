@@ -275,3 +275,5 @@
 - 2026-12-31: Chat round 2: 22 of 40 (REJECT). New design with a checked rewriter; both seen lists now pass 40 of 40 (seen data, not a pass rate). Next: round 3 with a new list.
 
 - 2026-12-31: Chat round 3: 20 of 40 (REJECT; strict count 15). Target not reached after three attempts; recorded and moved on.
+
+- 2026-12-31: relation model tested (Kabir 0.874, Kabir-Base 0.885, rule 0.160 on generated test pairs), not used in the app. Kartik final verdict: PASS WITH GAPS. Version 2 of the keep model is still training.
