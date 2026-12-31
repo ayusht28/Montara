@@ -279,3 +279,5 @@
 - 2026-12-31: relation model tested (Kabir 0.874, Kabir-Base 0.885, rule 0.160 on generated test pairs), not used in the app. Kartik final verdict: PASS WITH GAPS. Version 2 of the keep model is still training.
 
 - 2026-12-31: the Chat asks the local model if a newer unclear message may change a fact, and then says it is not sure (own test: 11 of 15 changes noticed, 0 of 15 false alarms on ordinary messages, 5 of 30 when another fact changed). Not yet reviewed by Kartik.
+
+- 2026-12-31: version 2 of the keep model stopped on the user's order, not finished; LongMemEval not run. Version 1 stays (gap G13).

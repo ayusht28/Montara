@@ -91,5 +91,6 @@ A reviewer wrote four new lists of 40 conversations. The Chat passed 22, 22, 20 
 <!-- caption: Questions without a result -->
 | Question | Why there is no result |
 |---|---|
-| Update questions of LongMemEval | Not run |
+| Version 2 of the keep model | Training was stopped before it was finished (gap G13) |
+| LongMemEval | Not run (gap G13) |
 | Quality of the answers of the language model | Not measured |

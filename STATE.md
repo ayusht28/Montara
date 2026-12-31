@@ -28,9 +28,10 @@ Apple M5 MacBook Air (Mac17,3), 10 cores (4+6), 16 GB RAM, integrated GPU via MP
 ## Now (2026-12-31, after Chat round 3)
 - Chat: target of 36 of 40 NOT reached (22, 22, 20 on three unseen lists; strict count of the third: 15). Recorded as G12. The three-attempt rule applies: no more work on the score.
 - `scripts/verify_all.py` exit 0 on commit 6b09be7. Its API check now asks the Chat a question, because a statement is stored and no longer searched for. Kartik must look at this change.
-- Still open, waiting for mains power: relation training (20 minutes), version 2 search (2 hours), then freeze, the final tests, documents, Kartik's final verdict. The app uses the rule.
+- (Old list of open work removed; see EXACT NEXT STEP.)
 
 ## User order (after Chat round 3)
 When the relation training ends: 1. `distill_relation compare` (rule against Kabir on validation); 2. freeze, commit, final test once; 3. Kartik first checks the changed API check in verify_all.py (reject if easier), then gives his verdict; the app switches only if the model is better and he passes it; 4. limitations, results, documents, verify_all.py, commit; 5. version 2 only if limit is left. No new Chat patterns. When unsure, the Chat must say "I'm not sure, please confirm". Stop at 100% weekly.
 - New user rule (2026-12-31): the weekly limit may be used up to 100%. Commit after every step. The app stays on the rule until Kartik passes the model. Documents get real numbers as soon as a result is final.
-- EXACT NEXT STEP: everything except version 2 is done; Kartik: PASS WITH GAPS on 54d040a. Version 2: `distill_v2 search` waits for mains power (run_long.py restarts it by itself; restart by hand: `.venv/bin/python scripts/run_long.py --name distill_v2_search -- .venv/bin/python -m montara.models.distill_v2 search`). When it ends: commit, `distill_v2 freeze`, commit, `distill_v2 test` once, commit, Kartik, documents. Version 1 stays until then.
+- VERSION 2 STOPPED (user, 2026-12-31): its training and the LongMemEval test were NOT completed. No background job is running. Checkpoints are kept in `checkpoints/distill_v2`; partial numbers are not results and must not be reported. Version 1 stays in the app. Both are future work (gap G13).
+- EXACT NEXT STEP: none. Only if the user asks to continue version 2: `.venv/bin/python scripts/run_long.py --name distill_v2_search -- .venv/bin/python -m montara.models.distill_v2 search`.

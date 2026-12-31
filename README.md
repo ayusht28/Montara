@@ -230,6 +230,7 @@ The settings are in `configs/base.yaml`, under `distill`. The teacher must clear
 - The Chat often fails on new wording: it passed 22, 22, 20 and 18 of 40 conversations in four independent reviews (gap G12).
 - The test has only two conversations, the labels are indirect, and the teacher has one seed (gap G10).
 - Kabir reads one message at a time, in English only.
+- Version 2 of the keep model and the test on LongMemEval were not completed and are future work (gap G13). The app and all results use version 1.
 - There is no login, and the application does not encrypt the database (gap G2).
 - It was run on one computer and in one browser (gap G3).
 
