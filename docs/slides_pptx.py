@@ -224,8 +224,8 @@ the real application stores each kept message as its own memory.
 """)  # fmt: skip
     d.figure("system", "Path of a message and of a question through the system", 1.35, 4.35)
     d.text(LEFT, 5.95, FULL, 0.75, [
-        "The relation decision is not finished and tested. Replacing and merging can be seen only in the marked "
-        "demo mode. Everything runs on one laptop.",
+        "The relation decision is not finished and tested. Replacing and merging can be seen only in the "
+        "marked demo mode. Everything runs on one laptop.",
     ], 17, SOFT)  # fmt: skip
 
 
@@ -345,7 +345,8 @@ def versions(d: Deck) -> None:
 Here is the example from the beginning in the memory. The message about Mumbai replaces the message about
 Pune. The old memory gets an end date. Nothing is deleted. A normal question finds Mumbai, and a question
 about April finds Pune. The user can undo this. The functions are tested, but the model that recognises
-the change is not finished and tested yet. So today this example works only in the demo mode with simple rules.
+the change is not finished and tested yet. So today this example works only in the demo mode with
+simple rules.
 """)  # fmt: skip
     rows = [["Memory", "True from", "True until", "Status"],
             ["Lives in Pune", "1 March", "10 June", "closed"],
