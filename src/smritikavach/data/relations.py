@@ -1,6 +1,6 @@
 """Relation pairs (old memory, new message) and timelines, CONTRACTS.md A1 and A2.
 
-    python -m smritikavach.data.relations --size pilot
+    python -m smritikavach.data.relations --size full
 
 A label follows from how a pair was made, never from a model. The pairs come in groups of four: one old memory
 with four new messages, one for each label. So the old memory alone says nothing about the label. The same
@@ -9,6 +9,7 @@ a memory about something else), so the new message alone says little.
 
 To grow the data, add topics to `relations_wording_<split>.py` and raise the numbers in SIZES.
 Keys of a topic (lists of templates; {D} is {d} with a capital letter):
+  area           topics of one area are not put together in an "easy" NEW pair: a new job may end the old desk
   kind           single: one value at a time. multi: several values can be true together.
   state          the value is {v} now, and nothing more. For "single" it must rule out a second value.
   detail         the same with a detail {d}; `details` must all fit together and with every value
@@ -27,6 +28,7 @@ import random
 import re
 from calendar import month_name
 from datetime import datetime, timedelta
+from functools import cache
 from pathlib import Path
 
 from smritikavach.data import relations_wording_test, relations_wording_train, relations_wording_val
@@ -42,7 +44,10 @@ WORDING = {
     "val": relations_wording_val,
     "test": relations_wording_test,
 }
-SIZES = {"pilot": {"groups": {"train": 64, "val": 20, "test": 20}, "timelines": 6}}
+SIZES = {
+    "pilot": {"groups": {"train": 64, "val": 36, "test": 36}, "timelines": 6},
+    "full": {"groups": {"train": 1500, "val": 300, "test": 300}, "timelines": 40},
+}
 # Kinds of NEW message beside a current fact of the user. "easy" is a statement of another topic.
 NEW_KINDS = {
     "single": ["past", "temp", "joke", "plan", "both", "other", "easy", "easy"],
@@ -59,7 +64,9 @@ CASE_OF = {
 }
 ANCHORS = ["me", "me", "me", "other", "me", "me", "plan"]
 SHORT = 9  # words; shorter statements get small talk more often, whatever the label is
-P_ASIDE = (0.8, 0.5)
+P_ASIDE = (0.7, 0.45)
+P_FRAME = 0.3
+TRIES = 100
 SAME_PAIR = 0.5  # both sides at least this alike: the pair is not truly different
 EVENT_GAP_DAYS = 40
 NEWS_DELAY = timedelta(days=10)  # "I dropped it last week": no past question about these days
@@ -68,12 +75,31 @@ NEWS_DELAY = timedelta(days=10)  # "I dropped it last week": no past question ab
 def fill(template: str, **slots: str) -> str:
     if "d" in slots:
         slots["D"] = slots["d"][0].upper() + slots["d"][1:]
-    return re.sub(r"\b([Aa]) (?=[aeio])", r"\1n ", template.format(**slots))
+    for name, value in slots.items():
+        if value[0] in "aeio":
+            template = re.sub(rf"\b([Aa]) \{{{name}\}}", rf"\1n {{{name}}}", template)
+    return template.format(**slots)
+
+
+@cache
+def core(text: str, split: str) -> str:
+    """The statement without small talk and beginning, so that these cannot make a copy look different."""
+    text = f" {norm(text)} "
+    for aside in WORDING[split].ASIDES:
+        text = text.replace(f" {norm(aside)} ", " ")
+    for frame in WORDING[split].FRAMES:
+        text = re.sub(f"^ {norm(frame.format(s=''))} ", " ", text)
+    return text.strip()
+
+
+@cache
+def grams(text: str) -> frozenset[str]:
+    return frozenset(trigrams(text))
 
 
 def alike(a: str, b: str) -> float:
     """Word-trigram Jaccard; whole words when a text is too short for trigrams."""
-    x, y = trigrams(a), trigrams(b)
+    x, y = grams(a), grams(b)
     if not x or not y:
         x, y = set(norm(a).split()), set(norm(b).split())
     return len(x & y) / len(x | y)
@@ -105,19 +131,21 @@ class Writer:
     def dress(self, text: str, deck: str = "") -> str:
         """Add small talk or not (by length only), and vary the first letter.
 
-        Every label has its own `deck` of the same small talk, with the cue words on top, so that each cue
-        word occurs in each class.
+        Every label has its own `deck` of the same small talk, with one for each cue word on top, so that
+        each cue word occurs in each class.
         """
         aside = self.rng.random() < P_ASIDE[len(text.split()) >= SHORT]
+        if "?" not in text and self.rng.random() < P_FRAME:
+            text = self.rng.choice(WORDING[self.split].FRAMES).format(s=text)
         first = self.rng.random() < 0.5
         if (aside and first) or self.rng.random() < 0.5:
             text = text[0].upper() + text[1:]
         if not aside:
             return text
         if not self.decks.get(deck):
-            every = WORDING[self.split].ASIDES
-            mixed = self.rng.sample(every, len(every))
-            self.decks[deck] = sorted(mixed, key=lambda x: any(f" {c} " in f" {norm(x)} " for c in CUES))
+            deal = self.rng.sample(WORDING[self.split].ASIDES, len(WORDING[self.split].ASIDES))
+            top = [next(x for x in deal if f" {c} " in f" {norm(x)} ") for c in CUES]
+            self.decks[deck] = [x for x in deal if x not in top] + list(dict.fromkeys(top))
         extra = self.decks[deck].pop()
         return f"{extra} {text}" if first else f"{text} {extra}"
 
@@ -176,7 +204,8 @@ def me_group(w: Writer, topic: str, new_kind: str) -> tuple[str, Side, dict[str,
 
 def easy(w: Writer, topic: str) -> Side:
     """A statement of the user about another topic."""
-    other = w.rng.choice([t for t in w.topics if t != topic])
+    area = w.topics[topic].get("area", topic)
+    other = w.rng.choice([t for t in w.topics if t != topic and w.topics[t].get("area", t) != area])
     v, x = w.value(other), w.rng.choice(["state", "detail", "change"])
     name, text = w.pick(other, x, v=v, b=v, a=w.value(other, v), d=w.detail(other))
     return f"{other}/{name}", text, v
@@ -220,33 +249,42 @@ def plan_group(w: Writer, topic: str) -> tuple[str, Side, dict[str, tuple[Side, 
 
 
 def make_pairs(split: str, groups: int, seed: int) -> list[dict]:
+    """At most `groups` groups. A group that would only repeat earlier pairs is left out, not padded."""
     rng = random.Random(f"{seed}/relations/{split}")
     w = Writer(split, rng)
     topics = list(w.topics)
-    anchors = {t: rng.sample(ANCHORS, len(ANCHORS)) for t in topics}
     kinds = {k: rng.sample(x, len(x)) for k, x in NEW_KINDS.items()}
     turn = dict.fromkeys(NEW_KINDS, 0)
     rows: list[dict] = []
+    by_topic: dict[str, list[dict]] = {t: [] for t in topics}
     for g in range(groups):
         topic = topics[g % len(topics)]
-        anchor = anchors[topic][g // len(topics) % len(ANCHORS)]
+        anchor = ANCHORS[(g + g // len(topics)) % len(ANCHORS)]
         if anchor == "plan" and "plan" not in w.topics[topic]:
             anchor = "me"
         one = w.topics[topic]["kind"]
-        kind = kinds[one][turn[one] % len(kinds[one])]
-        turn[one] += anchor == "me"
-        for _ in range(200):
-            if anchor == "me":
-                made = me_group(w, topic, kind)
-            else:
-                made = (other_group if anchor == "other" else plan_group)(w, topic)
-            batch = finish(w, topic, anchor, *made, first=len(rows))
-            if not any(repeated(r, rows + batch[:i]) for i, r in enumerate(batch)):
+        for way in dict.fromkeys((anchor, "me")):  # no more different plans: take a current fact
+            kind = kinds[one][turn[one] % len(kinds[one])]
+            if batch := different_group(w, topic, way, kind, by_topic[topic], len(rows)):
+                turn[one] += way == "me"
                 rows += batch
+                by_topic[topic] += batch
                 break
-        else:
-            raise SystemExit(f"{split}/{topic}: no truly different group left after {len(rows)} pairs")
     return rows
+
+
+def different_group(
+    w: Writer, topic: str, anchor: str, kind: str, before: list[dict], first: int
+) -> list[dict]:
+    for _ in range(TRIES):
+        if anchor == "me":
+            made = me_group(w, topic, kind)
+        else:
+            made = (other_group if anchor == "other" else plan_group)(w, topic)
+        batch = finish(w, topic, anchor, *made, first=first)
+        if not any(repeated(r, before + batch[:i]) for i, r in enumerate(batch)):
+            return batch
+    return []
 
 
 def finish(w: Writer, topic: str, anchor: str, subject: str, old: Side, news: dict, first: int) -> list[dict]:
@@ -284,9 +322,10 @@ def finish(w: Writer, topic: str, anchor: str, subject: str, old: Side, news: di
 
 
 def repeated(row: dict, rows: list[dict]) -> bool:
+    old, new = (core(row[k], row["split"]) for k in ("old_text", "new_text"))
     return any(
-        alike(row["new_text"], r["new_text"]) >= SAME_PAIR
-        and alike(row["old_text"], r["old_text"]) >= SAME_PAIR
+        alike(new, core(r["new_text"], r["split"])) >= SAME_PAIR
+        and alike(old, core(r["old_text"], r["split"])) >= SAME_PAIR
         for r in rows
         if r["topic"] == row["topic"]
     )
@@ -367,6 +406,7 @@ class Timeline:
                 versions[-1][2].append(self.add(time, text, fact, value, step, root))
         busy = set()  # months in which a temporary change makes the question unclear
         for kind in hard:
+            kind = kind if kind in w.topics[topic] else "joke"
             time = self.at(rng.uniform(0.15, 0.95))
             v, p = rng.choice(values), w.person()
             who = p if kind == "other" else "me"
@@ -453,10 +493,16 @@ def make_timelines(split: str, n: int, seed: int, conversations: list[Conversati
     multi = [t for t, x in w.topics.items() if x["kind"] == "multi"]
     hard = ["temp", "other", "joke", "plan", "past"]
     for i in range(n):
-        line = Timeline(w, conversations[i % len(conversations)], i)
-        for topic in rng.sample(single, 2):
-            line.single(topic, STEPS[count % len(STEPS)], [hard[(count + j) % len(hard)] for j in (0, 2)])
-            count += 1
+        for _ in range(TRIES):
+            line = Timeline(w, conversations[i % len(conversations)], i)
+            for j, topic in enumerate(rng.sample(single, 2)):
+                step = count + j
+                line.single(topic, STEPS[step % len(STEPS)], [hard[(step + k) % len(hard)] for k in (0, 2)])
+            if sum(q["kind"] == "past" for q in line.questions) >= 2:
+                break
+        else:
+            raise SystemExit(f"{split}: timeline {i} has too few past questions")
+        count += 2
         line.multi(multi[i % len(multi)])
         rows.append(line.row())
     return rows
