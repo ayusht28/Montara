@@ -220,3 +220,30 @@ def test_the_speakers_own_words_are_not_hearsay(text):
     from montara.memory.facts import unreal
 
     assert not unreal(text)
+
+
+class Reader:
+    """A language model that rewrites one message and answers with confidence."""
+
+    ready, name = True, "reader"
+
+    def complete(self, messages):
+        return "My phone is a Nokia." if "Nokia" in messages[-1]["content"] else "NONE"
+
+    def answer(self, question, memories):
+        from montara.memory.llm import Answer
+
+        return Answer("Yes, you do.", "llm")
+
+
+def test_the_chat_says_when_it_is_not_sure(tmp_path):
+    engine = MemoryEngine(tmp_path / "m.db", Gate(), Words())
+    chat = Conversation(engine, Reader())
+    sure = "I'm not sure, please confirm"
+    assert chat.reply("finally got the Nokia phone").text == f"{sure}: Your phone is a Nokia."
+    assert chat.reply("What is my phone?").text.startswith(sure)
+    chat.reply("I live in Oslo")
+    assert chat.reply("Where do I live?").text == "You live in Oslo."  # the rule read this itself
+    engine.ingest("I play the violin at weddings", must_keep=True)
+    assert chat.reply("Do I play the violin at weddings?").text.startswith(sure)
+    engine.close()

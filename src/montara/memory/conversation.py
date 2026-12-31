@@ -655,6 +655,7 @@ _ABOUT_APP = re.compile(
     r"^\W*(?:(?:hey|hi|hello)\W+)?(?:how are you|how is it going|what is up|sup|who are you|what are you|what can you do|what do you do|what is your name)\b.{0,12}$",
     re.I,
 )
+NOT_SURE = "I'm not sure, please confirm"
 ABOUT_APP = (
     "I am Montara, an assistant with a memory. Tell me facts about yourself, and ask me about them later."
 )
@@ -794,6 +795,17 @@ def _plain_dates(text: str) -> str:
     return re.sub(rf"\b({months}) (\d{{1,2}})(?:st|nd|rd|th)?\b(?!\d)", r"\2 \1", text)
 
 
+def unsure(text: str) -> str:
+    """For everything that the rule did not find itself: a wrong answer must never sound certain."""
+    if (
+        not text
+        or text.startswith((UNKNOWN, NOT_SURE))
+        or re.match(r"I (?:do not|don't) (?:know|have)\b", text)
+    ):
+        return text
+    return f"{NOT_SURE}: {text}"
+
+
 def quote(memories: Sequence[Memory]) -> str:
     texts = [f'"{m.text}"' for m in memories]
     return f"You told me: {_join(texts)}"
@@ -813,17 +825,27 @@ class Conversation:
             out.texts.append(part.text)
             if part.question:
                 text, mode, memories = self._answer(part.text, as_of, include_past, k)
+                if mode != "rule" or any(SAID.search(m.text) for m in memories):
+                    text = unsure(text)
                 self._last = [m.id for m in memories]
                 seen = {m.id for m in out.memories}
                 out.memories += [m for m in memories if m.id not in seen]
                 out.ingests.append(self.engine.skip(part.text, "A question is answered, not stored."))
             else:
                 text = self._store(part, out)
+                if SAID.search(part.text):  # the language model read this message, not the rule
+                    text = unsure(text.removeprefix("Got it. "))
             if text not in texts:
                 texts.append(text)
         lasting = [t for t in texts if not t.startswith("Okay. I did not save")]
         lasting = [t if i == 0 else t.removeprefix("Got it. ") for i, t in enumerate(lasting)]
-        out.text, out.mode = " ".join(lasting or texts), mode
+        said, hedge = lasting or texts, f"{NOT_SURE}: "
+        if any(t.startswith(hedge) for t in said):  # said once, with the sure parts first
+            said = [t for t in said if not t.startswith(hedge)] + [
+                t if i == 0 else t.removeprefix(hedge)
+                for i, t in enumerate(t for t in said if t.startswith(hedge))
+            ]
+        out.text, out.mode = " ".join(said), mode
         return out
 
     def _facts(self, as_of: str | None = None) -> tuple[list[Known], list[Memory]]:
