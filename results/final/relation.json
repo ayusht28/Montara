@@ -1,0 +1,984 @@
+{
+  "kind": "final",
+  "git_commit": "87b1d1810167fb1326463530e53a8c0069cd1dcd",
+  "git_dirty": false,
+  "created_at": "2026-12-31T10:31:02+00:00",
+  "pairs": {
+    "test": 1200,
+    "hidden": 400
+  },
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "app_seed": 0,
+  "frozen_sha256": "b4f90e25e45835a9646ce3b9f49dc2aae03570ae4e1791d26df9654472e691bd",
+  "models": {
+    "word_model": {
+      "test": {
+        "macro_f1": 0.5025662487725184,
+        "f1": {
+          "NEW": 0.4768211920529801,
+          "SAME": 0.47674418604651164,
+          "ADDS_DETAIL": 0.5430809399477807,
+          "REPLACES": 0.5136186770428015
+        },
+        "accuracy": 0.5058333333333334,
+        "wrong_replacements": 0.09111111111111111,
+        "replaces_recall": 0.44,
+        "accuracy_by_case": {
+          "ordinary": {
+            "share": 0.4755661501787843,
+            "pairs": 839
+          },
+          "two_true": {
+            "share": 0.3333333333333333,
+            "pairs": 48
+          },
+          "joke": {
+            "share": 0.96875,
+            "pairs": 32
+          },
+          "past_fact": {
+            "share": 0.8125,
+            "pairs": 32
+          },
+          "other_person": {
+            "share": 0.4580152671755725,
+            "pairs": 131
+          },
+          "temporary": {
+            "share": 0.84375,
+            "pairs": 32
+          },
+          "plan": {
+            "share": 0.5581395348837209,
+            "pairs": 86
+          }
+        }
+      },
+      "hidden": {
+        "macro_f1": 0.4675949596504951,
+        "f1": {
+          "NEW": 0.5395348837209303,
+          "SAME": 0.25,
+          "ADDS_DETAIL": 0.4830188679245283,
+          "REPLACES": 0.5978260869565217
+        },
+        "accuracy": 0.485,
+        "wrong_replacements": 0.09666666666666666,
+        "replaces_recall": 0.55,
+        "accuracy_by_case": {
+          "other_person": {
+            "share": 0.3333333333333333,
+            "pairs": 102
+          },
+          "ordinary": {
+            "share": 0.4732510288065844,
+            "pairs": 243
+          },
+          "plan": {
+            "share": 0.5,
+            "pairs": 6
+          },
+          "past_fact": {
+            "share": 0.9333333333333333,
+            "pairs": 15
+          },
+          "two_true": {
+            "share": 0.6666666666666666,
+            "pairs": 12
+          },
+          "joke": {
+            "share": 0.8,
+            "pairs": 10
+          },
+          "temporary": {
+            "share": 1.0,
+            "pairs": 12
+          }
+        }
+      }
+    },
+    "rule": {
+      "test": {
+        "macro_f1": 0.15977838491865856,
+        "f1": {
+          "NEW": 0.41876750700280113,
+          "SAME": 0.006600660066006601,
+          "ADDS_DETAIL": 0.07339449541284404,
+          "REPLACES": 0.14035087719298245
+        },
+        "accuracy": 0.28,
+        "wrong_replacements": 0.02,
+        "replaces_recall": 0.08,
+        "accuracy_by_case": {
+          "ordinary": {
+            "share": 0.1263408820023838,
+            "pairs": 839
+          },
+          "two_true": {
+            "share": 1.0,
+            "pairs": 48
+          },
+          "joke": {
+            "share": 1.0,
+            "pairs": 32
+          },
+          "past_fact": {
+            "share": 0.96875,
+            "pairs": 32
+          },
+          "other_person": {
+            "share": 0.4732824427480916,
+            "pairs": 131
+          },
+          "temporary": {
+            "share": 1.0,
+            "pairs": 32
+          },
+          "plan": {
+            "share": 0.29069767441860467,
+            "pairs": 86
+          }
+        }
+      },
+      "hidden": {
+        "macro_f1": 0.11747872039299304,
+        "f1": {
+          "NEW": 0.3935091277890467,
+          "SAME": 0.0,
+          "ADDS_DETAIL": 0.019801980198019802,
+          "REPLACES": 0.05660377358490566
+        },
+        "accuracy": 0.2525,
+        "wrong_replacements": 0.01,
+        "replaces_recall": 0.03,
+        "accuracy_by_case": {
+          "other_person": {
+            "share": 0.4215686274509804,
+            "pairs": 102
+          },
+          "ordinary": {
+            "share": 0.024691358024691357,
+            "pairs": 243
+          },
+          "plan": {
+            "share": 1.0,
+            "pairs": 6
+          },
+          "past_fact": {
+            "share": 1.0,
+            "pairs": 15
+          },
+          "two_true": {
+            "share": 0.9166666666666666,
+            "pairs": 12
+          },
+          "joke": {
+            "share": 1.0,
+            "pairs": 10
+          },
+          "temporary": {
+            "share": 0.8333333333333334,
+            "pairs": 12
+          }
+        }
+      }
+    },
+    "teacher/seed0": {
+      "display_name": "deberta-v3-base",
+      "replace_threshold": 0.010015683823906642,
+      "parameters": 183834628,
+      "weight_bytes": 735363056,
+      "weights_sha256": "1027cc30d66841bd16e2446c8ae7a57ea214674a8b9e78fb55b299e10fe99339",
+      "test": {
+        "macro_f1": 0.9574240865231105,
+        "f1": {
+          "NEW": 0.9247311827956989,
+          "SAME": 0.9865771812080537,
+          "ADDS_DETAIL": 0.9867109634551495,
+          "REPLACES": 0.9316770186335404
+        },
+        "accuracy": 0.9575,
+        "wrong_replacements": 0.04888888888888889,
+        "replaces_recall": 1.0,
+        "accuracy_by_case": {
+          "ordinary": {
+            "share": 0.9880810488676997,
+            "pairs": 839
+          },
+          "two_true": {
+            "share": 0.4791666666666667,
+            "pairs": 48
+          },
+          "joke": {
+            "share": 0.84375,
+            "pairs": 32
+          },
+          "past_fact": {
+            "share": 1.0,
+            "pairs": 32
+          },
+          "other_person": {
+            "share": 0.9847328244274809,
+            "pairs": 131
+          },
+          "temporary": {
+            "share": 0.8125,
+            "pairs": 32
+          },
+          "plan": {
+            "share": 0.9651162790697675,
+            "pairs": 86
+          }
+        }
+      },
+      "hidden": {
+        "macro_f1": 0.9428219589896458,
+        "f1": {
+          "NEW": 0.9109947643979057,
+          "SAME": 0.98989898989899,
+          "ADDS_DETAIL": 0.9595959595959596,
+          "REPLACES": 0.9107981220657277
+        },
+        "accuracy": 0.9425,
+        "wrong_replacements": 0.05333333333333334,
+        "replaces_recall": 0.97,
+        "accuracy_by_case": {
+          "other_person": {
+            "share": 0.9901960784313726,
+            "pairs": 102
+          },
+          "ordinary": {
+            "share": 0.9547325102880658,
+            "pairs": 243
+          },
+          "plan": {
+            "share": 1.0,
+            "pairs": 6
+          },
+          "past_fact": {
+            "share": 0.9333333333333333,
+            "pairs": 15
+          },
+          "two_true": {
+            "share": 0.8333333333333334,
+            "pairs": 12
+          },
+          "joke": {
+            "share": 0.7,
+            "pairs": 10
+          },
+          "temporary": {
+            "share": 0.5833333333333334,
+            "pairs": 12
+          }
+        }
+      },
+      "cpu": {
+        "p50_ms": 56.1217710001074,
+        "p95_ms": 58.956087499791465,
+        "threads": 4,
+        "power": "mains"
+      }
+    },
+    "kabir/seed0": {
+      "display_name": "Kabir (distilled)",
+      "replace_threshold": 0.7487966336127059,
+      "parameters": 22566916,
+      "weight_bytes": 90279848,
+      "weights_sha256": "4ceb0acba0ee3b4e0663d2ba0926f8741f9f6f51876f3c8b6ca89f5e847dc37a",
+      "test": {
+        "macro_f1": 0.8784672433080535,
+        "f1": {
+          "NEW": 0.9129720853858785,
+          "SAME": 0.8896321070234113,
+          "ADDS_DETAIL": 0.8701095461658842,
+          "REPLACES": 0.8411552346570397
+        },
+        "accuracy": 0.8791666666666667,
+        "wrong_replacements": 0.023333333333333334,
+        "replaces_recall": 0.7766666666666666,
+        "accuracy_by_case": {
+          "ordinary": {
+            "share": 0.866507747318236,
+            "pairs": 839
+          },
+          "two_true": {
+            "share": 0.6666666666666666,
+            "pairs": 48
+          },
+          "joke": {
+            "share": 1.0,
+            "pairs": 32
+          },
+          "past_fact": {
+            "share": 1.0,
+            "pairs": 32
+          },
+          "other_person": {
+            "share": 0.9465648854961832,
+            "pairs": 131
+          },
+          "temporary": {
+            "share": 0.96875,
+            "pairs": 32
+          },
+          "plan": {
+            "share": 0.8953488372093024,
+            "pairs": 86
+          }
+        }
+      },
+      "hidden": {
+        "macro_f1": 0.7838014813216108,
+        "f1": {
+          "NEW": 0.8663594470046083,
+          "SAME": 0.8251121076233184,
+          "ADDS_DETAIL": 0.7005649717514124,
+          "REPLACES": 0.7431693989071039
+        },
+        "accuracy": 0.79,
+        "wrong_replacements": 0.05,
+        "replaces_recall": 0.68,
+        "accuracy_by_case": {
+          "other_person": {
+            "share": 0.9019607843137255,
+            "pairs": 102
+          },
+          "ordinary": {
+            "share": 0.7160493827160493,
+            "pairs": 243
+          },
+          "plan": {
+            "share": 0.8333333333333334,
+            "pairs": 6
+          },
+          "past_fact": {
+            "share": 1.0,
+            "pairs": 15
+          },
+          "two_true": {
+            "share": 1.0,
+            "pairs": 12
+          },
+          "joke": {
+            "share": 0.8,
+            "pairs": 10
+          },
+          "temporary": {
+            "share": 0.8333333333333334,
+            "pairs": 12
+          }
+        }
+      },
+      "cpu": {
+        "p50_ms": 9.92406249861233,
+        "p95_ms": 10.09487710052781,
+        "threads": 4,
+        "power": "mains"
+      },
+      "agreement_with_teacher": {
+        "test": {
+          "same_decision": 0.8591666666666666,
+          "kappa": 0.812624039559611
+        },
+        "hidden": {
+          "same_decision": 0.7725,
+          "kappa": 0.6976091182481267
+        }
+      }
+    },
+    "kabir_base/seed0": {
+      "display_name": "Kabir-Base (no distillation)",
+      "replace_threshold": 0.7759520456297673,
+      "parameters": 22566916,
+      "weight_bytes": 90279848,
+      "weights_sha256": "efa4feb4e9e40c368bced2de7444d120274a00e4fcacf71759a18a4a50a5661a",
+      "test": {
+        "macro_f1": 0.8716483258158936,
+        "f1": {
+          "NEW": 0.9076175040518638,
+          "SAME": 0.891156462585034,
+          "ADDS_DETAIL": 0.8584615384615385,
+          "REPLACES": 0.8293577981651377
+        },
+        "accuracy": 0.8725,
+        "wrong_replacements": 0.021111111111111112,
+        "replaces_recall": 0.7533333333333333,
+        "accuracy_by_case": {
+          "ordinary": {
+            "share": 0.8545887961859356,
+            "pairs": 839
+          },
+          "two_true": {
+            "share": 0.7291666666666666,
+            "pairs": 48
+          },
+          "joke": {
+            "share": 1.0,
+            "pairs": 32
+          },
+          "past_fact": {
+            "share": 1.0,
+            "pairs": 32
+          },
+          "other_person": {
+            "share": 0.9465648854961832,
+            "pairs": 131
+          },
+          "temporary": {
+            "share": 0.96875,
+            "pairs": 32
+          },
+          "plan": {
+            "share": 0.8837209302325582,
+            "pairs": 86
+          }
+        }
+      },
+      "hidden": {
+        "macro_f1": 0.7888581052617041,
+        "f1": {
+          "NEW": 0.8533333333333334,
+          "SAME": 0.8425925925925926,
+          "ADDS_DETAIL": 0.7311827956989247,
+          "REPLACES": 0.7283236994219653
+        },
+        "accuracy": 0.795,
+        "wrong_replacements": 0.03333333333333333,
+        "replaces_recall": 0.63,
+        "accuracy_by_case": {
+          "other_person": {
+            "share": 0.9313725490196079,
+            "pairs": 102
+          },
+          "ordinary": {
+            "share": 0.7078189300411523,
+            "pairs": 243
+          },
+          "plan": {
+            "share": 1.0,
+            "pairs": 6
+          },
+          "past_fact": {
+            "share": 1.0,
+            "pairs": 15
+          },
+          "two_true": {
+            "share": 0.8333333333333334,
+            "pairs": 12
+          },
+          "joke": {
+            "share": 0.9,
+            "pairs": 10
+          },
+          "temporary": {
+            "share": 0.9166666666666666,
+            "pairs": 12
+          }
+        }
+      },
+      "cpu": {
+        "p50_ms": 9.901958001137245,
+        "p95_ms": 10.824371452690684,
+        "threads": 4,
+        "power": "mains"
+      },
+      "agreement_with_teacher": {
+        "test": {
+          "same_decision": 0.8508333333333333,
+          "kappa": 0.8016594859028648
+        },
+        "hidden": {
+          "same_decision": 0.7725,
+          "kappa": 0.6981257256593134
+        }
+      }
+    },
+    "kabir/seed1": {
+      "display_name": "Kabir (distilled)",
+      "replace_threshold": 0.726230566575938,
+      "parameters": 22566916,
+      "weight_bytes": 90279848,
+      "weights_sha256": "1d78693ab16a095329158dc2c78fbf44ddba58414490d1140b019fd188c63d4c",
+      "test": {
+        "macro_f1": 0.8756854127458984,
+        "f1": {
+          "NEW": 0.9039735099337748,
+          "SAME": 0.8841354723707665,
+          "ADDS_DETAIL": 0.8517441860465116,
+          "REPLACES": 0.8628884826325411
+        },
+        "accuracy": 0.875,
+        "wrong_replacements": 0.012222222222222223,
+        "replaces_recall": 0.7866666666666666,
+        "accuracy_by_case": {
+          "ordinary": {
+            "share": 0.8629320619785459,
+            "pairs": 839
+          },
+          "two_true": {
+            "share": 0.5625,
+            "pairs": 48
+          },
+          "joke": {
+            "share": 1.0,
+            "pairs": 32
+          },
+          "past_fact": {
+            "share": 1.0,
+            "pairs": 32
+          },
+          "other_person": {
+            "share": 0.9618320610687023,
+            "pairs": 131
+          },
+          "temporary": {
+            "share": 1.0,
+            "pairs": 32
+          },
+          "plan": {
+            "share": 0.8953488372093024,
+            "pairs": 86
+          }
+        }
+      },
+      "hidden": {
+        "macro_f1": 0.7973627589224934,
+        "f1": {
+          "NEW": 0.8584070796460177,
+          "SAME": 0.8557692307692307,
+          "ADDS_DETAIL": 0.75,
+          "REPLACES": 0.7252747252747253
+        },
+        "accuracy": 0.8025,
+        "wrong_replacements": 0.05333333333333334,
+        "replaces_recall": 0.66,
+        "accuracy_by_case": {
+          "other_person": {
+            "share": 0.9607843137254902,
+            "pairs": 102
+          },
+          "ordinary": {
+            "share": 0.7037037037037037,
+            "pairs": 243
+          },
+          "plan": {
+            "share": 1.0,
+            "pairs": 6
+          },
+          "past_fact": {
+            "share": 1.0,
+            "pairs": 15
+          },
+          "two_true": {
+            "share": 1.0,
+            "pairs": 12
+          },
+          "joke": {
+            "share": 0.8,
+            "pairs": 10
+          },
+          "temporary": {
+            "share": 0.9166666666666666,
+            "pairs": 12
+          }
+        }
+      },
+      "agreement_with_teacher": {
+        "test": {
+          "same_decision": 0.8541666666666666,
+          "kappa": 0.8059451027936513
+        },
+        "hidden": {
+          "same_decision": 0.79,
+          "kappa": 0.7210507089961147
+        }
+      }
+    },
+    "kabir_base/seed1": {
+      "display_name": "Kabir-Base (no distillation)",
+      "replace_threshold": 0.49828159209374223,
+      "parameters": 22566916,
+      "weight_bytes": 90279848,
+      "weights_sha256": "1b7ce6d7da7676e661163b16143e5430a7361d4514ad5dc68774ac73584dd602",
+      "test": {
+        "macro_f1": 0.9020379667811622,
+        "f1": {
+          "NEW": 0.9066666666666666,
+          "SAME": 0.9141856392294221,
+          "ADDS_DETAIL": 0.8899082568807339,
+          "REPLACES": 0.8973913043478261
+        },
+        "accuracy": 0.9016666666666666,
+        "wrong_replacements": 0.01888888888888889,
+        "replaces_recall": 0.86,
+        "accuracy_by_case": {
+          "ordinary": {
+            "share": 0.899880810488677,
+            "pairs": 839
+          },
+          "two_true": {
+            "share": 0.5833333333333334,
+            "pairs": 48
+          },
+          "joke": {
+            "share": 1.0,
+            "pairs": 32
+          },
+          "past_fact": {
+            "share": 1.0,
+            "pairs": 32
+          },
+          "other_person": {
+            "share": 0.9618320610687023,
+            "pairs": 131
+          },
+          "temporary": {
+            "share": 0.96875,
+            "pairs": 32
+          },
+          "plan": {
+            "share": 0.9069767441860465,
+            "pairs": 86
+          }
+        }
+      },
+      "hidden": {
+        "macro_f1": 0.822440380937401,
+        "f1": {
+          "NEW": 0.875,
+          "SAME": 0.8867924528301887,
+          "ADDS_DETAIL": 0.7752808988764045,
+          "REPLACES": 0.7526881720430108
+        },
+        "accuracy": 0.8275,
+        "wrong_replacements": 0.05333333333333334,
+        "replaces_recall": 0.7,
+        "accuracy_by_case": {
+          "other_person": {
+            "share": 0.9313725490196079,
+            "pairs": 102
+          },
+          "ordinary": {
+            "share": 0.7530864197530864,
+            "pairs": 243
+          },
+          "plan": {
+            "share": 1.0,
+            "pairs": 6
+          },
+          "past_fact": {
+            "share": 1.0,
+            "pairs": 15
+          },
+          "two_true": {
+            "share": 1.0,
+            "pairs": 12
+          },
+          "joke": {
+            "share": 0.8,
+            "pairs": 10
+          },
+          "temporary": {
+            "share": 1.0,
+            "pairs": 12
+          }
+        }
+      },
+      "agreement_with_teacher": {
+        "test": {
+          "same_decision": 0.8791666666666667,
+          "kappa": 0.8390194619919399
+        },
+        "hidden": {
+          "same_decision": 0.8075,
+          "kappa": 0.7441392945554836
+        }
+      }
+    },
+    "kabir/seed2": {
+      "display_name": "Kabir (distilled)",
+      "replace_threshold": 0.62084159611945,
+      "parameters": 22566916,
+      "weight_bytes": 90279848,
+      "weights_sha256": "4cbb6a01e4e53fc1f65ac5fb807fd21c16bd4a1b566299cb6444b95667051950",
+      "test": {
+        "macro_f1": 0.8682052669898263,
+        "f1": {
+          "NEW": 0.9013157894736842,
+          "SAME": 0.9,
+          "ADDS_DETAIL": 0.850609756097561,
+          "REPLACES": 0.8208955223880597
+        },
+        "accuracy": 0.8691666666666666,
+        "wrong_replacements": 0.017777777777777778,
+        "replaces_recall": 0.7333333333333333,
+        "accuracy_by_case": {
+          "ordinary": {
+            "share": 0.8533969010727056,
+            "pairs": 839
+          },
+          "two_true": {
+            "share": 0.625,
+            "pairs": 48
+          },
+          "joke": {
+            "share": 0.96875,
+            "pairs": 32
+          },
+          "past_fact": {
+            "share": 1.0,
+            "pairs": 32
+          },
+          "other_person": {
+            "share": 0.9465648854961832,
+            "pairs": 131
+          },
+          "temporary": {
+            "share": 0.96875,
+            "pairs": 32
+          },
+          "plan": {
+            "share": 0.9186046511627907,
+            "pairs": 86
+          }
+        }
+      },
+      "hidden": {
+        "macro_f1": 0.789451945839342,
+        "f1": {
+          "NEW": 0.8468468468468469,
+          "SAME": 0.8425925925925926,
+          "ADDS_DETAIL": 0.7717391304347826,
+          "REPLACES": 0.6966292134831461
+        },
+        "accuracy": 0.795,
+        "wrong_replacements": 0.05333333333333334,
+        "replaces_recall": 0.62,
+        "accuracy_by_case": {
+          "other_person": {
+            "share": 0.9019607843137255,
+            "pairs": 102
+          },
+          "ordinary": {
+            "share": 0.7283950617283951,
+            "pairs": 243
+          },
+          "plan": {
+            "share": 1.0,
+            "pairs": 6
+          },
+          "past_fact": {
+            "share": 1.0,
+            "pairs": 15
+          },
+          "two_true": {
+            "share": 1.0,
+            "pairs": 12
+          },
+          "joke": {
+            "share": 0.8,
+            "pairs": 10
+          },
+          "temporary": {
+            "share": 0.6666666666666666,
+            "pairs": 12
+          }
+        }
+      },
+      "agreement_with_teacher": {
+        "test": {
+          "same_decision": 0.8525,
+          "kappa": 0.8038853597281725
+        },
+        "hidden": {
+          "same_decision": 0.7875,
+          "kappa": 0.7178048537565154
+        }
+      }
+    },
+    "kabir_base/seed2": {
+      "display_name": "Kabir-Base (no distillation)",
+      "replace_threshold": 0.6306144046011181,
+      "parameters": 22566916,
+      "weight_bytes": 90279848,
+      "weights_sha256": "321205f67e53d12de8f2ca49ccb385c5d9275b9cfe11afad24479d19fb46edc0",
+      "test": {
+        "macro_f1": 0.8798904637506048,
+        "f1": {
+          "NEW": 0.908485856905158,
+          "SAME": 0.9209621993127147,
+          "ADDS_DETAIL": 0.8579970104633782,
+          "REPLACES": 0.8321167883211679
+        },
+        "accuracy": 0.88,
+        "wrong_replacements": 0.022222222222222223,
+        "replaces_recall": 0.76,
+        "accuracy_by_case": {
+          "ordinary": {
+            "share": 0.8712753277711561,
+            "pairs": 839
+          },
+          "two_true": {
+            "share": 0.6041666666666666,
+            "pairs": 48
+          },
+          "joke": {
+            "share": 1.0,
+            "pairs": 32
+          },
+          "past_fact": {
+            "share": 1.0,
+            "pairs": 32
+          },
+          "other_person": {
+            "share": 0.9389312977099237,
+            "pairs": 131
+          },
+          "temporary": {
+            "share": 0.96875,
+            "pairs": 32
+          },
+          "plan": {
+            "share": 0.9069767441860465,
+            "pairs": 86
+          }
+        }
+      },
+      "hidden": {
+        "macro_f1": 0.8276557816933869,
+        "f1": {
+          "NEW": 0.8715596330275229,
+          "SAME": 0.8962264150943396,
+          "ADDS_DETAIL": 0.8125,
+          "REPLACES": 0.7303370786516854
+        },
+        "accuracy": 0.8325,
+        "wrong_replacements": 0.043333333333333335,
+        "replaces_recall": 0.65,
+        "accuracy_by_case": {
+          "other_person": {
+            "share": 0.9117647058823529,
+            "pairs": 102
+          },
+          "ordinary": {
+            "share": 0.7818930041152263,
+            "pairs": 243
+          },
+          "plan": {
+            "share": 1.0,
+            "pairs": 6
+          },
+          "past_fact": {
+            "share": 1.0,
+            "pairs": 15
+          },
+          "two_true": {
+            "share": 1.0,
+            "pairs": 12
+          },
+          "joke": {
+            "share": 0.8,
+            "pairs": 10
+          },
+          "temporary": {
+            "share": 0.75,
+            "pairs": 12
+          }
+        }
+      },
+      "agreement_with_teacher": {
+        "test": {
+          "same_decision": 0.8566666666666667,
+          "kappa": 0.8092632979706502
+        },
+        "hidden": {
+          "same_decision": 0.8225,
+          "kappa": 0.764229262137212
+        }
+      }
+    }
+  },
+  "summary": {
+    "kabir": {
+      "test": {
+        "macro_f1": {
+          "mean": 0.8741193076812594,
+          "std": 0.005307217095058398
+        },
+        "accuracy": {
+          "mean": 0.8744444444444444,
+          "std": 0.005023094811118096
+        },
+        "wrong_replacements": {
+          "mean": 0.017777777777777778,
+          "std": 0.005555555555555557
+        },
+        "replaces_recall": {
+          "mean": 0.7655555555555554,
+          "std": 0.028349668493717946
+        }
+      },
+      "hidden": {
+        "macro_f1": {
+          "mean": 0.7902053953611486,
+          "std": 0.006811962065255762
+        },
+        "accuracy": {
+          "mean": 0.7958333333333334,
+          "std": 0.006291528696058934
+        },
+        "wrong_replacements": {
+          "mean": 0.052222222222222225,
+          "std": 0.0019245008972987529
+        },
+        "replaces_recall": {
+          "mean": 0.6533333333333333,
+          "std": 0.03055050463303896
+        }
+      }
+    },
+    "kabir_base": {
+      "test": {
+        "macro_f1": {
+          "mean": 0.8845255854492202,
+          "std": 0.01571610111860493
+        },
+        "accuracy": {
+          "mean": 0.8847222222222223,
+          "std": 0.015145895422461711
+        },
+        "wrong_replacements": {
+          "mean": 0.02074074074074074,
+          "std": 0.0016972502573910522
+        },
+        "replaces_recall": {
+          "mean": 0.791111111111111,
+          "std": 0.05975257626555001
+        }
+      },
+      "hidden": {
+        "macro_f1": {
+          "mean": 0.812984755964164,
+          "std": 0.021056389929194116
+        },
+        "accuracy": {
+          "mean": 0.8183333333333334,
+          "std": 0.02036131953811768
+        },
+        "wrong_replacements": {
+          "mean": 0.043333333333333335,
+          "std": 0.010000000000000002
+        },
+        "replaces_recall": {
+          "mean": 0.66,
+          "std": 0.03605551275463986
+        }
+      }
+    }
+  }
+}
