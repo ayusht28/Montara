@@ -36,7 +36,7 @@ It is not certain that the teacher helps. A small model may do just as well with
 | Versioned memory, merging, linking, dated questions, archive, undo, log | Built, and checked by automated tests |
 | Application with dashboard, using the trained Kabir | Built |
 | Data for the relation decision (new, same, adds detail, replaces) | Built and checked |
-| Trained model for the relation decision | Not available yet |
+| Trained model for the relation decision | Trained and tested; not used in the application, which uses a simple rule |
 | Measured effect of the memory functions on answers | Not available yet |
 
 In the real application, repeated or outdated facts therefore stay side by side for now. Replacing, merging and linking can be seen only in a demo mode with simple rules. The application marks this mode clearly.

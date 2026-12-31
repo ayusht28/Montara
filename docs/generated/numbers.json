@@ -1028,6 +1028,671 @@
     "text": "6.37"
   },
   {
+    "file": "docs/report.docx",
+    "key": "models/teacher/seed0/test/macro_f1",
+    "format": ".3f",
+    "text": "0.957",
+    "source": "results/final/relation.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/teacher/seed0/hidden/macro_f1",
+    "format": ".3f",
+    "text": "0.943",
+    "source": "results/final/relation.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/teacher/seed0/test/replaces_recall",
+    "format": ".3f",
+    "text": "1.000",
+    "source": "results/final/relation.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/teacher/seed0/test/wrong_replacements",
+    "format": ".3f",
+    "text": "0.049",
+    "source": "results/final/relation.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/teacher/seed0/hidden/wrong_replacements",
+    "format": ".3f",
+    "text": "0.053",
+    "source": "results/final/relation.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir/test/macro_f1/mean",
+    "format": ".3f",
+    "text": "0.874",
+    "source": "results/final/relation.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir/test/macro_f1/std",
+    "format": ".3f",
+    "text": "0.005",
+    "source": "results/final/relation.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir/hidden/macro_f1/mean",
+    "format": ".3f",
+    "text": "0.790",
+    "source": "results/final/relation.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir/hidden/macro_f1/std",
+    "format": ".3f",
+    "text": "0.007",
+    "source": "results/final/relation.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir/test/replaces_recall/mean",
+    "format": ".3f",
+    "text": "0.766",
+    "source": "results/final/relation.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir/test/replaces_recall/std",
+    "format": ".3f",
+    "text": "0.028",
+    "source": "results/final/relation.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir/test/wrong_replacements/mean",
+    "format": ".3f",
+    "text": "0.018",
+    "source": "results/final/relation.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir/test/wrong_replacements/std",
+    "format": ".3f",
+    "text": "0.006",
+    "source": "results/final/relation.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir/hidden/wrong_replacements/mean",
+    "format": ".3f",
+    "text": "0.052",
+    "source": "results/final/relation.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir/hidden/wrong_replacements/std",
+    "format": ".3f",
+    "text": "0.002",
+    "source": "results/final/relation.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir_base/test/macro_f1/mean",
+    "format": ".3f",
+    "text": "0.885",
+    "source": "results/final/relation.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir_base/test/macro_f1/std",
+    "format": ".3f",
+    "text": "0.016",
+    "source": "results/final/relation.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir_base/hidden/macro_f1/mean",
+    "format": ".3f",
+    "text": "0.813",
+    "source": "results/final/relation.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir_base/hidden/macro_f1/std",
+    "format": ".3f",
+    "text": "0.021",
+    "source": "results/final/relation.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir_base/test/replaces_recall/mean",
+    "format": ".3f",
+    "text": "0.791",
+    "source": "results/final/relation.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir_base/test/replaces_recall/std",
+    "format": ".3f",
+    "text": "0.060",
+    "source": "results/final/relation.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir_base/test/wrong_replacements/mean",
+    "format": ".3f",
+    "text": "0.021",
+    "source": "results/final/relation.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir_base/test/wrong_replacements/std",
+    "format": ".3f",
+    "text": "0.002",
+    "source": "results/final/relation.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir_base/hidden/wrong_replacements/mean",
+    "format": ".3f",
+    "text": "0.043",
+    "source": "results/final/relation.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir_base/hidden/wrong_replacements/std",
+    "format": ".3f",
+    "text": "0.010",
+    "source": "results/final/relation.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/word_model/test/macro_f1",
+    "format": ".3f",
+    "text": "0.503",
+    "source": "results/final/relation.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/word_model/hidden/macro_f1",
+    "format": ".3f",
+    "text": "0.468",
+    "source": "results/final/relation.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/word_model/test/replaces_recall",
+    "format": ".3f",
+    "text": "0.440",
+    "source": "results/final/relation.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/word_model/test/wrong_replacements",
+    "format": ".3f",
+    "text": "0.091",
+    "source": "results/final/relation.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/word_model/hidden/wrong_replacements",
+    "format": ".3f",
+    "text": "0.097",
+    "source": "results/final/relation.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/rule/test/macro_f1",
+    "format": ".3f",
+    "text": "0.160",
+    "source": "results/final/relation.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/rule/hidden/macro_f1",
+    "format": ".3f",
+    "text": "0.117",
+    "source": "results/final/relation.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/rule/test/replaces_recall",
+    "format": ".3f",
+    "text": "0.080",
+    "source": "results/final/relation.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/rule/test/wrong_replacements",
+    "format": ".3f",
+    "text": "0.020",
+    "source": "results/final/relation.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/rule/hidden/wrong_replacements",
+    "format": ".3f",
+    "text": "0.010",
+    "source": "results/final/relation.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/always_add/all_facts_stored/current_right",
+    "format": ".3f",
+    "text": "0.338",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/always_add/all_facts_stored/past_right",
+    "format": ".3f",
+    "text": "0.773",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/always_add/all_facts_stored/outdated_first",
+    "format": ".3f",
+    "text": "0.537",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/always_add/all_facts_stored/true_facts_lost",
+    "format": ".3f",
+    "text": "0.000",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/always_add/all_facts_stored/other_messages_lost",
+    "format": ".3f",
+    "text": "0.000",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/threshold/all_facts_stored/current_right",
+    "format": ".3f",
+    "text": "0.487",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/threshold/all_facts_stored/past_right",
+    "format": ".3f",
+    "text": "0.807",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/threshold/all_facts_stored/outdated_first",
+    "format": ".3f",
+    "text": "0.312",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/threshold/all_facts_stored/true_facts_lost",
+    "format": ".3f",
+    "text": "0.078",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/threshold/all_facts_stored/other_messages_lost",
+    "format": ".3f",
+    "text": "0.422",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/newest_wins/all_facts_stored/current_right",
+    "format": ".3f",
+    "text": "0.487",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/newest_wins/all_facts_stored/past_right",
+    "format": ".3f",
+    "text": "0.807",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/newest_wins/all_facts_stored/outdated_first",
+    "format": ".3f",
+    "text": "0.312",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/newest_wins/all_facts_stored/true_facts_lost",
+    "format": ".3f",
+    "text": "0.078",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/newest_wins/all_facts_stored/other_messages_lost",
+    "format": ".3f",
+    "text": "0.422",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/rule/all_facts_stored/current_right",
+    "format": ".3f",
+    "text": "0.338",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/rule/all_facts_stored/past_right",
+    "format": ".3f",
+    "text": "0.765",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/rule/all_facts_stored/outdated_first",
+    "format": ".3f",
+    "text": "0.512",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/rule/all_facts_stored/true_facts_lost",
+    "format": ".3f",
+    "text": "0.000",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/rule/all_facts_stored/other_messages_lost",
+    "format": ".3f",
+    "text": "0.000",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/teacher/seed0/all_facts_stored/current_right",
+    "format": ".3f",
+    "text": "0.500",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/teacher/seed0/all_facts_stored/past_right",
+    "format": ".3f",
+    "text": "0.798",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/teacher/seed0/all_facts_stored/outdated_first",
+    "format": ".3f",
+    "text": "0.263",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/teacher/seed0/all_facts_stored/true_facts_lost",
+    "format": ".3f",
+    "text": "0.004",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/teacher/seed0/all_facts_stored/other_messages_lost",
+    "format": ".3f",
+    "text": "0.419",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir/all_facts_stored/current_right/mean",
+    "format": ".3f",
+    "text": "0.483",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir/all_facts_stored/current_right/std",
+    "format": ".3f",
+    "text": "0.014",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir/all_facts_stored/past_right/mean",
+    "format": ".3f",
+    "text": "0.770",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir/all_facts_stored/past_right/std",
+    "format": ".3f",
+    "text": "0.010",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir/all_facts_stored/outdated_first/mean",
+    "format": ".3f",
+    "text": "0.296",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir/all_facts_stored/outdated_first/std",
+    "format": ".3f",
+    "text": "0.019",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir/all_facts_stored/true_facts_lost/mean",
+    "format": ".3f",
+    "text": "0.016",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir/all_facts_stored/true_facts_lost/std",
+    "format": ".3f",
+    "text": "0.007",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir/all_facts_stored/other_messages_lost/mean",
+    "format": ".3f",
+    "text": "0.184",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir/all_facts_stored/other_messages_lost/std",
+    "format": ".3f",
+    "text": "0.046",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir_base/all_facts_stored/current_right/mean",
+    "format": ".3f",
+    "text": "0.492",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir_base/all_facts_stored/current_right/std",
+    "format": ".3f",
+    "text": "0.019",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir_base/all_facts_stored/past_right/mean",
+    "format": ".3f",
+    "text": "0.768",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir_base/all_facts_stored/past_right/std",
+    "format": ".3f",
+    "text": "0.013",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir_base/all_facts_stored/outdated_first/mean",
+    "format": ".3f",
+    "text": "0.288",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir_base/all_facts_stored/outdated_first/std",
+    "format": ".3f",
+    "text": "0.022",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir_base/all_facts_stored/true_facts_lost/mean",
+    "format": ".3f",
+    "text": "0.009",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir_base/all_facts_stored/true_facts_lost/std",
+    "format": ".3f",
+    "text": "0.004",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir_base/all_facts_stored/other_messages_lost/mean",
+    "format": ".3f",
+    "text": "0.189",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir_base/all_facts_stored/other_messages_lost/std",
+    "format": ".3f",
+    "text": "0.039",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/no_versions/all_facts_stored/current_right",
+    "format": ".3f",
+    "text": "0.475",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/no_versions/all_facts_stored/past_right",
+    "format": ".3f",
+    "text": "0.118",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/no_versions/all_facts_stored/outdated_first",
+    "format": ".3f",
+    "text": "0.312",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/no_versions/all_facts_stored/true_facts_lost",
+    "format": ".3f",
+    "text": "0.022",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/no_versions/all_facts_stored/other_messages_lost",
+    "format": ".3f",
+    "text": "0.212",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/no_merging_or_linking/all_facts_stored/current_right",
+    "format": ".3f",
+    "text": "0.500",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/no_merging_or_linking/all_facts_stored/past_right",
+    "format": ".3f",
+    "text": "0.807",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/no_merging_or_linking/all_facts_stored/outdated_first",
+    "format": ".3f",
+    "text": "0.338",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/no_merging_or_linking/all_facts_stored/true_facts_lost",
+    "format": ".3f",
+    "text": "0.009",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/no_merging_or_linking/all_facts_stored/other_messages_lost",
+    "format": ".3f",
+    "text": "0.179",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/true_relation/all_facts_stored/current_right",
+    "format": ".3f",
+    "text": "0.588",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/true_relation/all_facts_stored/past_right",
+    "format": ".3f",
+    "text": "0.840",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/true_relation/all_facts_stored/outdated_first",
+    "format": ".3f",
+    "text": "0.000",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/true_relation/all_facts_stored/true_facts_lost",
+    "format": ".3f",
+    "text": "0.000",
+    "source": "results/final/timelines.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "systems/true_relation/all_facts_stored/other_messages_lost",
+    "format": ".3f",
+    "text": "0.000",
+    "source": "results/final/timelines.json"
+  },
+  {
     "file": "docs/paper.tex",
     "key": "train/messages",
     "format": ",d",

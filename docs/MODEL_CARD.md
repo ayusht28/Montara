@@ -64,7 +64,7 @@ The test ran once, on two conversations. Values of the students are given <!--NM
 - It reads one message at a time. Short answers such as "Yes, on Friday" are hard to judge alone.
 - The labels show what the questions of LoCoMo needed, not what a real person would want to keep.
 - The test is small, and the teacher has only one seed (gap G10).
-- It does not decide whether a message repeats or replaces an old fact. The model for that is not finished and tested (gap G8).
+- It does not decide whether a message repeats or replaces an old fact. A second Kabir model for that was trained on generated pairs, but the application does not use it (gap G8).
 
 ## Licence
 

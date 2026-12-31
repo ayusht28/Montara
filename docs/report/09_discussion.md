@@ -32,4 +32,4 @@ A message has label 1 if a question in LoCoMo needs it. A useful message that no
 
 Kabir decides alone what is remembered. The dashboard shows its score and the limit for each message, so the user can see close decisions.
 
-The second half of the life cycle is prepared but not complete. The engine can close, merge and link memories, but it needs a relation decision. Without it, "I live in Pune" and "I have moved to Mumbai" both stay active. A search can then return the outdated city. This is the most important weakness of the application today.
+The second half of the life cycle works, but it is weak. A rule closes old facts when it understands the wording. If it does not, "I live in Pune" and a later change both stay active, and a search can return the outdated city. The trained model reads more wordings on generated data, but it misses short chat messages and closes unrelated ones. Neither is good enough for free conversation. This is the most important weakness of the application today.

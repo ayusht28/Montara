@@ -31,7 +31,7 @@ We compare models by how well *k(x)* ranks the messages with *y* = 1 above the o
 |---|---|---|
 | RQ1 | How much of the teacher's quality does the small student keep, and at what size and CPU speed? | Studied, for the keep decision |
 | RQ2 | Does distillation beat training the same student on labels alone? | Studied, for the keep decision |
-| RQ3 | Does a learned relation decision give fewer outdated answers and fewer wrong replacements than simple rules? | **Open.** Not available yet |
-| RQ4 | What does each part of the memory add, and does it hold on new topics and on LongMemEval? | **Open.** Not available yet |
+| RQ3 | Does a learned relation decision give fewer outdated answers and fewer wrong replacements than simple rules? | **Partly**, on generated data: fewer outdated answers than the rule, not fewer than "newest wins" |
+| RQ4 | What does each part of the memory add, and does it hold on new topics and on LongMemEval? | **Partly**, on generated data: versions help. LongMemEval was not run |
 
-A negative answer to any question is a valid result. RQ3 and RQ4 are kept here because the design was made for them. This report does not answer them.
+A negative answer to any question is a valid result. RQ3 and RQ4 are answered only for data that we generated.

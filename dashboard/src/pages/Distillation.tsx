@@ -327,12 +327,54 @@ function Findings({ result }: { result: Results }) {
   );
 }
 
+type RelationRow = { name: string; test?: unknown; hidden?: unknown };
+
+/** The final test of the second decision. A missing value stays missing. */
+function relationRows(raw: unknown): RelationRow[] {
+  const at = (...path: string[]) =>
+    path.reduce<unknown>((node, key) => (node && typeof node === "object" ? (node as Record<string, unknown>)[key] : undefined), raw);
+  if (!at("relation", "models")) return [];
+  const mean = (id: string, split: string) => at("relation", "summary", id, split, "macro_f1", "mean");
+  const one = (id: string, split: string) => at("relation", "models", id, split, "macro_f1");
+  return [
+    { name: "Teacher", test: one("teacher/seed0", "test"), hidden: one("teacher/seed0", "hidden") },
+    { name: "Kabir, mean of the seeds", test: mean("kabir", "test"), hidden: mean("kabir", "hidden") },
+    { name: "Kabir-Base, mean of the seeds", test: mean("kabir_base", "test"), hidden: mean("kabir_base", "hidden") },
+    { name: "Word model", test: one("word_model", "test"), hidden: one("word_model", "hidden") },
+    { name: "Rule used by this app", test: one("rule", "test"), hidden: one("rule", "hidden") },
+  ];
+}
+
+function RelationResults({ rows }: { rows: RelationRow[] }) {
+  if (rows.length === 0) return null;
+  return (
+    <section aria-labelledby="relation-results">
+      <SectionTitle
+        id="relation-results"
+        note="Macro-F1. We generated these pairs from templates; they are not real messages. The app keeps the rule, because Kabir misses short chat messages."
+      >
+        Second decision: does a message replace an old fact?
+      </SectionTitle>
+      <Table label="Relation decision" head={["Method", "Test pairs", "Hidden pairs"]}>
+        {rows.map((row) => (
+          <tr key={row.name}>
+            <th scope="row" className="px-4 py-3 text-left font-medium">{row.name}</th>
+            <Plain>{isNumber(row.test) ? row.test.toFixed(3) : NOT_MEASURED}</Plain>
+            <Plain>{isNumber(row.hidden) ? row.hidden.toFixed(3) : NOT_MEASURED}</Plain>
+          </tr>
+        ))}
+      </Table>
+    </section>
+  );
+}
+
 export default function Distillation() {
   const loaded = useLoad(async (signal) => {
     try {
-      return { result: read(await api.distillation(signal)), noRoute: false };
+      const raw = await api.distillation(signal);
+      return { result: read(raw), relation: relationRows(raw), noRoute: false };
     } catch (cause) {
-      if (cause instanceof ApiError && cause.status === 404) return { result: null, noRoute: true };
+      if (cause instanceof ApiError && cause.status === 404) return { result: null, relation: [], noRoute: true };
       throw cause;
     }
   });
@@ -373,6 +415,7 @@ export default function Distillation() {
               : "The numbers appear here after the final test has run."}
           </Empty>
         )}
+        <RelationResults rows={loaded.data?.relation ?? []} />
       </div>
     </>
   );

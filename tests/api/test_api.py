@@ -289,6 +289,11 @@ def test_results(client, tmp_path):
     assert client.get("/api/results/distillation").json() == {"available": False}
     (tmp_path / "distillation.json").write_text(json.dumps({"kind": "final"}))
     assert client.get("/api/results/distillation").json() == {"kind": "final", "available": True}
+    second = {"models": {"rule": {}}, "summary": {}}
+    (tmp_path / "relation.json").write_text(json.dumps({"kind": "final", **second}))
+    assert client.get("/api/results/distillation").json()["relation"] == second
+    (tmp_path / "relation.json").write_text(json.dumps({"kind": "smoke", "models": {}}))
+    assert "relation" not in client.get("/api/results/distillation").json()
     (tmp_path / "distillation.json").write_text("{")
     assert client.get("/api/results/distillation").status_code == 500
 

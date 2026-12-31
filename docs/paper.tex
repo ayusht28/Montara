@@ -17,7 +17,7 @@ Guide: [[GUIDE]]}}
 \maketitle
 
 \begin{abstract}
-An AI assistant with long-term memory must decide which messages to remember and must stay correct when facts change. Large models can make these decisions but are heavy for a laptop. We study one decision, whether a message is worth remembering, and ask if a small classifier learns it better with the help of a larger teacher. A fine-tuned DeBERTa-v3-base is the teacher. The student, Kabir, is a fine-tuned open MiniLM encoder with six layers. A control, Kabir-Base, is the same student trained on labels alone with the same data, order, seeds and settings. Kabir reaches a test PR-AUC of 0.714 (standard deviation 0.011), Kabir-Base 0.703 (standard deviation 0.010). The gain is 0.011, about as large as the spread over the seeds, and Kabir is higher for 2 of 3 seeds. This is a small gain on this data, not a proven one. On the validation conversations, the two students were almost equal. The teacher reaches a test PR-AUC of 0.725. Its difference from Kabir is not clear on our test, which does not mean that the two are equal. Kabir is 8.1 times smaller than the teacher and 5.9 times faster on the CPU of our laptop. Kabir runs in a local application whose memory gives each fact a start date and an end date. The model that recognises replaced facts is not trained yet, and the effect of the memory on answers is not measured.
+An AI assistant with long-term memory must decide which messages to remember and must stay correct when facts change. Large models can make these decisions but are heavy for a laptop. We study one decision, whether a message is worth remembering, and ask if a small classifier learns it better with the help of a larger teacher. A fine-tuned DeBERTa-v3-base is the teacher. The student, Kabir, is a fine-tuned open MiniLM encoder with six layers. A control, Kabir-Base, is the same student trained on labels alone with the same data, order, seeds and settings. Kabir reaches a test PR-AUC of 0.714 (standard deviation 0.011), Kabir-Base 0.703 (standard deviation 0.010). The gain is 0.011, about as large as the spread over the seeds, and Kabir is higher for 2 of 3 seeds. This is a small gain on this data, not a proven one. On the validation conversations, the two students were almost equal. The teacher reaches a test PR-AUC of 0.725. Its difference from Kabir is not clear on our test, which does not mean that the two are equal. Kabir is 8.1 times smaller than the teacher and 5.9 times faster on the CPU of our laptop. Kabir runs in a local application whose memory gives each fact a start date and an end date. A second model that recognises replaced facts was tested only on pairs that we generated. The application does not use it, because it misses short chat messages.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -37,7 +37,7 @@ A large model can judge each message, but this work is needed for every message,
 \item \textbf{RQ2.} Does distillation beat training the same student on labels alone?
 \end{itemize}
 
-Two further questions are open and are not answered here: whether a learned decision about the relation between a new message and an old memory gives fewer outdated answers (RQ3), and what each part of the memory adds (RQ4).
+Two further questions are answered only on data that we generated: whether a learned decision about the relation between a new message and an old memory gives fewer outdated answers (RQ3), and what each part of the memory adds (RQ4).
 
 \section{Related Work}
 
@@ -189,15 +189,15 @@ Fig.~\ref{fig:system} shows the path of a message and of a question. Kabir decid
 \label{fig:system}
 \end{figure*}
 
-The relation between a new message and an old memory (new, same, adds detail, replaces) needs a second trained model, which is not available yet. The real application therefore stores each kept message as its own memory. Only a marked demo mode with simple rules shows replacing and merging.
+The relation between a new message and an old memory (new, same, adds detail, replaces) needs a second decision. We trained a model for it on generated pairs. It beats a simple rule there, but distillation shows no gain, and it misses short chat messages, so the application keeps the rule. The real application therefore stores each kept message as its own memory. Only a marked demo mode with simple rules shows replacing and merging.
 
 \section{Limitations}
 
-The test has two conversations, and the labels depend on the questions of one dataset. LoCoMo is not a record of real chats. Three seeds give only a rough spread, and all of them share one teacher. The teacher scored its own training messages, so its soft scores may be too sure. The temperature and $\alpha$ were not tuned. Validation data was used for several choices. The models read one message at a time, in English. Speed was measured on one laptop. The effect of the memory on answers is not measured.
+The test has two conversations, and the labels depend on the questions of one dataset. LoCoMo is not a record of real chats. Three seeds give only a rough spread, and all of them share one teacher. The teacher scored its own training messages, so its soft scores may be too sure. The temperature and $\alpha$ were not tuned. Validation data was used for several choices. The models read one message at a time, in English. Speed was measured on one laptop. On generated timelines the trained model is not better than keeping the newest value, and it closes unrelated messages. The effect on written answers is not measured.
 
 \section{Conclusion}
 
-We compared a small distilled classifier for memory admission with its teacher and with the same classifier trained without a teacher. Kabir reaches a test PR-AUC of 0.714 (standard deviation 0.011), Kabir-Base 0.703 (standard deviation 0.010). The gain is 0.011, about as large as the spread over the seeds, and Kabir is higher for 2 of 3 seeds. This is a small gain on this data, not a proven one. Kabir is 8.1 times smaller than the teacher and 5.9 times faster on the CPU of our laptop. The next steps are the relation decision, a test of outdated answers, and soft scores from a teacher that did not see the scored messages.
+We compared a small distilled classifier for memory admission with its teacher and with the same classifier trained without a teacher. Kabir reaches a test PR-AUC of 0.714 (standard deviation 0.011), Kabir-Base 0.703 (standard deviation 0.010). The gain is 0.011, about as large as the spread over the seeds, and Kabir is higher for 2 of 3 seeds. This is a small gain on this data, not a proven one. Kabir is 8.1 times smaller than the teacher and 5.9 times faster on the CPU of our laptop. The next steps are a relation decision for short chat messages, a test on real conversations, and soft scores from a teacher that did not see the scored messages.
 
 \section*{Use of AI}
 

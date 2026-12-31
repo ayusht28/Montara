@@ -426,6 +426,14 @@ def create_app(
             raise HTTPException(500, "The results file cannot be read.") from error
         if not isinstance(summary, dict) or summary.get("kind") != "final":
             return {"available": False}
+        relation = results_file.with_name("relation.json")
+        if relation.exists():  # the second decision has its own final test
+            try:
+                second = json.loads(relation.read_text(encoding="utf-8"), parse_constant=lambda _: None)
+            except ValueError as error:
+                raise HTTPException(500, "The results file cannot be read.") from error
+            if isinstance(second, dict) and second.get("kind") == "final":
+                summary["relation"] = {"models": second.get("models"), "summary": second.get("summary")}
         return {**summary, "available": True}
 
     @app.api_route("/{path:path}", methods=["GET", "HEAD"], include_in_schema=False)

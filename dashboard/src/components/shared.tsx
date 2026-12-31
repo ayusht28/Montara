@@ -83,7 +83,7 @@ export function DecisionDetails({ result, onOpen }: { result: IngestResult; onOp
       {uncompared ? (
         <p>
           Worth remembering, so it was stored as its own memory. It was <strong>not compared with older memories</strong>,
-          because there is no trained relation model yet.
+          because no relation decision is available.
         </p>
       ) : (
         <p>{result.reason}</p>

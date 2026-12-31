@@ -10,7 +10,7 @@ This guide helps you understand and defend the project. Learn the ideas, not the
 
 ### In one minute
 
-An AI assistant with long-term memory must decide what to remember, and facts change. A large model can judge every message, but it is heavy for a laptop. I trained a small model for the question "is this message worth remembering?". It is called Kabir. It is an open model with 6 layers that I fine-tuned. A larger model, DeBERTa-v3-base, was its teacher. I also trained the same small model without a teacher, to see if the teacher helps. Around the model there is a memory with dates. An old fact is closed, not deleted, so I can ask what was true on a past date. One part is not finished: the model that recognises that a new message replaces an old fact.
+An AI assistant with long-term memory must decide what to remember, and facts change. A large model can judge every message, but it is heavy for a laptop. I trained a small model for the question "is this message worth remembering?". It is called Kabir. It is an open model with 6 layers that I fine-tuned. A larger model, DeBERTa-v3-base, was its teacher. I also trained the same small model without a teacher, to see if the teacher helps. Around the model there is a memory with dates. An old fact is closed, not deleted, so I can ask what was true on a past date. A second model recognises that a new message replaces an old fact. It works on data that I generated but misses short chat messages, so the application uses a simple rule.
 
 ### In three minutes
 
@@ -18,7 +18,7 @@ An AI assistant with long-term memory must decide what to remember, and facts ch
 
 **The memory.** Each fact has `valid_from` and `valid_to`. The engine can store, merge, link and close. It can archive old facts that nobody uses. The user can undo these steps. Every change goes into a log with a hash chain.
 
-**What is missing.** The relation decision (NEW, SAME, ADDS_DETAIL, REPLACES) has data but no finished and tested model. So the real application stores each kept message as its own memory. The demo mode uses simple rules and says so.
+**What is weak.** The relation decision (NEW, SAME, ADDS_DETAIL, REPLACES) has a trained and tested model, but the application does not use it, because it misses short chat messages. A simple rule decides instead. The Chat passed only about half of the conversations in three independent reviews.
 
 ### The research questions
 
@@ -26,8 +26,8 @@ An AI assistant with long-term memory must decide what to remember, and facts ch
 |---|---|---|
 | RQ1 | How much of the teacher's quality does the small student keep, and at what size and CPU speed? | Studied |
 | RQ2 | Does distillation beat training on labels alone? | Studied |
-| RQ3 | Does a learned relation decision give fewer outdated answers than simple rules? | Open |
-| RQ4 | What does each part of the memory add? | Open |
+| RQ3 | Does a learned relation decision give fewer outdated answers than simple rules? | Partly: yes against the rule, no against "newest wins", on generated data |
+| RQ4 | What does each part of the memory add? | Partly: versions help with the past, on generated data |
 
 ### Numbers to learn
 
@@ -187,7 +187,7 @@ An assistant should remember what matters and stay correct when facts change. I 
 Everything that happens to a memory: it is kept or ignored, merged, extended, replaced, used, archived and perhaps restored.
 
 ### Q3. What exactly is finished?
-The teacher, Kabir and Kabir-Base for the keep decision, the memory engine with tests, and the application. Not finished: the relation model and the measurement of the whole memory.
+The teacher, Kabir and Kabir-Base for the keep decision, the memory engine with tests, and the application. The relation model was also trained and tested, but only on generated data, and the application does not use it.
 
 ### Q4. Did you build Kabir from zero?
 No. Kabir is a fine-tuned copy of the open model MiniLM with 6 layers. I added one linear output and trained the whole model on my task.
@@ -277,13 +277,13 @@ The test saves the hash of the weights. The application compares the hash when i
 The application refuses new messages with a clear error. It never uses demo rules silently.
 
 ### Q33. How does the memory handle a changed fact?
-If the relation is REPLACES, the old memory gets an end date and the new one starts. Nothing is deleted. In the real application this decision is not available yet, so both values stay active.
+If the relation is REPLACES, the old memory gets an end date and the new one starts. Nothing is deleted. In the real application a simple rule makes this decision. If it does not know the wording, both values stay active.
 
 ### Q34. Then why did you build the engine first?
-The engine is the part that every relation model needs. It is tested with given relations. When the model exists, it can be connected without changing the memory.
+The engine is the part that every relation model needs. It is tested with given relations. The trained model can be connected without changing the memory, but it did not pass the review for the application.
 
-### Q35. Why not use the simple rules in the real application?
-They understand only a few sentence patterns, and nobody measured them. Showing them as "the model" would be misleading. So they are only in the demo mode.
+### Q35. Why does the application use a rule and not your relation model?
+The model is better on generated pairs, but it misses short messages such as "I moved to Pune". The rule gets these right and never closed an unrelated message in the test. The app labels it as a rule.
 
 ### Q36. What do the four relations mean?
 NEW is another fact. SAME is the same fact in other words. ADDS_DETAIL gives more detail to a fact that stays true. REPLACES means that the old value is no longer true.
@@ -319,7 +319,7 @@ Zep keeps historical relations in a graph, and Mem0 extracts and combines facts.
 No. Language-model agents wrote it, and people checked and edited it. Real private chats may be different.
 
 ### Q47. Did AI write your training data?
-The models learn only from LoCoMo messages and labels. The sentence templates of the relation data were written with help from Claude, but no model in the report was trained on them.
+Partly. The keep models learn only from LoCoMo messages and labels. The relation models learn from pairs that our program built from sentence templates, and these templates were written with help from Claude. So their scores show only how well they work on generated sentences.
 
 ### Q48. How was AI used in the project?
 Claude Code helped to write code, tests and drafts of the documents under my direction. This is stated in the report. I am responsible for the content and must be able to explain it.
@@ -331,7 +331,7 @@ That is not the topic. There is a small optional rule that is off by default. It
 All models run on the computer, and no chat is sent away. But the database is not encrypted, and there is no login.
 
 ### Q51. What would you do next?
-Train the relation decision, connect it to the application, and measure outdated answers. Then test on LongMemEval and use a teacher that did not see the messages it scores.
+Train the relation decision on short chat messages and connect it only if it passes a review. Then test on LongMemEval and use a teacher that did not see the messages it scores.
 
 ## 5. Code walkthrough
 

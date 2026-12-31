@@ -29,7 +29,7 @@ In the real application, repeated or outdated facts therefore stay side by side 
 message --> Kabir: worth remembering? --no--> not stored
                      | yes
                      v
-            compare with similar memories (relation model: not available yet)
+            compare with similar memories (simple rule; the trained model did not pass the review)
                      |
                      v
             versioned memory: store, merge, link or replace
@@ -226,7 +226,8 @@ The settings are in `configs/base.yaml`, under `distill`. The teacher must clear
 
 ## Limits
 
-- There is no finished and tested relation model yet (gap G8), and the effect of the memory on answers is not measured (gap G9).
+- The relation model was trained and tested on pairs that we generated, not on real messages. The app does not use it and keeps a simple rule (gap G8). The whole memory was measured only on generated timelines (gap G9).
+- The Chat often fails on new wording: it passed 22, 22 and 20 of 40 conversations in three independent reviews (gap G12).
 - The test has only two conversations, the labels are indirect, and the teacher has one seed (gap G10).
 - Kabir reads one message at a time, in English only.
 - There is no login, and the application does not encrypt the database (gap G2).

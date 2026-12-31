@@ -20,7 +20,7 @@ NO_GATE = (
     "MONTARA_SMOKE=1 to try the app with simple demo rules."
 )
 NO_RELATION = (
-    "There is no trained relation model yet, so new messages are not compared with stored memories. "
+    "No relation decision is available, so new messages are not compared with stored memories. "
     "Each one that is kept becomes its own memory."
 )
 BROKEN_GATE = (

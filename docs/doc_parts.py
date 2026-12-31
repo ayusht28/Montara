@@ -19,6 +19,7 @@ REPORT = "docs/report.docx"
 VALIDATION = "results/validation/distill"
 DATA = f"{VALIDATION}/data.json"
 PAIRS = "results/validation/relation/data_checks.json"
+RELATION, TIMELINES = "results/final/relation.json", "results/final/timelines.json"
 PAPER, SLIDES = "docs/paper.tex", "docs/slides.pptx"
 OPEN = "Not measured yet"
 MARK = re.compile(OPEN + r" \[NM:([\w-]+)\]|<!--NM:([\w-]+)-->.*?<!--/NM-->")
@@ -285,7 +286,54 @@ def relation_words(numbers: Numbers) -> list[list[str]]:
     return rows
 
 
+def _mean_and_spread(numbers: Numbers, source: str, key: str) -> str:
+    mean = numbers.text(numbers.file, f"{key}/mean", ".3f", source)
+    return f"{mean} ± {numbers.text(numbers.file, f'{key}/std', '.3f', source)}"
+
+
+def relation_final(numbers: Numbers) -> list[list[str]]:
+    """Final test of the relation decision, on new topics and on the hidden pairs."""
+    measures = (("test", "macro_f1"), ("hidden", "macro_f1"), ("test", "replaces_recall"),
+                ("test", "wrong_replacements"), ("hidden", "wrong_replacements"))  # fmt: skip
+    rows = [["Method", "Macro-F1, test", "Macro-F1, hidden", "Replacements found, test",
+             "Wrong replacements, test", "Wrong replacements, hidden"]]  # fmt: skip
+    for key, title in (("teacher/seed0", TEACHER), ("kabir", KABIR), ("kabir_base", BASE),
+                       ("word_model", WORDS), ("rule", "Rule of the app")):  # fmt: skip
+        if key in ("kabir", "kabir_base"):
+            cells = [_mean_and_spread(numbers, RELATION, f"summary/{key}/{s}/{m}") for s, m in measures]
+        else:
+            cells = [
+                numbers.text(numbers.file, f"models/{key}/{s}/{m}", ".3f", RELATION) for s, m in measures
+            ]
+        rows.append([title, *cells])
+    return rows
+
+
+def timelines_final(numbers: Numbers) -> list[list[str]]:
+    """The whole memory on timelines of changing facts, when every fact is stored."""
+    measures = ("current_right", "past_right", "outdated_first", "true_facts_lost", "other_messages_lost")
+    rows = [["Method", "Current value right", "Past value right", "Outdated value first", "True facts lost",
+             "Other messages lost"]]  # fmt: skip
+    for key, title in (("always_add", "Store everything"), ("threshold", "Replace if similar"),
+                       ("newest_wins", "Newest wins"), ("rule", "Rule of the app"),
+                       ("teacher/seed0", TEACHER),
+                       ("kabir", KABIR), ("kabir_base", BASE),
+                       ("no_versions", "Kabir seed 0 without versions"),
+                       ("no_merging_or_linking", "Kabir seed 0 without merging and linking"),
+                       ("true_relation", "True relation given (upper limit)")):  # fmt: skip
+        if key in ("kabir", "kabir_base"):
+            cells = [
+                _mean_and_spread(numbers, TIMELINES, f"summary/{key}/all_facts_stored/{m}") for m in measures
+            ]
+        else:
+            cells = [numbers.text(numbers.file, f"systems/{key}/all_facts_stored/{m}", ".3f", TIMELINES)
+                     for m in measures]  # fmt: skip
+        rows.append([title, *cells])
+    return rows
+
+
 TABLES = {
+    "relation_final": relation_final, "timelines_final": timelines_final,
     "quality": quality, "cost": cost, "agreement": agreement, "per_seed": per_seed,
     "validation": validation, "keep_data": keep_data, "relation_data": relation_data,
     "relation_words": relation_words,

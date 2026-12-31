@@ -16,5 +16,5 @@
 |---|---|---|
 | RQ1: teacher against student | 1, 2, 3, 6 | Studied in this report |
 | RQ2: distillation against labels only | 3, 4, 5, 6 | Studied in this report |
-| RQ3: relation decision | 7, 9 | Prepared, not measured |
-| RQ4: effect of each memory part | 7 | Built, not measured |
+| RQ3: relation decision | 7, 9 | Measured on generated data |
+| RQ4: effect of each memory part | 7 | Measured on generated data |
