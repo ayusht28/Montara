@@ -378,7 +378,8 @@ def limits(d: Deck) -> None:
     d.new("What this work cannot show", """
 I want to be open about the limits. The test has only two conversations. The labels come from the questions
 of one dataset, so some useful messages count as not needed. There is only one teacher, and I did not tune
-the settings. The relation model is not finished and tested, and the effect of the memory on answers is not measured.
+the settings. The relation model is not finished and tested, and the effect of the memory on answers is
+not measured.
 The application was tested on one laptop. The report lists all gaps with their ids.
 """)  # fmt: skip
     columns = (
