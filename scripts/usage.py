@@ -4,7 +4,7 @@
     python scripts/usage.py          print usage and what is allowed now
     python scripts/usage.py --wait   exit 2 minutes after the 5-hour limit resets
 
-Exit codes: 0 work normally, 10 small tasks only (80%), 20 stop (90%), 30 weekly limit at 90%,
+Exit codes: 0 work normally, 10 small tasks only (80%), 20 stop (90%), 30 weekly limit at 88%,
 40 usage unknown: use the backup rule (save and commit after every small task).
 """
 
@@ -20,6 +20,7 @@ from pathlib import Path
 USAGE = Path(__file__).resolve().parent.parent / ".cache/usage.json"
 FRESH_SECONDS = 600
 SMALL_ONLY, STOP = 80, 90
+WEEKLY_STOP = 88  # user rule of 2026-12-31
 AFTER_RESET = 120
 FALLBACK_CLOCK = (2, 52)  # 2:52 in the morning, given by the user
 
@@ -58,7 +59,7 @@ def decide(data: dict | None, now: float) -> tuple[int, str]:
     text = (
         f"5-hour {'?' if five is None else f'{five:.0f}%'}, weekly {'?' if week is None else f'{week:.0f}%'}"
     )
-    if week is not None and week >= STOP:
+    if week is not None and week >= WEEKLY_STOP:
         return 30, f"{text}: weekly limit, save, commit and tell the user"
     if five is None:
         return 40, f"{text}: 5-hour usage unknown, backup rule"
