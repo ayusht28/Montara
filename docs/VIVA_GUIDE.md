@@ -18,7 +18,7 @@ An AI assistant with long-term memory must decide what to remember, and facts ch
 
 **The memory.** Each fact has `valid_from` and `valid_to`. The engine can store, merge, link and close. It can archive old facts that nobody uses. The user can undo these steps. Every change goes into a log with a hash chain.
 
-**What is missing.** The relation decision (NEW, SAME, ADDS_DETAIL, REPLACES) has pilot data but no trained model. So the real application stores each kept message as its own memory. The demo mode uses simple rules and says so.
+**What is missing.** The relation decision (NEW, SAME, ADDS_DETAIL, REPLACES) has data but no finished and tested model. So the real application stores each kept message as its own memory. The demo mode uses simple rules and says so.
 
 ### The research questions
 
@@ -214,7 +214,7 @@ Both get the same messages, the same order, the same seeds, the same number of e
 The soft scores are checked: they are finite, not all the same, and match the right messages. The distillation loss falls during training. The teacher's weights do not change. The scores are tied to the hash of the teacher.
 
 ### Q12. Why T = 2 and alpha = 0.5?
-They were fixed before training. T = 2 softens the scores a little, and alpha = 0.5 gives both losses the same share. I did not tune them, so other values might work better.
+I chose them once and did not tune them. The project history shows that they were saved before any student was trained. T = 2 softens the scores a little, and alpha = 0.5 gives both losses the same share. Other values might work better.
 
 ### Q13. Why multiply by T²?
 A higher temperature makes the gradients of the soft part smaller. T² brings them back to a similar size.
@@ -319,7 +319,7 @@ Zep keeps historical relations in a graph, and Mem0 extracts and combines facts.
 No. Language-model agents wrote it, and people checked and edited it. Real private chats may be different.
 
 ### Q47. Did AI write your training data?
-The models learn only from LoCoMo messages and labels. The sentence templates of the relation pilot were written with help from Claude, but no model in the report was trained on them.
+The models learn only from LoCoMo messages and labels. The sentence templates of the relation data were written with help from Claude, but no model in the report was trained on them.
 
 ### Q48. How was AI used in the project?
 Claude Code helped to write code, tests and drafts of the documents under my direction. This is stated in the report. I am responsible for the content and must be able to explain it.
@@ -350,7 +350,7 @@ Train the relation decision, connect it to the application, and measure outdated
 | `memory/demo.py` | Simple rules of the demo mode |
 | `memory/llm.py` | The prompt and the local answer |
 | `data/sources.py` | Reads LoCoMo and LongMemEval |
-| `data/relations.py`, `data/relation_checks.py` | Builds and checks the pilot pairs |
+| `data/relations.py`, `data/relation_checks.py` | Builds and checks the relation pairs |
 | `api/app.py` | All routes and input checks |
 | `api/gate.py` | Loads Kabir when it is first needed |
 

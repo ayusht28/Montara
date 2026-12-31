@@ -70,7 +70,7 @@ Then read the answer from the page, good or bad:
 **Say first:** "This part uses simple demo rules. The model that recognises a changed fact has not been trained yet. The memory engine behind it is real and tested."
 
 1. Send `I live in Pune.`
-2. Send `I have moved to Mumbai.` Point to **Replaces the old value**.
+2. Send `I have moved to Mumbai.` Point to **Replaces the old value**. The written answer to this message can sound odd, because it is made from the memories before the message was stored. Point only to the decision.
 3. Send `Where do I live?` The memory used is the new one.
 4. Open **Memory Timeline**. Show the two values with their dates. The old value has an end date.
 
