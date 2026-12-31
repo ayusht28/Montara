@@ -1,6 +1,6 @@
 # Read me first
 
-SmritiKavach: Distilled Memory Lifecycle Management for AI Agents. Status on 31 December 2026.
+Montara: Distilled Memory Lifecycle Management for AI Agents. Status on 31 December 2026.
 
 ## Ready
 - **Distillation of the "worth remembering" decision.** Teacher DeBERTa-v3-base, student Kabir (distilled) and Kabir-Base (no distillation), both students with 3 seeds. The final test ran once.
@@ -29,11 +29,11 @@ Source: `results/final/distillation.json` and `results/final/distillation_analys
 
 ## Run the demo
 ```
-cd SmritiKavach
+cd Montara
 . scripts/env.sh
 .venv/bin/python scripts/run_demo.py
 ```
-The browser opens by itself. Try "I started a new job in Pune", then "Haha okay!", then "Where do I work?". To show how a changed fact closes the old one, start it with `SMRITI_SMOKE=1` in front of the last command. The app then says on every page that these are demo rules and not the trained model.
+The browser opens by itself. Try "I started a new job in Pune", then "Haha okay!", then "Where do I work?". To show how a changed fact closes the old one, start it with `MONTARA_SMOKE=1` in front of the last command. The app then says on every page that these are demo rules and not the trained model.
 
 ## You must fill in
 Student name, roll number, guide, department and college. They are marked `[[...]]` in the report, slides and paper. Your college may also want its own cover page and certificate.

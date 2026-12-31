@@ -7,11 +7,11 @@
 - Done: a, b, c and e for the keep decision. Kartik's review and re-check: PASS WITH GAPS; `verify_all.py` passed 11 of 11; `submission/` holds this version
 - Running: relation teacher check, then soft scores and students (paused without mains power; log `logs/relation.log`, `logs/long_jobs.log`)
 - Next: relation `freeze` (includes Kartik's hidden pairs) and commit; `evaluation.timelines tune` and commit; relation `test` once; `evaluation.timelines test` once; then report, app, dashboard, G8, G9; full `verify_all.py`; Kartik's final review; new `submission/`
-- Nobody who writes training data may open `src/smritikavach/heldout/`
+- Nobody who writes training data may open `src/montara/heldout/`
 - If the weekly limit reaches 85%: relation model, distillation comparison, main results, report; the rest goes into GAPS.md
 - Usage: run `python scripts/usage.py` before each agent and after each task. At 90% of the 5-hour limit save, commit and wait
 - Git: local commits only, by Janani; no push, no history rewriting, no attribution lines; `memweight/` is never committed
-- Resume: `cd SmritiKavach && . scripts/env.sh`, then continue with "Next"
+- Resume: `cd Montara && . scripts/env.sh`, then continue with "Next"
 
 ## Hardware (tier B)
 Apple M5 MacBook Air (Mac17,3), 10 cores (4+6), 16 GB RAM, integrated GPU via MPS (shared memory), 186 GB free, arm64 Python 3.12.14, torch 2.16.0 with MPS available.

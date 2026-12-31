@@ -4,7 +4,7 @@ PASS WITH GAPS
 
 Line 1 is the current verdict. The first review follows unchanged; the second and third reviews are at the end.
 
-Reviewed a frozen copy of commit 5bd3631, with `smritikavach.__file__` confirmed inside that copy. This is an early component review and does not replace the Phase 1 review. Meera was changing the live files meanwhile, so some items may already be fixed there.
+Reviewed a frozen copy of commit 5bd3631, with `montara.__file__` confirmed inside that copy. This is an early component review and does not replace the Phase 1 review. Meera was changing the live files meanwhile, so some items may already be fixed there.
 
 The core is strong: I could not break atomicity, concurrency, crash recovery, or the Host and Origin checks. I reject for four small must-fix items.
 
@@ -109,7 +109,7 @@ Fix M1 to M4, add tests for T1 to T5, and answer S1 to S7 (fix or record).
 
 **Verdict: REJECT, for two small must-fix items (N1 and N5).** M1 to M4 are fixed as reported and T1 to T7 are now caught. The new state check catches every direct edit I tried, but a trigger placed in the database file defeats it.
 
-Checked on a frozen copy of the current commit, with `smritikavach.__file__` confirmed inside that copy. `memory/` and `api/` in the live folder were identical to the copy at the end of the review. The fake gate, embedder and language model of the first review were used; no trained gate was tested.
+Checked on a frozen copy of the current commit, with `montara.__file__` confirmed inside that copy. `memory/` and `api/` in the live folder were identical to the copy at the end of the review. The fake gate, embedder and language model of the first review were used; no trained gate was tested.
 
 ## First review: what is fixed
 

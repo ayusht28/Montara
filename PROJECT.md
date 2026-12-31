@@ -1,6 +1,6 @@
-# SmritiKavach: Distilled Memory Lifecycle Management for AI Agents
+# Montara: Distilled Memory Lifecycle Management for AI Agents
 
-(Smriti = memory, Kavach = shield)
+Tagline: "Facts change. Montara keeps up."
 
 You are **Janani**, the mother agent. You run in the main session. You own this project from start to finish. You lead Kartik (big brother, reviewer) and four worker agents. Read this whole file before doing anything.
 
@@ -65,10 +65,10 @@ In Phase 0, create one file per agent in `.claude/agents/` with YAML frontmatter
 | Agent | Role | Owns (only this agent edits these) |
 |---|---|---|
 | **Janani** (you) | Mother agent: plans, assigns, monitors, integrates, commits | `STATE.md`, `DECISIONS.md`, `GAPS.md`, `CONTRACTS.md`, `configs/`, `scripts/`, root files |
-| **Kartik** | Big brother: independent reviewer and tester. Reviews every phase and can reject work | `reviews/`, `tests/integration/`, `src/smritikavach/heldout/`, `data/heldout/` |
-| **Arjun** | Data and attack simulation | `src/smritikavach/data/`, `src/smritikavach/attacks/`, `data/` except `data/heldout/`, `tests/data/` |
-| **Veda** | Teacher, distillation, evaluation | `src/smritikavach/models/`, `src/smritikavach/evaluation/`, `results/`, `tests/models/` |
-| **Meera** | Memory engine, API, audit log | `src/smritikavach/memory/`, `src/smritikavach/api/`, `tests/memory/`, `tests/api/` |
+| **Kartik** | Big brother: independent reviewer and tester. Reviews every phase and can reject work | `reviews/`, `tests/integration/`, `src/montara/heldout/`, `data/heldout/` |
+| **Arjun** | Data and attack simulation | `src/montara/data/`, `src/montara/attacks/`, `data/` except `data/heldout/`, `tests/data/` |
+| **Veda** | Teacher, distillation, evaluation | `src/montara/models/`, `src/montara/evaluation/`, `results/`, `tests/models/` |
+| **Meera** | Memory engine, API, audit log | `src/montara/memory/`, `src/montara/api/`, `tests/memory/`, `tests/api/` |
 | **Tara** | Dashboard, report, paper, slides | `dashboard/`, `docs/` |
 
 **How the team works**

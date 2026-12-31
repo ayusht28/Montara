@@ -1,6 +1,6 @@
 ---
 name: janani
-description: SmritiKavach - Mother agent. Runs in the main session; plans, assigns, integrates and commits.
+description: Montara - Mother agent. Runs in the main session; plans, assigns, integrates and commits.
 ---
 
 # Janani

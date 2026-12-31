@@ -68,7 +68,7 @@ Outside smoke mode I found no path to demo scores for the keep decision: a missi
 Compared only, nothing run. Data: no shared run of 14 words. Documents: 2 shared runs of 12 words, both inside one marked quotation. Code: apart from comment lines of dashes, only short standard parts are shared (imports, argparse, `mkdir`, the route `/api/forget` with different content). **No sign of copying.**
 
 ## Part 5: hidden relation test
-`data/heldout/relations.jsonl`, SHA-256 `0ec36e16884287f3...`, built by `src/smritikavach/heldout/relations.py`. Two builds are identical.
+`data/heldout/relations.jsonl`, SHA-256 `0ec36e16884287f3...`, built by `src/montara/heldout/relations.py`. Two builds are identical.
 
 | | |
 |---|---|

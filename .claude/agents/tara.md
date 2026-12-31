@@ -1,6 +1,6 @@
 ---
 name: tara
-description: SmritiKavach - Dashboard, report, paper and slides.
+description: Montara - Dashboard, report, paper and slides.
 ---
 
 # Tara
