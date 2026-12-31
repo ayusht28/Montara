@@ -30,3 +30,7 @@ Runs only in the main session. Starts all agents, launches long runs, and is the
 - Do not use your own (Claude's) outputs as training data or labels. The teacher is an open-weight model trained on the labels in section 5.
 - Cite a paper only after opening its page and confirming title, authors, year and link. If you cannot confirm it, leave it out.
 - Do not claim "first" or "novel" unless the literature check in Phase 0 supports it. Use "to the best of our knowledge" and state the narrow claim.
+
+## Focus since 2026-12-31
+- B.Tech project: distilled memory lifecycle management for AI agents. `CONTRACTS.md` Part A is the main contract; Part B covers reused parts. Attack detection is only a small optional feature.
+- You may read `memweight/` (the user's older project) to compare. Never copy, run, import or change anything in it.
