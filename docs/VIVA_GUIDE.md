@@ -31,26 +31,26 @@ An AI assistant with long-term memory must decide what to remember, and facts ch
 
 ### Numbers to learn
 
-Values of the students are given Not measured yet [NM:runs], with the standard deviation after ±.
+Values of the students are given <!--NM:runs-->as a mean over 3 seeds<!--/NM-->, with the standard deviation after ±.
 
 | Model | Precision | Recall | F1 | PR-AUC |
 |---|---|---|---|---|
-| DeBERTa-v3-base (teacher) | Not measured yet [NM:teacher-precision] | Not measured yet [NM:teacher-recall] | Not measured yet [NM:teacher-f1] | Not measured yet [NM:teacher-pr-auc] |
-| Kabir (distilled) | Not measured yet [NM:kabir-precision] | Not measured yet [NM:kabir-recall] | Not measured yet [NM:kabir-f1] | Not measured yet [NM:kabir-pr-auc] |
-| Kabir-Base (no distillation) | Not measured yet [NM:base-precision] | Not measured yet [NM:base-recall] | Not measured yet [NM:base-f1] | Not measured yet [NM:base-pr-auc] |
-| Word model (TF-IDF) | Not measured yet [NM:words-precision] | Not measured yet [NM:words-recall] | Not measured yet [NM:words-f1] | Not measured yet [NM:words-pr-auc] |
+| DeBERTa-v3-base (teacher) | <!--NM:teacher-precision-->0.694<!--/NM--> | <!--NM:teacher-recall-->0.589<!--/NM--> | <!--NM:teacher-f1-->0.637<!--/NM--> | <!--NM:teacher-pr-auc-->0.725<!--/NM--> |
+| Kabir (distilled) | <!--NM:kabir-precision-->0.645 ± 0.013<!--/NM--> | <!--NM:kabir-recall-->0.654 ± 0.046<!--/NM--> | <!--NM:kabir-f1-->0.649 ± 0.020<!--/NM--> | <!--NM:kabir-pr-auc-->0.714 ± 0.011<!--/NM--> |
+| Kabir-Base (no distillation) | <!--NM:base-precision-->0.639 ± 0.024<!--/NM--> | <!--NM:base-recall-->0.651 ± 0.093<!--/NM--> | <!--NM:base-f1-->0.641 ± 0.033<!--/NM--> | <!--NM:base-pr-auc-->0.703 ± 0.010<!--/NM--> |
+| Word model (TF-IDF) | <!--NM:words-precision-->0.611<!--/NM--> | <!--NM:words-recall-->0.636<!--/NM--> | <!--NM:words-f1-->0.624<!--/NM--> | <!--NM:words-pr-auc-->0.667<!--/NM--> |
 
-- **RQ1, quality.** Not measured yet [NM:rq1-short] Not measured yet [NM:rq1-more]
-- **RQ1, cost.** Not measured yet [NM:rq1-cost]
-- **RQ2.** Not measured yet [NM:rq2-short]
-- **How sure is this?** Not measured yet [NM:rq2-more]
-- **Validation.** Not measured yet [NM:on-validation]
-- **The model in the application.** Not measured yet [NM:app-seed]
-- **Possible reasons.** Not measured yet [NM:reasons]
-- **Against the word model.** Not measured yet [NM:word-model]
-- **Agreement.** Not measured yet [NM:agree]
-- **Teacher check.** Not measured yet [NM:teacher-gate]
-- **Soft scores.** Not measured yet [NM:soft-scores]
+- **RQ1, quality.** <!--NM:rq1-short-->Kabir reaches a test PR-AUC of 0.714 (standard deviation 0.011), the teacher 0.725. This difference is not clear on our test, which does not mean that the two are equal.<!--/NM--> <!--NM:rq1-more-->The interval for the PR-AUC of the teacher minus that of Kabir goes from -0.018 to 0.037. The F1 of the teacher is not higher than that of Kabir: 0.637 against 0.649 (standard deviation 0.020). The interval for this difference goes from -0.040 to 0.016.<!--/NM-->
+- **RQ1, cost.** <!--NM:rq1-cost-->Kabir is 8.1 times smaller than the teacher and 5.9 times faster on the CPU of our laptop. Kabir has 22,565,761 parameters and a file of 90.3 MB. The teacher has 183,832,321 parameters and a file of 735.4 MB. One message takes 4.59 ms with Kabir and 27.21 ms with the teacher (median).<!--/NM-->
+- **RQ2.** <!--NM:rq2-short-->Kabir reaches a test PR-AUC of 0.714 (standard deviation 0.011), Kabir-Base 0.703 (standard deviation 0.010). The gain is 0.011, about as large as the spread over the seeds, and Kabir is higher for 2 of 3 seeds. This is a small gain on this data, not a proven one.<!--/NM-->
+- **How sure is this?** <!--NM:rq2-more-->Our simple rule is only just met: the gain is 0.0110 and the larger standard deviation is 0.0109. The interval for the PR-AUC difference goes from 0.003 to 0.019. It lies above 0, but it covers only the choice of messages. It does not cover the choice of the two test conversations or a new training run. F1 is 0.649 (standard deviation 0.020) for Kabir and 0.641 (standard deviation 0.033) for Kabir-Base. The interval for this difference goes from -0.005 to 0.020, so it is not clear.<!--/NM-->
+- **Validation.** <!--NM:on-validation-->On the validation conversations, Kabir and Kabir-Base had almost the same PR-AUC: 0.625 and 0.625 (seed 0), 0.597 and 0.597 (seed 1), 0.637 and 0.640 (seed 2).<!--/NM-->
+- **The model in the application.** <!--NM:app-seed-->The application uses seed 2 of Kabir. It had the best validation PR-AUC and was chosen before the test. On the test it reaches a PR-AUC of 0.705, the lowest of the Kabir seeds. We did not change the choice afterwards.<!--/NM-->
+- **Possible reasons.** <!--NM:reasons-->There are several possible reasons why the teacher adds little or nothing. We did not test them. There are only 3,433 training messages. The labels are indirect and noisy, and the teacher learned the same noise. In a yes or no task, the labels may already hold most of the information. The temperature and alpha were fixed and not tuned. And the teacher itself is only a little better than the students, so it has little to pass on.<!--/NM-->
+- **Against the word model.** <!--NM:word-model-->The word model reaches a test PR-AUC of 0.667 and an F1 of 0.624. In PR-AUC, every run of the neural models is above it. In F1, 1 of 7 neural runs is not above it: Kabir-Base with seed 0.<!--/NM-->
+- **Agreement.** <!--NM:agree-->Agreement with the teacher, Kabir against Kabir-Base: same decision 0.907 against 0.891, kappa 0.768 against 0.731, rank correlation 0.893 against 0.872. Kabir is closer to the teacher in all three. This is what distillation should do. It does not by itself make the decisions more correct.<!--/NM-->
+- **Teacher check.** <!--NM:teacher-gate-->On validation, the PR-AUC of the teacher is higher than that of the word model by 0.127. The interval from resampled messages goes from 0.074 to 0.177, and the needed gain was 0.03. The teacher passed the check.<!--/NM-->
+- **Soft scores.** <!--NM:soft-scores-->The teacher gave a soft score to 3,433 training messages, with 3,432 different values. When 64 of them were scored again one by one, the largest difference was 0.000004. All checks passed.<!--/NM-->
 
 ## 2. Key ideas from zero
 
@@ -202,7 +202,7 @@ A label is only 0 or 1. A soft score also shows how sure the teacher is. This ca
 For example, when the teacher is not much better than the student, when it only repeats the training labels, or when the small model already learns enough from the labels.
 
 ### Q8. Did distillation help here?
-Not measured yet [NM:rq2-short] Not measured yet [NM:on-validation]
+<!--NM:rq2-short-->Kabir reaches a test PR-AUC of 0.714 (standard deviation 0.011), Kabir-Base 0.703 (standard deviation 0.010). The gain is 0.011, about as large as the spread over the seeds, and Kabir is higher for 2 of 3 seeds. This is a small gain on this data, not a proven one.<!--/NM--> <!--NM:on-validation-->On the validation conversations, Kabir and Kabir-Base had almost the same PR-AUC: 0.625 and 0.625 (seed 0), 0.597 and 0.597 (seed 1), 0.637 and 0.640 (seed 2).<!--/NM-->
 
 ### Q9. Why do you need Kabir-Base?
 Without it I could say only that a small model works. I could not say that the teacher was the reason. Kabir-Base differs in one thing only: it has no teacher.
@@ -232,7 +232,7 @@ No, but I say it. Both Kabir and Kabir-Base start from the same MiniLM, so the c
 It is slower and heavier, and it gives text instead of a clear score. With an online service, private chats would leave the computer. I did not measure this comparison.
 
 ### Q18. Is a neural model needed at all?
-Not measured yet [NM:word-model]
+<!--NM:word-model-->The word model reaches a test PR-AUC of 0.667 and an F1 of 0.624. In PR-AUC, every run of the neural models is above it. In F1, 1 of 7 neural runs is not above it: Kabir-Base with seed 0.<!--/NM-->
 
 ### Q19. Where do the labels come from?
 From LoCoMo. A message has label 1 if the dataset marks it as evidence for a question. No AI model gave a label.
@@ -241,7 +241,7 @@ From LoCoMo. A message has label 1 if the dataset marks it as evidence for a que
 No. It means that no question of the dataset needs the message. Some useful messages have label 0, so some counted mistakes are not real mistakes.
 
 ### Q21. How large is the test?
-Two conversations with Not measured yet [NM:test-messages] messages, and Not measured yet [NM:test-marked] of them have label 1. That is many messages but only a few people, so I am careful with general claims.
+Two conversations with <!--NM:test-messages-->1,077<!--/NM--> messages, and <!--NM:test-marked-->319<!--/NM--> of them have label 1. That is many messages but only a few people, so I am careful with general claims.
 
 ### Q22. Why split by conversation?
 Messages of one conversation share people and stories. If they were in both training and test, the model could profit from having seen them.
@@ -271,7 +271,7 @@ The teacher scored the same messages it was trained on, so it may be too sure th
 The test saves the hash of the weights. The application compares the hash when it loads the file and stops if it differs.
 
 ### Q31. Is the seed in the application the best one?
-Not measured yet [NM:app-seed]
+<!--NM:app-seed-->The application uses seed 2 of Kabir. It had the best validation PR-AUC and was chosen before the test. On the test it reaches a PR-AUC of 0.705, the lowest of the Kabir seeds. We did not change the choice afterwards.<!--/NM-->
 
 ### Q32. What happens if the model is missing?
 The application refuses new messages with a clear error. It never uses demo rules silently.

@@ -61,7 +61,7 @@ Do this at least 15 minutes early.
 
 Then read the answer from the page, good or bad:
 
-> Not measured yet [NM:rq2-short]
+> <!--NM:rq2-short-->Kabir reaches a test PR-AUC of 0.714 (standard deviation 0.011), Kabir-Base 0.703 (standard deviation 0.010). The gain is 0.011, about as large as the spread over the seeds, and Kabir is higher for 2 of 3 seeds. This is a small gain on this data, not a proven one.<!--/NM-->
 
 ### 2:30 A fact changes
 

@@ -58,20 +58,20 @@ Kabir is a fine-tuned open model. It was not built from zero.
 
 ## Results
 
-Results come only from `results/final/distillation.json` and `distillation_analysis.json` beside it. The test ran once, on two conversations. Values of the students are given Not measured yet [NM:runs], with the standard deviation after ±.
+Results come only from `results/final/distillation.json` and `distillation_analysis.json` beside it. The test ran once, on two conversations. Values of the students are given <!--NM:runs-->as a mean over 3 seeds<!--/NM-->, with the standard deviation after ±.
 
 | Model | Precision | Recall | F1 | PR-AUC |
 |---|---|---|---|---|
-| DeBERTa-v3-base (teacher) | Not measured yet [NM:teacher-precision] | Not measured yet [NM:teacher-recall] | Not measured yet [NM:teacher-f1] | Not measured yet [NM:teacher-pr-auc] |
-| Kabir (distilled) | Not measured yet [NM:kabir-precision] | Not measured yet [NM:kabir-recall] | Not measured yet [NM:kabir-f1] | Not measured yet [NM:kabir-pr-auc] |
-| Kabir-Base (no distillation) | Not measured yet [NM:base-precision] | Not measured yet [NM:base-recall] | Not measured yet [NM:base-f1] | Not measured yet [NM:base-pr-auc] |
-| Word model (TF-IDF) | Not measured yet [NM:words-precision] | Not measured yet [NM:words-recall] | Not measured yet [NM:words-f1] | Not measured yet [NM:words-pr-auc] |
+| DeBERTa-v3-base (teacher) | <!--NM:teacher-precision-->0.694<!--/NM--> | <!--NM:teacher-recall-->0.589<!--/NM--> | <!--NM:teacher-f1-->0.637<!--/NM--> | <!--NM:teacher-pr-auc-->0.725<!--/NM--> |
+| Kabir (distilled) | <!--NM:kabir-precision-->0.645 ± 0.013<!--/NM--> | <!--NM:kabir-recall-->0.654 ± 0.046<!--/NM--> | <!--NM:kabir-f1-->0.649 ± 0.020<!--/NM--> | <!--NM:kabir-pr-auc-->0.714 ± 0.011<!--/NM--> |
+| Kabir-Base (no distillation) | <!--NM:base-precision-->0.639 ± 0.024<!--/NM--> | <!--NM:base-recall-->0.651 ± 0.093<!--/NM--> | <!--NM:base-f1-->0.641 ± 0.033<!--/NM--> | <!--NM:base-pr-auc-->0.703 ± 0.010<!--/NM--> |
+| Word model (TF-IDF) | <!--NM:words-precision-->0.611<!--/NM--> | <!--NM:words-recall-->0.636<!--/NM--> | <!--NM:words-f1-->0.624<!--/NM--> | <!--NM:words-pr-auc-->0.667<!--/NM--> |
 
-- **Does distillation beat labels alone?** Not measured yet [NM:rq2-short]
-- **On validation.** Not measured yet [NM:validation-short]
-- **Against the teacher.** Not measured yet [NM:rq1-teacher]
-- **The model in the application.** Not measured yet [NM:app-seed]
-- **Size and speed.** Not measured yet [NM:rq1-cost]
+- **Does distillation beat labels alone?** <!--NM:rq2-short-->Kabir reaches a test PR-AUC of 0.714 (standard deviation 0.011), Kabir-Base 0.703 (standard deviation 0.010). The gain is 0.011, about as large as the spread over the seeds, and Kabir is higher for 2 of 3 seeds. This is a small gain on this data, not a proven one.<!--/NM-->
+- **On validation.** <!--NM:validation-short-->On the validation conversations, the two students were almost equal.<!--/NM-->
+- **Against the teacher.** <!--NM:rq1-teacher-->The teacher reaches a test PR-AUC of 0.725. Its difference from Kabir is not clear on our test, which does not mean that the two are equal.<!--/NM-->
+- **The model in the application.** <!--NM:app-seed-->The application uses seed 2 of Kabir. It had the best validation PR-AUC and was chosen before the test. On the test it reaches a PR-AUC of 0.705, the lowest of the Kabir seeds. We did not change the choice afterwards.<!--/NM-->
+- **Size and speed.** <!--NM:rq1-cost-->Kabir is 8.1 times smaller than the teacher and 5.9 times faster on the CPU of our laptop. Kabir has 22,565,761 parameters and a file of 90.3 MB. The teacher has 183,832,321 parameters and a file of 735.4 MB. One message takes 4.59 ms with Kabir and 27.21 ms with the teacher (median).<!--/NM-->
 
 ## Setup
 
@@ -198,11 +198,11 @@ The settings are in `configs/base.yaml`, under `distill`. The teacher must clear
 
 | Page | File |
 |---|---|
-| Chat | Not captured yet [NM:readme-shot-chat] |
-| Memory Timeline | Not captured yet [NM:readme-shot-timeline] |
-| Memory Vault | Not captured yet [NM:readme-shot-vault] |
-| Distillation | Not captured yet [NM:readme-shot-distillation] |
-| Safety | Not captured yet [NM:readme-shot-safety] |
+| Chat | ![Chat page of the dashboard](docs/screenshots/chat.png) |
+| Memory Timeline | ![Timeline page of the dashboard](docs/screenshots/timeline.png) |
+| Memory Vault | ![Vault page of the dashboard](docs/screenshots/vault.png) |
+| Distillation | ![Distillation page of the dashboard](docs/screenshots/distillation.png) |
+| Safety | ![Safety page of the dashboard](docs/screenshots/safety.png) |
 
 ## Project layout
 

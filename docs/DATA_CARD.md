@@ -18,11 +18,11 @@ Two sets are described here: the messages behind the trained models, and the pil
 
 | Split | Conversations | Messages | Label 1 |
 |---|---|---|---|
-| Train | conv-26, 30, 41, 42, 43, 44 | Not measured yet [NM:train-messages] | Not measured yet [NM:train-marked] |
-| Validation | conv-47, 48 | Not measured yet [NM:val-messages] | Not measured yet [NM:val-marked] |
-| Test | conv-49, 50 | Not measured yet [NM:test-messages] | Not measured yet [NM:test-marked] |
+| Train | conv-26, 30, 41, 42, 43, 44 | <!--NM:train-messages-->3,433<!--/NM--> | <!--NM:train-marked-->811<!--/NM--> |
+| Validation | conv-47, 48 | <!--NM:val-messages-->1,370<!--/NM--> | <!--NM:val-marked-->300<!--/NM--> |
+| Test | conv-49, 50 | <!--NM:test-messages-->1,077<!--/NM--> | <!--NM:test-marked-->319<!--/NM--> |
 
-The split is by whole conversation, in file order. Not measured yet [NM:data-removed] training messages were removed because the same text also occurs in validation or test. Hashes of all three files are saved before the test.
+The split is by whole conversation, in file order. <!--NM:data-removed-->2<!--/NM--> training messages were removed because the same text also occurs in validation or test. Hashes of all three files are saved before the test.
 
 **Known weaknesses**
 
@@ -45,13 +45,13 @@ The split is by whole conversation, in file order. Not measured yet [NM:data-rem
 
 | Split | Pairs | Topics | Share of hard cases |
 |---|---|---|---|
-| Train | Not measured yet [NM:pairs-train] | Not measured yet [NM:topics-train] | Not measured yet [NM:hard-train] |
-| Validation | Not measured yet [NM:pairs-val] | Not measured yet [NM:topics-val] | Not measured yet [NM:hard-val] |
-| Test | Not measured yet [NM:pairs-test] | Not measured yet [NM:topics-test] | Not measured yet [NM:hard-test] |
+| Train | <!--NM:pairs-train-->6000<!--/NM--> | <!--NM:topics-train-->39<!--/NM--> | <!--NM:hard-train-->0.322<!--/NM--> |
+| Validation | <!--NM:pairs-val-->1200<!--/NM--> | <!--NM:topics-val-->12<!--/NM--> | <!--NM:hard-val-->0.323<!--/NM--> |
+| Test | <!--NM:pairs-test-->1200<!--/NM--> | <!--NM:topics-test-->12<!--/NM--> | <!--NM:hard-test-->0.301<!--/NM--> |
 
 Hard cases are past facts, temporary changes, plans, jokes, facts about other people, and two facts that are both true.
 
-**Shortcut check.** A word model that sees only the new message reaches a macro-F1 of Not measured yet [NM:words-new] on validation; the highest value allowed was Not measured yet [NM:words-new-limit]. With only the old memory it reaches Not measured yet [NM:words-old]; the limit was Not measured yet [NM:words-old-limit].
+**Shortcut check.** A word model that sees only the new message reaches a macro-F1 of <!--NM:words-new-->0.482<!--/NM--> on validation; the highest value allowed was <!--NM:words-new-limit-->0.50<!--/NM-->. With only the old memory it reaches <!--NM:words-old-->0.100<!--/NM-->; the limit was <!--NM:words-old-limit-->0.35<!--/NM-->.
 
 **Known weaknesses**
 

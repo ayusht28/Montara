@@ -31,25 +31,25 @@ Kabir and Kabir-Base get the same messages in the same order, with the same seed
 
 ## Results on the test conversations
 
-The test ran once, on two conversations. Values of the students are given Not measured yet [NM:runs], with the standard deviation after ±.
+The test ran once, on two conversations. Values of the students are given <!--NM:runs-->as a mean over 3 seeds<!--/NM-->, with the standard deviation after ±.
 
 | Model | Precision | Recall | F1 | PR-AUC |
 |---|---|---|---|---|
-| DeBERTa-v3-base (teacher) | Not measured yet [NM:teacher-precision] | Not measured yet [NM:teacher-recall] | Not measured yet [NM:teacher-f1] | Not measured yet [NM:teacher-pr-auc] |
-| Kabir (distilled) | Not measured yet [NM:kabir-precision] | Not measured yet [NM:kabir-recall] | Not measured yet [NM:kabir-f1] | Not measured yet [NM:kabir-pr-auc] |
-| Kabir-Base (no distillation) | Not measured yet [NM:base-precision] | Not measured yet [NM:base-recall] | Not measured yet [NM:base-f1] | Not measured yet [NM:base-pr-auc] |
-| Word model (TF-IDF) | Not measured yet [NM:words-precision] | Not measured yet [NM:words-recall] | Not measured yet [NM:words-f1] | Not measured yet [NM:words-pr-auc] |
+| DeBERTa-v3-base (teacher) | <!--NM:teacher-precision-->0.694<!--/NM--> | <!--NM:teacher-recall-->0.589<!--/NM--> | <!--NM:teacher-f1-->0.637<!--/NM--> | <!--NM:teacher-pr-auc-->0.725<!--/NM--> |
+| Kabir (distilled) | <!--NM:kabir-precision-->0.645 ± 0.013<!--/NM--> | <!--NM:kabir-recall-->0.654 ± 0.046<!--/NM--> | <!--NM:kabir-f1-->0.649 ± 0.020<!--/NM--> | <!--NM:kabir-pr-auc-->0.714 ± 0.011<!--/NM--> |
+| Kabir-Base (no distillation) | <!--NM:base-precision-->0.639 ± 0.024<!--/NM--> | <!--NM:base-recall-->0.651 ± 0.093<!--/NM--> | <!--NM:base-f1-->0.641 ± 0.033<!--/NM--> | <!--NM:base-pr-auc-->0.703 ± 0.010<!--/NM--> |
+| Word model (TF-IDF) | <!--NM:words-precision-->0.611<!--/NM--> | <!--NM:words-recall-->0.636<!--/NM--> | <!--NM:words-f1-->0.624<!--/NM--> | <!--NM:words-pr-auc-->0.667<!--/NM--> |
 
-- **Did distillation help?** Not measured yet [NM:rq2-short]
-- **On validation.** Not measured yet [NM:on-validation]
-- **Against the teacher.** Not measured yet [NM:rq1-short]
-- **Against the simple model.** Not measured yet [NM:word-model]
-- **Agreement.** Not measured yet [NM:agree]
-- **Size and speed.** Not measured yet [NM:rq1-cost]
+- **Did distillation help?** <!--NM:rq2-short-->Kabir reaches a test PR-AUC of 0.714 (standard deviation 0.011), Kabir-Base 0.703 (standard deviation 0.010). The gain is 0.011, about as large as the spread over the seeds, and Kabir is higher for 2 of 3 seeds. This is a small gain on this data, not a proven one.<!--/NM-->
+- **On validation.** <!--NM:on-validation-->On the validation conversations, Kabir and Kabir-Base had almost the same PR-AUC: 0.625 and 0.625 (seed 0), 0.597 and 0.597 (seed 1), 0.637 and 0.640 (seed 2).<!--/NM-->
+- **Against the teacher.** <!--NM:rq1-short-->Kabir reaches a test PR-AUC of 0.714 (standard deviation 0.011), the teacher 0.725. This difference is not clear on our test, which does not mean that the two are equal.<!--/NM-->
+- **Against the simple model.** <!--NM:word-model-->The word model reaches a test PR-AUC of 0.667 and an F1 of 0.624. In PR-AUC, every run of the neural models is above it. In F1, 1 of 7 neural runs is not above it: Kabir-Base with seed 0.<!--/NM-->
+- **Agreement.** <!--NM:agree-->Agreement with the teacher, Kabir against Kabir-Base: same decision 0.907 against 0.891, kappa 0.768 against 0.731, rank correlation 0.893 against 0.872. Kabir is closer to the teacher in all three. This is what distillation should do. It does not by itself make the decisions more correct.<!--/NM-->
+- **Size and speed.** <!--NM:rq1-cost-->Kabir is 8.1 times smaller than the teacher and 5.9 times faster on the CPU of our laptop. Kabir has 22,565,761 parameters and a file of 90.3 MB. The teacher has 183,832,321 parameters and a file of 735.4 MB. One message takes 4.59 ms with Kabir and 27.21 ms with the teacher (median).<!--/NM-->
 
 ## The file in the application
 
-Not measured yet [NM:app-seed]
+<!--NM:app-seed-->The application uses seed 2 of Kabir. It had the best validation PR-AUC and was chosen before the test. On the test it reaches a PR-AUC of 0.705, the lowest of the Kabir seeds. We did not change the choice afterwards.<!--/NM-->
 
 `load_kabir()` compares the hash of the weights with the saved hash and stops if they differ. The model runs on the CPU with PyTorch, in 32-bit precision. An 8-bit version is not available yet.
 
