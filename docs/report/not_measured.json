@@ -125,7 +125,7 @@
     "id": "hard-test",
     "file": "docs/DATA_CARD.md",
     "meaning": "Share of hard cases in test",
-    "source": "data/processed/relation_checks.json",
+    "source": "results/validation/relation/data_checks.json",
     "key": "counts/test/hard_case_share",
     "format": ".3f"
   },
@@ -133,7 +133,7 @@
     "id": "hard-train",
     "file": "docs/DATA_CARD.md",
     "meaning": "Share of hard cases in train",
-    "source": "data/processed/relation_checks.json",
+    "source": "results/validation/relation/data_checks.json",
     "key": "counts/train/hard_case_share",
     "format": ".3f"
   },
@@ -141,7 +141,7 @@
     "id": "hard-val",
     "file": "docs/DATA_CARD.md",
     "meaning": "Share of hard cases in val",
-    "source": "data/processed/relation_checks.json",
+    "source": "results/validation/relation/data_checks.json",
     "key": "counts/val/hard_case_share",
     "format": ".3f"
   },
@@ -246,7 +246,7 @@
     "id": "pairs-test",
     "file": "docs/DATA_CARD.md",
     "meaning": "Relation pairs in test",
-    "source": "data/processed/relation_checks.json",
+    "source": "results/validation/relation/data_checks.json",
     "key": "counts/test/pairs",
     "format": "d"
   },
@@ -254,7 +254,7 @@
     "id": "pairs-train",
     "file": "docs/DATA_CARD.md",
     "meaning": "Relation pairs in train",
-    "source": "data/processed/relation_checks.json",
+    "source": "results/validation/relation/data_checks.json",
     "key": "counts/train/pairs",
     "format": "d"
   },
@@ -262,7 +262,7 @@
     "id": "pairs-val",
     "file": "docs/DATA_CARD.md",
     "meaning": "Relation pairs in val",
-    "source": "data/processed/relation_checks.json",
+    "source": "results/validation/relation/data_checks.json",
     "key": "counts/val/pairs",
     "format": "d"
   },
@@ -484,7 +484,7 @@
     "id": "topics-test",
     "file": "docs/DATA_CARD.md",
     "meaning": "Topics in test",
-    "source": "data/processed/relation_checks.json",
+    "source": "results/validation/relation/data_checks.json",
     "key": "counts/test/topics",
     "format": "d"
   },
@@ -492,7 +492,7 @@
     "id": "topics-train",
     "file": "docs/DATA_CARD.md",
     "meaning": "Topics in train",
-    "source": "data/processed/relation_checks.json",
+    "source": "results/validation/relation/data_checks.json",
     "key": "counts/train/topics",
     "format": "d"
   },
@@ -500,7 +500,7 @@
     "id": "topics-val",
     "file": "docs/DATA_CARD.md",
     "meaning": "Topics in val",
-    "source": "data/processed/relation_checks.json",
+    "source": "results/validation/relation/data_checks.json",
     "key": "counts/val/topics",
     "format": "d"
   },
@@ -577,7 +577,7 @@
     "id": "words-new",
     "file": "docs/DATA_CARD.md",
     "meaning": "Word model, new_only, macro-F1",
-    "source": "data/processed/relation_checks.json",
+    "source": "results/validation/relation/data_checks.json",
     "key": "word_model/new_only/val_macro_f1",
     "format": ".3f"
   },
@@ -585,7 +585,7 @@
     "id": "words-new-limit",
     "file": "docs/DATA_CARD.md",
     "meaning": "Highest macro-F1 allowed, new_only",
-    "source": "data/processed/relation_checks.json",
+    "source": "results/validation/relation/data_checks.json",
     "key": "limits/new_only_macro_f1",
     "format": ".2f"
   },
@@ -593,7 +593,7 @@
     "id": "words-old",
     "file": "docs/DATA_CARD.md",
     "meaning": "Word model, old_only, macro-F1",
-    "source": "data/processed/relation_checks.json",
+    "source": "results/validation/relation/data_checks.json",
     "key": "word_model/old_only/val_macro_f1",
     "format": ".3f"
   },
@@ -601,7 +601,7 @@
     "id": "words-old-limit",
     "file": "docs/DATA_CARD.md",
     "meaning": "Highest macro-F1 allowed, old_only",
-    "source": "data/processed/relation_checks.json",
+    "source": "results/validation/relation/data_checks.json",
     "key": "limits/old_only_macro_f1",
     "format": ".2f"
   },

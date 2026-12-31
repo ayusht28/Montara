@@ -64,6 +64,6 @@ The versioned memory is checked by automated tests, described in the implementat
 <!-- caption: Questions without a result -->
 | Question | Why there is no result |
 |---|---|
-| RQ3: fewer outdated answers with a learned relation decision | No relation model has been trained |
+| RQ3: fewer outdated answers with a learned relation decision | There is no finished and tested relation model |
 | RQ4: effect of versions, merging, linking and forgetting | The comparison on timelines and on LongMemEval has not been run |
 | Quality of the answers of the language model | Not measured |

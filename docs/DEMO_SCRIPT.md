@@ -67,7 +67,7 @@ Then read the answer from the page, good or bad:
 
 **Do:** change to the **demo window**. Point to the warning at the top.
 
-**Say first:** "This part uses simple demo rules. The model that recognises a changed fact has not been trained yet. The memory engine behind it is real and tested."
+**Say first:** "This part uses simple demo rules. The model that recognises a changed fact is not finished and tested yet. The memory engine behind it is real and tested."
 
 1. Send `I live in Pune.`
 2. Send `I have moved to Mumbai.` Point to **Replaces the old value**. The written answer to this message can sound odd, because it is made from the memories before the message was stored. Point only to the decision.
@@ -108,5 +108,5 @@ If you want to show a past date, first add both messages with different dates un
 ## Likely questions during the demo
 
 - **"Why did it keep this message?"** "The model gives a score but no reason. This is a limit of a classifier."
-- **"Why does the real application not replace the old city?"** "That needs a second trained decision. The data method exists, but the model is not trained yet. I did not want to hide simple rules behind the name of the model."
+- **"Why does the real application not replace the old city?"** "That needs a second trained decision. The data method exists, but the model is not finished and tested yet. I did not want to hide simple rules behind the name of the model."
 - **"Is one example proof?"** "No. The proof is the measured test on the Distillation page."

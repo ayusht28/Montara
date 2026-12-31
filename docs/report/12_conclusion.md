@@ -6,7 +6,7 @@ We fine-tuned a teacher, DeBERTa-v3-base, and distilled it into Kabir, a fine-tu
 
 - **RQ1.** Not measured yet [NM:rq1-short] Not measured yet [NM:rq1-ratio]
 - **RQ2.** Not measured yet [NM:rq2-short] Not measured yet [NM:validation-short]
-- **RQ3 and RQ4** stay open. The relation decision has not been trained, and the effect of the memory functions has not been measured.
+- **RQ3 and RQ4** stay open. The model for the relation decision is not finished and tested, and the effect of the memory functions has not been measured.
 
 These answers rest on two test conversations and on one setting of the loss. They should not be read as a general rule about distillation.
 

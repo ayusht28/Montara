@@ -222,7 +222,7 @@ The settings are in `configs/base.yaml`, under `distill`. The teacher must clear
 
 ## Limits
 
-- There is no trained relation model yet (gap G8), and the effect of the memory on answers is not measured (gap G9).
+- There is no finished and tested relation model yet (gap G8), and the effect of the memory on answers is not measured (gap G9).
 - The test has only two conversations, the labels are indirect, and the teacher has one seed (gap G10).
 - Kabir reads one message at a time, in English only.
 - There is no login, and the application does not encrypt the database (gap G2).

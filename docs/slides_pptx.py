@@ -224,7 +224,7 @@ the real application stores each kept message as its own memory.
 """)  # fmt: skip
     d.figure("system", "Path of a message and of a question through the system", 1.35, 4.35)
     d.text(LEFT, 5.95, FULL, 0.75, [
-        "The relation decision is not trained yet. Replacing and merging can be seen only in the marked "
+        "The relation decision is not finished and tested. Replacing and merging can be seen only in the marked "
         "demo mode. Everything runs on one laptop.",
     ], 17, SOFT)  # fmt: skip
 
@@ -345,7 +345,7 @@ def versions(d: Deck) -> None:
 Here is the example from the beginning in the memory. The message about Mumbai replaces the message about
 Pune. The old memory gets an end date. Nothing is deleted. A normal question finds Mumbai, and a question
 about April finds Pune. The user can undo this. The functions are tested, but the model that recognises
-the change is not trained yet. So today this example works only in the demo mode with simple rules.
+the change is not finished and tested yet. So today this example works only in the demo mode with simple rules.
 """)  # fmt: skip
     rows = [["Memory", "True from", "True until", "Status"],
             ["Lives in Pune", "1 March", "10 June", "closed"],
@@ -378,7 +378,7 @@ def limits(d: Deck) -> None:
     d.new("What this work cannot show", """
 I want to be open about the limits. The test has only two conversations. The labels come from the questions
 of one dataset, so some useful messages count as not needed. There is only one teacher, and I did not tune
-the settings. The relation model is not trained, and the effect of the memory on answers is not measured.
+the settings. The relation model is not finished and tested, and the effect of the memory on answers is not measured.
 The application was tested on one laptop. The report lists all gaps with their ids.
 """)  # fmt: skip
     columns = (
@@ -407,7 +407,7 @@ often the assistant uses an outdated fact. Thank you. I am happy to take your qu
         ("RQ1", f"{d.sentence('rq1_ratio')} {d.sentence('rq1_short')}", TEAL, 1.4),
         ("RQ2", d.sentence("rq2_short"), TEAL, 3.05),
         ("RQ3, 4",
-         "Open. The relation model is not trained, and the whole memory is not measured.", SOFT, 4.75),
+         "Open. The relation model is not finished, and the whole memory is not measured.", SOFT, 4.75),
         ("Next",
          "Train the relation decision, measure outdated answers, and test on LongMemEval.", SOFT, 5.75),
     )  # fmt: skip

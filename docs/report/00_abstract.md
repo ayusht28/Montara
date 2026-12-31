@@ -10,6 +10,6 @@ Not measured yet [NM:rq1-teacher] Not measured yet [NM:rq1-ratio]
 
 Kabir runs inside a working local application. Its memory keeps a start date and an end date for each fact. An outdated fact is closed instead of deleted, so the user can ask what is true now or what was true on a date. Replacing, merging and archiving can be undone, and every change is written to a log that shows later edits. These functions are checked by automated tests.
 
-Two parts are not finished. The model that recognises whether a new message repeats, extends or replaces an old memory has not been trained. In the real application, an old and a new value therefore stay side by side for now. The effect of the memory functions on answers has not been measured either. Both are open questions and future work.
+Two parts are not finished. The model that recognises whether a new message repeats, extends or replaces an old memory is not finished and tested. In the real application, an old and a new value therefore stay side by side for now. The effect of the memory functions on answers has not been measured either. Both are open questions and future work.
 
 **Keywords:** AI agents, long-term memory, knowledge distillation, text classification, versioned memory
