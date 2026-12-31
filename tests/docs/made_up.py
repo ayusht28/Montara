@@ -86,7 +86,7 @@ def write(root, width=0.005, **values):
         f"{folder}/soft_scores.json": {
             "rows": 1000, "distinct_values": 999, "train_pr_auc": 0.9, "passed": True,
             "largest_difference_when_64_rows_are_scored_again": 0.000001},
-        "data/processed/relation_checks.json": {
+        "results/validation/relation/data_checks.json": {
             "counts": {s: {"pairs": 8, "topics": 2, "distinct_old_texts": 2, "hard_case_share": 0.4}
                        for s in ("train", "val", "test")},
             "word_model": {v: {"val_macro_f1": 0.3} for v in ("new_only", "old_only", "both_texts")},

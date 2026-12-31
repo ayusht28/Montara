@@ -196,6 +196,8 @@ def main(argv: list[str] | None = None) -> int:
     result = check(data, LIMITS | settings().get("relations", {}), not args.no_scores)
     if not args.no_scores:
         write_json(folder / "relation_checks.json", result)
+        if folder == PROCESSED:  # counts and scores only, no texts: this copy belongs to the results
+            write_json(PROCESSED.parents[1] / "results/validation/relation/data_checks.json", result)
         log(folder, result)
     for split, c in result["counts"].items():
         print(split, json.dumps(c))

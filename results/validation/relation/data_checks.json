@@ -1,0 +1,249 @@
+{
+  "counts": {
+    "test": {
+      "distinct_new_texts": 1179,
+      "distinct_old_texts": 300,
+      "distinct_template_pairs": 839,
+      "hard_case_share": 0.301,
+      "hard_cases": {
+        "joke": 32,
+        "other_person": 131,
+        "past_fact": 32,
+        "plan": 86,
+        "temporary": 32,
+        "two_true": 48
+      },
+      "hard_new": {
+        "easy": 77,
+        "joke": 32,
+        "other_person": 56,
+        "past_fact": 32,
+        "plan": 23,
+        "temporary": 32,
+        "two_true": 48
+      },
+      "labels": {
+        "ADDS_DETAIL": 300,
+        "NEW": 300,
+        "REPLACES": 300,
+        "SAME": 300
+      },
+      "pairs": 1200,
+      "topics": 12,
+      "truly_different": 1200
+    },
+    "train": {
+      "distinct_new_texts": 5864,
+      "distinct_old_texts": 1493,
+      "distinct_template_pairs": 3490,
+      "hard_case_share": 0.322,
+      "hard_cases": {
+        "joke": 154,
+        "other_person": 771,
+        "past_fact": 155,
+        "plan": 472,
+        "temporary": 155,
+        "two_true": 227
+      },
+      "hard_new": {
+        "easy": 364,
+        "joke": 154,
+        "other_person": 309,
+        "past_fact": 155,
+        "plan": 136,
+        "temporary": 155,
+        "two_true": 227
+      },
+      "labels": {
+        "ADDS_DETAIL": 1500,
+        "NEW": 1500,
+        "REPLACES": 1500,
+        "SAME": 1500
+      },
+      "pairs": 6000,
+      "topics": 39,
+      "truly_different": 6000
+    },
+    "val": {
+      "distinct_new_texts": 1181,
+      "distinct_old_texts": 300,
+      "distinct_template_pairs": 832,
+      "hard_case_share": 0.323,
+      "hard_cases": {
+        "joke": 31,
+        "other_person": 142,
+        "past_fact": 30,
+        "plan": 108,
+        "temporary": 32,
+        "two_true": 44
+      },
+      "hard_new": {
+        "easy": 81,
+        "joke": 31,
+        "other_person": 58,
+        "past_fact": 30,
+        "plan": 24,
+        "temporary": 32,
+        "two_true": 44
+      },
+      "labels": {
+        "ADDS_DETAIL": 300,
+        "NEW": 300,
+        "REPLACES": 300,
+        "SAME": 300
+      },
+      "pairs": 1200,
+      "topics": 12,
+      "truly_different": 1200
+    }
+  },
+  "cues": {
+    "test": {
+      "actually": {
+        "ADDS_DETAIL": 13,
+        "NEW": 16,
+        "REPLACES": 17,
+        "SAME": 28
+      },
+      "also": {
+        "ADDS_DETAIL": 19,
+        "NEW": 25,
+        "REPLACES": 16,
+        "SAME": 28
+      },
+      "moved": {
+        "ADDS_DETAIL": 9,
+        "NEW": 12,
+        "REPLACES": 14,
+        "SAME": 18
+      },
+      "no longer": {
+        "ADDS_DETAIL": 17,
+        "NEW": 27,
+        "REPLACES": 43,
+        "SAME": 18
+      },
+      "now": {
+        "ADDS_DETAIL": 25,
+        "NEW": 20,
+        "REPLACES": 26,
+        "SAME": 23
+      },
+      "used to": {
+        "ADDS_DETAIL": 11,
+        "NEW": 29,
+        "REPLACES": 12,
+        "SAME": 16
+      }
+    },
+    "train": {
+      "actually": {
+        "ADDS_DETAIL": 86,
+        "NEW": 115,
+        "REPLACES": 106,
+        "SAME": 116
+      },
+      "also": {
+        "ADDS_DETAIL": 154,
+        "NEW": 157,
+        "REPLACES": 154,
+        "SAME": 168
+      },
+      "moved": {
+        "ADDS_DETAIL": 81,
+        "NEW": 105,
+        "REPLACES": 102,
+        "SAME": 101
+      },
+      "no longer": {
+        "ADDS_DETAIL": 83,
+        "NEW": 102,
+        "REPLACES": 132,
+        "SAME": 123
+      },
+      "now": {
+        "ADDS_DETAIL": 114,
+        "NEW": 138,
+        "REPLACES": 110,
+        "SAME": 152
+      },
+      "used to": {
+        "ADDS_DETAIL": 72,
+        "NEW": 131,
+        "REPLACES": 67,
+        "SAME": 103
+      }
+    },
+    "val": {
+      "actually": {
+        "ADDS_DETAIL": 9,
+        "NEW": 14,
+        "REPLACES": 11,
+        "SAME": 13
+      },
+      "also": {
+        "ADDS_DETAIL": 25,
+        "NEW": 21,
+        "REPLACES": 12,
+        "SAME": 17
+      },
+      "moved": {
+        "ADDS_DETAIL": 6,
+        "NEW": 8,
+        "REPLACES": 5,
+        "SAME": 9
+      },
+      "no longer": {
+        "ADDS_DETAIL": 8,
+        "NEW": 14,
+        "REPLACES": 14,
+        "SAME": 8
+      },
+      "now": {
+        "ADDS_DETAIL": 18,
+        "NEW": 19,
+        "REPLACES": 14,
+        "SAME": 19
+      },
+      "used to": {
+        "ADDS_DETAIL": 7,
+        "NEW": 20,
+        "REPLACES": 13,
+        "SAME": 14
+      }
+    }
+  },
+  "failures": [],
+  "limits": {
+    "hard_case_share": 0.3,
+    "leakage_jaccard": 0.8,
+    "new_only_macro_f1": 0.5,
+    "old_only_macro_f1": 0.35
+  },
+  "word_model": {
+    "both_texts": {
+      "train_unseen_topics_macro_f1": 0.367,
+      "val_interval_95": [
+        0.447,
+        0.551
+      ],
+      "val_macro_f1": 0.498
+    },
+    "new_only": {
+      "train_unseen_topics_macro_f1": 0.298,
+      "val_interval_95": [
+        0.425,
+        0.537
+      ],
+      "val_macro_f1": 0.482
+    },
+    "old_only": {
+      "train_unseen_topics_macro_f1": 0.1,
+      "val_interval_95": [
+        0.1,
+        0.1
+      ],
+      "val_macro_f1": 0.1
+    }
+  }
+}
