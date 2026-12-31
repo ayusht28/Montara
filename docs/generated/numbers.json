@@ -2663,91 +2663,91 @@
     "key": "counts/train/pairs",
     "format": "d",
     "text": "6000",
-    "source": "data/processed/relation_checks.json"
+    "source": "results/validation/relation/data_checks.json"
   },
   {
     "file": "docs/DATA_CARD.md",
     "key": "counts/train/topics",
     "format": "d",
     "text": "39",
-    "source": "data/processed/relation_checks.json"
+    "source": "results/validation/relation/data_checks.json"
   },
   {
     "file": "docs/DATA_CARD.md",
     "key": "counts/train/hard_case_share",
     "format": ".3f",
     "text": "0.322",
-    "source": "data/processed/relation_checks.json"
+    "source": "results/validation/relation/data_checks.json"
   },
   {
     "file": "docs/DATA_CARD.md",
     "key": "counts/val/pairs",
     "format": "d",
     "text": "1200",
-    "source": "data/processed/relation_checks.json"
+    "source": "results/validation/relation/data_checks.json"
   },
   {
     "file": "docs/DATA_CARD.md",
     "key": "counts/val/topics",
     "format": "d",
     "text": "12",
-    "source": "data/processed/relation_checks.json"
+    "source": "results/validation/relation/data_checks.json"
   },
   {
     "file": "docs/DATA_CARD.md",
     "key": "counts/val/hard_case_share",
     "format": ".3f",
     "text": "0.323",
-    "source": "data/processed/relation_checks.json"
+    "source": "results/validation/relation/data_checks.json"
   },
   {
     "file": "docs/DATA_CARD.md",
     "key": "counts/test/pairs",
     "format": "d",
     "text": "1200",
-    "source": "data/processed/relation_checks.json"
+    "source": "results/validation/relation/data_checks.json"
   },
   {
     "file": "docs/DATA_CARD.md",
     "key": "counts/test/topics",
     "format": "d",
     "text": "12",
-    "source": "data/processed/relation_checks.json"
+    "source": "results/validation/relation/data_checks.json"
   },
   {
     "file": "docs/DATA_CARD.md",
     "key": "counts/test/hard_case_share",
     "format": ".3f",
     "text": "0.301",
-    "source": "data/processed/relation_checks.json"
+    "source": "results/validation/relation/data_checks.json"
   },
   {
     "file": "docs/DATA_CARD.md",
     "key": "word_model/new_only/val_macro_f1",
     "format": ".3f",
     "text": "0.482",
-    "source": "data/processed/relation_checks.json"
+    "source": "results/validation/relation/data_checks.json"
   },
   {
     "file": "docs/DATA_CARD.md",
     "key": "limits/new_only_macro_f1",
     "format": ".2f",
     "text": "0.50",
-    "source": "data/processed/relation_checks.json"
+    "source": "results/validation/relation/data_checks.json"
   },
   {
     "file": "docs/DATA_CARD.md",
     "key": "word_model/old_only/val_macro_f1",
     "format": ".3f",
     "text": "0.100",
-    "source": "data/processed/relation_checks.json"
+    "source": "results/validation/relation/data_checks.json"
   },
   {
     "file": "docs/DATA_CARD.md",
     "key": "limits/old_only_macro_f1",
     "format": ".2f",
     "text": "0.35",
-    "source": "data/processed/relation_checks.json"
+    "source": "results/validation/relation/data_checks.json"
   },
   {
     "file": "docs/MODEL_CARD.md",
