@@ -1,8 +1,8 @@
-# Montara (formerly SmritiKavach)
+# Montara
 
-**Memory that moves with you.**
+**Facts change. Montara keeps up.**
 
-Distilled memory lifecycle management for AI agents. The code, folders and older records keep the name SmritiKavach (Smriti = memory, Kavach = shield).
+Distilled memory lifecycle management for AI agents.
 
 An AI assistant with long-term memory must decide what to remember, and it must handle facts that change. This B.Tech final-year project has two parts:
 
@@ -151,10 +151,10 @@ If your system has no `python` command, use `.venv/bin/python`. The script uses 
 ### Demo mode
 
 ```bash
-SMRITI_SMOKE=1 .venv/bin/python scripts/run_demo.py
+MONTARA_SMOKE=1 .venv/bin/python scripts/run_demo.py
 ```
 
-In PowerShell: `$env:SMRITI_SMOKE = "1"`, then start the script. Simple rules take the place of the models. Try "I live in Pune.", "I have moved to Mumbai." and "Where do I live?". The mode has its own database and shows a warning on every page. Its behaviour is **not** a result of this project.
+In PowerShell: `$env:MONTARA_SMOKE = "1"`, then start the script. Simple rules take the place of the models. Try "I live in Pune.", "I have moved to Mumbai." and "Where do I live?". The mode has its own database and shows a warning on every page. Its behaviour is **not** a result of this project.
 
 If the language model is not installed, the app shows the closest stored memory instead of a written answer and says so.
 
@@ -173,14 +173,14 @@ A step stops if a file does not match its hash in `configs/base.yaml`.
 **2. Train, freeze and test**
 
 ```bash
-.venv/bin/python -m smritikavach.models.distill data       # messages, labels and splits
-.venv/bin/python -m smritikavach.models.distill baseline   # word model
-.venv/bin/python -m smritikavach.models.distill teacher    # teacher, and its check
-.venv/bin/python -m smritikavach.models.distill soft       # soft scores, and their check
-.venv/bin/python -m smritikavach.models.distill students   # Kabir and Kabir-Base, three seeds
-.venv/bin/python -m smritikavach.models.distill freeze     # save all hashes
-.venv/bin/python -m smritikavach.models.distill test       # final test, once
-.venv/bin/python -m smritikavach.models.distill_analysis   # intervals from the saved scores
+.venv/bin/python -m montara.models.distill data       # messages, labels and splits
+.venv/bin/python -m montara.models.distill baseline   # word model
+.venv/bin/python -m montara.models.distill teacher    # teacher, and its check
+.venv/bin/python -m montara.models.distill soft       # soft scores, and their check
+.venv/bin/python -m montara.models.distill students   # Kabir and Kabir-Base, three seeds
+.venv/bin/python -m montara.models.distill freeze     # save all hashes
+.venv/bin/python -m montara.models.distill test       # final test, once
+.venv/bin/python -m montara.models.distill_analysis   # intervals from the saved scores
 ```
 
 The settings are in `configs/base.yaml`, under `distill`. The teacher must clearly beat the word model on validation, otherwise it is not distilled. The test refuses to start if a file changed after the freeze, or if it has already run.
@@ -211,11 +211,11 @@ The settings are in `configs/base.yaml`, under `distill`. The teacher must clear
 | Path | Contents |
 |---|---|
 | `configs/` | Pinned models, data hashes, splits and settings |
-| `src/smritikavach/models/` | Training, distillation and testing |
-| `src/smritikavach/memory/` | Memory engine, versions, forgetting and log |
-| `src/smritikavach/data/` | Reading the datasets, building relation pairs |
-| `src/smritikavach/api/` | Local API |
-| `src/smritikavach/attacks/`, `heldout/`, `evaluation/` | Parts of an earlier attack study that was stopped |
+| `src/montara/models/` | Training, distillation and testing |
+| `src/montara/memory/` | Memory engine, versions, forgetting and log |
+| `src/montara/data/` | Reading the datasets, building relation pairs |
+| `src/montara/api/` | Local API |
+| `src/montara/attacks/`, `heldout/`, `evaluation/` | Parts of an earlier attack study that was stopped |
 | `dashboard/` | Web interface |
 | `scripts/` | Demo, long runs and checks |
 | `tests/` | Automated tests |

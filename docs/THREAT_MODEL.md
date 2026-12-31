@@ -19,7 +19,7 @@ A stored message can influence later answers. If someone gets a false or harmful
 
 ## The switch
 
-The check is **off by default**. Start the application with `SMRITI_SAFETY=1` to turn it on. It is a fixed list of phrases, not a trained model.
+The check is **off by default**. Start the application with `MONTARA_SAFETY=1` to turn it on. It is a fixed list of phrases, not a trained model.
 
 ## What was stopped
 

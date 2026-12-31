@@ -14,7 +14,7 @@ Two sets are described here: the messages behind the trained models, and the pai
 | Label 0 | No question of the dataset needs it. This does not mean "useless" |
 | Who labelled | The authors of LoCoMo. No AI model of this project gave a label |
 | Input of the models | The text of one message, without speaker, time or earlier messages |
-| Built by | `python -m smritikavach.models.distill data` |
+| Built by | `python -m montara.models.distill data` |
 
 | Split | Conversations | Messages | Label 1 |
 |---|---|---|---|
@@ -41,7 +41,7 @@ The split is by whole conversation, in file order. <!--NM:data-removed-->2<!--/N
 | Label | Follows from how the pair was built. No model judged it |
 | Groups | Each old memory has four new messages, one for each label |
 | Splits | Different topics, templates and names in each split |
-| Built by | `src/smritikavach/data/relations.py` |
+| Built by | `src/montara/data/relations.py` |
 
 | Split | Pairs | Topics | Share of hard cases |
 |---|---|---|---|

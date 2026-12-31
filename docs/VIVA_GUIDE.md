@@ -1,4 +1,4 @@
-# Viva guide: SmritiKavach
+# Viva guide: Montara
 
 This guide helps you understand and defend the project. Learn the ideas, not the sentences.
 
@@ -335,7 +335,7 @@ Train the relation decision, connect it to the application, and measure outdated
 
 ## 5. Code walkthrough
 
-| File in `src/smritikavach/` | What it does |
+| File in `src/montara/` | What it does |
 |---|---|
 | `models/distill.py` | The whole experiment: data, word model, teacher, soft scores, students, freeze, test, and `load_kabir()` |
 | `models/losses.py` | The KL part of the loss |

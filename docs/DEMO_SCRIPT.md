@@ -1,6 +1,6 @@
 # Montara: five-minute live demo
 
-*Memory that moves with you.* Montara is the new public name of SmritiKavach. The report and slides keep the old name.
+*Facts change. Montara keeps up.*
 
 The demo has two parts. The first shows the **real application** with the trained Kabir. The second shows how facts are replaced, in the **demo mode** with simple rules. Always say which one is on the screen.
 
@@ -18,7 +18,7 @@ Do this at least 15 minutes early.
 3. Open a second terminal. Start the demo mode on another port:
 
    ```bash
-   SMRITI_SMOKE=1 .venv/bin/python scripts/run_demo.py --port 8001
+   MONTARA_SMOKE=1 .venv/bin/python scripts/run_demo.py --port 8001
    ```
 
 4. Check that the page at port 8000 names **Kabir** as the model. The page at port 8001 must show **"Demo rules, not the trained model"**.

@@ -1,17 +1,17 @@
-# How SmritiKavach differs from MemWeight
+# How Montara differs from MemWeight
 
 MemWeight is an older project by the same student. It is kept beside this project for reading only. No code, data or result of MemWeight is used here, and its folder is not part of this repository. This page is based on reading its documents and code on 31 December 2026; nothing in it was run.
 
 ## In short
 
 - **MemWeight asks:** which few stored facts should be sent with a question, within a token limit? It ranks facts with a weighted score and deletes unimportant ones.
-- **SmritiKavach asks:** can small distilled models make the decisions of a memory (what to keep, and how a new message relates to an old one) nearly as well as a larger teacher, on a laptop CPU?
+- **Montara asks:** can small distilled models make the decisions of a memory (what to keep, and how a new message relates to an old one) nearly as well as a larger teacher, on a laptop CPU?
 
 MemWeight's own report names our starting point. Its automatic correction check replaced 3 of 40 outdated facts on its unseen test, and it says that telling corrections apart "needs real understanding, which word rules and small vectors do not have".
 
 ## Feature by feature
 
-| Feature | MemWeight | SmritiKavach | Role here |
+| Feature | MemWeight | Montara | Role here |
 |---|---|---|---|
 | Trained model | Two logistic regressions on fixed MiniLM vectors | DeBERTa-v3-base teacher and a fine-tuned MiniLM student | **Main** |
 | Knowledge distillation | None | Teacher to student, against the same student without distillation, 3 seeds | **Main** |
