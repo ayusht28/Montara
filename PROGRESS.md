@@ -252,3 +252,9 @@
 - `submission/` holds this version. It contains no relation model and no timeline result, and the report says so.
 - The timeline evaluation was corrected after his comments and before its first run: comparison over all seeds, only frozen models, saved outcomes, no test on uncommitted code.
 - Waiting for mains power: relation teacher check, soft scores, six student runs.
+
+## 2026-12-31, 12:44 - Renamed to Montara (Janani)
+- User request. Package, commands, environment variables, documents, dashboard, notes and agent files use the new name. Tag of the state before: `before-montara-rename`.
+- Kabir gives the same score as before for all 1,077 test messages. No result, data split or model file changed.
+- `scripts/after_rename.sh` rebuilds `.venv` after the folder is renamed. It was tested on a copy, including a case that must fail.
+- The relation training queue is stopped. Its finished teacher is kept.

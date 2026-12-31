@@ -5,12 +5,13 @@
 - Always keep a ready version in `submission/`, replaced only by a version that Kartik passed, and keep READ_ME_FIRST.md up to date
 - Something that fails 3 times: simplest correct option, into GAPS.md, move on
 - Done: a, b, c and e for the keep decision. Kartik's review and re-check: PASS WITH GAPS; `verify_all.py` passed 11 of 11; `submission/` holds this version
-- Running: relation teacher check, then soft scores and students (paused without mains power; log `logs/relation.log`, `logs/long_jobs.log`)
+- Nothing is running. The user stopped the relation queue for the rename to Montara. The relation teacher is finished and saved; next, with mains power: `scripts/run_long.py --name relation_X -- .venv/bin/python -m montara.models.distill_relation X` for X = teacher (only its check is left), soft, students
 - Next: relation `freeze` (includes Kartik's hidden pairs) and commit; `evaluation.timelines tune` and commit; relation `test` once; `evaluation.timelines test` once; then report, app, dashboard, G8, G9; full `verify_all.py`; Kartik's final review; new `submission/`
 - Nobody who writes training data may open `src/montara/heldout/`
 - If the weekly limit reaches 85%: relation model, distillation comparison, main results, report; the rest goes into GAPS.md
 - Usage: run `python scripts/usage.py` before each agent and after each task. At 90% of the 5-hour limit save, commit and wait
 - Git: local commits only, by Janani; no push, no history rewriting, no attribution lines; `memweight/` is never committed
+- After the user renames the folder: `bash scripts/after_rename.sh` once
 - Resume: `cd Montara && . scripts/env.sh`, then continue with "Next"
 
 ## Hardware (tier B)

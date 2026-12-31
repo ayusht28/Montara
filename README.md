@@ -108,6 +108,8 @@ $env:HF_HOME = "$PWD\.cache\hf"                           # in every new termina
 $env:PYTHONPATH = "$PWD\src"
 ```
 
+If you rename or move the project folder later, run `bash scripts/after_rename.sh` once (macOS and Linux). It rebuilds `.venv` and tests the model and the app.
+
 On Windows, use `.venv\Scripts\` instead of `.venv/bin/` in the commands below.
 
 ### Download the models
