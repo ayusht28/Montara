@@ -4,12 +4,15 @@
     python docs/build_docs.py            final build; stops if any value or section is missing
     python docs/build_docs.py --draft    keeps the open marks and writes to docs/generated/draft/
 
-Text comes from docs/report/*.md, and section 07 from docs/THREAT_MODEL.md. An open number is written as
-`Not measured yet [NM:<id>]`; docs/report/not_measured.json gives the file and key behind each id. A filled
-number in a Markdown deliverable stays between two hidden comments, so the build can be run again.
+Text comes from docs/report/*.md. An open number is written as `Not measured yet [NM:<id>]`, and
+docs/report/not_measured.json gives the file and key behind each id, or the name of a sentence that
+doc_parts.py chooses from the results. A filled value in a Markdown deliverable stays between two hidden
+comments, so the build can be run again.
 `Not captured yet [NM:<name>-shot-<page>]` becomes the image docs/screenshots/<page>.png once it exists.
-Result tables and figures are made only from results/final/summary.json: `<!-- table: name -->` and
-`<!-- figure: name -->`. The paper comes from docs/paper/ (paper_tex.py) and the slides from slides_pptx.py.
+Result tables and figures are made only from result files: `<!-- table: name -->` and
+`<!-- figure: name -->`. `<!-- screenshot: name | caption -->` shows docs/screenshots/<name>.png.
+References are numbered in the order of their first citation. The paper comes from docs/paper/
+(paper_tex.py) and the slides from slides_pptx.py.
 Every number that is written is listed in docs/generated/numbers.json.
 """
 
@@ -42,7 +45,6 @@ from doc_parts import (  # noqa: E402
     SECTIONS,
     SLIDES,
     TABLES,
-    THREATS,
     BuildError,
     Numbers,
     ieee_authors,
@@ -70,6 +72,7 @@ def field(paragraph, code: str, shown: str = "", dirty: bool = False) -> None:
     char("end")
 
 
+CITED = re.compile(r"\[(\d{4}\.\d{5})\]")
 INLINE = re.compile(r"\*\*(.+?)\*\*|`([^`]+)`|\*([^*\s][^*]*)\*|\[([^\]]+)\]\((https?://[^)\s]+)\)")
 
 
@@ -137,7 +140,7 @@ class Report:
         chosen.get_or_add_numId().val = int(self.outline)
 
     def inline(self, paragraph, text: str) -> None:
-        text = re.sub(r"\[(\d{4}\.\d{5})\]", self._cite, text)
+        text = CITED.sub(self._cite, text)
         at = 0
         for match in INLINE.finditer(text):
             paragraph.add_run(text[at : match.start()])
@@ -206,6 +209,16 @@ class Report:
             self.doc.add_paragraph(f"{OPEN} (figure: {name})")
         self.caption("Figure", caption)
 
+    def screenshot(self, name: str, caption: str) -> None:
+        path = self.numbers.root / f"docs/screenshots/{name}.png"
+        if path.exists():
+            self.doc.add_picture(str(path), width=Inches(6.2))._inline.docPr.set("descr", caption)
+            self.doc.paragraphs[-1].paragraph_format.keep_with_next = True
+        else:
+            self.numbers.missing.append(f"{REPORT}: docs/screenshots/{name}.png does not exist")
+            self.doc.add_paragraph(f"Not captured yet (screenshot: {name})")
+        self.caption("Figure", caption)
+
     def markdown(self, text: str, numbered: bool = True) -> None:
         lines, i, caption = text.splitlines(), 0, ""
         special = re.compile(r"#{1,3} |\||[-*] |\d+\. |    |<!--|```")
@@ -216,12 +229,14 @@ class Report:
             elif match := re.match(r"(#{1,3}) (.+)", line):
                 self.heading(match[2].strip(), len(match[1]), numbered)
                 i += 1
-            elif match := re.fullmatch(r"<!-- (table|figure|caption): (.+?) -->", line.strip()):
+            elif match := re.fullmatch(r"<!-- (table|figure|caption|screenshot): (.+?) -->", line.strip()):
                 kind, value = match.groups()
                 if kind == "caption":
                     caption = value
                 elif kind == "figure":
                     self.figure(value)
+                elif kind == "screenshot":
+                    self.screenshot(*value.split(" | "))
                 elif value not in TABLES:
                     raise BuildError(f"unknown table: {value}")
                 else:
@@ -320,6 +335,13 @@ def unexplained(name: str, text: str, numbers: Numbers, allowed: dict) -> list[s
     return sorted(found - known - set(allowed.get(name, {})))
 
 
+def in_order(references: list[dict], text: str) -> tuple[list[dict], list[str]]:
+    """The cited references in the order of their first citation, and the ids of the others."""
+    known = {item["id"]: item for item in references}
+    cited = [key for key in dict.fromkeys(CITED.findall(text)) if key in known]
+    return [known[key] for key in cited], [key for key in known if key not in cited]
+
+
 def write_text(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
@@ -340,16 +362,19 @@ def _build(root: Path, out: Path, draft: bool) -> dict:
     link = "figures" if draft else "generated/figures"  # as seen from the paper
     numbers, problems = Numbers(root, draft), []
     references = json.loads((docs / "report/references.json").read_text(encoding="utf-8"))
-    report = Report(numbers, references, out / link)
+    paths = {name: docs / f"report/{name}.md" for name in SECTIONS}
+    texts = {name: path.read_text(encoding="utf-8") for name, path in paths.items() if path.exists()}
+    ordered, uncited = in_order(references, "\n".join(texts.values()))
+    problems += [f"{REPORT}: reference that is never cited: {key}" for key in uncited]
+    report = Report(numbers, ordered, out / link)
     report.title_page((docs / "report/00_front_matter.md").read_text(encoding="utf-8"))
     contents = report.contents_page()
     for name in SECTIONS:
-        path = root / THREATS if name == "07_threat_model" else docs / f"report/{name}.md"
-        if not path.exists():
-            problems.append(f"missing section: {path.relative_to(root)}")
-            continue
-        text = numbers.fill(path.read_text(encoding="utf-8"), REPORT, keep_id=False)
-        report.markdown(text, numbered=name != "00_abstract")
+        if name in texts:
+            text = numbers.fill(texts[name], REPORT, keep_id=False)
+            report.markdown(text, numbered=name != "00_abstract")
+        else:
+            problems.append(f"missing section: docs/report/{name}.md")
     report.reference_list()
     report.fill_contents(contents)
 

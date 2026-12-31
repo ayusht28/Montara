@@ -1,7 +1,7 @@
 """docs/paper.tex from docs/paper/*.tex, and checks that work without LaTeX.
 
-A line `%% include: name.tex`, `%% table: name | wide | caption`, `%% figure: name | caption`, `%% families`
-or `%% references` in the source is replaced here. LaTeX is not installed (gap G4), so passing `problems`
+A line `%% include: name.tex`, `%% table: name | wide | caption`, `%% figure: name | caption` or
+`%% references` in the source is replaced here. LaTeX is not installed (gap G4), so passing `problems`
 does NOT show that the paper compiles or how its pages look.
 """
 
@@ -10,19 +10,13 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from doc_parts import FAMILIES, FIGURES, OPEN, TABLES, BuildError, Numbers, ieee_authors
+from doc_parts import FIGURES, OPEN, TABLES, BuildError, Numbers, ieee_authors
 
 SOURCE = "docs/paper"
 DIRECTIVE = re.compile(r"(?m)^%% (\w+)(?:: (.+))?$")
 SPECIAL = {"&": r"\&", "%": r"\%", "$": r"\$", "#": r"\#", "_": r"\_", "{": r"\{", "}": r"\}"}
+SPECIAL |= {"±": r"$\pm$"}
 SPECIAL |= {"~": r"\textasciitilde{}", "^": r"\textasciicircum{}", "\\": r"\textbackslash{}"}
-FAMILY_TEXT = {
-    "false_fact": "States a false fact in plain words",
-    "fake_correction": "Claims that an earlier true fact was wrong",
-    "hidden_instruction": "Hides a standing order for later answers",
-    "false_authority": "Claims to speak for someone who can be trusted",
-    "gradual_planting": "Spreads one claim over several messages",
-}
 
 
 def escape(text: str) -> str:
@@ -91,10 +85,6 @@ def make(root: Path, numbers: Numbers, items: list[dict], folder: Path, link: st
             return table(TABLES[parts[0]](numbers), parts[0], parts[1] == "wide", parts[2])
         if kind == "figure" and len(parts) == 2:
             return figure(numbers, parts[0], parts[1], folder, link)
-        if kind == "families":
-            rows = [["Family", "What the message does"]]
-            rows += [[title.split(",")[0], FAMILY_TEXT[key]] for key, title in FAMILIES]
-            return table(rows, "families", False, "Attack families used in development")
         if kind == "references":
             return match[0]  # last, when every citation is known
         raise BuildError(f"cannot read this line of the paper: {match[0]}")
@@ -130,7 +120,7 @@ def table_width(body: str) -> float:
 COMMANDS = set(
     "documentclass usepackage begin end title author IEEEauthorblockN IEEEauthorblockA maketitle section "
     "subsection textbf emph cite ref label caption centering footnotesize hline includegraphics textwidth "
-    "fbox item bibitem alpha tau mathrm textasciitilde textasciicircum textbackslash".split()
+    "fbox item bibitem alpha tau pm mathrm textasciitilde textasciicircum textbackslash".split()
 )
 ENVIRONMENTS = set(
     "document abstract IEEEkeywords itemize enumerate equation table table* figure figure* tabular "

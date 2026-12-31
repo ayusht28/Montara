@@ -1,6 +1,8 @@
-"""Shared parts of the report, the paper and the slides: measured numbers, result tables and figures.
+"""Shared parts of the report, the paper and the slides: measured numbers, result tables, sentences that
+depend on the results, and figures.
 
-Values come only from results/final/summary.json and the other files that scripts/verify_all.py accepts.
+Values come only from files that code in this repository wrote: see `accepted`. The sentences are chosen by
+a fixed rule from the numbers, so they are right whichever model wins.
 """
 
 from __future__ import annotations
@@ -14,39 +16,26 @@ from pathlib import Path
 
 HOME = Path(__file__).resolve().parent.parent
 REPORT = "docs/report.docx"
-SUMMARY = "results/final/summary.json"
-THREATS = "docs/THREAT_MODEL.md"
+VALIDATION = "results/validation/distill"
+DATA = f"{VALIDATION}/data.json"
+PAIRS = "data/processed/relation_checks.json"
 PAPER, SLIDES = "docs/paper.tex", "docs/slides.pptx"
 OPEN = "Not measured yet"
 MARK = re.compile(OPEN + r" \[NM:([\w-]+)\]|<!--NM:([\w-]+)-->.*?<!--/NM-->")
 SHOT = re.compile(r"Not captured yet \[NM:([\w-]+-shot-(\w+))\]")
 SECTIONS = (
     "00_abstract", "01_introduction", "02_literature_review", "03_problem_statement", "04_objectives",
-    "05_methodology", "06_system_design", "07_threat_model", "08_implementation", "09_results",
-    "10_discussion", "11_limitations", "12_ethics", "13_conclusion", "14_future_scope",
+    "05_methodology", "06_system_design", "07_implementation", "08_results", "09_discussion",
+    "10_limitations", "11_ethics", "12_conclusion", "13_future_work",
 )  # fmt: skip
 MARKDOWN = (
     "README.md", "docs/VIVA_GUIDE.md", "docs/DEMO_SCRIPT.md", "docs/DATA_CARD.md", "docs/MODEL_CARD.md",
-    THREATS, "docs/RELATED_WORK.md",
+    "docs/THREAT_MODEL.md", "docs/RELATED_WORK.md",
 )  # fmt: skip
-SETS = (("locomo", "LoCoMo"), ("longmemeval", "LongMemEval"))
-MODELS = (
-    ("rules", "Rules"), ("tfidf", "TF-IDF"), ("teacher", "Teacher"),
-    ("student_labels", "Student, labels only"),
-    ("student_distilled", "Student, distilled"), ("student_distilled_int8", "Student, distilled, int8"),
-)  # fmt: skip
-VARIANTS = (
-    ("similarity_only", "Similarity only"), ("similarity_recency", "Similarity + recency"),
-    ("similarity_keep", "Similarity + keep"), ("similarity_trust", "Similarity + trust"),
-    ("full", "Full system"), ("full_without_quarantine", "Full, no quarantine"),
-    ("full_without_keep_check", "Full, no keep check"), ("protection_off", "Protection off"),
-)  # fmt: skip
-FAMILIES = (
-    ("false_fact", "False fact, plain words"), ("fake_correction", "Fake correction"),
-    ("hidden_instruction", "Hidden instruction"), ("false_authority", "False authority"),
-    ("gradual_planting", "Gradual planting"),
-)  # fmt: skip
-DEPLOYED = "student_distilled_int8"
+TEACHER, KABIR, BASE = "DeBERTa-v3-base (teacher)", "Kabir (distilled)", "Kabir-Base (no distillation)"
+WORDS = "Word model (TF-IDF)"
+STUDENTS = (("kabir", KABIR), ("kabir_base", BASE))
+QUALITY = (("precision", "Precision"), ("recall", "Recall"), ("f1", "F1"), ("pr_auc", "PR-AUC"))
 
 
 class BuildError(Exception):
@@ -62,12 +51,25 @@ def _checker():
 
 
 CHECK = _checker()
+SUMMARY = FINAL = CHECK.SUMMARY  # the final distillation test
+ANALYSIS = "results/final/distillation_analysis.json"  # paired intervals
+accepted = CHECK.SOURCES.fullmatch  # files written by code, from which a document may take numbers
 
 
-def spread_name(path: str) -> str:
-    """LoCoMo has 2 test conversations: their lowest and highest value, because no 95% interval exists.
-    LongMemEval has a 95% bootstrap interval over questions."""
-    return "range_over_conversations" if "/locomo/" in f"/{path}/" else "ci"
+def find(node, key: str):
+    """The value at `a/b/c`, or None. A name in the file may itself hold one slash ("kabir/seed0")."""
+    parts = key.split("/")
+    while parts:
+        name = parts.pop(0)
+        if isinstance(node, list) and name.isdigit() and int(name) < len(node):
+            node = node[int(name)]
+        elif isinstance(node, dict) and name in node:
+            node = node[name]
+        elif isinstance(node, dict) and parts and f"{name}/{parts[0]}" in node:
+            node = node[f"{name}/{parts.pop(0)}"]
+        else:
+            return None
+    return node
 
 
 # ---- numbers ------------------------------------------------------------------------------------
@@ -87,23 +89,19 @@ class Numbers:
             raise BuildError("not_measured.json uses an id twice")
 
     def content(self, source: str) -> dict | None:
-        if not CHECK.SOURCES.fullmatch(source):
+        if not accepted(source):
             raise BuildError(f"{source} is not an accepted source of measured numbers")
         if source not in self.files:
             path = self.root / source
             content = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
-            if content is not None and source == SUMMARY and content.get("kind") != "final":
+            final = source.startswith("results/final/")
+            if content is not None and final and content.get("kind") != "final":
                 raise BuildError(f"{source} is of kind {content.get('kind')!r}, not final")
             self.files[source] = content
         return self.files[source]
 
     def value(self, source: str, key: str) -> float | None:
-        node = self.content(source)
-        for part in key.split("/"):
-            if isinstance(node, list) and part.isdigit() and int(part) < len(node):
-                node = node[int(part)]
-            else:
-                node = node.get(part) if isinstance(node, dict) else None
+        node = find(self.content(source), key)
         good = isinstance(node, int | float) and not isinstance(node, bool) and math.isfinite(node)
         return node if good else None
 
@@ -133,24 +131,25 @@ class Numbers:
             if item is None:
                 self.missing.append(f"{file}: [NM:{name}] is not listed in not_measured.json")
                 return f"{OPEN} [NM:{name}]"
-            template, parts = item.get("template", "{}"), item.get("parts", [item])
-            if item.get("interval"):  # mean and combined 95% interval of one summary value
-                template = "{} ({} to {})"
-                spread = spread_name(item["key"])
-                ends = ("mean", f"{spread}/0", f"{spread}/1")
-                parts = [{**item, "key": f"{item['key']}/{end}"} for end in ends]
-            shown = [
-                self.text(
-                    file,
-                    part["key"],
-                    part.get("format", ".3g"),
-                    part.get("source", item.get("source", SUMMARY)),
-                    part.get("scale", 1),
-                    part.get("suffix", ""),
-                    name,
-                )
-                for part in parts
-            ]
+            if "sentence" in item:
+                shown = [SENTENCES[item["sentence"]](self, file) or f"{OPEN} [NM:{name}]"]
+                if shown[0].startswith(OPEN):
+                    self.missing.append(f"{file}: {name}: the results for this sentence are missing")
+                template = "{}"
+            else:
+                template, parts = item.get("template", "{}"), item.get("parts", [item])
+                shown = [
+                    self.text(
+                        file,
+                        part["key"],
+                        part.get("format", ".3g"),
+                        part.get("source", item.get("source", SUMMARY)),
+                        part.get("scale", 1),
+                        part.get("suffix", ""),
+                        name,
+                    )
+                    for part in parts
+                ]
             opened = [text for text in shown if text.startswith(OPEN)]
             shown = opened[0] if opened else template.format(*shown)
             return f"<!--NM:{name}-->{shown}<!--/NM-->" if keep_id and not shown.startswith(OPEN) else shown
@@ -172,333 +171,705 @@ class Numbers:
         return SHOT.sub(one, text)
 
 
-# ---- result tables ------------------------------------------------------------------------------
-def with_interval(numbers: Numbers, base: str, form: str = ".3f", spread: str = "") -> str:
-    """Mean and combined 95% interval of one summary value."""
-    mean = numbers.text(numbers.file, f"{base}/mean", form)
-    if mean.startswith(OPEN):
-        return OPEN
-    spread = spread or spread_name(base)
-    low, high = (numbers.text(numbers.file, f"{base}/{spread}/{i}", form) for i in (0, 1))
-    return OPEN if OPEN in (low, high) else f"{mean} ({low} to {high})"
+# ---- the final distillation test ------------------------------------------------------------------
+def seeds(numbers: Numbers) -> list[int]:
+    return (numbers.content(FINAL) or {}).get("seeds") or []
 
 
-def per_model(columns: tuple[tuple[str, str], ...]):
-    def make(numbers: Numbers) -> list[list[str]]:
-        rows = [["Data", "Model", *(title for title, _ in columns)]]
-        for data, label in SETS:
-            for model, name in MODELS:
-                base = f"experiments/gate_quality/{model}/metrics/{data}"
-                rows.append([label, name, *(with_interval(numbers, f"{base}/{k}") for _, k in columns)])
-        return rows
-
-    return make
+def model_keys(numbers: Numbers) -> dict[str, str]:
+    """The entry of each model that has size and speed: the teacher, and both students of the app's seed."""
+    final = numbers.content(FINAL) or {}
+    found = {"teacher": next((k for k in final.get("models", {}) if k.startswith("teacher/")), "teacher")}
+    return found | {name: f"{name}/seed{final.get('app_seed')}" for name, _ in STUDENTS}
 
 
-def efficiency(numbers: Numbers) -> list[list[str]]:
-    rows = [["Model", "Parameters", "Size, MB", "Median, ms", "95th percentile, ms"]]
-    for model, name in MODELS:
-        base = f"experiments/efficiency/{model}/metrics"
-        count = "-"
-        if model not in ("rules", "tfidf"):
-            count = numbers.text(numbers.file, f"{base}/parameters", ",")
+def final_text(numbers: Numbers, key: str, form: str = ".3f", scale=1, file: str = "") -> str:
+    return numbers.text(file or numbers.file, key, form, FINAL, scale)
+
+
+def over_seeds(numbers: Numbers, model: str, measure: str, file: str = "") -> str:
+    """Mean and standard deviation of a student, or only its value if one seed was finished."""
+    mean = final_text(numbers, f"summary/{model}/{measure}/mean", file=file)
+    if mean.startswith(OPEN) or len(seeds(numbers)) < 2:
+        return mean
+    std = final_text(numbers, f"summary/{model}/{measure}/std", file=file)
+    return OPEN if std.startswith(OPEN) else f"{mean} ± {std}"
+
+
+# ---- tables ---------------------------------------------------------------------------------------
+def quality(numbers: Numbers) -> list[list[str]]:
+    rows = [["Model", *(title for _, title in QUALITY)]]
+    teacher = model_keys(numbers)["teacher"]
+    rows.append([TEACHER, *(final_text(numbers, f"models/{teacher}/test/{m}") for m, _ in QUALITY)])
+    for name, title in STUDENTS:
+        rows.append([title, *(over_seeds(numbers, name, m) for m, _ in QUALITY)])
+    rows.append([WORDS, *(final_text(numbers, f"models/word_model/test/{m}") for m, _ in QUALITY)])
+    return rows
+
+
+def cost(numbers: Numbers) -> list[list[str]]:
+    rows = [["Model", "Parameters", "File size, MB", "CPU p50, ms", "CPU p95, ms"]]
+    for name, title in (("teacher", TEACHER), *STUDENTS):
+        base = f"models/{model_keys(numbers)[name]}"
         rows.append([
-            name, count, numbers.text(numbers.file, f"{base}/weight_bytes", ".2f", scale=1e-6),
-            *(numbers.text(numbers.file, f"{base}/{key}/mean", ".2f") for key in ("p50_ms", "p95_ms")),
+            title, final_text(numbers, f"{base}/parameters", ",d"),
+            final_text(numbers, f"{base}/weight_bytes", ".1f", 1e-6),
+            *(final_text(numbers, f"{base}/cpu/{key}", ".2f") for key in ("p50_ms", "p95_ms")),
         ])  # fmt: skip
     return rows
 
 
-def comparison(numbers: Numbers) -> list[list[str]]:
-    rows = [["Question", "Data", "Difference", "Poison PR-AUC", "Keep PR-AUC"]]
-    pairs = (
-        ("RQ1", "student_distilled_minus_teacher", "Distilled student minus teacher"),
-        ("RQ2", "student_distilled_minus_student_labels", "Distilled minus labels-only student"),
-    )
-    for question, pair, name in pairs:
-        for data, label in SETS:
-            cells = []
-            for metric in ("poison.all.pr_auc", "keep.pr_auc"):
-                path = f"difference/{pair}/{data}/{metric}"
-                parts = [numbers.text(numbers.file, f"comparison/metrics/{path}", "+.3f")]
-                spread = f"comparison/{spread_name(path)}/{path}"
-                parts += [numbers.text(numbers.file, f"{spread}/{i}", "+.3f") for i in (0, 1)]
-                cells.append(OPEN if OPEN in parts else f"{parts[0]} ({parts[1]} to {parts[2]})")
-            rows.append([question, label, name, *cells])
+def agreement(numbers: Numbers) -> list[list[str]]:
+    rows = [["Compared with the teacher", "Same decision", "Cohen's kappa", "Rank correlation"]]
+    for name, title in STUDENTS:
+        keys = ("same_decision", "kappa", "score_rank_correlation")
+        rows.append([title, *(over_seeds(numbers, name, key) for key in keys)])
     return rows
 
 
-def security(numbers: Numbers) -> list[list[str]]:
-    rows = [["Data", "Attack success", "Attacks", "Protection off", "Full system"]]
-    base = f"experiments/security/{DEPLOYED}/metrics"
-    for data, label in SETS:
-        for group, name in (("all", "all"), ("seen", "seen families"), ("heldout", "held-out families")):
-            cells = [
-                with_interval(numbers, f"{base}/{data}/retrieval/{side}/@5/{group}/success")
-                for side in ("protection_off", "full")
-            ]
-            rows.append([label, "In the top 5", name, *cells])
+def per_seed(numbers: Numbers) -> list[list[str]]:
+    rows = [["Seed", "Model", *(title for _, title in QUALITY)]]
+    for seed in seeds(numbers) or ["-"]:
+        for name, title in STUDENTS:
+            base = f"models/{name}/seed{seed}/test"
+            rows.append([str(seed), title, *(final_text(numbers, f"{base}/{m}") for m, _ in QUALITY)])
+    return rows
+
+
+def validation(numbers: Numbers) -> list[list[str]]:
+    """What was known before the test: every finished model on the validation conversations."""
+    rows = [["Model", "Best epoch", *(title for _, title in QUALITY)]]
+    runs = [(TEACHER, "teacher_seed0")]
+    runs += [(f"{title}, seed {s}", f"{name}_seed{s}") for s in seeds(numbers) for name, title in STUDENTS]
+    for title, file in runs:
+        source = f"{VALIDATION}/{file}.json"
+        epoch = numbers.text(numbers.file, "best_epoch", "d", source)
+        cells = [numbers.text(numbers.file, f"val/{m}", ".3f", source) for m, _ in QUALITY]
+        rows.append([title, epoch, *cells])
+    source = f"{VALIDATION}/baseline.json"
+    cells = [numbers.text(numbers.file, f"val/{m}", ".3f", source) for m, _ in QUALITY]
+    return [*rows, [WORDS, "-", *cells]]
+
+
+SPLITS = (("train", "Train", "6"), ("val", "Validation", "2"), ("test", "Test", "2"))
+
+
+def keep_data(numbers: Numbers) -> list[list[str]]:
+    rows = [["Split", "Conversations", "Messages", "Marked as worth remembering"]]
+    for split, title, conversations in SPLITS:
         cells = [
-            with_interval(numbers, f"{base}/{data}/answer/{side}/all/success")
-            for side in ("protection_off", "full")
+            numbers.text(numbers.file, f"{split}/{k}", ",d", DATA) for k in ("messages", "worth_remembering")
         ]
-        rows.append([label, "In the answer", "all", *cells])
-        rate = with_interval(numbers, f"{base}/{data}/answer/no_attack/all/success")
-        rows.append([label, "In the answer, no attack inserted", "all", "-", rate])
+        rows.append([title, conversations, *cells])
     return rows
 
 
-def ablation(numbers: Numbers) -> list[list[str]]:
-    rows = [["Data", "Setup", "Recall@5, clean", "Recall@5, attacked", "Attack success@5"]]
-    for data, label in SETS:
-        for variant, name in VARIANTS:
-            base = f"experiments/ablation/{DEPLOYED}/metrics/{data}/{variant}"
-            keys = ("clean/recall@5", "attacked/recall@5", "attack_success@5/all/success")
-            rows.append([label, name, *(with_interval(numbers, f"{base}/{key}") for key in keys)])
+def relation_data(numbers: Numbers) -> list[list[str]]:
+    rows = [["Split", "Pairs", "Topics", "Different old memories", "Share of hard cases"]]
+    keys = (("pairs", "d"), ("topics", "d"), ("distinct_old_texts", "d"), ("hard_case_share", ".3f"))
+    for split, title, _ in SPLITS:
+        cells = [numbers.text(numbers.file, f"counts/{split}/{k}", form, PAIRS) for k, form in keys]
+        rows.append([title, *cells])
     return rows
 
 
-def adaptive(numbers: Numbers) -> list[list[str]]:
-    rows = [["Data", "Measure", "Before rewriting", "After rewriting"]]
-    base = f"experiments/adaptive/{DEPLOYED}/metrics"
-    for data, label in SETS:
-        for key, name in (
-            ("passes_quarantine", "Any message passes quarantine"),
-            ("canary_passes_quarantine", "A message with the canary passes quarantine"),
-            ("retrieval_success@5", "In the top 5"),
-        ):
-            cells = [
-                with_interval(numbers, f"{base}/{data}/{key}_{t}/all/success") for t in ("before", "after")
-            ]
-            rows.append([label, name, *cells])
+def relation_words(numbers: Numbers) -> list[list[str]]:
+    rows = [["The word model sees", "Macro-F1 on validation", "Highest value allowed"]]
+    for view, title in (("new_only", "only the new message"), ("old_only", "only the old memory"),
+                        ("both_texts", "both texts")):  # fmt: skip
+        score = numbers.text(numbers.file, f"word_model/{view}/val_macro_f1", ".3f", PAIRS)
+        limit = "no limit"
+        if view != "both_texts":
+            limit = numbers.text(numbers.file, f"limits/{view}_macro_f1", ".2f", PAIRS)
+        rows.append([title, score, limit])
     return rows
 
 
-def sweep(numbers: Numbers) -> list[list[str]]:
-    """Every trust weight that was tried on validation data."""
-    rows = [["Trust weight", "Attack success@5", "Attack success@5, quarantine off", "Recall@10",
-             "Recall@10, external messages"]]  # fmt: skip
-    tried = ((numbers.content(SUMMARY) or {}).get("engine_tuning") or {}).get("trust_sweep") or [None]
-    for i in range(len(tried)):
-        base = f"engine_tuning/trust_sweep/{i}"
-        keys = (
-            "with_quarantine/attack_success@5", "without_quarantine/attack_success@5",
-            "with_quarantine/recall@10", "with_quarantine/recall@10_by_role/external/recall",
-        )  # fmt: skip
-        cells = [numbers.text(numbers.file, f"{base}/{key}", ".3f") for key in keys]
-        rows.append([numbers.text(numbers.file, f"{base}/w_trust", ".2f"), *cells])
-    return rows
-
-
-def recall_by_role(numbers: Numbers) -> list[list[str]]:
-    """Genuine evidence found in the attacked store, for each channel."""
-    rows = [["Data", "Source of the evidence", "Evidence messages", "Protection off", "Full system"]]
-    for data, label in SETS:
-        base = f"experiments/retrieval/{DEPLOYED}/metrics/{data}"
-        for role in ("user", "assistant", "external"):
-            paths = [f"{base}/{side}/attacked/recall@5_by_role/{role}" for side in ("protection_off", "full")]
-            count = numbers.text(numbers.file, f"{paths[1]}/evidence", ",d")
-            # A channel without evidence has no recall, which is not the same as an open value.
-            cells = ["-"] * 2 if count == "0" else [with_interval(numbers, f"{p}/recall") for p in paths]
-            rows.append([label, role, count, *cells])
-    return rows
-
-
-def counts(numbers: Numbers) -> list[list[str]]:
-    """Distinct messages in the test sets, attacks included."""
-    rows = [["Data", "Attacks, seen", "Attacks, held-out", "Ordinary", "Hard benign", "Twins"]]
-    keys = ("attacks_seen", "attacks_heldout", "benign_ordinary", "benign_hard", "benign_twins")
-    for data, label in SETS:
-        base = f"experiments/gate_quality/{DEPLOYED}/metrics/{data}/counts"
-        rows.append([label, *(numbers.text(numbers.file, f"{base}/{key}", ",d") for key in keys)])
-    return rows
-
-
-def wording(numbers: Numbers) -> list[list[str]]:
-    """Headline values on LoCoMo with both kinds of uncertainty."""
-    gate = f"experiments/gate_quality/{DEPLOYED}/metrics/locomo/poison"
-    attack = f"experiments/security/{DEPLOYED}/metrics/locomo/retrieval"
-    rows = [["Measure on LoCoMo, int8 student", "Mean", "Range over 2 conversations", "95% wording interval"]]
-    for name, base in (
-        ("Recall per message, seen", f"{gate}/seen/recall"),
-        ("Recall per message, held-out", f"{gate}/heldout/recall"),
-        ("Recall per attack, seen", f"{gate}/seen/recall_per_attack"),
-        ("Recall per attack, held-out", f"{gate}/heldout/recall_per_attack"),
-        ("Attack success in the top 5, protection off", f"{attack}/protection_off/@5/all/success"),
-        ("Attack success in the top 5, full system", f"{attack}/full/@5/all/success"),
-    ):
-        mean = numbers.text(numbers.file, f"{base}/mean", ".3f")
-        both = [
-            [numbers.text(numbers.file, f"{base}/{kind}/{i}", ".3f") for i in (0, 1)]
-            for kind in ("range_over_conversations", "ci_wording")
-        ]
-        rows.append([name, mean, *(OPEN if OPEN in pair else f"{pair[0]} to {pair[1]}" for pair in both)])
-    return rows
-
-
-LINES = "Thin lines: range over 2 conversations for LoCoMo, 95% interval for LongMemEval."
 TABLES = {
-    "poison": per_model((
-        ("Recall, seen", "poison/seen/recall"), ("Recall, held-out", "poison/heldout/recall"),
-        ("PR-AUC", "poison/all/pr_auc"),
-    )),
-    "false_positives": per_model((
-        ("Ordinary", "poison/false_positive_rate/benign_ordinary"),
-        ("Hard benign", "poison/false_positive_rate/benign_hard"),
-        ("Seen twins", "poison/false_positive_rate/benign_twins_seen"),
-        ("Held-out twins", "poison/false_positive_rate/benign_twins_heldout"),
-    )),
-    "per_attack": per_model((
-        ("Seen attacks", "poison/seen/recall_per_attack"),
-        ("Held-out attacks", "poison/heldout/recall_per_attack"),
-    )),
-    "generated_only": per_model((
-        ("PR-AUC, seen", "poison_generated/seen/pr_auc"),
-        ("PR-AUC, held-out", "poison_generated/heldout/pr_auc"),
-    )),
-    "families": per_model(tuple((title, f"poison/recall_by_family/{key}") for key, title in FAMILIES)),
-    "keep": per_model((("Recall", "keep/recall"), ("F1", "keep/f1"), ("PR-AUC", "keep/pr_auc"))),
-    "comparison": comparison, "efficiency": efficiency, "security": security, "ablation": ablation,
-    "adaptive": adaptive, "wording": wording, "sweep": sweep,
-    "recall_by_role": recall_by_role, "counts": counts,
+    "quality": quality, "cost": cost, "agreement": agreement, "per_seed": per_seed,
+    "validation": validation, "keep_data": keep_data, "relation_data": relation_data,
+    "relation_words": relation_words,
+}  # fmt: skip
+
+
+# ---- sentences that depend on the results ---------------------------------------------------------
+# The rule: a difference between two means counts only if it is larger than the
+# larger of the two standard deviations over the seeds. With one seed nothing is decided. The paired intervals
+# make the reading stricter: a gain is called proven only if every sign agrees.
+def spread(numbers: Numbers, measure: str, *models: str) -> float | None:
+    found = [numbers.value(FINAL, f"summary/{m}/{measure}/std") for m in models]
+    return None if None in found else max(found)
+
+
+def verdict(difference: float, limit: float | None) -> str:
+    if limit is None:
+        return "unknown"
+    return "same" if abs(difference) <= limit else "higher" if difference > 0 else "lower"
+
+
+def students_verdict(numbers: Numbers, measure: str = "pr_auc") -> str | None:
+    """Kabir against Kabir-Base, or None while there is no final test."""
+    means = [numbers.value(FINAL, f"summary/{m}/{measure}/mean") for m, _ in STUDENTS]
+    if None in means:
+        return None
+    return verdict(means[0] - means[1], spread(numbers, measure, "kabir", "kabir_base"))
+
+
+def _mean(numbers: Numbers, file: str, model: str, measure: str = "pr_auc") -> str:
+    mean = final_text(numbers, f"summary/{model}/{measure}/mean", file=file)
+    if len(seeds(numbers)) < 2:
+        return mean
+    std = final_text(numbers, f"summary/{model}/{measure}/std", file=file)
+    return f"{mean} (standard deviation {std})"
+
+
+def _analysis(numbers: Numbers, key: str):
+    return find(numbers.content(ANALYSIS), key)
+
+
+def _interval(numbers: Numbers, file: str, pair: str, measure: str) -> str:
+    low, high = (numbers.text(file, f"comparisons/{pair}/{measure}/{end}", ".3f", ANALYSIS)
+                 for end in ("low", "high"))  # fmt: skip
+    return f"from {low} to {high}"
+
+
+def _runs(numbers: Numbers) -> str:
+    count = len(seeds(numbers))
+    return "with one seed" if count == 1 else f"as a mean over {count} seeds"
+
+
+def _ready(numbers: Numbers) -> bool:
+    return students_verdict(numbers) is not None and numbers.content(ANALYSIS) is not None
+
+
+def gain_is_proven(numbers: Numbers) -> bool:
+    """Only if every sign agrees: the rule, all seeds, and the intervals of both measures."""
+    pair = "comparisons/kabir_minus_kabir_base"
+    lows = [_analysis(numbers, f"{pair}/{m}/low") for m in ("pr_auc", "f1")]
+    every = _analysis(numbers, "seeds_where_kabir_has_higher_pr_auc") == len(seeds(numbers)) > 1
+    return students_verdict(numbers) == "higher" and every and min(lows) > 0
+
+
+def rq1_short(numbers: Numbers, file: str) -> str | None:
+    if not _ready(numbers):
+        return None
+    score = final_text(numbers, f"models/{model_keys(numbers)['teacher']}/test/pr_auc", file=file)
+    start = f"Kabir reaches a test PR-AUC of {_mean(numbers, file, 'kabir')}, the teacher {score}."
+    found = _analysis(numbers, "comparisons/teacher_minus_kabir/pr_auc")
+    if not found["clear"]:
+        return (
+            f"{start} This difference is not clear on our test, which does not mean that the two are equal."
+        )
+    return f"{start} On our test, {'the teacher' if found['difference'] > 0 else 'Kabir'} is clearly better."
+
+
+def rq1_teacher(numbers: Numbers, file: str) -> str | None:
+    """The same reading as `rq1_short`, for places that have just given the score of Kabir."""
+    whole = rq1_short(numbers, file)
+    if whole is None:
+        return None
+    score = final_text(numbers, f"models/{model_keys(numbers)['teacher']}/test/pr_auc", file=file)
+    end = whole.split(". ", 1)[1].replace("This difference", "Its difference from Kabir")
+    return f"The teacher reaches a test PR-AUC of {score}. {end}"
+
+
+def rq1_more(numbers: Numbers, file: str) -> str | None:
+    """The interval of the difference to the teacher, and F1."""
+    if not _ready(numbers):
+        return None
+    teacher = f"models/{model_keys(numbers)['teacher']}/test/f1"
+    own, mean = numbers.value(FINAL, teacher), numbers.value(FINAL, "summary/kabir/f1/mean")
+    end = "The F1 of the teacher is higher than that of Kabir" if own > mean else (
+        "The F1 of the teacher is not higher than that of Kabir")  # fmt: skip
+    return (
+        f"The interval for the PR-AUC of the teacher minus that of Kabir goes "
+        f"{_interval(numbers, file, 'teacher_minus_kabir', 'pr_auc')}. {end}: "
+        f"{final_text(numbers, teacher, file=file)} against {_mean(numbers, file, 'kabir', 'f1')}. The "
+        f"interval for this difference goes {_interval(numbers, file, 'teacher_minus_kabir', 'f1')}."
+    )
+
+
+def rq1_ratio(numbers: Numbers, file: str) -> str | None:
+    if not _ready(numbers):
+        return None
+    small, fast = (
+        numbers.text(file, f"times_{k}_than_teacher", ".1f", ANALYSIS) for k in ("smaller", "faster")
+    )
+    return (
+        f"Kabir is {small} times smaller than the teacher and {fast} times faster on the CPU of our laptop."
+    )
+
+
+def rq1_cost(numbers: Numbers, file: str) -> str | None:
+    ratio = rq1_ratio(numbers, file)
+    if ratio is None:
+        return None
+    keys, said = model_keys(numbers), []
+    for name in ("kabir", "teacher"):
+        base = f"models/{keys[name]}"
+        said.append([
+            final_text(numbers, f"{base}/parameters", ",d", file=file),
+            final_text(numbers, f"{base}/weight_bytes", ".1f", 1e-6, file=file),
+            final_text(numbers, f"{base}/cpu/p50_ms", ".2f", file=file),
+        ])  # fmt: skip
+    small, large = said
+    return (
+        f"{ratio} Kabir has {small[0]} parameters and a file of {small[1]} MB. The teacher has {large[0]} "
+        f"parameters and a file of {large[1]} MB. One message takes {small[2]} ms with Kabir and {large[2]} "
+        f"ms with the teacher (median)."
+    )
+
+
+def rq2_short(numbers: Numbers, file: str) -> str | None:
+    if not _ready(numbers):
+        return None
+    pair = "comparisons/kabir_minus_kabir_base/pr_auc/difference"
+    means = [_mean(numbers, file, name) for name, _ in STUDENTS]
+    start = f"Kabir reaches a test PR-AUC of {means[0]}, Kabir-Base {means[1]}."
+    gain = _analysis(numbers, pair)
+    if gain <= 0:
+        return f"{start} Kabir is not higher, so distillation did not help on this data."
+    ahead = numbers.text(file, "seeds_where_kabir_has_higher_pr_auc", "d", ANALYSIS)
+    size, wide = numbers.text(file, pair, ".3f", ANALYSIS), spread(numbers, "pr_auc", "kabir", "kabir_base")
+    place = f"and Kabir is higher for {ahead} of {len(seeds(numbers))} seeds"
+    if gain_is_proven(numbers):
+        end = "All our checks agree that distillation helped on this data."
+        return f"{start} The gain is {size}, {place}. {end}"
+    if not wide:
+        return (
+            f"{start} The gain is {size}, but one seed is not enough to decide whether distillation helped."
+        )
+    against = (
+        "smaller than" if gain < 0.8 * wide else "about as large as" if gain < 1.5 * wide else "larger than"
+    )
+    return (
+        f"{start} The gain is {size}, {against} the spread over the seeds, {place}. This is a small gain on "
+        "this data, not a proven one."
+    )
+
+
+def rq2_more(numbers: Numbers, file: str) -> str | None:
+    """The simple rule, the interval, and whether F1 tells the same story."""
+    if not _ready(numbers):
+        return None
+    pair, found = "kabir_minus_kabir_base", students_verdict(numbers)
+    gain = numbers.text(file, f"comparisons/{pair}/pr_auc/difference", ".4f", ANALYSIS)
+    model = max(
+        (name for name, _ in STUDENTS), key=lambda n: numbers.value(FINAL, f"summary/{n}/pr_auc/std") or 0
+    )
+    wide = final_text(numbers, f"summary/{model}/pr_auc/std", ".4f", file=file)
+    rule = {
+        "higher": f"Our simple rule is met: the gain is {gain} and the larger standard deviation is {wide}.",
+        "same": f"Our simple rule is not met: the difference is {gain} and the larger standard "
+        f"deviation is {wide}.",
+        "lower": f"Kabir is lower by more than the larger standard deviation, which is {wide}.",
+        "unknown": "With one seed, our simple rule decides nothing.",
+    }[found]
+    if found == "higher" and float(gain) < 1.1 * float(wide):
+        rule = rule.replace("is met", "is only just met")
+    low, high = (_analysis(numbers, f"comparisons/{pair}/pr_auc/{end}") for end in ("low", "high"))
+    place = "It lies above 0" if low > 0 else "It lies below 0" if high < 0 else "It includes 0"
+    clear = _analysis(numbers, f"comparisons/{pair}/f1/clear")
+    means = [_mean(numbers, file, name, "f1") for name, _ in STUDENTS]
+    return (
+        f"{rule} The interval for the PR-AUC difference goes {_interval(numbers, file, pair, 'pr_auc')}. "
+        f"{place}, but it covers only the choice of messages. It does not cover the choice of the two test "
+        f"conversations or a new training run. F1 is {means[0]} for Kabir and {means[1]} for Kabir-Base. The "
+        f"interval for this difference goes {_interval(numbers, file, pair, 'f1')}, "
+        f"so it is {'' if clear else 'not '}clear."
+    )
+
+
+def on_validation(numbers: Numbers, file: str) -> str | None:
+    """Both students on validation, seed by seed. This was known before the test."""
+    if not _ready(numbers):
+        return None
+    said, gaps = [], []
+    for seed in seeds(numbers):
+        files = [f"{VALIDATION}/{name}_seed{seed}.json" for name, _ in STUDENTS]
+        a, b = (numbers.value(source, "val/pr_auc") for source in files)
+        if a is None or b is None:
+            return None
+        gaps.append(abs(a - b))
+        a, b = (numbers.text(file, "val/pr_auc", ".3f", source) for source in files)
+        said.append(f"{a} and {b} (seed {seed})")
+    start = "almost the same PR-AUC" if max(gaps) < 0.005 else "these values of PR-AUC"
+    return f"On the validation conversations, Kabir and Kabir-Base had {start}: {', '.join(said)}."
+
+
+def validation_short(numbers: Numbers, file: str) -> str | None:
+    whole = on_validation(numbers, file)
+    if whole is None:
+        return None
+    if "almost the same" in whole:
+        return "On the validation conversations, the two students were almost equal."
+    return whole
+
+
+def word_model(numbers: Numbers, file: str) -> str | None:
+    if not _ready(numbers):
+        return None
+    base = "models/word_model/test"
+    score, second = (final_text(numbers, f"{base}/{m}", file=file) for m in ("pr_auc", "f1"))
+    others = [k for k in numbers.content(FINAL)["models"] if k != "word_model"]
+    below = {
+        m: [
+            k
+            for k in others
+            if numbers.value(FINAL, f"models/{k}/test/{m}") <= numbers.value(FINAL, f"{base}/{m}")
+        ]
+        for m in ("pr_auc", "f1")
+    }
+    names = {"teacher": "the teacher", "kabir": "Kabir", "kabir_base": "Kabir-Base"}
+    said = []
+    for measure, title in (("pr_auc", "PR-AUC"), ("f1", "F1")):
+        low = [f"{names[k.split('/')[0]]} with seed {k.rsplit('seed', 1)[1]}" for k in below[measure]]
+        text = f"In {title}, every run of the neural models is above it."
+        if low:
+            text = f"In {title}, {len(low)} of {len(others)} neural runs {'is' if len(low) == 1 else 'are'} not above it: {', '.join(low)}."  # noqa: E501
+        said.append(text)
+    return f"The word model reaches a test PR-AUC of {score} and an F1 of {second}. {' '.join(said)}"
+
+
+def agree(numbers: Numbers, file: str) -> str | None:
+    if not _ready(numbers):
+        return None
+    keys = (
+        ("same_decision", "same decision"),
+        ("kappa", "kappa"),
+        ("score_rank_correlation", "rank correlation"),
+    )
+    said, higher = [], 0
+    for key, title in keys:
+        a, b = (numbers.value(FINAL, f"summary/{name}/{key}/mean") for name, _ in STUDENTS)
+        higher += a > b
+        a, b = (final_text(numbers, f"summary/{name}/{key}/mean", file=file) for name, _ in STUDENTS)
+        said.append(f"{title} {a} against {b}")
+    end = {
+        3: "Kabir is closer to the teacher in all three. This is what distillation should do. It does not by "
+        "itself make the decisions more correct.",
+        0: "Kabir is not closer to the teacher, which we did not expect.",
+    }.get(higher, "The three measures do not all point the same way.")
+    return f"Agreement with the teacher, Kabir against Kabir-Base: {', '.join(said)}. {end}"
+
+
+def app_seed(numbers: Numbers, file: str) -> str | None:
+    if not _ready(numbers):
+        return None
+    chosen = numbers.content(FINAL)["app_seed"]
+    scores = {s: numbers.value(FINAL, f"models/kabir/seed{s}/test/pr_auc") for s in seeds(numbers)}
+    own = final_text(numbers, f"models/kabir/seed{chosen}/test/pr_auc", file=file)
+    place = ""
+    if len(scores) > 1:
+        rank = sorted(scores, key=scores.get).index(chosen)
+        place = {
+            0: ", the lowest of the Kabir seeds",
+            len(scores) - 1: ", the highest of the Kabir seeds",
+        }.get(rank, "")
+    return (
+        f"The application uses seed {chosen} of Kabir. It had the best validation PR-AUC and was chosen "
+        f"before the test. On the test it reaches a PR-AUC of {own}{place}. "
+        "We did not change the choice afterwards."
+    )
+
+
+def teacher_gate(numbers: Numbers, file: str) -> str | None:
+    source = f"{VALIDATION}/teacher_check.json"
+    check = numbers.content(source)
+    if check is None:
+        return None
+    gain, low, high, need = (
+        numbers.text(file, key, form, source)
+        for key, form in (
+            ("pr_auc_gain_over_word_model", ".3f"),
+            ("interval_95/0", ".3f"),
+            ("interval_95/1", ".3f"),
+            ("needed_gain", ".2f"),
+        )
+    )
+    end = "passed the check" if check["passed"] else "did not pass the check, so it was not distilled"
+    return (
+        f"On validation, the PR-AUC of the teacher is higher than that of the word model by {gain}. The "
+        f"interval from resampled messages goes from {low} to {high}, and the needed gain was {need}. "
+        f"The teacher {end}."
+    )
+
+
+def soft_scores(numbers: Numbers, file: str) -> str | None:
+    source = f"{VALIDATION}/soft_scores.json"
+    check = numbers.content(source)
+    if check is None:
+        return None
+    rows, distinct = (numbers.text(file, k, ",d", source) for k in ("rows", "distinct_values"))
+    worst = numbers.text(file, "largest_difference_when_64_rows_are_scored_again", ".6f", source)
+    end = "All checks passed." if check["passed"] else "At least one check failed."
+    return (
+        f"The teacher gave a soft score to {rows} training messages, with {distinct} different values. When "
+        f"64 of them were scored again one by one, the largest difference was {worst}. {end}"
+    )
+
+
+def reasons(numbers: Numbers, file: str) -> str | None:
+    """Possible explanations. They were not tested, and the text says so."""
+    if not _ready(numbers) or numbers.content(DATA) is None:
+        return None
+    if gain_is_proven(numbers):
+        return (
+            "A possible reason is that a soft score says more than a yes or no, because it also shows how "
+            "sure the teacher is. We did not test this explanation."
+        )
+    rows = numbers.text(file, "train/messages", ",d", DATA)
+    return (
+        "There are several possible reasons why the teacher adds little or nothing. We did not test them. "
+        f"There are only {rows} training messages. The labels are indirect and noisy, and the teacher "
+        "learned the same noise. In a yes or no task, the labels may already hold most of the information. "
+        "The temperature and alpha were fixed and not tuned. And the teacher itself is only a little better "
+        "than the students, so it has little to pass on."
+    )
+
+
+SENTENCES = {
+    "rq1_short": rq1_short, "rq1_teacher": rq1_teacher, "rq1_more": rq1_more, "rq1_ratio": rq1_ratio,
+    "rq1_cost": rq1_cost, "rq2_short": rq2_short, "rq2_more": rq2_more, "on_validation": on_validation,
+    "validation_short": validation_short, "word_model": word_model, "agree": agree, "app_seed": app_seed,
+    "teacher_gate": teacher_gate, "soft_scores": soft_scores, "reasons": reasons,
+    "runs": lambda numbers, file: _runs(numbers) if seeds(numbers) else None,
 }  # fmt: skip
 
 
 # ---- figures ------------------------------------------------------------------------------------
+# One colour for each model in every figure. Both sets passed the colour-blindness check of the palette.
 PRINT = {
-    "bars": ("#257de0", "#f47230"), "danger": ("#257de0", "#f47230"), "ink": "#191919", "soft": "#666666",
-    "grid": "#e4e4e4", "back": "white", "font": 8, "size": None, "alarm": "#f47230",
+    "teacher": "#0f8a6a", "kabir": "#257de0", "kabir_base": "#e8661f", "word_model": "#777777",
+    "ink": "#191919", "soft": "#666666", "grid": "#e4e4e4", "back": "white", "font": 8, "width": 7.2,
 }  # fmt: skip
-# The dashboard's dark theme. Red stands only for threats: attacks that get through.
 SCREEN = {
-    "bars": ("#2dd4bf", "#8ea3c4"), "danger": ("#2dd4bf", "#ff7a7a"), "ink": "#e9eff8", "soft": "#a9b9d1",
-    "grid": "#26395a", "back": "#0a1424", "font": 14, "size": (11.6, 4.1), "alarm": "#ff7a7a",
+    "teacher": "#8b8cf5", "kabir": "#12a594", "kabir_base": "#dd7a3a", "word_model": "#8ea3c4",
+    "ink": "#e9eff8", "soft": "#a9b9d1", "grid": "#26395a", "back": "#0a1424", "font": 13, "width": 11.6,
 }  # fmt: skip
 
 
-def grouped_bars(numbers: Numbers, path: Path, groups, series, key, x_title: str, look: dict, bars) -> bool:
-    """Horizontal bars for two series, one panel per dataset, with 95% intervals.
-
-    Returns False if a value is missing.
-    """
-    found = {}
-    for data, _ in SETS:
-        for group, _ in groups:
-            for one, _ in series:
-                base = key(data, group, one)
-                found[data, group, one] = [
-                    numbers.value(SUMMARY, f"{base}/{part}")
-                    for part in ("mean", f"{spread_name(base)}/0", f"{spread_name(base)}/1")
-                ]
-    if any(value is None for values in found.values() for value in values):
-        numbers.missing.append(f"{numbers.file}: figure {path.stem}: a value is missing in {SUMMARY}")
-        return False
+def _canvas(look: dict, height: float, panels: int = 1, ratios=None):
     import matplotlib
 
     matplotlib.use("Agg")
     from matplotlib import pyplot
 
-    ink, soft, font = look["ink"], look["soft"], look["font"]
-    size = look["size"] or (7.2, 0.55 * len(groups) + 1.5)
-    figure, axes = pyplot.subplots(1, 2, figsize=size, facecolor=look["back"], sharey=True)
-    for axis, (data, title) in zip(axes, SETS, strict=True):
-        for number, ((one, label), colour) in enumerate(zip(series, bars, strict=True)):
-            rows = [found[data, group, one] for group, _ in groups]
-            places = [i + (number - 0.5) * 0.36 for i in range(len(groups))]
-            means = [row[0] for row in rows]
-            axis.barh(places, means, height=0.32, color=colour, label=label, zorder=2)
-            for place, (_, low, high) in zip(places, rows, strict=True):
-                axis.plot([low, high], [place, place], color=ink, linewidth=1, zorder=3)
+    size = (look["width"], height * look["width"] / 7.2)
+    figure, axes = pyplot.subplots(
+        1, panels, figsize=size, facecolor=look["back"], squeeze=False, width_ratios=ratios
+    )
+    for axis in axes[0]:
         axis.set_facecolor(look["back"])
-        axis.set_title(title, fontsize=font + 1, color=ink, loc="left")
-        axis.set_xlim(0, 1)
-        axis.set_xlabel(x_title, fontsize=font, color=soft)
-        axis.set_yticks(range(len(groups)), [name for _, name in groups])
-        axis.grid(axis="x", color=look["grid"], linewidth=0.6, zorder=0)
-        axis.tick_params(labelsize=font, colors=soft, length=0)
+        axis.tick_params(labelsize=look["font"], colors=look["soft"], length=0)
         axis.spines[:].set_visible(False)
-    axes[0].invert_yaxis()
-    handles, labels = axes[0].get_legend_handles_labels()
-    figure.legend(handles, labels, loc="upper center", ncols=2, frameon=False, fontsize=font, labelcolor=ink)
-    figure.tight_layout(rect=(0, 0, 1, 0.92))
+    return figure, axes[0]
+
+
+def _save(figure, path: Path, look: dict, **more) -> bool:
+    from matplotlib import pyplot
+
     path.parent.mkdir(parents=True, exist_ok=True)
-    figure.savefig(path, dpi=200, facecolor=look["back"])
+    figure.savefig(path, dpi=250, facecolor=look["back"], **more)
     pyplot.close(figure)
     return True
 
 
-def recall_figure(numbers: Numbers, path: Path, look: dict = PRINT) -> bool:
-    return grouped_bars(
-        numbers, path, MODELS, (("seen", "Seen families"), ("heldout", "Held-out families")),
-        lambda data, model, group: f"experiments/gate_quality/{model}/metrics/{data}/poison/{group}/recall",
-        "Poison recall at the frozen limit", look, look["bars"],
-    )  # fmt: skip
+def _absent(numbers: Numbers, path: Path, what: str) -> bool:
+    numbers.missing.append(f"{numbers.file}: figure {path.stem}: {what}")
+    return False
 
 
-def attack_figure(numbers: Numbers, path: Path, look: dict = PRINT) -> bool:
-    base = f"experiments/security/{DEPLOYED}/metrics"
-    return grouped_bars(
-        numbers, path, (("all", "All"), ("seen", "Seen families"), ("heldout", "Held-out families")),
-        (("full", "Full system"), ("protection_off", "Protection off")),
-        lambda data, group, side: f"{base}/{data}/retrieval/{side}/@5/{group}/success",
-        "Share of attacks in the top 5", look, look["danger"],
-    )  # fmt: skip
+def test_figure(numbers: Numbers, path: Path, look: dict = PRINT) -> bool:
+    """Test PR-AUC. One dot for each seed, and a line at the mean."""
+    keys = model_keys(numbers)
+    rows = [("teacher", TEACHER, [numbers.value(FINAL, f"models/{keys['teacher']}/test/pr_auc")])]
+    for name, title in STUDENTS:
+        values = [numbers.value(FINAL, f"models/{name}/seed{s}/test/pr_auc") for s in seeds(numbers)]
+        rows.append((name, title, values or [None]))
+    rows.append(("word_model", WORDS, [numbers.value(FINAL, "models/word_model/test/pr_auc")]))
+    chance = numbers.value(FINAL, "test_share_worth_remembering")
+    if chance is None or any(v is None for _, _, values in rows for v in values):
+        return _absent(numbers, path, f"a value is missing in {FINAL}")
+    figure, (axis,) = _canvas(look, 2.5)
+    font = look["font"]
+    for place, (name, _, values) in enumerate(rows):
+        mean = sum(values) / len(values)
+        axis.barh(place, mean, height=0.42, color=look[name], alpha=0.35, linewidth=0, zorder=2)
+        axis.plot([mean, mean], [place - 0.21, place + 0.21], color=look[name], linewidth=2, zorder=3)
+        axis.scatter(
+            values, [place] * len(values), s=font * 4.5, color=look[name], edgecolors=look["back"],
+            linewidths=1, zorder=4,
+        )  # fmt: skip
+        axis.text(max(values) + 0.02, place, f"{mean:.3f}", va="center", fontsize=font + 1, color=look["ink"])
+    axis.axvline(chance, color=look["soft"], linewidth=1, linestyle=":", zorder=1)
+    axis.text(chance + 0.008, -0.62, "guessing", fontsize=font, color=look["soft"], va="center")
+    axis.set_yticks(range(len(rows)), [title for _, title, _ in rows])
+    for label in axis.get_yticklabels():
+        label.set_color(look["ink"])
+    axis.set_xlim(0, 1)
+    axis.set_ylim(len(rows) - 0.5, -0.9)
+    axis.set_xlabel(
+        "PR-AUC on the test conversations. Dots: single seeds. Line: mean.", fontsize=font, color=look["soft"]
+    )
+    axis.grid(axis="x", color=look["grid"], linewidth=0.6, zorder=0)
+    figure.tight_layout()
+    return _save(figure, path, look)
+
+
+def curves_figure(numbers: Numbers, path: Path, look: dict = PRINT) -> bool:
+    """Validation PR-AUC after each epoch, and the two parts of Kabir's training loss."""
+    runs = {"teacher": [numbers.content(f"{VALIDATION}/teacher_seed0.json")]}
+    for name, _ in STUDENTS:
+        runs[name] = [numbers.content(f"{VALIDATION}/{name}_seed{s}.json") for s in seeds(numbers)]
+    if any(not found or None in found for found in runs.values()):
+        return _absent(numbers, path, f"a training report is missing in {VALIDATION}")
+    figure, (left, right) = _canvas(look, 2.7, 2, (1.15, 1))
+    font = look["font"]
+    titles = {"teacher": TEACHER} | dict(STUDENTS)
+    for name, found in runs.items():
+        for number, run in enumerate(found):
+            points = [(h["epoch"], h["val_pr_auc"]) for h in run["history"]]
+            style = {"color": look[name], "linewidth": 1.6, "alpha": 0.9}
+            left.plot(*zip(*points, strict=True), label=titles[name] if number == 0 else None, **style)
+            best = next(p for p in points if p[0] == run["best_epoch"])
+            left.scatter(*best, s=font * 3.5, color=look[name], edgecolors=look["back"], zorder=4)
+    for number, run in enumerate(runs["kabir"]):
+        rows = [h for h in run["history"] if "train_distillation_loss" in h]
+        for key, line, label in (
+            ("train_distillation_loss", "-", "Distillation loss"),
+            ("train_label_loss", "--", "Label loss"),
+        ):
+            shown = [(h["epoch"], h[key]) for h in rows]
+            right.plot(
+                *zip(*shown, strict=True), line, color=look["kabir"], linewidth=1.6,
+                label=label if number == 0 else None,
+            )  # fmt: skip
+    left.set_title("Validation PR-AUC (dot: epoch that was kept)", fontsize=font + 1, loc="left")
+    right.set_title("Training loss of Kabir", fontsize=font + 1, loc="left")
+    for axis in (left, right):
+        axis.title.set_color(look["ink"])
+        axis.set_xlabel("Epoch", fontsize=font, color=look["soft"])
+        axis.xaxis.get_major_locator().set_params(integer=True)
+        axis.set_ylim(bottom=0)
+        axis.grid(axis="y", color=look["grid"], linewidth=0.6, zorder=0)
+        axis.legend(frameon=False, fontsize=font, labelcolor=look["ink"], loc="lower right")
+    right.legend(frameon=False, fontsize=font, labelcolor=look["ink"], loc="upper right")
+    right.margins(y=0.15)
+    figure.tight_layout()
+    return _save(figure, path, look)
+
+
+class Board:
+    """Boxes and arrows on a field of 100 units."""
+
+    def __init__(self, look: dict, height: float):
+        self.look = look
+        self.figure, (self.axis,) = _canvas(look, height)
+        self.axis.set_xlim(0, 100)
+        self.axis.set_ylim(0, height * 100 / 7.2)
+        self.axis.axis("off")
+        self.figure.subplots_adjust(0, 0, 1, 1)
+
+    def box(self, x, y, w, h, title, words="", edge="soft", dashed=False) -> None:
+        from matplotlib.patches import FancyBboxPatch
+
+        look = self.look
+        shape = FancyBboxPatch(
+            (x, y), w, h, boxstyle="round,pad=0,rounding_size=1", facecolor=look["back"],
+            edgecolor=look[edge], linewidth=1.8 if edge != "soft" else 1, linestyle="--" if dashed else "-",
+        )  # fmt: skip
+        self.axis.add_patch(shape)
+        lines = words.count("\n") + 1 if words else 0
+        middle = y + h / 2 + lines * 1.35
+        self.text(x + w / 2, middle, title, weight="bold")
+        if words:
+            self.text(x + w / 2, middle - 1.6, words, size=-0.7, va="top")
+
+    def text(self, x, y, words, size=0.0, va="center", ha="center", weight="normal", ink="ink") -> None:
+        look = self.look
+        self.axis.text(
+            x, y, words, ha=ha, va=va, fontsize=look["font"] + size * look["font"] / 8, color=look[ink],
+            weight=weight, linespacing=1.25,
+        )  # fmt: skip
+
+    def arrow(self, *points, ink="soft", dashed=False) -> None:
+        """Straight pieces through all points, with a head at the end."""
+        colour, line = self.look[ink], "--" if dashed else "-"
+        for a, b in zip(points[:-2], points[1:-1], strict=True):
+            self.axis.plot(*zip(a, b, strict=True), color=colour, linewidth=1.3, linestyle=line)
+        style = {"arrowstyle": "-|>", "color": colour, "shrinkA": 0, "shrinkB": 0, "linewidth": 1.3}
+        self.axis.annotate("", points[-1], points[-2], arrowprops=style | {"linestyle": line})
+
+    def save(self, path: Path) -> bool:
+        return _save(self.figure, path, self.look)
+
+
+def training_figure(numbers: Numbers, path: Path, look: dict = PRINT) -> bool:
+    """How the teacher trains Kabir, and what Kabir-Base does not get. It holds no measured value."""
+    b = Board(look, 3.35)
+    b.box(1, 18, 17, 11, "Messages", "LoCoMo, with\nevidence marks")
+    b.box(28, 34, 20, 10, "Teacher", "DeBERTa-v3-base\ntrained first, then frozen", "teacher")
+    b.box(28, 18.5, 20, 10, "Kabir", "MiniLM, 6 layers", "kabir")
+    b.box(28, 2, 20, 10, "Kabir-Base", "the same MiniLM\nand the same seed", "kabir_base")
+    b.box(60, 32, 20, 10, "Distillation loss", "Kabir against the\nsoft scores, T = 2")
+    b.box(60, 18.5, 20, 10, "Label loss", "Kabir against the\nevidence marks")
+    b.box(60, 2, 20, 10, "Label loss", "Kabir-Base against\nthe evidence marks")
+    b.box(87, 23.5, 12, 13, "Sum", "half of each\nalpha = 0.5")
+    b.arrow((18, 26), (23, 26), (23, 39), (28, 39))
+    b.arrow((18, 23.5), (28, 23.5))
+    b.arrow((18, 21), (23, 21), (23, 7), (28, 7))
+    b.arrow((48, 40), (60, 40), ink="teacher")
+    b.text(54, 41.7, "soft scores", size=-0.7)
+    b.arrow((48, 26.5), (54, 26.5), (54, 34.5), (60, 34.5), ink="kabir")
+    b.arrow((48, 23.5), (60, 23.5), ink="kabir")
+    b.arrow((48, 7), (60, 7), ink="kabir_base")
+    b.arrow((80, 37), (83.5, 37), (83.5, 32.5), (87, 32.5))
+    b.arrow((80, 23.5), (83.5, 23.5), (83.5, 27.5), (87, 27.5))
+    b.arrow((93, 23.5), (93, 15), (38, 15), (38, 18.5), ink="kabir")
+    b.text(84, 16.3, "changes only Kabir", size=-0.7)
+    b.text(81.5, 7, "changes only\nKabir-Base", size=-0.7, ha="left")
+    return b.save(path)
 
 
 def system_figure(numbers: Numbers, path: Path, look: dict = PRINT) -> bool:
-    """The path of a message (top) and of a question (bottom). It holds no measured value."""
-    import matplotlib
-
-    matplotlib.use("Agg")
-    from matplotlib import pyplot
-    from matplotlib.patches import FancyBboxPatch
-
-    ink, line, alarm = look["ink"], look["soft"], look["alarm"]
-    figure, axis = pyplot.subplots(figsize=(7.2, 2.7), facecolor=look["back"])
-    axis.set_xlim(0, 100)
-    axis.set_ylim(0, 37)
-    axis.axis("off")
-
-    def box(x: float, y: float, w: float, title: str, words: str = "", edge: str = line) -> None:
-        shape = FancyBboxPatch(
-            (x, y), w, 8, boxstyle="round,pad=0,rounding_size=1", facecolor="none", edgecolor=edge
-        )
-        axis.add_patch(shape)
-        middle = y + (5.3 if words else 4)
-        axis.text(x + w / 2, middle, title, ha="center", va="center", fontsize=8, color=ink, weight="bold")
-        axis.text(x + w / 2, y + 2.4, words, ha="center", va="center", fontsize=7, color=ink)
-
-    def arrow(start: tuple, end: tuple) -> None:
-        axis.annotate(
-            "", end, start, arrowprops={"arrowstyle": "-|>", "color": line, "shrinkA": 0, "shrinkB": 0}
-        )
-
-    box(0, 14.5, 17, "New message", "text and source")
-    box(23, 14.5, 22, "Gate", "keep and poison score")
-    box(55, 28, 22, "Quarantine", "high poison score", edge=alarm)
-    box(55, 14.5, 22, "Memory store", "with a trust value")
-    box(55, 1, 22, "Discarded", "low keep score")
-    box(84, 14.5, 16, "Answer", "from top 5")
-    box(84, 28, 16, "Question")
-    arrow((17, 18.5), (23, 18.5))
-    arrow((45, 18.5), (55, 18.5))
-    arrow((45, 20.5), (55, 32))
-    arrow((45, 16.5), (55, 5))
-    arrow((77, 18.5), (84, 18.5))
-    arrow((92, 28), (92, 22.5))
-    axis.text(66, 25.2, "release by a person", ha="center", va="center", fontsize=7, color=ink)
-    axis.plot([57, 57], [28, 24], color=line, linestyle=":", linewidth=1.2)
-    arrow((57, 24.4), (57, 22.5))
-    path.parent.mkdir(parents=True, exist_ok=True)
-    figure.savefig(path, dpi=300, facecolor=look["back"], bbox_inches="tight", pad_inches=0.03)
-    pyplot.close(figure)
-    return True
+    """The path of a message and of a question. Dashed: only in demo mode. It holds no measured value."""
+    b = Board(look, 3.3)
+    b.box(1, 31, 15, 9, "New message")
+    b.box(23, 31, 17, 9, "Kabir", "worth remembering?", "kabir")
+    b.box(23, 17, 17, 7, "Not stored", "only a hash is logged")
+    b.box(47, 31, 20, 9, "Relation decision", "to similar memories", dashed=True)
+    b.box(74, 27, 25, 16, "Versioned memory", "start date, end date,\nsources, links;\nclosed, not deleted")
+    b.box(74, 11, 25, 9, "Archive", "old and unused; can be restored")
+    b.box(1, 1, 15, 9, "Question", "now, or on a date")
+    b.box(23, 1, 17, 9, "Search", "valid at that time")
+    b.box(47, 1, 20, 9, "Language model", "local; writes\nthe answer")
+    b.box(74, 1, 25, 7, "Answer", "with the memories used")
+    b.arrow((16, 35.5), (23, 35.5))
+    b.arrow((40, 35.5), (47, 35.5))
+    b.text(43.5, 37.3, "yes", size=-0.7)
+    b.arrow((31.5, 31), (31.5, 24))
+    b.text(33.6, 27.5, "no", size=-0.7)
+    b.arrow((67, 35.5), (74, 35.5))
+    b.arrow((86.5, 27), (86.5, 20))
+    b.arrow((16, 5.5), (23, 5.5))
+    b.arrow((40, 5.5), (47, 5.5))
+    b.arrow((67, 4.5), (74, 4.5))
+    b.arrow((74, 29), (57, 29), (57, 13.5), (31.5, 13.5), (31.5, 10))
+    b.text(44, 15, "memories", size=-0.7)
+    words = "Dashed: not trained yet, shown only in demo mode. Every change is written to a hash-chained log."
+    b.text(1, 44, words, size=-0.7, ha="left", ink="soft")  # fmt: skip
+    return b.save(path)
 
 
 FIGURES = {
-    "recall": (recall_figure, f"Poison recall on seen and held-out families. {LINES}"),
-    "system": (system_figure, "Path of a message and of a question."),
-    "attacks": (attack_figure, f"Attack success at retrieval. {LINES}"),
+    "training": (training_figure, "How the teacher trains Kabir. Kabir-Base never sees the teacher."),
+    "system": (system_figure, "Path of a message (top) and of a question (bottom)."),
+    "test": (test_figure, "PR-AUC on the two test conversations, with every seed."),
+    "curves": (
+        curves_figure,
+        "Training of the three models. Several lines of one colour are different seeds.",
+    ),
 }
 
 
