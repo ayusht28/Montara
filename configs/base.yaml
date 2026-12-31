@@ -55,3 +55,5 @@ relation:  # the relation decision; fixed before the full data existed
   teacher_margin: 0.05  # macro-F1 over the word model on val, with a 95% interval over topics above 0
   max_wrong_replacements: 0.02
 relations: {new_only_macro_f1: 0.50, old_only_macro_f1: 0.35, hard_case_share: 0.30, leakage_jaccard: 0.8}
+app:
+  relation: rule  # rule | kabir. Kabir only after it beats the rule on validation data and passes Kartik's review

@@ -28,6 +28,7 @@ from montara.memory import (
     SentenceEmbedder,
     has_visible_text,
 )
+from montara.memory.conversation import Conversation
 from montara.memory.records import utc
 from montara.memory.settings import ENGINE_JSON, PROJECT_ROOT
 
@@ -165,6 +166,7 @@ def create_app(
             "model_weights": weights and weights[:12],
             "demo": lazy_gate.demo,
             "relation_available": lazy_gate.relation_available,
+            "relation_by": getattr(getattr(lazy_gate.load(), "relation_model", None), "display_name", None),
             # Where the poison score comes from. "off": it was not measured, and 0 means nothing.
             "safety_check": lazy_gate.safety_check if engine.settings.protection else "off",
         }
@@ -179,6 +181,7 @@ def create_app(
     if safety:
         chosen = replace(chosen, protection=True)
     engine = MemoryEngine(db_path, lazy_gate, embedder, chosen)
+    conversation = Conversation(engine, llm)
     audit = engine.audit
 
     app = FastAPI(title="Montara", version=VERSION, docs_url=None, redoc_url=None, openapi_url=None)
@@ -286,17 +289,11 @@ def create_app(
     @app.post("/api/chat")
     def chat(body: ChatIn) -> dict[str, Any]:
         lazy_gate.load()  # fail before anything is written
-        # Search first, so the message cannot be found as its own memory.
-        memories = engine.retrieve(
-            body.message, CHAT_MEMORIES, as_of=body.as_of, include_past=body.include_past
-        )
-        weights = engine.weights()
-        ingest = engine.ingest(body.message, "user")
-        # The ranked memories first, then the details that are linked to them.
-        answer = llm.answer(body.message, [*memories, *(link for m in memories for link in m.linked)])
+        reply = conversation.reply(body.message, body.as_of, body.include_past, CHAT_MEMORIES)
+        memories, weights = reply.memories, engine.weights()
         return {
-            "answer": answer.text,
-            "answer_mode": answer.mode,
+            "answer": reply.text,
+            "answer_mode": reply.mode,
             "memories": [asdict(m) for m in memories],
             # score = similarity*w + keep*w + recency*w + trust*w, with the parts in each memory
             "weights": {
@@ -306,7 +303,8 @@ def create_app(
                 "trust": weights.w_trust,
                 "tau_days": weights.tau_days,
             },
-            "ingest": with_model(ingest),
+            # A message can hold several statements and questions; each has its own decision.
+            "ingests": [{**with_model(r), "text": t} for t, r in zip(reply.texts, reply.ingests, strict=True)],
             "as_of": body.as_of,
             "include_past": body.include_past,
             "smoke": smoke,
@@ -450,9 +448,10 @@ def create_app(
 
 
 def _relation_model(model: Any) -> dict[str, Any] | None:
-    """The trained relation model; None while there is none, and with the demo rules."""
+    """What decides the relation: the rule or the trained model. None with the demo rules."""
     trained = getattr(model, "relation_model", None)
     return trained and {
+        "kind": getattr(trained, "kind", "model"),
         "display_name": trained.display_name,
         "seed": trained.seed,
         "weights_sha256": trained.weights_sha256,

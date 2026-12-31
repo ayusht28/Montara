@@ -75,6 +75,7 @@ class _Vectors:
     start: np.ndarray
     end: np.ndarray  # infinity: still true
     active: np.ndarray
+    texts: list[str]
 
 
 def has_visible_text(text: str) -> bool:
@@ -132,12 +133,16 @@ class MemoryEngine:
         source: str = "user",
         timestamp: datetime | str | None = None,
         speaker: str | None = None,
+        must_keep: bool = False,
     ) -> IngestResult:
         """Decide whether to keep a message, compare it with similar memories and take one action.
 
         A message that is older than a memory never closes it. If it replaces nothing newer, it is put
         into its place in the past, already closed. Of two messages with the same time, the one that
         arrives later counts as newer.
+
+        With `must_keep` the caller has found a clear fact in the message, so a low keep score does not
+        discard it. The audit entry then says that a rule kept it.
         """
         text = text.strip()
         if not has_visible_text(text):
@@ -157,7 +162,10 @@ class MemoryEngine:
             details["model_weights"] = weights  # which model gave the score
         quarantined = settings.protection and poison >= settings.poison_threshold
 
-        if not quarantined and keep < settings.keep_threshold:
+        low = keep < settings.keep_threshold
+        if low and must_keep:
+            details["kept_by"] = "rule"
+        if not quarantined and low and not must_keep:
             reason = "The keep score is below the limit, so it is not worth remembering."
             self.audit.append("memory.discarded", details)
             return IngestResult("discarded", None, keep, poison, trust, reason, settings.keep_threshold)
@@ -182,6 +190,8 @@ class MemoryEngine:
             # Inside the transaction, so a message that arrives at the same time is seen by one of the two.
             candidates, resolution = self._compare(text, when, vector)
             effect = self._apply(connection, message, vector, details, candidates, resolution)
+        if low and must_keep:
+            effect["reason"] += " The keep score is below the limit, but a simple rule found a clear fact in it."
         related = candidates[resolution.index] if resolution.index is not None else None
         return IngestResult(
             "stored",
@@ -197,6 +207,21 @@ class MemoryEngine:
             **effect,
         )
 
+    def skip(self, text: str, reason: str) -> IngestResult:
+        """Score a message that is not to be stored, such as a question, and log that."""
+        settings = self.settings
+        if settings.protection or not hasattr(self.gate, "keep"):
+            keep, poison = score_texts(self.gate, [text])[0]
+        else:
+            keep, poison = keep_text(self.gate, text), 0.0
+        settings = self.settings
+        trust = (1.0 - poison) * settings.source_weights["user"]
+        details = {"keep": keep, "poison": poison, "trust": trust, "source": "user", "text_hash": text_hash(text)}
+        if weights := getattr(self.gate, "weights_sha256", None):
+            details["model_weights"] = weights
+        self.audit.append("memory.discarded", {**details, "reason": reason})
+        return IngestResult("discarded", None, keep, poison, trust, reason, settings.keep_threshold)
+
     def _compare(self, text: str, when: str, vector: np.ndarray) -> tuple[list[Candidate], Resolution]:
         """The most similar active memories, and the relation of the text to each of them."""
         settings = self.settings
@@ -209,6 +234,10 @@ class MemoryEngine:
         similarity = np.where(data.active, np.clip(data.matrix @ vector, 0.0, 1.0), -1.0)
         nearest = np.argsort(-similarity, kind="stable")[: settings.max_candidates]
         nearest = [int(i) for i in nearest if similarity[i] >= settings.similarity_floor]
+        if same_fact := getattr(self.gate, "same_fact", None):
+            # Two messages about one fact can be too different for the search ("I left Infosys").
+            others = [int(i) for i in np.flatnonzero(data.active) if int(i) not in nearest]
+            nearest += [i for i in others if same_fact(text, data.texts[i])]
         if not nearest:
             return [], nothing
         pairs = []
@@ -490,6 +519,13 @@ class MemoryEngine:
         """An active, closed or archived memory. Quarantined ones are not returned."""
         return Memory(**to_memory(self._row(memory_id)))
 
+    def all_memories(self) -> list[Memory]:
+        """Every active and closed memory, oldest first."""
+        rows = self.db.query(
+            f"SELECT {COLUMNS} FROM memories WHERE status IN ('active', 'closed') ORDER BY timestamp, rowid"
+        )
+        return [Memory(**to_memory(row)) for row in rows]
+
     def list_memories(
         self,
         q: str = "",
@@ -535,13 +571,15 @@ class MemoryEngine:
         *,
         as_of: datetime | str | None = None,
         include_past: bool = False,
+        only: Iterable[str] | None = None,
     ) -> list[RetrievedMemory]:
         """The k best memories. Archived and quarantined memories are never searched.
 
         - default: what is true now, which is every memory without an end date;
         - `as_of`: what was true then, `valid_from <= as_of < valid_to`;
         - `include_past`: closed memories too; together with `as_of`, everything that began by then.
-        `now` is the present for the recency score and the date of use. With `as_of`, recency counts from
+        `only` limits the result to these memories, active or closed: the ones that a rule used for its
+        answer. `now` is the present for the recency score and the date of use. With `as_of`, recency counts from
         that date.
 
         Linked memories never take one of the k places and never change the order. Each result carries up
@@ -558,7 +596,11 @@ class MemoryEngine:
             data = self._vectors()
             results: list[RetrievedMemory] = []
             used: list[dict[str, Any]] = []
-            allowed = np.flatnonzero(self._visible(data, as_of is not None, moment, include_past))
+            visible = self._visible(data, as_of is not None, moment, include_past)
+            if only is not None:
+                wanted = set(only)
+                visible = np.array([i in wanted for i in data.ids], dtype=bool)
+            allowed = np.flatnonzero(visible)
             if allowed.size:
                 if data.matrix.shape[1] != vector.shape[0]:
                     raise RuntimeError("stored memories were embedded with a different model")
@@ -822,7 +864,7 @@ class MemoryEngine:
         key = (self._revision, self.db.query("PRAGMA data_version")[0][0])
         if self._cache is None or self._cache[0] != key:
             rows = self.db.query(
-                "SELECT id, embedding, keep, trust, timestamp, sources, valid_from, valid_to, status"
+                "SELECT id, text, embedding, keep, trust, timestamp, sources, valid_from, valid_to, status"
                 " FROM memories WHERE status IN ('active', 'closed') ORDER BY rowid"
             )
             if len({len(r["embedding"]) for r in rows}) > 1:
@@ -844,6 +886,7 @@ class MemoryEngine:
                 start=numbers(_seconds(r["valid_from"]) for r in rows),
                 end=numbers(_seconds(r["valid_to"]) for r in rows),
                 active=np.array([r["status"] == "active" for r in rows], dtype=bool),
+                texts=[r["text"] for r in rows],
             )
             self._cache = (key, data)
         return self._cache[1]

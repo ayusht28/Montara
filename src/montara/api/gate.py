@@ -10,6 +10,8 @@ from typing import Any
 
 from montara.memory import DemoModel
 from montara.memory.demo import looks_like_an_attack
+from montara.memory.rule import RuleRelation, same_fact
+from montara.memory.settings import base_config
 
 log = logging.getLogger(__name__)
 
@@ -101,6 +103,9 @@ class LazyGate:
             raise GateUnavailable(NO_RELATION)
         return model.relate(pairs)
 
+    def same_fact(self, new: str, old: str) -> bool:
+        return same_fact(new, old)
+
     def score(self, texts: list[str]) -> list[Any]:
         """For the optional safety check. The main model has no poison score, so a simple rule gives it."""
         model = self.load()
@@ -113,7 +118,7 @@ class LazyGate:
 
 
 class TwoDecisions:
-    """The evaluated keep model and the evaluated relation model behind one interface."""
+    """The evaluated keep model, and the relation rule or model, behind one interface."""
 
     def __init__(self, keep: Any, relation: Any) -> None:
         self._keep, self.relation_model = keep, relation
@@ -126,14 +131,15 @@ class TwoDecisions:
         return self.relation_model.relate(pairs)
 
 
-def _trained_relation() -> Any:
-    """None while it is not trained. Changed weights are an error, not a missing model."""
-    try:
-        from montara.models.distill_relation import load_relation
+def _relation() -> Any:
+    """What `app.relation` in configs/base.yaml names: the rule, or the trained model. The model is used only
+    after it has beaten the rule on validation data and passed the review. A missing or changed model is an
+    error then, and never silently becomes the rule."""
+    if base_config()["app"]["relation"] == "rule":
+        return RuleRelation()
+    from montara.models.distill_relation import load_relation
 
-        return load_relation()
-    except FileNotFoundError:
-        return None
+    return load_relation()
 
 
 def _trained_student() -> Any:
@@ -141,8 +147,7 @@ def _trained_student() -> Any:
         from montara.models.distill import load_kabir
 
         keep = load_kabir()
-        relation = _trained_relation()
-        return TwoDecisions(keep, relation) if relation else keep
+        return TwoDecisions(keep, _relation())
     except (FileNotFoundError, ModuleNotFoundError) as error:
         missing = str(getattr(error, "name", None) or "montara")
         if missing.startswith("montara"):
