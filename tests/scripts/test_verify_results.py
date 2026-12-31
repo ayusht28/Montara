@@ -49,6 +49,7 @@ def project(tmp_path, monkeypatch):
         "models": {**models, "word_model": {}},
     }
     write(tmp_path, verify_all.SUMMARY, result)
+    write(tmp_path, "GAPS.md", "- **G8. No relation model.**\n- **G9. No timelines.**\n")
     return tmp_path, result
 
 
@@ -92,4 +93,21 @@ def test_changed_labels_are_found(project):
     root, _ = project
     write(root, "data/processed/keep_test.jsonl", json.dumps({"id": "0", "keep_label": 0}))
     with pytest.raises(Failed, match="other test messages"):
+        verify_all.check_results()
+
+
+def test_missing_relation_and_timeline_results_need_their_gaps(project):
+    root, _ = project
+    write(root, "GAPS.md", "- **G9. No timelines.**\n")
+    with pytest.raises(Failed, match="no gap G8"):
+        verify_all.check_results()
+    write(root, "GAPS.md", "- **G8. No relation model.**\n")
+    with pytest.raises(Failed, match="no gap G9"):
+        verify_all.check_results()
+
+
+def test_frozen_relation_models_without_a_test_are_found(project):
+    root, _ = project
+    write(root, verify_all.RELATION_FROZEN, {})
+    with pytest.raises(Failed, match="no final test"):
         verify_all.check_results()
