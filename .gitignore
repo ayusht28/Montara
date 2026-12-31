@@ -1,3 +1,5 @@
+# the user's older project: reference reading only, never part of this repository
+/memweight/
 .DS_Store
 .cache/
 .venv*/
