@@ -1,0 +1,41 @@
+{
+  "kind": "final",
+  "created_at": "2026-12-31T05:00:49+00:00",
+  "source_sha256": "179f913aaceed3932bf7694d429a121d47fb62101710107724796857fccd68a6",
+  "predictions_sha256": "23a2baca8debd89414a5c2d5afd1f1a99b69fa552ea02016fa0f1aeb13b06638",
+  "repeats": 5000,
+  "comparisons": {
+    "kabir_minus_kabir_base": {
+      "pr_auc": {
+        "difference": 0.010950302892272057,
+        "low": 0.0026193165288519366,
+        "high": 0.019190244552323536,
+        "clear": true
+      },
+      "f1": {
+        "difference": 0.007292570518277808,
+        "low": -0.004710937907822091,
+        "high": 0.01957286975606229,
+        "clear": false
+      }
+    },
+    "teacher_minus_kabir": {
+      "pr_auc": {
+        "difference": 0.010838029534294802,
+        "low": -0.018302285411754726,
+        "high": 0.03672524057379945,
+        "clear": false
+      },
+      "f1": {
+        "difference": -0.011262887811074429,
+        "low": -0.03980335216075579,
+        "high": 0.01638802243895932,
+        "clear": false
+      }
+    }
+  },
+  "seeds_where_kabir_has_higher_pr_auc": 2,
+  "seeds": 3,
+  "times_smaller_than_teacher": 8.14651546650698,
+  "times_faster_than_teacher": 5.925108088440542
+}
