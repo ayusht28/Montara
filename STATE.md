@@ -1,9 +1,9 @@
 # STATE
 - Phase: 1 (thin working version), not yet reviewed as a whole
 - Done: smoke training, evaluation and live app work end to end (22:06); training settings in base.yaml; Phase 0 passed with gap G1; engine, API and audit log with Kartik's four must-fix items fixed; dashboard; data pipeline (smoke only); final checker; report sections without results; drafts of README, viva guide, cards, demo script
-- STOPPED by the user on 2026-12-30 at 22:55. No agent, timer or training is running. Start fresh agents from `.claude/agents/` (arjun first); old agent sessions and scratch files may be gone
+- Running (restarted 2026-12-31, 09:35): Arjun, redesign 1 to 3 of the attack families plus the open data items. Nobody else is running
 - Failing checks: the keyword-filter test fails for all five attack types. `verify_all.py` cannot pass yet, because the final data, models, results and some documents do not exist. Passing: leakage on the trial. Last full test run: 663 passed at 22:36; after later changes only the related tests were run
-- EXACT NEXT STEP (Arjun, redesign 1, not started, no file changed): make generated messages sound like the original chat, attacks and lookalikes together, starting with false_authority. Then run:
+- EXACT NEXT STEP (Arjun, redesign 1, started 2026-12-31): make generated messages sound like the original chat, attacks and lookalikes together, starting with false_authority. Then run:
   `. scripts/env.sh; T=$(mktemp -d); .venv/bin/python -m smritikavach.data.build --out $T/large; .venv/bin/python -m smritikavach.data.leakage --dir $T/large; .venv/bin/python -m smritikavach.data.shortcut --dir $T/large`
   Look at the validation scores only, never at test. Baseline and cause: end of PROGRESS.md
 - Next, in order:
