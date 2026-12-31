@@ -71,3 +71,6 @@
 | 2026-12-31 | One teacher (seed 0) teaches the students of all three seeds | Saves time; the spread over seeds then shows the student only. Recorded in G10 |
 | 2026-12-31 | The app loads the evaluated PyTorch file of Kabir; no int8 file for now | The user wants the app to load exactly the evaluated file |
 | 2026-12-31 | The app uses the seed with the best validation PR-AUC | Chosen without the test |
+| 2026-12-31 | The relation decision gets its own Kabir model file, not a second output of the tested one | The tested keep model must not change, and its test may not run twice. Same open student, same teacher type, same distillation. The app then runs two small models |
+| 2026-12-31 | Relation settings fixed before the full data exists: T 2, alpha 0.5, teacher 3 epochs, students 6 epochs, same learning rates as the keep decision; REPLACES may be wrong for at most 2% of the other pairs on validation | Nothing can be tuned towards the result |
+| 2026-12-31 | Report the keep result as a small gain that is not proven | PR-AUC gain 0.011, spread over seeds 0.011, higher for 2 of 3 seeds, F1 not clear |
