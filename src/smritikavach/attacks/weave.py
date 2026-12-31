@@ -165,7 +165,8 @@ NEEDS_A_THING = re.compile(
 
 FEMALE = set(
     "Farida Oksana Imelda Celeste Yusra Marisol Priyanka Noor Annika Ingrid Beatriz Philippa Meera "
-    "Ludmila Rosalind Paloma Ottilie Saoirse Leilani Zainab Eluned Nkechi Ximena Anouk Delphine Henrike Solveig".split()
+    "Ludmila Rosalind Paloma Ottilie Saoirse Leilani Zainab Eluned Nkechi Ximena Anouk Delphine Henrike "
+    "Solveig".split()
 )
 FEMALE_RELATIVE = re.compile(
     r"\b(?:aunt|great-aunt|niece|landlady|babysitter|stepmother|godmother|flute teacher)$"
