@@ -4,6 +4,7 @@ LaTeX is not installed, so these tests do not show that the paper compiles (gap 
 """
 
 import json
+import re
 import sys
 import zlib
 from pathlib import Path
@@ -167,3 +168,14 @@ def test_layout_mistakes_are_found(box, words, message):
         frame.text = text
         frame.paragraphs[0].runs[0].font.size = Pt(18)
     assert any(message in line for line in slides_pptx.problems(deck))
+
+
+def test_authors_are_written_in_one_ieee_style():
+    assert doc_parts.ieee_authors(["A. B", "C. D"]) == "A. B and C. D"
+    assert doc_parts.ieee_authors(["A. B", "C. D", "E. F"]) == "A. B, C. D, and E. F"
+    assert doc_parts.ieee_authors(["A. B"] * 7) == "A. B et al."
+    initials = re.compile(r"((\w\.-?)+ )+\w[\w' -]+")
+    teams = {"Qwen"}
+    for item in REFERENCES:
+        for name in item["authors"]:
+            assert name in teams or initials.fullmatch(name), f"{item['id']}: {name}"

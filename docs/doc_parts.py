@@ -500,3 +500,17 @@ FIGURES = {
     "system": (system_figure, "Path of a message and of a question."),
     "attacks": (attack_figure, f"Attack success at retrieval. {LINES}"),
 }
+
+
+# ---- references, one IEEE style for every document -----------------------------------------------
+MOST_AUTHORS = 6
+
+
+def ieee_authors(names: list[str] | str) -> str:
+    """ "A. One and B. Two", "A. One, B. Two, and C. Three", or "A. One et al." for more than six."""
+    names = [names] if isinstance(names, str) else names
+    if len(names) > MOST_AUTHORS:
+        return f"{names[0]} et al."
+    if len(names) < 3:
+        return " and ".join(names)
+    return ", ".join(names[:-1]) + ", and " + names[-1]

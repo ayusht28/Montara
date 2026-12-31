@@ -45,6 +45,7 @@ from doc_parts import (  # noqa: E402
     THREATS,
     BuildError,
     Numbers,
+    ieee_authors,
 )  # fmt: skip
 
 
@@ -297,10 +298,10 @@ class Report:
     def reference_list(self) -> None:
         self.heading("References", 1, numbered=False)
         for number, item in enumerate(self.references, 1):
-            names = item["authors"]
-            names = names if isinstance(names, str) else ", ".join(names)
+            names = ieee_authors(item["authors"])
             self.doc.add_paragraph(
-                f"[{number}] {names}. {item['title']}. arXiv:{item['id']}, {item['year']}. {item['link']}"
+                f"[{number}] {names}, “{item['title']},” arXiv:{item['id']}, {item['year']}. "
+                f"[Online]. Available: {item['link']}"
             )
 
 
@@ -371,6 +372,9 @@ def _build(root: Path, out: Path, draft: bool) -> dict:
     allowed = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     report_file, slides_file = out / "report.docx", out / "slides.pptx"
     out.mkdir(parents=True, exist_ok=True)
+    properties = report.doc.core_properties
+    properties.title, properties.comments = "SmritiKavach", ""
+    properties.author = properties.last_modified_by = "[[STUDENT NAME]]"
     report.doc.save(report_file)
     slides.save(slides_file)
     texts = {REPORT: CHECK.document_text(report_file), SLIDES: CHECK.document_text(slides_file), PAPER: paper}

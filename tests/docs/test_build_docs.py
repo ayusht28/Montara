@@ -80,7 +80,7 @@ def text_of(root):
 def test_right_number_and_its_source(project):
     docs.build(project)
     assert "It is 0.123 [1]." in text_of(project)
-    assert "[1] A B, C D. T. arXiv:1503.02531, 2015." in text_of(project)
+    assert "[1] A B and C D, “T,” arXiv:1503.02531, 2015. [Online]. Available: https://x.org" in text_of(project)
     listed = json.loads((project / "docs/generated/numbers.json").read_text())
     assert {"file": docs.REPORT, "key": "demo", "format": ".3f", "text": "0.123"} in listed
     assert {e["file"] for e in listed} == {docs.REPORT, "docs/VIVA_GUIDE.md"}

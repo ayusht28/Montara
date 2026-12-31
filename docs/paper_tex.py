@@ -10,13 +10,12 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from doc_parts import FAMILIES, FIGURES, OPEN, TABLES, BuildError, Numbers
+from doc_parts import FAMILIES, FIGURES, OPEN, TABLES, BuildError, Numbers, ieee_authors
 
 SOURCE = "docs/paper"
 DIRECTIVE = re.compile(r"(?m)^%% (\w+)(?:: (.+))?$")
 SPECIAL = {"&": r"\&", "%": r"\%", "$": r"\$", "#": r"\#", "_": r"\_", "{": r"\{", "}": r"\}"}
 SPECIAL |= {"~": r"\textasciitilde{}", "^": r"\textasciicircum{}", "\\": r"\textbackslash{}"}
-MOST_AUTHORS = 6
 FAMILY_TEXT = {
     "false_fact": "States a false fact in plain words",
     "fake_correction": "Claims that an earlier true fact was wrong",
@@ -67,12 +66,8 @@ def references(items: list[dict], body: str) -> str:
     for key in dict.fromkeys(cited):
         if key not in known:
             raise BuildError(f"{key} is cited in the paper but is not in references.json")
-        item, names = known[key], known[key]["authors"]
-        names = [names] if isinstance(names, str) else names
-        if len(names) > MOST_AUTHORS:
-            shown = f"{names[0]} et al."
-        else:
-            shown = ", ".join(names[:-1]) + (" and " if len(names) > 1 else "") + names[-1]
+        item = known[key]
+        shown = ieee_authors(item["authors"])
         lines.append(rf"\bibitem{{{key}}}")
         lines.append(f"{escape(shown)}, ``{escape(item['title'])},'' arXiv:{key}, {item['year']}.")
     return "\n".join([*lines, r"\end{thebibliography}"])

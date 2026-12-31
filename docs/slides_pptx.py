@@ -486,7 +486,8 @@ def make(root: Path, numbers: Numbers, figures: Path) -> tuple[object, list[str]
     for one in SLIDES:
         one(deck)
     deck.deck.core_properties.title = "SmritiKavach"
-    deck.deck.core_properties.author = ""
+    deck.deck.core_properties.author = "[[STUDENT NAME]]"
+    deck.deck.core_properties.last_modified_by = "[[STUDENT NAME]]"
     return deck.deck, deck.missing
 
 
