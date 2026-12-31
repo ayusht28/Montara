@@ -7,7 +7,6 @@ An AI agent with long-term memory can store useless messages, and it can be tric
 - **Keep score:** is this worth remembering?
 - **Poison score:** does this look like an attempt to plant a harmful memory?
 
-This is an M.Tech cybersecurity capstone project. It is a research prototype, not a finished security product.
 
 ## Status
 
