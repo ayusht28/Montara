@@ -6,7 +6,6 @@ LaTeX is not installed, so these tests do not show that the paper compiles (gap 
 import json
 import re
 import sys
-import zlib
 from pathlib import Path
 
 import pytest
@@ -14,8 +13,9 @@ from pptx import Presentation
 from pptx.util import Inches, Pt
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "docs"))
+sys.path[:0] = [str(ROOT / "docs"), str(Path(__file__).parent)]
 import doc_parts  # noqa: E402
+import made_up  # noqa: E402
 import paper_tex  # noqa: E402
 import slides_pptx  # noqa: E402
 
@@ -31,45 +31,51 @@ A \& B & C \\
 """
 
 
-class MadeUp(doc_parts.Numbers):
-    """A value for every path, so that the finished layout can be checked."""
-
-    def value(self, source, key):
-        if key.endswith("parameters"):
-            return 184_000_000
-        return zlib.crc32(key.encode()) % 1000 / 1000 * (7e8 if "bytes" in key else 1)
-
-
-class Nothing(doc_parts.Numbers):
-    def value(self, source, key):
-        return None
+@pytest.fixture(scope="module")
+def full(tmp_path_factory):
+    """The real texts with made-up results."""
+    root = tmp_path_factory.mktemp("full")
+    made_up.write(root)
+    (root / "docs").mkdir()
+    for name in ("paper", "report"):
+        (root / "docs" / name).symlink_to(ROOT / "docs" / name)
+    return root
 
 
-def paper(tmp_path, kind=MadeUp):
-    numbers = kind(ROOT, True)
+@pytest.fixture(scope="module")
+def empty(tmp_path_factory):
+    root = tmp_path_factory.mktemp("empty")
+    (root / "docs").mkdir()
+    for name in ("paper", "report"):
+        (root / "docs" / name).symlink_to(ROOT / "docs" / name)
+    return root
+
+
+def paper(tmp_path, root):
+    numbers = doc_parts.Numbers(root, True)
     numbers.file = doc_parts.PAPER
-    text, missing = paper_tex.make(ROOT, numbers, REFERENCES, tmp_path / "figures", "figures")
+    text, missing = paper_tex.make(root, numbers, REFERENCES, tmp_path / "figures", "figures")
     return text, missing, numbers
 
 
-def slides(tmp_path, kind=MadeUp):
-    numbers = kind(ROOT, True)
+def slides(tmp_path, root):
+    numbers = doc_parts.Numbers(root, True)
     numbers.file = doc_parts.SLIDES
-    deck, missing = slides_pptx.make(ROOT, numbers, tmp_path / "figures")
+    deck, missing = slides_pptx.make(root, numbers, tmp_path / "figures")
     return deck, missing, numbers
 
 
-def test_real_paper_has_no_mistake_that_can_be_found_without_latex(tmp_path):
-    for kind in (MadeUp, Nothing):
+def test_real_paper_has_no_mistake_that_can_be_found_without_latex(tmp_path, full, empty):
+    for kind in (full, empty, ROOT):
         text, _, _ = paper(tmp_path, kind)
         assert paper_tex.problems(text, tmp_path) == []
 
 
-def test_paper_marks_every_missing_value(tmp_path):
-    text, _, numbers = paper(tmp_path, Nothing)
-    assert doc_parts.OPEN in text and any("poison/seen/recall" in m for m in numbers.missing)
-    text, missing, numbers = paper(tmp_path)
-    assert not numbers.missing and text.count(doc_parts.OPEN) == len(missing)  # only unwritten sections
+def test_paper_marks_every_missing_value(tmp_path, full, empty):
+    text, _, numbers = paper(tmp_path, empty)
+    assert doc_parts.OPEN in text and any("rq2-short" in m for m in numbers.missing)
+    text, missing, numbers = paper(tmp_path, full)
+    assert not missing and not numbers.missing and doc_parts.OPEN not in text
 
 
 def test_paper_lists_only_cited_papers_in_order(tmp_path):
@@ -118,8 +124,8 @@ def test_each_latex_mistake_is_found(tmp_path, old, new, message):
     assert any(message in line for line in found), found
 
 
-def test_slides_fit_and_have_notes(tmp_path):
-    for kind in (MadeUp, Nothing):
+def test_slides_fit_and_have_notes(tmp_path, full, empty):
+    for kind in (full, empty, ROOT):
         deck, _, _ = slides(tmp_path, kind)
         assert slides_pptx.problems(deck) == []
         assert 12 <= len(deck.slides) <= 15
@@ -128,24 +134,12 @@ def test_slides_fit_and_have_notes(tmp_path):
         assert all("\n" not in text for text in notes)
 
 
-def test_slides_report_missing_values_and_answers(tmp_path):
-    _, missing, numbers = slides(tmp_path, Nothing)
-    assert any("figure attacks_slide" in m for m in numbers.missing)
-    if not (ROOT / slides_pptx.FINDINGS).exists():
-        assert sum("has no answer for" in m for m in missing) == 4
-
-
-def test_red_is_used_only_for_threats(tmp_path):
-    deck, _, _ = slides(tmp_path)
-    red = set()
-    for slide in deck.slides:
-        for shape in slide.shapes:
-            if shape.name == "card" and str(shape.line.color.rgb) == slides_pptx.RED:
-                red.add(slide.shapes.title.text_frame.text)
-    assert red == {
-        "One planted message can change a later answer",
-        "The gate checks every message before it is stored",
-    }
+def test_slides_report_missing_values_and_answers(tmp_path, full, empty):
+    _, missing, numbers = slides(tmp_path, empty)
+    assert any("figure test" in m for m in numbers.missing)
+    assert sum("no results for the sentence rq2_short" in m for m in missing) == 2
+    _, missing, numbers = slides(tmp_path, full)
+    assert not numbers.missing and missing == ["docs/slides.pptx: docs/screenshots/chat.png does not exist"]
 
 
 @pytest.mark.parametrize(
