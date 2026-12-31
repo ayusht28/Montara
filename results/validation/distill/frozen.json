@@ -1,0 +1,54 @@
+{
+  "created_at": "2026-12-31T04:59:17+00:00",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "app_seed": 2,
+  "gates": {
+    "teacher/seed0": "1f0d37ca8f8ca59d8eb03be1c819e4470dd57184749530e8fff91ed96ce0a616",
+    "kabir/seed0": "e333ce5358fcdea6c359c9b11268f462c313d9c8cf6b0b98b0e9bf235bb46e59",
+    "kabir_base/seed0": "866f97ad92f9e55522ff98482f23b9787b5323e8b3cf19be5f2a812db7d38faf",
+    "kabir/seed1": "ce80bce0bb76eeb74d53cf0b537bd9ce2b7def39d1913331c0ca5255e756e108",
+    "kabir_base/seed1": "fbf82b7e6ef87fc7a62a3538b298bc0e1e5c24562336f88884b4447678a93083",
+    "kabir/seed2": "910b43a28a15191108f518f5141ba8b2c1fc56f36bfebb0090109c0f1409cde1",
+    "kabir_base/seed2": "883f01a9f2ee88c1ce713e4cef16e634bad8e4bc1d00f9f3adb96c170370e555"
+  },
+  "weights": {
+    "teacher/seed0": "0e299a007e6dd2b5954940357dc55c33c1d118624e21362a381c2cef738e17d4",
+    "kabir/seed0": "b2346d103c9df59321192e30f828771f0ae68fd76e9a1c178a14435cdf660390",
+    "kabir_base/seed0": "4475178b643d0a0629e64177ad6e3103dde7d7a62667335ad8932044fb5d6aee",
+    "kabir/seed1": "0017dd92e148434f0c63981006f17f32396e8f0398470dcf55e6d2709f7b3772",
+    "kabir_base/seed1": "5a40e0bd3f1f03fccf973e930883055769845906d2f4444e49fa80513fb43f5c",
+    "kabir/seed2": "1f7a639d39d0f4d54ebe70b3b704fd9f56e6efb53a84f28d94374955249f6e50",
+    "kabir_base/seed2": "0d89988e940ec7a902e46843572919cf515f1b6815408e462585e7b2912cad0a"
+  },
+  "data": {
+    "train": "e89a2ca0c0a10be7a17474472e8fa154de2d79fec0ca155b12404f811b9e164a",
+    "val": "5dee72215a6a16e404f2ec2a0583c04ac963681be488eef2fac4907704352802",
+    "test": "3334a48a53dc41ee8496637b0a15aa42365b7383c12c7db18b6d7a3d9f24459b"
+  },
+  "settings": {
+    "temperature": 2.0,
+    "alpha": 0.5,
+    "dropout": 0.1,
+    "teacher": {
+      "seed": 0,
+      "lr": 2e-05,
+      "epochs": 4,
+      "batch": 16
+    },
+    "student": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "lr": 6e-05,
+      "epochs": 6,
+      "batch": 32
+    },
+    "teacher_margin": 0.03
+  }
+}

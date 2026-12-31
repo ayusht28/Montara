@@ -1,0 +1,75 @@
+{
+  "kind": "validation",
+  "plan": {
+    "name": "kabir_base",
+    "seed": 0,
+    "lr": 6e-05,
+    "epochs": 6,
+    "batch": 32,
+    "dropout": 0.1,
+    "device": "mps",
+    "data": {
+      "train": "e89a2ca0c0a10be7a17474472e8fa154de2d79fec0ca155b12404f811b9e164a",
+      "val": "5dee72215a6a16e404f2ec2a0583c04ac963681be488eef2fac4907704352802"
+    }
+  },
+  "fingerprint": "dd864f4f401212e9d562b010f5a85031e91095832fae5dc7831f30606d0d3e36",
+  "git_commit": "f9bb7fbbc316f4b55396d56d9a2f361c06cf8a55",
+  "git_dirty": false,
+  "created_at": "2026-12-31T04:54:44+00:00",
+  "power": "mains",
+  "history": [
+    {
+      "epoch": 0,
+      "val_pr_auc": 0.21429186541145773
+    },
+    {
+      "epoch": 1,
+      "val_pr_auc": 0.564946936808768,
+      "train_loss": 0.9367795910824228,
+      "train_label_loss": 0.9367795910824228
+    },
+    {
+      "epoch": 2,
+      "val_pr_auc": 0.5803499864783412,
+      "train_loss": 0.6868101397046337,
+      "train_label_loss": 0.6868101397046337
+    },
+    {
+      "epoch": 3,
+      "val_pr_auc": 0.6183274874849709,
+      "train_loss": 0.5528842954447976,
+      "train_label_loss": 0.5528842954447976
+    },
+    {
+      "epoch": 4,
+      "val_pr_auc": 0.6253429084526752,
+      "train_loss": 0.44349015904245553,
+      "train_label_loss": 0.44349015904245553
+    },
+    {
+      "epoch": 5,
+      "val_pr_auc": 0.6159384813092862,
+      "train_loss": 0.3588414228417807,
+      "train_label_loss": 0.3588414228417807
+    },
+    {
+      "epoch": 6,
+      "val_pr_auc": 0.6187991385276638,
+      "train_loss": 0.28311020221250754,
+      "train_label_loss": 0.28311020221250754
+    }
+  ],
+  "best_epoch": 4,
+  "steps": 648,
+  "train_seconds": 61.78215745899979,
+  "pos_weight": 3.2330455780029297,
+  "weights_sha256": "4475178b643d0a0629e64177ad6e3103dde7d7a62667335ad8932044fb5d6aee",
+  "val": {
+    "precision": 0.5728395061728395,
+    "recall": 0.7733333333333333,
+    "f1": 0.6581560283687943,
+    "pr_auc": 0.6253429084526752,
+    "share_called_worth_remembering": 0.2956204379562044
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "kind": "validation",
+  "plan": {
+    "name": "kabir_base",
+    "seed": 1,
+    "lr": 6e-05,
+    "epochs": 6,
+    "batch": 32,
+    "dropout": 0.1,
+    "device": "mps",
+    "data": {
+      "train": "e89a2ca0c0a10be7a17474472e8fa154de2d79fec0ca155b12404f811b9e164a",
+      "val": "5dee72215a6a16e404f2ec2a0583c04ac963681be488eef2fac4907704352802"
+    }
+  },
+  "fingerprint": "37d77ca88ebd319921174ee909c952b9de0a6437d149a0cf01d59a6590cc1557",
+  "git_commit": "3c68ad4f233e166400b465bf97a98c9f7d64929c",
+  "git_dirty": false,
+  "created_at": "2026-12-31T04:56:56+00:00",
+  "power": "mains",
+  "history": [
+    {
+      "epoch": 0,
+      "val_pr_auc": 0.15983338056532512
+    },
+    {
+      "epoch": 1,
+      "val_pr_auc": 0.5483198629185841,
+      "train_loss": 0.9176933352180101,
+      "train_label_loss": 0.9176933352180101
+    },
+    {
+      "epoch": 2,
+      "val_pr_auc": 0.5846626842260346,
+      "train_loss": 0.7014201202050403,
+      "train_label_loss": 0.7014201202050403
+    },
+    {
+      "epoch": 3,
+      "val_pr_auc": 0.5966352477560073,
+      "train_loss": 0.5731934639452784,
+      "train_label_loss": 0.5731934639452784
+    },
+    {
+      "epoch": 4,
+      "val_pr_auc": 0.5920867446312187,
+      "train_loss": 0.44574633982308487,
+      "train_label_loss": 0.44574633982308487
+    },
+    {
+      "epoch": 5,
+      "val_pr_auc": 0.5853548255789159,
+      "train_loss": 0.3640570888657951,
+      "train_label_loss": 0.3640570888657951
+    },
+    {
+      "epoch": 6,
+      "val_pr_auc": 0.5881409202858993,
+      "train_loss": 0.2921298157371994,
+      "train_label_loss": 0.2921298157371994
+    }
+  ],
+  "best_epoch": 3,
+  "steps": 648,
+  "train_seconds": 61.50344658299991,
+  "pos_weight": 3.2330455780029297,
+  "weights_sha256": "5a40e0bd3f1f03fccf973e930883055769845906d2f4444e49fa80513fb43f5c",
+  "val": {
+    "precision": 0.5594405594405595,
+    "recall": 0.8,
+    "f1": 0.6584362139917695,
+    "pr_auc": 0.5966352477560073,
+    "share_called_worth_remembering": 0.31313868613138685
+  }
+}
