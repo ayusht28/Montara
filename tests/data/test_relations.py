@@ -7,7 +7,17 @@ import pytest
 
 from smritikavach.data import relation_checks as rc
 from smritikavach.data.common import RAW_FILES, read_jsonl
-from smritikavach.data.relations import HARD_CASES, LABELS, SIZES, WORDING, build, make_pairs
+from smritikavach.data.relations import (
+    HARD_CASES,
+    LABELS,
+    SIZES,
+    WORDING,
+    build,
+    core,
+    fill,
+    make_pairs,
+    repeated,
+)
 
 SEED = 20261230
 KEYS = {"single": {"switch", "both"}, "multi": set()}
@@ -146,3 +156,32 @@ def test_timeline_answers_follow_from_the_events(files):
                         for e in events
                         if e["fact_id"] == f"me/{topic}/temp" and e["time"][:7] == q["as_of"][:7]
                     ]
+
+
+def test_small_talk_cannot_hide_a_copy(pairs):
+    row = pairs["val"][0]
+    aside, frame = WORDING["val"].ASIDES[0], WORDING["val"].FRAMES[0]
+    copy = row | {"new_text": f"{aside} {frame.format(s=core(row['new_text'], 'val'))}"}
+    assert core(copy["new_text"], "val") == core(row["new_text"], "val")
+    assert repeated(copy, [row])
+
+
+def test_an_easy_new_pair_never_joins_topics_of_one_area():
+    topics = WORDING["train"].TOPICS
+    for r in make_pairs("train", 200, SEED):
+        if r["label"] == "NEW" and "/" in (new := r["template_id"].split(">")[1]):
+            area = topics[r["topic"]].get("area")
+            assert area is None or area != topics[new.split("/")[0]].get("area")
+
+
+def test_article_fits_the_value_only():
+    assert fill("a {v} for a one-time use", v="air fryer") == "an air fryer for a one-time use"
+
+
+def test_every_val_score_is_kept(tmp_path):
+    result = {"counts": {s: {"pairs": 1} for s in rc.SPLITS}, "word_model": {}, "failures": ["x"]}
+    for text in ("a", "a", "b"):
+        for s in rc.SPLITS:
+            (tmp_path / f"relations_{s}.jsonl").write_text(text)
+        rc.log(tmp_path, result)
+    assert len(read_jsonl(tmp_path / "relation_score_log.jsonl")) == 2
