@@ -86,6 +86,7 @@
 | 2026-12-31 | Work stops at 88% of the weekly limit (before: 90%) | User rule |
 | 2026-12-31 | The Chat is fixed first, with a simple rule for the relation, labelled "rule". The relation model replaces it only if it beats the rule on validation data and passes Kartik | User rule |
 | 2026-12-31 | Work may use the weekly limit up to 100% (before: 88%) | User rule |
+| 2026-12-31 | The app keeps the rule for the relation. Kabir wins on our generated pairs (test macro-F1 0.874 against 0.160), but Kartik rejected the switch: it misses short chat messages such as "I live in Surat" and "I moved to Pune" | User rule: the model is used only if Kartik passes it |
 
 ## 2026-12-31: The Chat reads unknown wording with the local language model, and checks every line
 Two rounds of new conversations each gave 22 of 40 with sentence patterns alone. New patterns did not help with new wording. Now the patterns read first. What they cannot read, the local model (Qwen2.5-1.5B) writes again as short plain facts, and the same rule compares them. A line is used only if its value was said in the message, there is a word for that kind of fact, and an end was really said (`src/montara/memory/reader.py`). The user's own words are stored next to it. The lists of rounds 1 and 2 are seen data, so only a new list counts as a pass rate.
