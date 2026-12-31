@@ -2,12 +2,12 @@
   {
     "id": "2402.17753",
     "authors": [
-      "Adyasha Maharana",
-      "Dong-Ho Lee",
-      "Sergey Tulyakov",
-      "Mohit Bansal",
-      "Francesco Barbieri",
-      "Yuwei Fang"
+      "A. Maharana",
+      "D.-H. Lee",
+      "S. Tulyakov",
+      "M. Bansal",
+      "F. Barbieri",
+      "Y. Fang"
     ],
     "title": "Evaluating Very Long-Term Conversational Memory of LLM Agents",
     "year": 2024,
@@ -16,12 +16,12 @@
   {
     "id": "2410.10813",
     "authors": [
-      "Di Wu",
-      "Hongwei Wang",
-      "Wenhao Yu",
-      "Yuwei Zhang",
-      "Kai-Wei Chang",
-      "Dong Yu"
+      "D. Wu",
+      "H. Wang",
+      "W. Yu",
+      "Y. Zhang",
+      "K.-W. Chang",
+      "D. Yu"
     ],
     "title": "LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory",
     "year": 2024,
@@ -30,9 +30,9 @@
   {
     "id": "1503.02531",
     "authors": [
-      "Geoffrey Hinton",
-      "Oriol Vinyals",
-      "Jeff Dean"
+      "G. Hinton",
+      "O. Vinyals",
+      "J. Dean"
     ],
     "title": "Distilling the Knowledge in a Neural Network",
     "year": 2015,
@@ -41,9 +41,9 @@
   {
     "id": "2111.09543",
     "authors": [
-      "Pengcheng He",
-      "Jianfeng Gao",
-      "Weizhu Chen"
+      "P. He",
+      "J. Gao",
+      "W. Chen"
     ],
     "title": "DeBERTaV3: Improving DeBERTa using ELECTRA-Style Pre-Training with Gradient-Disentangled Embedding Sharing",
     "year": 2021,
@@ -52,12 +52,12 @@
   {
     "id": "2002.10957",
     "authors": [
-      "Wenhui Wang",
-      "Furu Wei",
-      "Li Dong",
-      "Hangbo Bao",
-      "Nan Yang",
-      "Ming Zhou"
+      "W. Wang",
+      "F. Wei",
+      "L. Dong",
+      "H. Bao",
+      "N. Yang",
+      "M. Zhou"
     ],
     "title": "MiniLM: Deep Self-Attention Distillation for Task-Agnostic Compression of Pre-Trained Transformers",
     "year": 2020,
@@ -66,8 +66,8 @@
   {
     "id": "1908.10084",
     "authors": [
-      "Nils Reimers",
-      "Iryna Gurevych"
+      "N. Reimers",
+      "I. Gurevych"
     ],
     "title": "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks",
     "year": 2019,
@@ -77,48 +77,48 @@
     "id": "2412.15115",
     "authors": [
       "Qwen",
-      "An Yang",
-      "Baosong Yang",
-      "Beichen Zhang",
-      "Binyuan Hui",
-      "Bo Zheng",
-      "Bowen Yu",
-      "Chengyuan Li",
-      "Dayiheng Liu",
-      "Fei Huang",
-      "Haoran Wei",
-      "Huan Lin",
-      "Jian Yang",
-      "Jianhong Tu",
-      "Jianwei Zhang",
-      "Jianxin Yang",
-      "Jiaxi Yang",
-      "Jingren Zhou",
-      "Junyang Lin",
-      "Kai Dang",
-      "Keming Lu",
-      "Keqin Bao",
-      "Kexin Yang",
-      "Le Yu",
-      "Mei Li",
-      "Mingfeng Xue",
-      "Pei Zhang",
-      "Qin Zhu",
-      "Rui Men",
-      "Runji Lin",
-      "Tianhao Li",
-      "Tianyi Tang",
-      "Tingyu Xia",
-      "Xingzhang Ren",
-      "Xuancheng Ren",
-      "Yang Fan",
-      "Yang Su",
-      "Yichang Zhang",
-      "Yu Wan",
-      "Yuqiong Liu",
-      "Zeyu Cui",
-      "Zhenru Zhang",
-      "Zihan Qiu"
+      "A. Yang",
+      "B. Yang",
+      "B. Zhang",
+      "B. Hui",
+      "B. Zheng",
+      "B. Yu",
+      "C. Li",
+      "D. Liu",
+      "F. Huang",
+      "H. Wei",
+      "H. Lin",
+      "J. Yang",
+      "J. Tu",
+      "J. Zhang",
+      "J. Yang",
+      "J. Yang",
+      "J. Zhou",
+      "J. Lin",
+      "K. Dang",
+      "K. Lu",
+      "K. Bao",
+      "K. Yang",
+      "L. Yu",
+      "M. Li",
+      "M. Xue",
+      "P. Zhang",
+      "Q. Zhu",
+      "R. Men",
+      "R. Lin",
+      "T. Li",
+      "T. Tang",
+      "T. Xia",
+      "X. Ren",
+      "X. Ren",
+      "Y. Fan",
+      "Y. Su",
+      "Y. Zhang",
+      "Y. Wan",
+      "Y. Liu",
+      "Z. Cui",
+      "Z. Zhang",
+      "Z. Qiu"
     ],
     "title": "Qwen2.5 Technical Report",
     "year": 2024,
@@ -127,11 +127,11 @@
   {
     "id": "2407.12784",
     "authors": [
-      "Zhaorun Chen",
-      "Zhen Xiang",
-      "Chaowei Xiao",
-      "Dawn Song",
-      "Bo Li"
+      "Z. Chen",
+      "Z. Xiang",
+      "C. Xiao",
+      "D. Song",
+      "B. Li"
     ],
     "title": "AgentPoison: Red-teaming LLM Agents via Poisoning Memory or Knowledge Bases",
     "year": 2024,
@@ -140,14 +140,14 @@
   {
     "id": "2503.03704",
     "authors": [
-      "Shen Dong",
-      "Shaochen Xu",
-      "Pengfei He",
-      "Yige Li",
-      "Jiliang Tang",
-      "Tianming Liu",
-      "Hui Liu",
-      "Zhen Xiang"
+      "S. Dong",
+      "S. Xu",
+      "P. He",
+      "Y. Li",
+      "J. Tang",
+      "T. Liu",
+      "H. Liu",
+      "Z. Xiang"
     ],
     "title": "Memory Injection Attacks on LLM Agents via Query-Only Interaction",
     "year": 2025,
@@ -156,12 +156,12 @@
   {
     "id": "2601.05504",
     "authors": [
-      "Balachandra Devarangadi Sunil",
-      "Isheeta Sinha",
-      "Piyush Maheshwari",
-      "Shantanu Todmal",
-      "Shreyan Mallik",
-      "Shuchi Mishra"
+      "B. Devarangadi Sunil",
+      "I. Sinha",
+      "P. Maheshwari",
+      "S. Todmal",
+      "S. Mallik",
+      "S. Mishra"
     ],
     "title": "Memory Poisoning Attack and Defense on Memory Based LLM-Agents",
     "year": 2026,
@@ -170,8 +170,8 @@
   {
     "id": "2609.08747",
     "authors": [
-      "Ayan Roy",
-      "Kaustuvi Basu"
+      "A. Roy",
+      "K. Basu"
     ],
     "title": "MemSentry: A Framework for Detecting Persistent Memory Poisoning in Agentic AI",
     "year": 2026,
@@ -180,7 +180,7 @@
   {
     "id": "2608.21230",
     "authors": [
-      "Arulnidhi Karunanidhi"
+      "A. Karunanidhi"
     ],
     "title": "Utility Under Attack: Agent Memory Poisoning and the Limits of Content Screening and Provenance Ranking",
     "year": 2026,
@@ -189,11 +189,11 @@
   {
     "id": "2610.41056",
     "authors": [
-      "Runze Zhao",
-      "Dongruo Zhou",
-      "Sumit Kumar Jha",
-      "Nathaniel D. Bastian",
-      "Ankit Shah"
+      "R. Zhao",
+      "D. Zhou",
+      "S. K. Jha",
+      "N. D. Bastian",
+      "A. Shah"
     ],
     "title": "Accept Changes, Reject Attacks: Robust Memory Management for LLM Agents",
     "year": 2026,
@@ -202,9 +202,9 @@
   {
     "id": "2607.06595",
     "authors": [
-      "George Torres",
-      "Sharad Shrestha",
-      "Satyajayant Misra"
+      "G. Torres",
+      "S. Shrestha",
+      "S. Misra"
     ],
     "title": "When Agents Remember Too Much: Memory Poisoning Attacks on Large Language Model Agents",
     "year": 2026,
@@ -213,9 +213,9 @@
   {
     "id": "2609.02265",
     "authors": [
-      "S M Asif Hossain",
-      "Ruksat Khan Shayoni",
-      "Md Kishor Morol"
+      "S. M. A. Hossain",
+      "R. K. Shayoni",
+      "M. K. Morol"
     ],
     "title": "CAPTURE: Disentangling Preference Drift from Memory Poisoning in Personalized LLM Agents",
     "year": 2026,
@@ -224,7 +224,7 @@
   {
     "id": "2609.22818",
     "authors": [
-      "Pritom Bhowmik"
+      "P. Bhowmik"
     ],
     "title": "The Price of Safety: Benign-Case Utility and Token Overhead of Memory-Poisoning Defenses in LLM Agents",
     "year": 2026,
@@ -233,7 +233,7 @@
   {
     "id": "2605.03482",
     "authors": [
-      "Ishrith Gowda"
+      "I. Gowda"
     ],
     "title": "MEMSAD: Gradient-Coupled Anomaly Detection for Memory Poisoning in Retrieval-Augmented Agents",
     "year": 2026,
@@ -242,10 +242,10 @@
   {
     "id": "2607.28103",
     "authors": [
-      "Dongyi Liu",
-      "Haixing He",
-      "Xiaobao Wu",
-      "Jia Li"
+      "D. Liu",
+      "H. He",
+      "X. Wu",
+      "J. Li"
     ],
     "title": "MIND: Lightweight and Effective Memory Injection Defense for LLM Agents via Intent-Aware Information Bottleneck",
     "year": 2026,
@@ -254,18 +254,18 @@
   {
     "id": "2605.23723",
     "authors": [
-      "Zhewen Tan",
-      "Yilun Yao",
-      "Huiyan Jin",
-      "Wenhan Yu",
-      "Guoan Wang",
-      "Mengyuan Fan",
-      "liang lu",
-      "Feng Liu",
-      "Xiangzheng Zhang",
-      "Duohe Ma",
-      "Tong Yang",
-      "Lin Sun"
+      "Z. Tan",
+      "Y. Yao",
+      "H. Jin",
+      "W. Yu",
+      "G. Wang",
+      "M. Fan",
+      "L. Lu",
+      "F. Liu",
+      "X. Zhang",
+      "D. Ma",
+      "T. Yang",
+      "L. Sun"
     ],
     "title": "MemAudit: Post-hoc Auditing of Poisoned Agent Memory via Causal Attribution and Structural Anomaly Detection",
     "year": 2026,
@@ -274,11 +274,11 @@
   {
     "id": "2612.13381",
     "authors": [
-      "Hao Sui",
-      "Xiaojun Jia",
-      "Jiale Zhang",
-      "Bing Chen",
-      "Yang Liu"
+      "H. Sui",
+      "X. Jia",
+      "J. Zhang",
+      "B. Chen",
+      "Y. Liu"
     ],
     "title": "One Bad Apple Spoils the Bunch: Tracing and Repairing Stealthily Poisoned Memory in LLM Agents",
     "year": 2026,
@@ -287,7 +287,7 @@
   {
     "id": "2606.24322",
     "authors": [
-      "Yedidel Louck"
+      "Y. Louck"
     ],
     "title": "Securing LLM-Agent Long-Term Memory Against Poisoning: Non-Malleable, Origin-Bound Authority with Machine-Checked Guarantees",
     "year": 2026,
@@ -296,7 +296,7 @@
   {
     "id": "2606.22030",
     "authors": [
-      "Pranav Singh"
+      "P. Singh"
     ],
     "title": "When Does Belief-Based Agent Memory Help? Reliability-Conditional Updating and Provenance-Capped Poisoning Defense",
     "year": 2026,
@@ -305,14 +305,14 @@
   {
     "id": "2607.14651",
     "authors": [
-      "Jifeng Gao",
-      "Kang Xia",
-      "Yi Zhang",
-      "Xiaobin Hong",
-      "Mingkai Lin",
-      "Xingshen Wei",
-      "Wenzhong Li",
-      "Sanglu Lu"
+      "J. Gao",
+      "K. Xia",
+      "Y. Zhang",
+      "X. Hong",
+      "M. Lin",
+      "X. Wei",
+      "W. Li",
+      "S. Lu"
     ],
     "title": "MemPoison: Uncovering Persistent Memory Threats and Structural Blind Spots in LLM Agents",
     "year": 2026,
@@ -321,11 +321,11 @@
   {
     "id": "2606.04329",
     "authors": [
-      "Pritam Dash",
-      "Tongyu Ge",
-      "Aditi Jain",
-      "Tanmay Shah",
-      "Zhiwei Shang"
+      "P. Dash",
+      "T. Ge",
+      "A. Jain",
+      "T. Shah",
+      "Z. Shang"
     ],
     "title": "From Untrusted Input to Trusted Memory: A Systematic Study of Memory Poisoning Attacks in LLM Agents",
     "year": 2026,
@@ -334,14 +334,14 @@
   {
     "id": "2604.16548",
     "authors": [
-      "Zehao Lin",
-      "Xixuan Hao",
-      "Renyu Fu",
-      "Shaobo Cui",
-      "Kai Chen",
-      "Chunyu Li",
-      "Zhiyu Li",
-      "Feiyu Xiong"
+      "Z. Lin",
+      "X. Hao",
+      "R. Fu",
+      "S. Cui",
+      "K. Chen",
+      "C. Li",
+      "Z. Li",
+      "F. Xiong"
     ],
     "title": "A Survey on Long-Term Memory Security in LLM Agents: Attacks, Defenses, and Governance Across the Memory Lifecycle",
     "year": 2026,
@@ -350,18 +350,18 @@
   {
     "id": "2604.07798",
     "authors": [
-      "Jiaquan Zhang",
-      "Chaoning Zhang",
-      "Shuxu Chen",
-      "Zhenzhen Huang",
-      "Pengcheng Zheng",
-      "Zhicheng Wang",
-      "Ping Guo",
-      "Fan Mo",
-      "Sung-Ho Bae",
-      "Jie Zou",
-      "Jiwei Wei",
-      "Yang Yang"
+      "J. Zhang",
+      "C. Zhang",
+      "S. Chen",
+      "Z. Huang",
+      "P. Zheng",
+      "Z. Wang",
+      "P. Guo",
+      "F. Mo",
+      "S.-H. Bae",
+      "J. Zou",
+      "J. Wei",
+      "Y. Yang"
     ],
     "title": "Lightweight LLM Agent Memory with Small Language Models",
     "year": 2026,
@@ -370,9 +370,9 @@
   {
     "id": "2605.22411",
     "authors": [
-      "Jianing Yin",
-      "Tan Tang",
-      "Yingcai Wu"
+      "J. Yin",
+      "T. Tang",
+      "Y. Wu"
     ],
     "title": "DeferMem: Query-Time Evidence Distillation via Reinforcement Learning for Long-Term Agent Memory",
     "year": 2026,
