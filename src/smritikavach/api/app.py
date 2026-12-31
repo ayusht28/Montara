@@ -137,7 +137,7 @@ def create_app(
     settings: EngineSettings | None = None,
     smoke: bool | None = None,
     safety: bool | None = None,
-    results_file: Path = PROJECT_ROOT / "results" / "final" / "summary.json",
+    results_file: Path = PROJECT_ROOT / "results" / "final" / "distillation.json",
     dashboard_dir: Path = PROJECT_ROOT / "dashboard" / "dist",
 ) -> FastAPI:
     """All arguments are optional; tests use them to pass in small replacements."""
@@ -414,7 +414,7 @@ def create_app(
     def verify(body: VerifyIn | None = None) -> dict[str, Any]:
         return asdict(audit.verify(body.noted_head if body else None))
 
-    @app.get("/api/results")
+    @app.get("/api/results/distillation")
     def results() -> dict[str, Any]:
         try:
             text = results_file.read_text(encoding="utf-8")
@@ -422,7 +422,7 @@ def create_app(
         except FileNotFoundError:
             return {"available": False}
         except ValueError as error:
-            raise HTTPException(500, "The results file cannot be read. Build the summary again.") from error
+            raise HTTPException(500, "The results file cannot be read.") from error
         if not isinstance(summary, dict) or summary.get("kind") != "final":
             return {"available": False}
         return {**summary, "available": True}

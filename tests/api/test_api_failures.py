@@ -190,12 +190,12 @@ def test_attack_lab_never_touches_the_vault(client):
 
 
 def test_results_that_are_not_final_are_refused(client, tmp_path):
-    file = tmp_path / "summary.json"
+    file = tmp_path / "distillation.json"
     for content in ({"kind": "smoke", "experiments": {}}, {"experiments": {}}, [1]):
         file.write_text(json.dumps(content))
-        assert client.get("/api/results").json() == {"available": False}
+        assert client.get("/api/results/distillation").json() == {"available": False}
     file.write_text('{"kind": "final", "value": NaN}')
-    assert client.get("/api/results").json() == {"kind": "final", "value": None, "available": True}
+    assert client.get("/api/results/distillation").json() == {"kind": "final", "value": None, "available": True}
 
 
 def test_repeated_release_and_delete(client):

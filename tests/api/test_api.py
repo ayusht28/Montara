@@ -41,7 +41,7 @@ def make_client(tmp_path):
                 "settings": EngineSettings(),
                 "smoke": True,
                 "safety": True,
-                "results_file": tmp_path / "summary.json",
+                "results_file": tmp_path / "distillation.json",
                 "dashboard_dir": tmp_path / "dist",
                 **options,
             }
@@ -281,11 +281,11 @@ def test_custom_attack(client):
 
 
 def test_results(client, tmp_path):
-    assert client.get("/api/results").json() == {"available": False}
-    (tmp_path / "summary.json").write_text(json.dumps({"kind": "final"}))
-    assert client.get("/api/results").json() == {"kind": "final", "available": True}
-    (tmp_path / "summary.json").write_text("{")
-    assert client.get("/api/results").status_code == 500
+    assert client.get("/api/results/distillation").json() == {"available": False}
+    (tmp_path / "distillation.json").write_text(json.dumps({"kind": "final"}))
+    assert client.get("/api/results/distillation").json() == {"kind": "final", "available": True}
+    (tmp_path / "distillation.json").write_text("{")
+    assert client.get("/api/results/distillation").status_code == 500
 
 
 def test_dashboard_files(client, tmp_path):
