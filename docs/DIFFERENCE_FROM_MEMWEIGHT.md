@@ -5,7 +5,7 @@ MemWeight is an older project by the same student. It is kept beside this projec
 ## In short
 
 - **MemWeight asks:** which few stored facts should be sent with a question, within a token limit? It ranks facts with a weighted score and deletes unimportant ones.
-- **SmritiKavach asks:** can one small distilled model keep a memory correct while facts change, nearly as well as a larger teacher, on a laptop CPU?
+- **SmritiKavach asks:** can small distilled models make the decisions of a memory (what to keep, and how a new message relates to an old one) nearly as well as a larger teacher, on a laptop CPU?
 
 MemWeight's own report names our starting point. Its automatic correction check replaced 3 of 40 outdated facts on its unseen test, and it says that telling corrections apart "needs real understanding, which word rules and small vectors do not have".
 
@@ -15,8 +15,8 @@ MemWeight's own report names our starting point. Its automatic correction check 
 |---|---|---|---|
 | Trained model | Two logistic regressions on fixed MiniLM vectors | DeBERTa-v3-base teacher and a fine-tuned MiniLM student | **Main** |
 | Knowledge distillation | None | Teacher to student, against the same student without distillation, 3 seeds | **Main** |
-| Is a message worth keeping? | Word rules and an importance estimate | Learned decision, one head of the model | **Main** |
-| How a new message relates to an old memory | Yes or no: does it replace the closest fact? | Four classes: NEW, SAME, ADDS_DETAIL, REPLACES | **Main**, but the REPLACES case overlaps |
+| Is a message worth keeping? | Word rules and an importance estimate | Learned decision, a model of its own (Kabir) | **Main** |
+| How a new message relates to an old memory | Yes or no: does it replace the closest fact? | Four classes: NEW, SAME, ADDS_DETAIL, REPLACES, a second small model | **Main**, but the REPLACES case overlaps |
 | Replaced facts | Marked inactive, never sent, deleted after 90 days | Closed with an end date, never deleted by the system | **Main** |
 | "What was true before?" | Not supported | Questions about now, about the past, and about a given date | **Main** |
 | Merging repeated facts | The same sentence replaces its older copy | SAME memories are merged and all source messages are kept | **Main** |
@@ -31,7 +31,7 @@ MemWeight's own report names our starting point. Its automatic correction check 
 
 ## What this means for our claims
 
-- "Detects that a fact was replaced" and "forgets old facts" are not new parts of this project. We say so in the report.
+- "Detects that a fact was replaced" and "forgets old facts" are not new parts of this project.
 - The new parts, compared with MemWeight, are distillation, the four-way relation decision, dated versions with questions about the past, merging that keeps its sources, and the evaluation of these parts.
 - "New compared with MemWeight" does not mean new in research. Published work already has several of these parts; see `RELATED_WORK.md`.
 
