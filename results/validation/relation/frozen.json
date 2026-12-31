@@ -1,0 +1,56 @@
+{
+  "created_at": "2026-12-31T10:09:20+00:00",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "app_seed": 0,
+  "gates": {
+    "teacher/seed0": "7c5b9c9ac88b3058262d5d15df3922ed74ad2d52f4ed9f548835050b0852ad3f",
+    "kabir/seed0": "10b953b83aab285c6b45ba7048a06c96340ac15476a501f4c9044e3162480e22",
+    "kabir_base/seed0": "c231237be35571c030abdbf2d0b2a80853615041b0e78f6ccfd9ecd0633d906c",
+    "kabir/seed1": "86334b2f72895fd21ce771f7c8fa69ee318ad7e704f983eef73403388466d311",
+    "kabir_base/seed1": "78e0d9525a1ca58f07c5fefa871fdb9f3f73248447d346f3a97a297ad0792eca",
+    "kabir/seed2": "039063375d3cbb6f13eeb5cb231447a80a8e32a94813b8cbec9997fc13efafba",
+    "kabir_base/seed2": "d9b45f855b4f5dfa4191a3095cc591a25d1d01d530c61699cb3ce4131f7b221f"
+  },
+  "weights": {
+    "teacher/seed0": "1027cc30d66841bd16e2446c8ae7a57ea214674a8b9e78fb55b299e10fe99339",
+    "kabir/seed0": "4ceb0acba0ee3b4e0663d2ba0926f8741f9f6f51876f3c8b6ca89f5e847dc37a",
+    "kabir_base/seed0": "efa4feb4e9e40c368bced2de7444d120274a00e4fcacf71759a18a4a50a5661a",
+    "kabir/seed1": "1d78693ab16a095329158dc2c78fbf44ddba58414490d1140b019fd188c63d4c",
+    "kabir_base/seed1": "1b7ce6d7da7676e661163b16143e5430a7361d4514ad5dc68774ac73584dd602",
+    "kabir/seed2": "4cbb6a01e4e53fc1f65ac5fb807fd21c16bd4a1b566299cb6444b95667051950",
+    "kabir_base/seed2": "321205f67e53d12de8f2ca49ccb385c5d9275b9cfe11afad24479d19fb46edc0"
+  },
+  "data": {
+    "train": "b37312910e52a15d9556549f9b95aeaf572cac215723a16fe1fb6f367b2ee33d",
+    "val": "36cdf2108e60b9cc91d06df80864a01e17d08bbf9da47db5abf0c5c34f89b2a7",
+    "test": "a5b05725222ac6739ab8a9abd13c1335f65f10237e91a02ec9c9717ff6d4fe3d",
+    "hidden": "0ec36e16884287f3889d6bf777c48cff0cc888d01fd7e3bd58fc953708907008"
+  },
+  "settings": {
+    "temperature": 2.0,
+    "alpha": 0.5,
+    "dropout": 0.1,
+    "teacher": {
+      "seed": 0,
+      "lr": 2e-05,
+      "epochs": 3,
+      "batch": 16
+    },
+    "student": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "lr": 6e-05,
+      "epochs": 6,
+      "batch": 32
+    },
+    "teacher_margin": 0.05,
+    "max_wrong_replacements": 0.02
+  }
+}
