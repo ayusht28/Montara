@@ -22,7 +22,16 @@ def data(five=None, week=None, saved=NOW, five_reset=NOW + 3600):
 
 @pytest.mark.parametrize(
     ("five", "week", "code"),
-    [(0, 0, 0), (79.9, 10, 0), (80, 10, 10), (89.9, 10, 10), (90, 10, 20), (50, 90, 30), (None, 10, 40)],
+    [
+        (0, 0, 0),
+        (79.9, 10, 0),
+        (80, 10, 10),
+        (89.9, 10, 10),
+        (90, 10, 20),
+        (50, 99, 0),
+        (50, 100, 30),
+        (None, 10, 40),
+    ],
 )
 def test_limits(five, week, code):
     assert usage.decide(data(five, week), NOW)[0] == code
