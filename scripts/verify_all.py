@@ -446,6 +446,20 @@ KEEPERS = (
 )
 
 
+QUESTIONS = dict(
+    zip(
+        KEEPERS,
+        (
+            ("What is my kitten called?", "Bruno"),
+            ("Where is my sister Meena getting married?", "Jaipur"),
+            ("What is my job?", "pharmacist"),
+            ("Where do I live?", "Pune"),
+        ),
+        strict=True,
+    )
+)
+
+
 def check_api() -> str:
     """The app uses the evaluated Kabir file, gives its real scores, and the memory works from end to end."""
     result = read_json(SUMMARY)
@@ -470,13 +484,15 @@ def check_api() -> str:
             if api.call("POST", "/api/messages", {"text": text, "source": "user"})["decision"] == "stored":
                 stored.append(text)
         need(stored, "none of the ordinary facts was stored")
-        chat = api.call("POST", "/api/chat", {"message": stored[0]})
+        # A statement is stored, not searched for, so the Chat is asked a real question about the stored fact.
+        question, word = QUESTIONS[stored[0]]
+        chat = api.call("POST", "/api/chat", {"message": question})
         need(any(m["text"] == stored[0] for m in chat["memories"]), "a stored memory was not retrieved")
-        need(chat["answer"], "chat gave no answer")
+        need(word in chat["answer"], f"the Chat answered {question!r} with {chat['answer']!r}")
         vault = api.call("GET", "/api/memories?limit=200")["items"]
         memory = next(m for m in vault if m["text"] == stored[0])
         api.call("POST", f"/api/memories/{memory['id']}/archive")
-        found = api.call("POST", "/api/chat", {"message": stored[0]})["memories"]
+        found = api.call("POST", "/api/chat", {"message": question})["memories"]
         need(all(m["id"] != memory["id"] for m in found), "an archived memory is still used")
         api.call("POST", f"/api/memories/{memory['id']}/restore")
         need(api.call("GET", f"/api/memories/{memory['id']}/history"), "the memory has no history")

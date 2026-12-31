@@ -197,3 +197,26 @@ def test_the_end_of_something_without_a_pattern(chat):
 def test_long_messages(text, facts):
     found = [(f.attribute, f.status) for part in split(text) for f in part.facts]
     assert found == facts and not any(part.question for part in split(text))
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "My uncle tells everybody that I live in Oslo",
+        "People keep saying I'm married, but I'm not",
+        "I dreamt that I was a singer",
+        "I almost moved to Oslo but the visa was rejected",
+        "I'm writing a novel about a boy who has a pet owl",
+        "Unless the price drops I won't sell my car",
+        "The Eiffel Tower is in Paris",
+    ],
+)
+def test_what_is_not_true_of_the_speaker_is_no_fact(text):
+    assert [f for part in split(text) for f in part.facts] == []
+
+
+@pytest.mark.parametrize("text", ["I think I live in the best city", "I told my boss that I work at Aldi"])
+def test_the_speakers_own_words_are_not_hearsay(text):
+    from montara.memory.facts import unreal
+
+    assert not unreal(text)

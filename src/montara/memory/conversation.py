@@ -983,6 +983,10 @@ class Conversation:
             memories = [m for m in memories if re.search(rf"\b{re.escape(about)}", clean(m.text), re.I)]
             if not memories:
                 return f"{UNKNOWN}. You have not told me about that.", "rule", []
+        if memories and unreal(
+            memories[0].text
+        ):  # a wish of others, a joke, a story: only what was said, no yes or no
+            return quote(memories[:1]), "extractive", memories
         memories = self._with_news(question, memories, k, as_of, past)
         answer = self.llm.answer(question, [*memories, *(x for m in memories for x in m.linked)])
         if answer.mode == "llm" and not grounded(answer.text, question, memories):

@@ -209,11 +209,17 @@ def part_of(a: str, b: str) -> bool:
 # ---- the state of a statement ---------------------------------------------------------------------
 _UNREAL = re.compile(
     r"^\s*(?:\w+ )?(?:if|suppose|imagine|assume|pretend)\b|\b(?:kidding|joking|just a joke|jk|in my dreams?|dreamt"
-    r"|as if|in a (?:movie|game|story)|hypothetically)\b",
+    r"|as if|in a (?:movie|game|story)|hypothetically|unless|almost (?!always|every|all|\d)\w+(?:ed|t|k)|nearly \w+(?:ed|t|k)"
+    r"|(?:story|novel|film|movie|book|poem|script|play|game|comic) (?:about|where|in which|based on)|(?:i|we) (?:had a )?dream(?:t|ed)? (?:that|last night|i))\b",
     re.I,
 )
+_SAYS = (
+    r"(?:think|say|said|believe|suggest|ask|want|tell|told|insist|expect|claim|assume|guess|joke|hope|wish|pretend"
+    r"|imagine|spread|swear|swore|thought|heard)(?:s|ed|ing)?"
+)
 _HEARSAY = re.compile(  # what somebody else thinks or says about the speaker is not the speaker's own fact
-    r"\b(?:thinks?|says?|said|believes?|suggest(?:s|ed)|asked|asks|wants|told|tells|insists?|expects?)(?: that| me| me to)? (?:i|me to)\b(?<!i think i)(?<!i said i)(?<!i say i)(?<!i told i)",
+    rf"^(?!\W*(?:(?:and|so|but|well|hey|ok|yes|no|btw)\W+)*(?:i|we)\b).*?\b{_SAYS}\b(?: (?!and\b|but\b)[\w']+){{0,3}}? (?:i|me to|that my|my)\b"
+    r"|\bthere (?:is|was) a (?:rumou?r|joke)\b|\baccording to\b",
     re.I,
 )
 _WISH = re.compile(
@@ -411,6 +417,11 @@ def _find(pattern: re.Pattern, text: str) -> re.Match | None:
     match = pattern.search(text)
     while match:
         name, verb = match["only"], match["verb"].lower()
+        if name and re.search(r"\b(?:the|a|an|this|that) (?:\w+ )?$", text[: match.start()], re.I):
+            match = pattern.search(
+                text, match.start() + 1
+            )  # "The Eiffel Tower is in Paris" is not about a person
+            continue
         first = not re.search(r"\w", text[: match.start()])
         if not name or name[0].isupper() or (first and not match["aux"] and re.search(r"(?:s|ed)$", verb)):
             return match
