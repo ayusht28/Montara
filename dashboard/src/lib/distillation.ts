@@ -119,7 +119,10 @@ export function verdict(result: Distillation, metric: MetricId): string | null {
   if (x.std === null || y.std === null)
     return `${lead} There is only one seed, so this can be chance.`;
   const spread = Math.max(x.std, y.std);
-  return difference <= spread
-    ? `${lead} This is not more than the spread over seeds (${spread.toFixed(3)}), so it does not show that either is better.`
-    : `${lead} This is more than the spread over seeds (${spread.toFixed(3)}).`;
+  const seeds = `the spread over seeds (${spread.toFixed(3)})`;
+  if (difference <= spread)
+    return `${lead} This is not more than ${seeds}, so it does not show that either is better.`;
+  if (difference < 2 * spread)
+    return `${lead} This is about as large as ${seeds}, so it is a small gain on this test and not a proven one.`;
+  return `${lead} This is clearly more than ${seeds}.`;
 }

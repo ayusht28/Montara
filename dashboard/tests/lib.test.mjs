@@ -47,7 +47,8 @@ test("names, seeds and speed come from the file, and gaps stay empty", () => {
 
 test("the sentence follows from the numbers", () => {
   const say = (...args) => verdict(read(file(...args)), "pr_auc");
-  assert.match(say([0.7, 0.7], [0.5, 0.5], 0.01), /^PR-AUC: A is higher, 0\.700 against 0\.500.*more than the spread/);
+  assert.match(say([0.7, 0.7], [0.5, 0.5], 0.01), /^PR-AUC: A is higher, 0\.700 against 0\.500.*clearly more than the spread/);
+  assert.match(say([0.7139, 0.7139], [0.703, 0.703], 0.0109), /about as large as the spread.*not a proven one/);
   assert.match(say([0.5, 0.5], [0.7, 0.7], 0.01), /^PR-AUC: B is higher/);
   assert.match(say([0.52, 0.52], [0.5, 0.5], 0.05), /not more than the spread.*does not show that either is better/);
   assert.match(say([0.7], [0.5], null), /only one seed/);
