@@ -494,6 +494,8 @@ def final_test() -> dict:
     code = git_state()
     if test_path().exists():
         raise PermissionError(f"the final test has already run: {test_path()}")
+    if code["git_dirty"]:
+        raise RuntimeError("commit the code first: the test runs only once and must belong to a commit")
     frozen = read_json(report_path("frozen"))
     if frozen["settings"] != load_settings()["relation"]:
         raise RuntimeError("the settings changed after the freeze")
