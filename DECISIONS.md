@@ -75,3 +75,4 @@
 | 2026-12-31 | Relation settings fixed before the full data exists: T 2, alpha 0.5, teacher 3 epochs, students 6 epochs, same learning rates as the keep decision; REPLACES may be wrong for at most 2% of the other pairs on validation | Nothing can be tuned towards the result |
 | 2026-12-31 | Report the keep result as a small gain that is not proven | PR-AUC gain 0.011, spread over seeds 0.011, higher for 2 of 3 seeds, F1 not clear |
 | 2026-12-31 | The report does not claim that the rule for reading the result was written before the test | It was not committed before the test, so git cannot prove it. Models, data and settings were frozen and are provable |
+| 2026-12-31 | The reference check asks arXiv first and DataCite, which holds arXiv's official DOI records, if arXiv does not answer | arXiv limited our requests (error 429). Title, year and author are compared in the same way |
