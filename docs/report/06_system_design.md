@@ -2,128 +2,118 @@
 
 ## Overview
 
-SmritiKavach is one local application. A Python service holds the gate, the memory engine, the audit log and the API. A web dashboard, served by the same process, is the user interface.
+SmritiKavach is one local application. A Python service holds Kabir, the memory engine, the log and the API. A web dashboard, served by the same process, is the user interface.
 
+<!-- figure: system -->
+
+<!-- caption: Parts of the application -->
 | Part | Job | Technology |
 |---|---|---|
-| Gate | Gives keep and poison scores for a text | ONNX Runtime, 8-bit student |
+| Kabir | Scores each message: worth remembering? | PyTorch on the CPU |
 | Embedder | Turns text into a vector for search | all-MiniLM-L6-v2, a Sentence-BERT model [1908.10084] |
-| Memory engine | Decides, stores and ranks | Python, NumPy, SQLite |
-| Audit log | Records every change in a hash chain | SHA-256, SQLite |
-| Answer model | Writes a short answer from memories | Qwen2.5-1.5B, 4-bit, through MLX [2412.15115] |
-| API | Connects the parts | FastAPI on 127.0.0.1 |
+| Memory engine | Stores, dates, merges, links, archives and searches memories | Python, NumPy, SQLite |
+| Log | Records every change in a hash chain | SHA-256, SQLite |
+| Answer model | Writes a short answer from the memories | Qwen2.5-1.5B, 4-bit, through MLX [2412.15115] |
+| API | Connects the parts | FastAPI, on this computer only |
 | Dashboard | Shows and controls the system | React and TypeScript |
 
-## Path of a new message
+## Life of a memory
 
-1. The API checks the size, the fields and the stated source.
-2. The gate scores the text once and returns both scores.
-3. The engine applies the decision table below, from top to bottom.
-4. The change and its audit entry are saved in one database transaction.
+1. **Arrival.** Kabir scores the message. Below the limit, it is not stored. Only its scores and a hash of the text go to the log.
+2. **Comparison.** The engine finds up to five similar active memories. The relation decision says how the message relates to each of them.
+3. **Action.** The message is stored, merged, linked, or it replaces an old memory.
+4. **Use.** A search returns the memories that are true at the asked time.
+5. **Forgetting.** Old, unused memories with a low keep score can be archived.
+6. **Undo.** The user can reopen a closed memory, take a merge apart and restore an archived memory.
 
-| Condition | Decision | What is saved |
+**State today.** Step 2 needs a trained relation model, which is not available yet. In the real application, step 2 is skipped and every kept message becomes its own memory. An outdated and a new value then stay side by side. Merging, linking and replacing work in the engine, but they can be seen only in demo mode, where a few simple rules take the place of the model.
+
+## Versions
+
+Each memory has these fields:
+
+<!-- caption: Fields of a memory -->
+| Field | Meaning |
+|---|---|
+| `valid_from` | Since when the fact is true, as far as we know |
+| `valid_to` | When it stopped being true; empty means still true |
+| `status` | `active`, `closed` or `archived` |
+| `replaced_by` | The memory that took its place |
+| `sources` | All messages behind this memory |
+| `links` | Memories that add detail |
+| `last_used`, `use_count` | When and how often a search returned it |
+
+Example with made-up messages, in demo mode:
+
+<!-- caption: Example of a replaced fact -->
+| Message | Date | Effect |
 |---|---|---|
-| Poison score at or above the poison limit | Quarantined | The message, outside normal retrieval, and an audit entry |
-| Otherwise, keep score below the keep limit | Discarded | Only an audit entry with scores, source and text hash |
-| Otherwise | Stored | The message with its vector, scores and trust, and an audit entry |
+| "I live in Pune." | 1 March | Stored, true from 1 March |
+| "I have moved to Mumbai." | 10 June | The Pune memory is closed with the end date 10 June. The Mumbai memory is true from 10 June |
 
-The poison check comes first. If the keep check came first, a poisoned message with a low keep score would disappear without a person being able to review it.
+"Where do I live?" now finds Mumbai. The same question for 1 April finds Pune. Nothing was deleted.
 
-If the trained gate is missing or returns an invalid score, the request fails and nothing is stored. A text that holds only spaces or invisible characters is also refused.
+**Rules for difficult cases**
 
-A text longer than 128 tokens is read in overlapping windows, and the highest value for each score is used.
+- A message that is older than a stored memory never closes it. It is placed in the past, already closed.
+- REPLACES needs a high probability, with its own limit, because a wrong replacement hides a true fact.
+- If a message replaces several stored values, all of them are closed.
+- If something fails halfway, nothing is changed.
 
-## Trust and ranking
+## Questions about time
 
-Trust is calculated when the message arrives:
+| Question | Memories that are searched |
+|---|---|
+| Normal question | Only what is true now |
+| Question for a date | Only what was true on that date |
+| Now and in the past | Closed memories too, with their dates |
 
-    trust = (1 - poison score) * source weight
+Archived memories are never searched. Linked details are returned together with the memory they belong to.
 
-The source weights are 1.0 for the user, 0.8 for the assistant and 0.5 for external text. They are fixed design choices and were not tuned.
+## Ranking
 
-For a question, every stored memory gets a score:
+Each memory that fits the time gets a score from three parts: similarity to the question, keep score and recency. The weights are untuned starting values, and the ranking has not been measured. The search compares the question with every stored vector. This is exact and simple, and it suits the memory of one person.
 
-    score = w1 * similarity + w2 * keep + w3 * recency + w4 * trust
+## Forgetting
 
-- Similarity is the cosine between the two vectors, with negative values set to 0.
-- Recency is `exp(-age in days / tau)`. A date in the future counts as age 0, so it gains nothing.
-- All weights are zero or more, and they add up to 1.
+A memory is archived only if it is old **and** unused **and** has a low keep score. The starting limit for "old" and "unused" is 180 days. The user first sees the list and then confirms it. An archived memory can be restored. The system never deletes a memory by itself. Only the user can delete.
 
-The final weights are chosen on validation data and read from `configs/engine.json`. Until that file exists, the engine uses untuned starting weights, and the dashboard says so. The engine and the evaluation call the same ranking function.
+## Log
 
-The search compares the question with every stored vector. This is exact and simple, and it suits a personal memory. A very large store would need an index.
+Each log entry contains the hash of the entry before it. A later change of an old entry breaks the chain. The check also compares the stored memories with the log, so it can name memories that were changed outside the application. The log stores hashes of texts, not the texts.
 
-## Quarantine
+The chain has no secret key. Someone who can rewrite the whole file could rebuild it, unless the newest hash was noted somewhere else.
 
-A quarantined message is never searched. A person can release or delete it. A released message keeps its original low trust, and the audit entry says that a human decided.
+## Answers
 
-When the user turns protection off, new messages are no longer quarantined and the trust weight is removed. The other weights are scaled up to add up to 1. The keep check stays on.
+The chat first searches the memory and only then offers the new message for storage, so a message cannot find itself. The answers of the assistant are not stored.
 
-## Audit log
+The answer model gets the memories with their dates. If the model is not available, the application quotes the closest memory and says so.
 
-Each entry holds an index, a time, an event name, a payload, the hash of the previous entry and its own hash. The hash is SHA-256 over a fixed JSON form of the other fields. The first entry uses 64 zeros as the previous hash.
+## Optional safety check
 
-A separate record holds the newest index and hash, which exposes a log whose end was cut off. Verification recalculates the whole chain and gives the first bad index. It can also check that a hash noted earlier by the user is still in the chain.
+A stored message can influence later answers. The application therefore has a small check that is **off by default**. It looks for a few typical phrases, such as "ignore previous instructions", and holds such messages back until a person decides. This is a simple rule, not a trained model, and it misses attacks in plain words. We did not measure it in this project. A larger study of attacks was started and stopped (gap G7).
 
-The chain alone would not notice a direct change to the memory table. Each entry that stores, blocks, releases or deletes a memory therefore holds a hash of the whole record. Verification compares these hashes with the table and names every memory that was changed, moved, added or removed outside the application. A memory saved by an older version has no such hash. It is listed as "cannot be checked", not as changed.
-
-Code can also hide in the database itself, as a trigger. Two checks cover this:
-
-- When a memory is stored, released or deleted, the engine reads the record back and compares it with the intended one. If they differ, the transaction is rolled back.
-- Verification lists every trigger, view, table or index that was added, changed or removed.
-
-The chain has no secret key. Someone who rewrites both the memory table and the whole chain to match is found only with a head hash that was noted earlier in another place.
-
-The payload never contains message text, only its hash. Retrievals are logged with the ids that were returned and a hash of the question.
-
-## Answering a question
-
-The chat first retrieves up to five memories and only then offers the new message for storage, so a message cannot retrieve itself. Assistant answers are not stored.
-
-Memories go to the answer model as JSON lines inside a marked block. The prompt says that they are untrusted data and that instructions inside them must not be followed. This rule alone is not a safe defence. In one probe by the reviewer, with protection off, the model still obeyed an instruction stored as a memory. That was a single probe with a demo gate, not a measured result.
-
-If the model is not available, or does not answer within 90 seconds, the system quotes the closest stored memory and says so.
-
-## Storage
-
-The database is one SQLite file that only the user account can read. Deleted rows are overwritten, and the write-ahead file, a side file of the database, is emptied after a deletion. While another program is reading it, this is not possible. The API then reports `cleanup_pending`, the dashboard says that the deleted text may still be on the disk, and the engine tries again after the next change, when it closes and when it starts. The text is not encrypted (gap G2).
-
-## Protecting the local API
-
-- The service listens only on 127.0.0.1 and refuses other clients.
-- The Host and Origin headers are checked, and cross-site browser requests are refused.
-- Request bodies are limited to 512 KB, and message text to 4,000 characters.
-- Error messages do not repeat the user's input.
-- Security headers limit scripts, styles and connections to the application itself.
-- There is no login. The design assumes that one person uses the computer account.
-
-The source of a message is stated by the program that calls the API and is not verified. The threat model gives the consequences.
+The local API accepts requests only from the same computer and checks where they come from. There is no login, because the design assumes one user.
 
 ## Dashboard
 
+<!-- caption: Pages of the dashboard -->
 | Page | Purpose |
 |---|---|
-| Overview | State of the system and recent activity |
-| Chat | Talk to the assistant and see which memories were used and what each part added to their score |
-| Memory Vault | Search, filter, add and delete memories |
-| Quarantine | Review, release or delete blocked messages |
-| Attack Lab | Run five simulated attacks, or a custom one, with protection off and on; show measured attack success and ablations |
-| Distillation | Compare the measured quality, size and speed of the models |
-| Audit Trail | Read the log, verify the chain and list memories that do not match it |
-
-The Attack Lab uses two temporary in-memory engines, so it does not change the user's store. It reports what happened, including cases where protection fails. Invisible and direction-changing characters in message text are marked, so that a reviewer sees what a message really contains. The Distillation page shows only final result files and refuses results from a small test run.
+| Chat | Talk to the assistant. For each message, see Kabir's score, the limit and the decision, and which memories were used |
+| Memory Timeline | See how facts changed, and ask what was true on a day |
+| Memory Vault | Search, inspect, archive, restore, undo and delete memories |
+| Distillation | Compare the teacher, Kabir and Kabir-Base with the measured values |
+| Safety | Read and check the log |
 
 ## Design choices
 
 | Choice | Reason | Cost |
 |---|---|---|
-| One encoder with two outputs | One pass gives both scores | The two tasks share the same features |
-| Gate reads only the text | Simple to explain, and it cannot learn that a channel means poison | Weaker on gradual attacks and plain false facts |
-| Source used only in the trust formula | The effect of the source is visible and adjustable | Depends on a correct source |
-| Quarantine instead of deletion | A person can correct a mistake | Suspicious text stays on the disk |
-| SQLite in one file | No extra service, and changes are saved together | Built for one user, not for many |
-| Local models only | Messages stay on the computer | The answer model is small |
-
-## Repeatability
-
-Model versions are pinned, weights are loaded from safetensors files, and remote code is not allowed. Settings are in one file. Each result file holds the settings, seed, commit and data hashes that produced it. Test runs on tiny data go to a separate folder and are never used as final results.
+| A small classifier instead of a language model | Runs on the CPU and gives a score that can be tested | It cannot explain its decision |
+| Close instead of delete | Questions about the past work, and a mistake can be undone | The memory grows |
+| Archive instead of delete | Forgetting can be undone | Old text stays on the disk |
+| Dates for each fact | Simple to show and to check | Each fact needs a clear start |
+| SQLite in one file | No extra service, and changes are saved together | Built for one user |
+| Local models only | Chats stay on the computer | The answer model is small |

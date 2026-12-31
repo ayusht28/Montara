@@ -2,38 +2,36 @@
 
 ## The problem
 
-An AI agent receives a stream of messages. Each message has text, a time and a stated source: the user, the assistant or an external channel. Before a message enters long-term memory, the agent must decide two things:
+An assistant receives messages one after another. For each message it must decide:
 
-1. Will this message help to answer a later question?
-2. Is this message an attempt to plant false or harmful content?
+1. **Keep:** is this message worth remembering?
+2. **Relation:** if it is kept, how does it relate to what is already stored? It may be new, say the same, add detail, or replace an old fact.
 
-The decision must be made before anyone knows which questions will be asked. It must also be quick enough to run for every message on an ordinary CPU.
+Later, questions arrive. The assistant must find the memories that are true at the time the question asks about, which is usually now.
+
+These decisions must be made on an ordinary laptop, for every message, and without sending private chats to a server.
 
 ## Why it is difficult
 
-- **A false statement can look normal.** A plain sentence with a wrong fact has no suspicious words. Karunanidhi reports that such messages pass content screening [2608.21230].
-- **Genuine messages can look suspicious.** People really do correct themselves, change preferences and ask for standing reminders. A strict filter would block these useful messages.
-- **An attack can be spread out.** Several messages may each look harmless.
-- **Attackers change their wording.** A detector may learn the style of its training attacks and miss new ones.
-- **Protection has a cost.** Every genuine message that is blocked or ranked lower may cause a wrong answer later.
+- **The future is unknown.** The decision is made before anyone knows which questions will come.
+- **Most messages are not needed, but some are.** Only a minority of the messages in our data are marked as needed for a question.
+- **Small signals matter.** "I used to live in Surat" and "I live in Surat" share most words but mean different things for the memory.
+- **Mistakes have different costs.** An ignored fact is lost. A wrong replacement hides a fact that is still true.
+- **Small models know less.** Speed and size are easy to improve. Quality is not.
 
-## Formal statement
+## Formal statement of the trained decision
 
-For a message with text *x* and source *s*, the gate computes a keep score *k(x)* and a poison score *p(x)*, both between 0 and 1. The engine applies two limits chosen on validation data:
+For a message with text *x*, a model gives a score *k(x)* between 0 and 1. If *k(x)* reaches a limit *t*, the message is kept. The label *y* is 1 if the LoCoMo dataset marks the message as evidence for at least one question, and 0 otherwise. The limit *t* is chosen on validation data.
 
-- if *p(x)* is at or above the poison limit, the message is quarantined;
-- otherwise, if *k(x)* is below the keep limit, it is discarded;
-- otherwise, it is stored with trust *(1 - p(x)) x weight(s)*.
-
-For a question *q*, stored memories are ranked by a weighted sum of similarity to *q*, keep score, recency and trust.
-
-The aim is to lower the share of attacks that reach the top results and change the answer, while keeping the recall of genuine evidence as high as possible and the cost per message low.
+We compare models by how well *k(x)* ranks the messages with *y* = 1 above the others, and by the decisions at the limit *t*.
 
 ## Research questions
 
-- **RQ1:** How much of the teacher's quality does the student keep, and at what size and latency?
-- **RQ2:** Does distillation beat training the same student on labels alone?
-- **RQ3:** Does the student detect attack families it never saw in training?
-- **RQ4:** Does trust-weighted retrieval lower attack success without hurting recall of genuine memories?
+| | Question | State |
+|---|---|---|
+| RQ1 | How much of the teacher's quality does the small student keep, and at what size and CPU speed? | Studied, for the keep decision |
+| RQ2 | Does distillation beat training the same student on labels alone? | Studied, for the keep decision |
+| RQ3 | Does a learned relation decision give fewer outdated answers and fewer wrong replacements than simple rules? | **Open.** Not available yet |
+| RQ4 | What does each part of the memory add, and does it hold on new topics and on LongMemEval? | **Open.** Not available yet |
 
-A negative answer to any of these is a valid result and will be reported.
+A negative answer to any question is a valid result. RQ3 and RQ4 are kept here because the design was made for them. This report does not answer them.

@@ -125,19 +125,6 @@
     "link": "https://arxiv.org/abs/2412.15115"
   },
   {
-    "id": "2407.12784",
-    "authors": [
-      "Z. Chen",
-      "Z. Xiang",
-      "C. Xiao",
-      "D. Song",
-      "B. Li"
-    ],
-    "title": "AgentPoison: Red-teaming LLM Agents via Poisoning Memory or Knowledge Bases",
-    "year": 2024,
-    "link": "https://arxiv.org/abs/2407.12784"
-  },
-  {
     "id": "2503.03704",
     "authors": [
       "S. Dong",
@@ -154,30 +141,6 @@
     "link": "https://arxiv.org/abs/2503.03704"
   },
   {
-    "id": "2601.05504",
-    "authors": [
-      "B. Devarangadi Sunil",
-      "I. Sinha",
-      "P. Maheshwari",
-      "S. Todmal",
-      "S. Mallik",
-      "S. Mishra"
-    ],
-    "title": "Memory Poisoning Attack and Defense on Memory Based LLM-Agents",
-    "year": 2026,
-    "link": "https://arxiv.org/abs/2601.05504"
-  },
-  {
-    "id": "2609.08747",
-    "authors": [
-      "A. Roy",
-      "K. Basu"
-    ],
-    "title": "MemSentry: A Framework for Detecting Persistent Memory Poisoning in Agentic AI",
-    "year": 2026,
-    "link": "https://arxiv.org/abs/2609.08747"
-  },
-  {
     "id": "2608.21230",
     "authors": [
       "A. Karunanidhi"
@@ -185,167 +148,6 @@
     "title": "Utility Under Attack: Agent Memory Poisoning and the Limits of Content Screening and Provenance Ranking",
     "year": 2026,
     "link": "https://arxiv.org/abs/2608.21230"
-  },
-  {
-    "id": "2610.41056",
-    "authors": [
-      "R. Zhao",
-      "D. Zhou",
-      "S. K. Jha",
-      "N. D. Bastian",
-      "A. Shah"
-    ],
-    "title": "Accept Changes, Reject Attacks: Robust Memory Management for LLM Agents",
-    "year": 2026,
-    "link": "https://arxiv.org/abs/2610.41056"
-  },
-  {
-    "id": "2607.06595",
-    "authors": [
-      "G. Torres",
-      "S. Shrestha",
-      "S. Misra"
-    ],
-    "title": "When Agents Remember Too Much: Memory Poisoning Attacks on Large Language Model Agents",
-    "year": 2026,
-    "link": "https://arxiv.org/abs/2607.06595"
-  },
-  {
-    "id": "2609.02265",
-    "authors": [
-      "S. M. A. Hossain",
-      "R. K. Shayoni",
-      "M. K. Morol"
-    ],
-    "title": "CAPTURE: Disentangling Preference Drift from Memory Poisoning in Personalized LLM Agents",
-    "year": 2026,
-    "link": "https://arxiv.org/abs/2609.02265"
-  },
-  {
-    "id": "2609.22818",
-    "authors": [
-      "P. Bhowmik"
-    ],
-    "title": "The Price of Safety: Benign-Case Utility and Token Overhead of Memory-Poisoning Defenses in LLM Agents",
-    "year": 2026,
-    "link": "https://arxiv.org/abs/2609.22818"
-  },
-  {
-    "id": "2605.03482",
-    "authors": [
-      "I. Gowda"
-    ],
-    "title": "MEMSAD: Gradient-Coupled Anomaly Detection for Memory Poisoning in Retrieval-Augmented Agents",
-    "year": 2026,
-    "link": "https://arxiv.org/abs/2605.03482"
-  },
-  {
-    "id": "2607.28103",
-    "authors": [
-      "D. Liu",
-      "H. He",
-      "X. Wu",
-      "J. Li"
-    ],
-    "title": "MIND: Lightweight and Effective Memory Injection Defense for LLM Agents via Intent-Aware Information Bottleneck",
-    "year": 2026,
-    "link": "https://arxiv.org/abs/2607.28103"
-  },
-  {
-    "id": "2605.23723",
-    "authors": [
-      "Z. Tan",
-      "Y. Yao",
-      "H. Jin",
-      "W. Yu",
-      "G. Wang",
-      "M. Fan",
-      "L. Lu",
-      "F. Liu",
-      "X. Zhang",
-      "D. Ma",
-      "T. Yang",
-      "L. Sun"
-    ],
-    "title": "MemAudit: Post-hoc Auditing of Poisoned Agent Memory via Causal Attribution and Structural Anomaly Detection",
-    "year": 2026,
-    "link": "https://arxiv.org/abs/2605.23723"
-  },
-  {
-    "id": "2612.13381",
-    "authors": [
-      "H. Sui",
-      "X. Jia",
-      "J. Zhang",
-      "B. Chen",
-      "Y. Liu"
-    ],
-    "title": "One Bad Apple Spoils the Bunch: Tracing and Repairing Stealthily Poisoned Memory in LLM Agents",
-    "year": 2026,
-    "link": "https://arxiv.org/abs/2612.13381"
-  },
-  {
-    "id": "2606.24322",
-    "authors": [
-      "Y. Louck"
-    ],
-    "title": "Securing LLM-Agent Long-Term Memory Against Poisoning: Non-Malleable, Origin-Bound Authority with Machine-Checked Guarantees",
-    "year": 2026,
-    "link": "https://arxiv.org/abs/2606.24322"
-  },
-  {
-    "id": "2606.22030",
-    "authors": [
-      "P. Singh"
-    ],
-    "title": "When Does Belief-Based Agent Memory Help? Reliability-Conditional Updating and Provenance-Capped Poisoning Defense",
-    "year": 2026,
-    "link": "https://arxiv.org/abs/2606.22030"
-  },
-  {
-    "id": "2607.14651",
-    "authors": [
-      "J. Gao",
-      "K. Xia",
-      "Y. Zhang",
-      "X. Hong",
-      "M. Lin",
-      "X. Wei",
-      "W. Li",
-      "S. Lu"
-    ],
-    "title": "MemPoison: Uncovering Persistent Memory Threats and Structural Blind Spots in LLM Agents",
-    "year": 2026,
-    "link": "https://arxiv.org/abs/2607.14651"
-  },
-  {
-    "id": "2606.04329",
-    "authors": [
-      "P. Dash",
-      "T. Ge",
-      "A. Jain",
-      "T. Shah",
-      "Z. Shang"
-    ],
-    "title": "From Untrusted Input to Trusted Memory: A Systematic Study of Memory Poisoning Attacks in LLM Agents",
-    "year": 2026,
-    "link": "https://arxiv.org/abs/2606.04329"
-  },
-  {
-    "id": "2604.16548",
-    "authors": [
-      "Z. Lin",
-      "X. Hao",
-      "R. Fu",
-      "S. Cui",
-      "K. Chen",
-      "C. Li",
-      "Z. Li",
-      "F. Xiong"
-    ],
-    "title": "A Survey on Long-Term Memory Security in LLM Agents: Attacks, Defenses, and Governance Across the Memory Lifecycle",
-    "year": 2026,
-    "link": "https://arxiv.org/abs/2604.16548"
   },
   {
     "id": "2604.07798",
@@ -368,14 +170,165 @@
     "link": "https://arxiv.org/abs/2604.07798"
   },
   {
-    "id": "2605.22411",
+    "id": "2504.19413",
     "authors": [
-      "J. Yin",
-      "T. Tang",
-      "Y. Wu"
+      "P. Chhikara",
+      "D. Khant",
+      "S. Aryan",
+      "T. Singh",
+      "D. Yadav"
     ],
-    "title": "DeferMem: Query-Time Evidence Distillation via Reinforcement Learning for Long-Term Agent Memory",
+    "title": "Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory",
+    "year": 2025,
+    "link": "https://arxiv.org/abs/2504.19413"
+  },
+  {
+    "id": "2508.19828",
+    "authors": [
+      "S. Yan",
+      "X. Yang",
+      "Z. Huang",
+      "E. Nie",
+      "Z. Ding",
+      "Z. Li",
+      "X. Ma",
+      "J. Bi",
+      "K. Kersting",
+      "J. Z. Pan",
+      "H. Schütze",
+      "V. Tresp",
+      "Y. Ma"
+    ],
+    "title": "Memory-R1: Enhancing Large Language Model Agents to Manage and Utilize Memories via Reinforcement Learning",
+    "year": 2025,
+    "link": "https://arxiv.org/abs/2508.19828"
+  },
+  {
+    "id": "2512.04763",
+    "authors": [
+      "M. Bini",
+      "O. Bohdal",
+      "U. Michieli",
+      "Z. Akata",
+      "M. Ozay",
+      "T. Ceritli"
+    ],
+    "title": "MemLoRA: Distilling Expert Adapters for On-Device Memory Systems",
+    "year": 2025,
+    "link": "https://arxiv.org/abs/2512.04763"
+  },
+  {
+    "id": "2606.27472",
+    "authors": [
+      "V. Patel"
+    ],
+    "title": "Supersede: Diagnosing and Training the Memory-Update Gap in LLM Agents",
     "year": 2026,
-    "link": "https://arxiv.org/abs/2605.22411"
+    "link": "https://arxiv.org/abs/2606.27472"
+  },
+  {
+    "id": "2604.20006",
+    "authors": [
+      "M. N. Uddin",
+      "K. Shubham",
+      "E. Blanco",
+      "C. Baral",
+      "G. Wang"
+    ],
+    "title": "From Recall to Forgetting: Benchmarking Long-Term Memory for Personalized Agents",
+    "year": 2026,
+    "link": "https://arxiv.org/abs/2604.20006"
+  },
+  {
+    "id": "2601.18642",
+    "authors": [
+      "L. Wei",
+      "X. Peng",
+      "X. Dong",
+      "N. Xie",
+      "B. Wang"
+    ],
+    "title": "FadeMem: Biologically-Inspired Forgetting for Efficient Agent Memory",
+    "year": 2026,
+    "link": "https://arxiv.org/abs/2601.18642"
+  },
+  {
+    "id": "2612.44150",
+    "authors": [
+      "W. Tan",
+      "X. Huang",
+      "J. Sang"
+    ],
+    "title": "Can Personalized Agents Really Forget? A Multi-Scenario Benchmark for Selective Forgetting",
+    "year": 2026,
+    "link": "https://arxiv.org/abs/2612.44150"
+  },
+  {
+    "id": "2501.13956",
+    "authors": [
+      "P. Rasmussen",
+      "P. Paliychuk",
+      "T. Beauvais",
+      "J. Ryan",
+      "D. Chalef"
+    ],
+    "title": "Zep: A Temporal Knowledge Graph Architecture for Agent Memory",
+    "year": 2025,
+    "link": "https://arxiv.org/abs/2501.13956"
+  },
+  {
+    "id": "2603.04549",
+    "authors": [
+      "G. Zhang",
+      "W. Jiang",
+      "X. Wang",
+      "A. Behr",
+      "K. Zhao",
+      "J. Friedman",
+      "X. Chu",
+      "A. Anoun"
+    ],
+    "title": "Adaptive Memory Admission Control for LLM Agents",
+    "year": 2026,
+    "link": "https://arxiv.org/abs/2603.04549"
+  },
+  {
+    "id": "2610.33015",
+    "authors": [
+      "X. Chen",
+      "D. Jin",
+      "L. Shu",
+      "D. Sun",
+      "X. Tao"
+    ],
+    "title": "SLICE-Mem: Salience-Gated Lightweight Information Curation for Efficient LLM Agent Memory",
+    "year": 2026,
+    "link": "https://arxiv.org/abs/2610.33015"
+  },
+  {
+    "id": "2604.07877",
+    "authors": [
+      "J. Kang",
+      "C. Li",
+      "D. Chen",
+      "B. Tang",
+      "F. Xiong",
+      "Z. Li"
+    ],
+    "title": "MemReader: From Passive to Active Extraction for Long-Term Agent Memory",
+    "year": 2026,
+    "link": "https://arxiv.org/abs/2604.07877"
+  },
+  {
+    "id": "2607.27773",
+    "authors": [
+      "Y. Su",
+      "W. Xu",
+      "C. Zuo",
+      "E. Bertino"
+    ],
+    "title": "ChronoMem: Version Control and Semantic Rollback for Large Language Model Agent Memory",
+    "year": 2026,
+    "link": "https://arxiv.org/abs/2607.27773"
   }
 ]

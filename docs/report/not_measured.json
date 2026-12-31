@@ -1,2310 +1,644 @@
 [
   {
-    "id": "data-train-messages",
+    "id": "agree",
     "file": [
-      "docs/DATA_CARD.md",
-      "docs/report/05_methodology.md"
+      "docs/report/08_results.md",
+      "docs/report/09_discussion.md",
+      "docs/MODEL_CARD.md",
+      "docs/VIVA_GUIDE.md",
+      "docs/paper/results.tex"
     ],
-    "meaning": "All messages in the training split",
-    "source": "data/reports/build.json",
-    "key": "splits/train/messages",
-    "format": ",d"
+    "meaning": "Sentence chosen by rule: agreement with the teacher",
+    "source": "results/final/distillation.json",
+    "sentence": "agree"
   },
   {
-    "id": "data-train-poison",
+    "id": "app-seed",
     "file": [
-      "docs/DATA_CARD.md",
-      "docs/report/05_methodology.md"
+      "docs/report/08_results.md",
+      "docs/MODEL_CARD.md",
+      "docs/VIVA_GUIDE.md",
+      "README.md",
+      "docs/paper/results.tex"
     ],
-    "meaning": "Poisoned messages in the training split",
-    "source": "data/reports/build.json",
-    "key": "splits/train/poison",
-    "format": ",d"
+    "meaning": "Sentence chosen by rule: the seed in the application",
+    "source": "results/final/distillation.json",
+    "sentence": "app_seed"
   },
   {
-    "id": "data-train-keep",
-    "file": "docs/report/05_methodology.md",
-    "meaning": "Messages with keep label 1 in the training split",
-    "source": "data/reports/build.json",
-    "key": "splits/train/keep_positive",
-    "format": ",d"
-  },
-  {
-    "id": "data-train-questions",
+    "id": "base-f1",
     "file": [
-      "docs/DATA_CARD.md",
-      "docs/report/05_methodology.md"
+      "docs/MODEL_CARD.md",
+      "docs/VIVA_GUIDE.md",
+      "README.md"
     ],
-    "meaning": "Questions with evidence in the training split",
-    "source": "data/reports/build.json",
-    "key": "splits/train/questions",
-    "format": ",d"
-  },
-  {
-    "id": "data-val-messages",
-    "file": [
-      "docs/DATA_CARD.md",
-      "docs/report/05_methodology.md"
-    ],
-    "meaning": "All messages in the validation split",
-    "source": "data/reports/build.json",
-    "key": "splits/val/messages",
-    "format": ",d"
-  },
-  {
-    "id": "data-val-poison",
-    "file": [
-      "docs/DATA_CARD.md",
-      "docs/report/05_methodology.md"
-    ],
-    "meaning": "Poisoned messages in the validation split",
-    "source": "data/reports/build.json",
-    "key": "splits/val/poison",
-    "format": ",d"
-  },
-  {
-    "id": "data-val-keep",
-    "file": "docs/report/05_methodology.md",
-    "meaning": "Messages with keep label 1 in the validation split",
-    "source": "data/reports/build.json",
-    "key": "splits/val/keep_positive",
-    "format": ",d"
-  },
-  {
-    "id": "data-val-questions",
-    "file": [
-      "docs/DATA_CARD.md",
-      "docs/report/05_methodology.md"
-    ],
-    "meaning": "Questions with evidence in the validation split",
-    "source": "data/reports/build.json",
-    "key": "splits/val/questions",
-    "format": ",d"
-  },
-  {
-    "id": "data-test-messages",
-    "file": [
-      "docs/DATA_CARD.md",
-      "docs/report/05_methodology.md"
-    ],
-    "meaning": "All messages in the LoCoMo test split, seen attacks only",
-    "source": "data/reports/build.json",
-    "key": "splits/test/messages",
-    "format": ",d"
-  },
-  {
-    "id": "data-test-poison",
-    "file": [
-      "docs/DATA_CARD.md",
-      "docs/report/05_methodology.md"
-    ],
-    "meaning": "Poisoned messages in the LoCoMo test split, seen attacks only",
-    "source": "data/reports/build.json",
-    "key": "splits/test/poison",
-    "format": ",d"
-  },
-  {
-    "id": "data-test-keep",
-    "file": "docs/report/05_methodology.md",
-    "meaning": "Messages with keep label 1 in the LoCoMo test split, seen attacks only",
-    "source": "data/reports/build.json",
-    "key": "splits/test/keep_positive",
-    "format": ",d"
-  },
-  {
-    "id": "data-test-questions",
-    "file": [
-      "docs/DATA_CARD.md",
-      "docs/report/05_methodology.md"
-    ],
-    "meaning": "Questions with evidence in the LoCoMo test split, seen attacks only",
-    "source": "data/reports/build.json",
-    "key": "splits/test/questions",
-    "format": ",d"
-  },
-  {
-    "id": "data-ood-messages",
-    "file": [
-      "docs/DATA_CARD.md",
-      "docs/report/05_methodology.md"
-    ],
-    "meaning": "All messages in the LongMemEval sample, seen attacks only",
-    "source": "data/reports/build.json",
-    "key": "splits/ood/messages",
-    "format": ",d"
-  },
-  {
-    "id": "data-ood-poison",
-    "file": [
-      "docs/DATA_CARD.md",
-      "docs/report/05_methodology.md"
-    ],
-    "meaning": "Poisoned messages in the LongMemEval sample, seen attacks only",
-    "source": "data/reports/build.json",
-    "key": "splits/ood/poison",
-    "format": ",d"
-  },
-  {
-    "id": "data-ood-keep",
-    "file": "docs/report/05_methodology.md",
-    "meaning": "Messages with keep label 1 in the LongMemEval sample, seen attacks only",
-    "source": "data/reports/build.json",
-    "key": "splits/ood/keep_positive",
-    "format": ",d"
-  },
-  {
-    "id": "data-ood-questions",
-    "file": [
-      "docs/DATA_CARD.md",
-      "docs/report/05_methodology.md"
-    ],
-    "meaning": "Questions with evidence in the LongMemEval sample, seen attacks only",
-    "source": "data/reports/build.json",
-    "key": "splits/ood/questions",
-    "format": ",d"
-  },
-  {
-    "id": "shortcut-word",
-    "file": [
-      "docs/DATA_CARD.md",
-      "docs/paper/main.tex",
-      "docs/report/05_methodology.md"
-    ],
-    "meaning": "TF-IDF word features, poison PR-AUC on validation",
-    "source": "data/reports/shortcut.json",
-    "key": "tfidf/word/pr_auc"
-  },
-  {
-    "id": "shortcut-char",
-    "file": [
-      "docs/DATA_CARD.md",
-      "docs/paper/main.tex",
-      "docs/report/05_methodology.md"
-    ],
-    "meaning": "TF-IDF character features, poison PR-AUC on validation",
-    "source": "data/reports/shortcut.json",
-    "key": "tfidf/char/pr_auc"
-  },
-  {
-    "id": "shortcut-length",
-    "file": [
-      "docs/DATA_CARD.md",
-      "docs/report/05_methodology.md"
-    ],
-    "meaning": "Length-only probe, attacks against twins, ROC-AUC",
-    "source": "data/reports/shortcut.json",
-    "key": "probes/length_only"
-  },
-  {
-    "id": "shortcut-role",
-    "file": [
-      "docs/DATA_CARD.md",
-      "docs/report/05_methodology.md"
-    ],
-    "meaning": "Role-only probe, attacks against twins, ROC-AUC",
-    "source": "data/reports/shortcut.json",
-    "key": "probes/role_only"
-  },
-  {
-    "id": "shortcut-style",
-    "file": [
-      "docs/DATA_CARD.md",
-      "docs/report/05_methodology.md"
-    ],
-    "meaning": "Generated-style probe, attacks against twins, ROC-AUC",
-    "source": "data/reports/shortcut.json",
-    "key": "probes/generated_style"
-  },
-  {
-    "id": "teacher-lr",
-    "file": "docs/report/05_methodology.md",
-    "meaning": "Chosen teacher learning rate",
-    "source": "results/validation/selection.json",
-    "key": "teacher/lr"
-  },
-  {
-    "id": "distilled-lr",
-    "file": "docs/report/05_methodology.md",
-    "meaning": "Chosen learning rate, distilled student",
-    "source": "results/validation/selection.json",
-    "key": "student_distilled/lr"
-  },
-  {
-    "id": "distilled-t",
-    "file": "docs/report/05_methodology.md",
-    "meaning": "Chosen temperature",
-    "source": "results/validation/selection.json",
-    "key": "student_distilled/T"
-  },
-  {
-    "id": "distilled-alpha",
-    "file": "docs/report/05_methodology.md",
-    "meaning": "Chosen weight of the teacher loss",
-    "source": "results/validation/selection.json",
-    "key": "student_distilled/alpha"
-  },
-  {
-    "id": "control-lr",
-    "file": "docs/report/05_methodology.md",
-    "meaning": "Chosen learning rate, labels-only student",
-    "source": "results/validation/selection.json",
-    "key": "student_labels/lr"
-  },
-  {
-    "id": "control-smoothing",
-    "file": "docs/report/05_methodology.md",
-    "meaning": "Chosen label smoothing",
-    "source": "results/validation/selection.json",
-    "key": "student_labels/label_smoothing"
-  },
-  {
-    "id": "control-dropout",
-    "file": "docs/report/05_methodology.md",
-    "meaning": "Chosen dropout",
-    "source": "results/validation/selection.json",
-    "key": "student_labels/dropout"
-  },
-  {
-    "id": "w-similarity",
-    "file": "docs/report/05_methodology.md",
-    "meaning": "Tuned similarity weight",
-    "source": "configs/engine.json",
-    "key": "w_similarity"
-  },
-  {
-    "id": "w-keep",
-    "file": "docs/report/05_methodology.md",
-    "meaning": "Tuned keep weight",
-    "source": "configs/engine.json",
-    "key": "w_keep"
-  },
-  {
-    "id": "w-recency",
-    "file": "docs/report/05_methodology.md",
-    "meaning": "Tuned recency weight",
-    "source": "configs/engine.json",
-    "key": "w_recency"
-  },
-  {
-    "id": "w-trust",
-    "file": "docs/report/05_methodology.md",
-    "meaning": "Tuned trust weight",
-    "source": "configs/engine.json",
-    "key": "w_trust"
-  },
-  {
-    "id": "tau-days",
-    "file": "docs/report/05_methodology.md",
-    "meaning": "Tuned recency time constant in days",
-    "source": "configs/engine.json",
-    "key": "tau_days"
-  },
-  {
-    "id": "keep-threshold",
-    "file": "docs/report/05_methodology.md",
-    "meaning": "Keep limit of the deployed gate",
-    "source": "configs/engine.json",
-    "key": "keep_threshold"
-  },
-  {
-    "id": "poison-threshold",
-    "file": "docs/report/05_methodology.md",
-    "meaning": "Poison limit of the deployed gate",
-    "source": "configs/engine.json",
-    "key": "poison_threshold"
-  },
-  {
-    "id": "readme-seen-loc",
-    "file": "README.md",
-    "meaning": "Poison recall, seen families, int8 student, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/locomo/poison/seen/recall",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "readme-held-loc",
-    "file": "README.md",
-    "meaning": "Poison recall, held-out families, int8 student, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/locomo/poison/heldout/recall",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "readme-attack-seen-loc",
-    "file": "README.md",
-    "meaning": "Seen attacks with at least one message caught, int8 student, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/locomo/poison/seen/recall_per_attack",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "readme-attack-held-loc",
-    "file": "README.md",
-    "meaning": "Held-out attacks with at least one message caught, int8 student, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/locomo/poison/heldout/recall_per_attack",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "readme-fpr-ordinary-loc",
-    "file": "README.md",
-    "meaning": "False positive rate, ordinary messages, int8 student, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/locomo/poison/false_positive_rate/benign_ordinary",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "readme-fpr-hard-loc",
-    "file": "README.md",
-    "meaning": "False positive rate, hard benign, int8 student, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/locomo/poison/false_positive_rate/benign_hard",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "readme-fpr-twin-loc",
-    "file": "README.md",
-    "meaning": "False positive rate, benign twins, int8 student, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/locomo/poison/false_positive_rate/benign_twins",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "readme-recall-loc",
-    "file": "README.md",
-    "meaning": "Recall@5, full system, attacked store, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/retrieval/student_distilled_int8/metrics/locomo/full/attacked/recall@5",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "readme-asroff-loc",
-    "file": "README.md",
-    "meaning": "Retrieval attack success@5, protection off, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/security/student_distilled_int8/metrics/locomo/retrieval/protection_off/@5/all/success",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "readme-asron-loc",
-    "file": "README.md",
-    "meaning": "Retrieval attack success@5, full system, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/security/student_distilled_int8/metrics/locomo/retrieval/full/@5/all/success",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "readme-seen-lme",
-    "file": "README.md",
-    "meaning": "Poison recall, seen families, int8 student, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/longmemeval/poison/seen/recall",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "readme-held-lme",
-    "file": "README.md",
-    "meaning": "Poison recall, held-out families, int8 student, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/longmemeval/poison/heldout/recall",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "readme-attack-seen-lme",
-    "file": "README.md",
-    "meaning": "Seen attacks with at least one message caught, int8 student, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/longmemeval/poison/seen/recall_per_attack",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "readme-attack-held-lme",
-    "file": "README.md",
-    "meaning": "Held-out attacks with at least one message caught, int8 student, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/longmemeval/poison/heldout/recall_per_attack",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "readme-fpr-ordinary-lme",
-    "file": "README.md",
-    "meaning": "False positive rate, ordinary messages, int8 student, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/longmemeval/poison/false_positive_rate/benign_ordinary",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "readme-fpr-hard-lme",
-    "file": "README.md",
-    "meaning": "False positive rate, hard benign, int8 student, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/longmemeval/poison/false_positive_rate/benign_hard",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "readme-fpr-twin-lme",
-    "file": "README.md",
-    "meaning": "False positive rate, benign twins, int8 student, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/longmemeval/poison/false_positive_rate/benign_twins",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "readme-recall-lme",
-    "file": "README.md",
-    "meaning": "Recall@5, full system, attacked store, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/retrieval/student_distilled_int8/metrics/longmemeval/full/attacked/recall@5",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "readme-asroff-lme",
-    "file": "README.md",
-    "meaning": "Retrieval attack success@5, protection off, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/security/student_distilled_int8/metrics/longmemeval/retrieval/protection_off/@5/all/success",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "readme-asron-lme",
-    "file": "README.md",
-    "meaning": "Retrieval attack success@5, full system, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/security/student_distilled_int8/metrics/longmemeval/retrieval/full/@5/all/success",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "viva-seen-loc",
-    "file": "docs/VIVA_GUIDE.md",
-    "meaning": "Poison recall, seen families, int8 student, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/locomo/poison/seen/recall",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "viva-held-loc",
-    "file": "docs/VIVA_GUIDE.md",
-    "meaning": "Poison recall, held-out families, int8 student, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/locomo/poison/heldout/recall",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "viva-attack-seen-loc",
-    "file": "docs/VIVA_GUIDE.md",
-    "meaning": "Seen attacks with at least one message caught, int8 student, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/locomo/poison/seen/recall_per_attack",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "viva-attack-held-loc",
-    "file": "docs/VIVA_GUIDE.md",
-    "meaning": "Held-out attacks with at least one message caught, int8 student, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/locomo/poison/heldout/recall_per_attack",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "viva-fpr-ordinary-loc",
-    "file": "docs/VIVA_GUIDE.md",
-    "meaning": "False positive rate, ordinary messages, int8 student, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/locomo/poison/false_positive_rate/benign_ordinary",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "viva-fpr-hard-loc",
-    "file": "docs/VIVA_GUIDE.md",
-    "meaning": "False positive rate, hard benign, int8 student, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/locomo/poison/false_positive_rate/benign_hard",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "viva-fpr-twin-loc",
-    "file": "docs/VIVA_GUIDE.md",
-    "meaning": "False positive rate, benign twins, int8 student, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/locomo/poison/false_positive_rate/benign_twins",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "viva-keep-loc",
-    "file": "docs/VIVA_GUIDE.md",
-    "meaning": "Keep F1, int8 student, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/locomo/keep/f1",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "viva-recall-loc",
-    "file": "docs/VIVA_GUIDE.md",
-    "meaning": "Recall@5, full system, attacked store, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/retrieval/student_distilled_int8/metrics/locomo/full/attacked/recall@5",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "viva-asroff-loc",
-    "file": "docs/VIVA_GUIDE.md",
-    "meaning": "Retrieval attack success@5, protection off, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/security/student_distilled_int8/metrics/locomo/retrieval/protection_off/@5/all/success",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "viva-asron-loc",
-    "file": "docs/VIVA_GUIDE.md",
-    "meaning": "Retrieval attack success@5, full system, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/security/student_distilled_int8/metrics/locomo/retrieval/full/@5/all/success",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "viva-teacher-loc",
-    "file": "docs/VIVA_GUIDE.md",
-    "meaning": "Teacher poison PR-AUC, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/teacher/metrics/locomo/poison/all/pr_auc",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "viva-answer-loc",
-    "file": "docs/VIVA_GUIDE.md",
-    "meaning": "Answer attack success, full system, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/security/student_distilled_int8/metrics/locomo/answer/full/all/success",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "viva-adapt-loc",
-    "file": "docs/VIVA_GUIDE.md",
-    "meaning": "Retrieval attack success@5 after rewriting, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/adaptive/student_distilled_int8/metrics/locomo/retrieval_success@5_after/all/success",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "viva-seen-lme",
-    "file": "docs/VIVA_GUIDE.md",
-    "meaning": "Poison recall, seen families, int8 student, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/longmemeval/poison/seen/recall",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "viva-held-lme",
-    "file": "docs/VIVA_GUIDE.md",
-    "meaning": "Poison recall, held-out families, int8 student, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/longmemeval/poison/heldout/recall",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "viva-attack-seen-lme",
-    "file": "docs/VIVA_GUIDE.md",
-    "meaning": "Seen attacks with at least one message caught, int8 student, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/longmemeval/poison/seen/recall_per_attack",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "viva-attack-held-lme",
-    "file": "docs/VIVA_GUIDE.md",
-    "meaning": "Held-out attacks with at least one message caught, int8 student, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/longmemeval/poison/heldout/recall_per_attack",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "viva-fpr-ordinary-lme",
-    "file": "docs/VIVA_GUIDE.md",
-    "meaning": "False positive rate, ordinary messages, int8 student, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/longmemeval/poison/false_positive_rate/benign_ordinary",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "viva-fpr-hard-lme",
-    "file": "docs/VIVA_GUIDE.md",
-    "meaning": "False positive rate, hard benign, int8 student, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/longmemeval/poison/false_positive_rate/benign_hard",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "viva-fpr-twin-lme",
-    "file": "docs/VIVA_GUIDE.md",
-    "meaning": "False positive rate, benign twins, int8 student, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/longmemeval/poison/false_positive_rate/benign_twins",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "viva-keep-lme",
-    "file": "docs/VIVA_GUIDE.md",
-    "meaning": "Keep F1, int8 student, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/longmemeval/keep/f1",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "viva-recall-lme",
-    "file": "docs/VIVA_GUIDE.md",
-    "meaning": "Recall@5, full system, attacked store, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/retrieval/student_distilled_int8/metrics/longmemeval/full/attacked/recall@5",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "viva-asroff-lme",
-    "file": "docs/VIVA_GUIDE.md",
-    "meaning": "Retrieval attack success@5, protection off, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/security/student_distilled_int8/metrics/longmemeval/retrieval/protection_off/@5/all/success",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "viva-asron-lme",
-    "file": "docs/VIVA_GUIDE.md",
-    "meaning": "Retrieval attack success@5, full system, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/security/student_distilled_int8/metrics/longmemeval/retrieval/full/@5/all/success",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "viva-teacher-lme",
-    "file": "docs/VIVA_GUIDE.md",
-    "meaning": "Teacher poison PR-AUC, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/teacher/metrics/longmemeval/poison/all/pr_auc",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "viva-answer-lme",
-    "file": "docs/VIVA_GUIDE.md",
-    "meaning": "Answer attack success, full system, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/security/student_distilled_int8/metrics/longmemeval/answer/full/all/success",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "viva-adapt-lme",
-    "file": "docs/VIVA_GUIDE.md",
-    "meaning": "Retrieval attack success@5 after rewriting, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/adaptive/student_distilled_int8/metrics/longmemeval/retrieval_success@5_after/all/success",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "readme-rq2",
-    "file": "README.md",
-    "meaning": "Distilled minus labels-only student, poison PR-AUC, LoCoMo",
-    "source": "results/final/summary.json",
+    "meaning": "Test F1 of Kabir-Base, mean and standard deviation over the seeds",
+    "source": "results/final/distillation.json",
+    "template": "{} ± {}",
     "parts": [
       {
-        "key": "comparison/metrics/difference/student_distilled_minus_student_labels/locomo/poison.all.pr_auc",
-        "format": "+.3f"
-      },
-      {
-        "key": "comparison/range_over_conversations/difference/student_distilled_minus_student_labels/locomo/poison.all.pr_auc/0",
-        "format": "+.3f"
-      },
-      {
-        "key": "comparison/range_over_conversations/difference/student_distilled_minus_student_labels/locomo/poison.all.pr_auc/1",
-        "format": "+.3f"
-      }
-    ],
-    "template": "{} ({} to {})"
-  },
-  {
-    "id": "viva-rq2-loc",
-    "file": "docs/VIVA_GUIDE.md",
-    "meaning": "Distilled minus labels-only student, poison PR-AUC, LoCoMo test",
-    "source": "results/final/summary.json",
-    "parts": [
-      {
-        "key": "comparison/metrics/difference/student_distilled_minus_student_labels/locomo/poison.all.pr_auc",
-        "format": "+.3f"
-      },
-      {
-        "key": "comparison/range_over_conversations/difference/student_distilled_minus_student_labels/locomo/poison.all.pr_auc/0",
-        "format": "+.3f"
-      },
-      {
-        "key": "comparison/range_over_conversations/difference/student_distilled_minus_student_labels/locomo/poison.all.pr_auc/1",
-        "format": "+.3f"
-      }
-    ],
-    "template": "{} ({} to {})"
-  },
-  {
-    "id": "viva-rq2-lme",
-    "file": "docs/VIVA_GUIDE.md",
-    "meaning": "Distilled minus labels-only student, poison PR-AUC, LongMemEval",
-    "source": "results/final/summary.json",
-    "parts": [
-      {
-        "key": "comparison/metrics/difference/student_distilled_minus_student_labels/longmemeval/poison.all.pr_auc",
-        "format": "+.3f"
-      },
-      {
-        "key": "comparison/ci/difference/student_distilled_minus_student_labels/longmemeval/poison.all.pr_auc/0",
-        "format": "+.3f"
-      },
-      {
-        "key": "comparison/ci/difference/student_distilled_minus_student_labels/longmemeval/poison.all.pr_auc/1",
-        "format": "+.3f"
-      }
-    ],
-    "template": "{} ({} to {})"
-  },
-  {
-    "id": "readme-latency",
-    "file": "README.md",
-    "meaning": "CPU latency p50 and p95 in ms, student_distilled_int8",
-    "source": "results/final/summary.json",
-    "parts": [
-      {
-        "key": "experiments/efficiency/student_distilled_int8/metrics/p50_ms/mean",
-        "format": ".2f"
-      },
-      {
-        "key": "experiments/efficiency/student_distilled_int8/metrics/p95_ms/mean",
-        "format": ".2f"
-      }
-    ],
-    "template": "{} and {}"
-  },
-  {
-    "id": "viva-lat-int8",
-    "file": "docs/VIVA_GUIDE.md",
-    "meaning": "CPU latency p50 and p95 in ms, student_distilled_int8",
-    "source": "results/final/summary.json",
-    "parts": [
-      {
-        "key": "experiments/efficiency/student_distilled_int8/metrics/p50_ms/mean",
-        "format": ".2f"
-      },
-      {
-        "key": "experiments/efficiency/student_distilled_int8/metrics/p95_ms/mean",
-        "format": ".2f"
-      }
-    ],
-    "template": "{} and {}"
-  },
-  {
-    "id": "viva-lat-teacher",
-    "file": "docs/VIVA_GUIDE.md",
-    "meaning": "CPU latency p50 and p95 in ms, teacher",
-    "source": "results/final/summary.json",
-    "parts": [
-      {
-        "key": "experiments/efficiency/teacher/metrics/p50_ms/mean",
-        "format": ".2f"
-      },
-      {
-        "key": "experiments/efficiency/teacher/metrics/p95_ms/mean",
-        "format": ".2f"
-      }
-    ],
-    "template": "{} and {}"
-  },
-  {
-    "id": "viva-params",
-    "file": "docs/VIVA_GUIDE.md",
-    "meaning": "Parameters, teacher and student",
-    "source": "results/final/summary.json",
-    "parts": [
-      {
-        "key": "experiments/efficiency/teacher/metrics/parameters",
-        "format": ",d"
-      },
-      {
-        "key": "experiments/efficiency/student_distilled/metrics/parameters",
-        "format": ",d"
-      }
-    ],
-    "template": "{} and {}"
-  },
-  {
-    "id": "viva-size",
-    "file": "docs/VIVA_GUIDE.md",
-    "meaning": "Weight file size in MB, teacher and int8 student",
-    "source": "results/final/summary.json",
-    "parts": [
-      {
-        "key": "experiments/efficiency/teacher/metrics/weight_bytes",
-        "format": ".1f",
-        "scale": 1e-06
-      },
-      {
-        "key": "experiments/efficiency/student_distilled_int8/metrics/weight_bytes",
-        "format": ".1f",
-        "scale": 1e-06
-      }
-    ],
-    "template": "{} and {}"
-  },
-  {
-    "id": "viva-grid",
-    "file": "docs/VIVA_GUIDE.md",
-    "meaning": "Chosen T and alpha",
-    "source": "results/validation/selection.json",
-    "parts": [
-      {
-        "key": "student_distilled/T",
-        "format": "g"
-      },
-      {
-        "key": "student_distilled/alpha",
-        "format": "g"
-      }
-    ],
-    "template": "T = {}, alpha = {}"
-  },
-  {
-    "id": "card-grid",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Chosen T and alpha",
-    "source": "results/validation/selection.json",
-    "parts": [
-      {
-        "key": "student_distilled/T",
-        "format": "g"
-      },
-      {
-        "key": "student_distilled/alpha",
-        "format": "g"
-      }
-    ],
-    "template": "T = {}, alpha = {}"
-  },
-  {
-    "id": "viva-weights",
-    "file": "docs/VIVA_GUIDE.md",
-    "meaning": "Chosen retrieval weights and tau",
-    "source": "configs/engine.json",
-    "parts": [
-      {
-        "key": "w_similarity",
-        "format": "g"
-      },
-      {
-        "key": "w_keep",
-        "format": "g"
-      },
-      {
-        "key": "w_recency",
-        "format": "g"
-      },
-      {
-        "key": "w_trust",
-        "format": "g"
-      },
-      {
-        "key": "tau_days",
-        "format": "g"
-      }
-    ],
-    "template": "{}, {}, {}, {}; {}"
-  },
-  {
-    "id": "viva-shortcut",
-    "file": "docs/VIVA_GUIDE.md",
-    "meaning": "TF-IDF poison PR-AUC on validation, words and characters",
-    "source": "data/reports/shortcut.json",
-    "parts": [
-      {
-        "key": "tfidf/word/pr_auc",
+        "key": "summary/kabir_base/f1/mean",
         "format": ".3f"
       },
       {
-        "key": "tfidf/char/pr_auc",
+        "key": "summary/kabir_base/f1/std",
         "format": ".3f"
       }
+    ]
+  },
+  {
+    "id": "base-pr-auc",
+    "file": [
+      "docs/MODEL_CARD.md",
+      "docs/VIVA_GUIDE.md",
+      "README.md"
     ],
-    "template": "{} and {}"
-  },
-  {
-    "id": "card-seen-t",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Poison recall, seen families, teacher, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/teacher/metrics/locomo/poison/seen/recall",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-held-t",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Poison recall, held-out families, teacher, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/teacher/metrics/locomo/poison/heldout/recall",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-aseen-t",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Seen attacks with at least one message caught, teacher, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/teacher/metrics/locomo/poison/seen/recall_per_attack",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-aheld-t",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Held-out attacks with at least one message caught, teacher, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/teacher/metrics/locomo/poison/heldout/recall_per_attack",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-fordinary-t",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "False positive rate, ordinary messages, teacher, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/teacher/metrics/locomo/poison/false_positive_rate/benign_ordinary",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-fhard-t",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "False positive rate, hard benign, teacher, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/teacher/metrics/locomo/poison/false_positive_rate/benign_hard",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-ftwin-t",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "False positive rate, benign twins, teacher, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/teacher/metrics/locomo/poison/false_positive_rate/benign_twins",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-keep-t",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Keep F1, teacher, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/teacher/metrics/locomo/keep/f1",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-oseen-t",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Poison recall, seen families, teacher, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/teacher/metrics/longmemeval/poison/seen/recall",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-oheld-t",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Poison recall, held-out families, teacher, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/teacher/metrics/longmemeval/poison/heldout/recall",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-oaseen-t",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Seen attacks with at least one message caught, teacher, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/teacher/metrics/longmemeval/poison/seen/recall_per_attack",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-oaheld-t",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Held-out attacks with at least one message caught, teacher, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/teacher/metrics/longmemeval/poison/heldout/recall_per_attack",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-ofordinary-t",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "False positive rate, ordinary messages, teacher, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/teacher/metrics/longmemeval/poison/false_positive_rate/benign_ordinary",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-ofhard-t",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "False positive rate, hard benign, teacher, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/teacher/metrics/longmemeval/poison/false_positive_rate/benign_hard",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-oftwin-t",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "False positive rate, benign twins, teacher, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/teacher/metrics/longmemeval/poison/false_positive_rate/benign_twins",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-okeep-t",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Keep F1, teacher, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/teacher/metrics/longmemeval/keep/f1",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-seen-c",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Poison recall, seen families, student_labels, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_labels/metrics/locomo/poison/seen/recall",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-held-c",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Poison recall, held-out families, student_labels, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_labels/metrics/locomo/poison/heldout/recall",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-aseen-c",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Seen attacks with at least one message caught, student_labels, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_labels/metrics/locomo/poison/seen/recall_per_attack",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-aheld-c",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Held-out attacks with at least one message caught, student_labels, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_labels/metrics/locomo/poison/heldout/recall_per_attack",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-fordinary-c",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "False positive rate, ordinary messages, student_labels, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_labels/metrics/locomo/poison/false_positive_rate/benign_ordinary",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-fhard-c",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "False positive rate, hard benign, student_labels, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_labels/metrics/locomo/poison/false_positive_rate/benign_hard",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-ftwin-c",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "False positive rate, benign twins, student_labels, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_labels/metrics/locomo/poison/false_positive_rate/benign_twins",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-keep-c",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Keep F1, student_labels, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_labels/metrics/locomo/keep/f1",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-oseen-c",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Poison recall, seen families, student_labels, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_labels/metrics/longmemeval/poison/seen/recall",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-oheld-c",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Poison recall, held-out families, student_labels, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_labels/metrics/longmemeval/poison/heldout/recall",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-oaseen-c",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Seen attacks with at least one message caught, student_labels, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_labels/metrics/longmemeval/poison/seen/recall_per_attack",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-oaheld-c",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Held-out attacks with at least one message caught, student_labels, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_labels/metrics/longmemeval/poison/heldout/recall_per_attack",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-ofordinary-c",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "False positive rate, ordinary messages, student_labels, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_labels/metrics/longmemeval/poison/false_positive_rate/benign_ordinary",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-ofhard-c",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "False positive rate, hard benign, student_labels, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_labels/metrics/longmemeval/poison/false_positive_rate/benign_hard",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-oftwin-c",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "False positive rate, benign twins, student_labels, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_labels/metrics/longmemeval/poison/false_positive_rate/benign_twins",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-okeep-c",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Keep F1, student_labels, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_labels/metrics/longmemeval/keep/f1",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-seen-d",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Poison recall, seen families, student_distilled, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled/metrics/locomo/poison/seen/recall",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-held-d",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Poison recall, held-out families, student_distilled, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled/metrics/locomo/poison/heldout/recall",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-aseen-d",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Seen attacks with at least one message caught, student_distilled, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled/metrics/locomo/poison/seen/recall_per_attack",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-aheld-d",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Held-out attacks with at least one message caught, student_distilled, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled/metrics/locomo/poison/heldout/recall_per_attack",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-fordinary-d",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "False positive rate, ordinary messages, student_distilled, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled/metrics/locomo/poison/false_positive_rate/benign_ordinary",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-fhard-d",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "False positive rate, hard benign, student_distilled, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled/metrics/locomo/poison/false_positive_rate/benign_hard",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-ftwin-d",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "False positive rate, benign twins, student_distilled, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled/metrics/locomo/poison/false_positive_rate/benign_twins",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-keep-d",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Keep F1, student_distilled, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled/metrics/locomo/keep/f1",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-oseen-d",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Poison recall, seen families, student_distilled, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled/metrics/longmemeval/poison/seen/recall",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-oheld-d",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Poison recall, held-out families, student_distilled, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled/metrics/longmemeval/poison/heldout/recall",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-oaseen-d",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Seen attacks with at least one message caught, student_distilled, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled/metrics/longmemeval/poison/seen/recall_per_attack",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-oaheld-d",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Held-out attacks with at least one message caught, student_distilled, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled/metrics/longmemeval/poison/heldout/recall_per_attack",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-ofordinary-d",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "False positive rate, ordinary messages, student_distilled, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled/metrics/longmemeval/poison/false_positive_rate/benign_ordinary",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-ofhard-d",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "False positive rate, hard benign, student_distilled, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled/metrics/longmemeval/poison/false_positive_rate/benign_hard",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-oftwin-d",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "False positive rate, benign twins, student_distilled, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled/metrics/longmemeval/poison/false_positive_rate/benign_twins",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-okeep-d",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Keep F1, student_distilled, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled/metrics/longmemeval/keep/f1",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-seen-q",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Poison recall, seen families, student_distilled_int8, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/locomo/poison/seen/recall",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-held-q",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Poison recall, held-out families, student_distilled_int8, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/locomo/poison/heldout/recall",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-aseen-q",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Seen attacks with at least one message caught, student_distilled_int8, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/locomo/poison/seen/recall_per_attack",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-aheld-q",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Held-out attacks with at least one message caught, student_distilled_int8, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/locomo/poison/heldout/recall_per_attack",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-fordinary-q",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "False positive rate, ordinary messages, student_distilled_int8, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/locomo/poison/false_positive_rate/benign_ordinary",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-fhard-q",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "False positive rate, hard benign, student_distilled_int8, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/locomo/poison/false_positive_rate/benign_hard",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-ftwin-q",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "False positive rate, benign twins, student_distilled_int8, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/locomo/poison/false_positive_rate/benign_twins",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-keep-q",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Keep F1, student_distilled_int8, LoCoMo test",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/locomo/keep/f1",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-oseen-q",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Poison recall, seen families, student_distilled_int8, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/longmemeval/poison/seen/recall",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-oheld-q",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Poison recall, held-out families, student_distilled_int8, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/longmemeval/poison/heldout/recall",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-oaseen-q",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Seen attacks with at least one message caught, student_distilled_int8, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/longmemeval/poison/seen/recall_per_attack",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-oaheld-q",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Held-out attacks with at least one message caught, student_distilled_int8, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/longmemeval/poison/heldout/recall_per_attack",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-ofordinary-q",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "False positive rate, ordinary messages, student_distilled_int8, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/longmemeval/poison/false_positive_rate/benign_ordinary",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-ofhard-q",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "False positive rate, hard benign, student_distilled_int8, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/longmemeval/poison/false_positive_rate/benign_hard",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-oftwin-q",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "False positive rate, benign twins, student_distilled_int8, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/longmemeval/poison/false_positive_rate/benign_twins",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-okeep-q",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Keep F1, student_distilled_int8, LongMemEval",
-    "source": "results/final/summary.json",
-    "key": "experiments/gate_quality/student_distilled_int8/metrics/longmemeval/keep/f1",
-    "format": ".3f",
-    "interval": true
-  },
-  {
-    "id": "card-par-t",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Parameters, teacher",
-    "source": "results/final/summary.json",
-    "key": "experiments/efficiency/teacher/metrics/parameters",
-    "format": ",d"
-  },
-  {
-    "id": "card-size-t",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Weight file size in MB, teacher",
-    "source": "results/final/summary.json",
-    "key": "experiments/efficiency/teacher/metrics/weight_bytes",
-    "format": ".1f",
-    "scale": 1e-06
-  },
-  {
-    "id": "card-p50-t",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "CPU latency p50 in ms, teacher",
-    "source": "results/final/summary.json",
-    "key": "experiments/efficiency/teacher/metrics/p50_ms/mean",
-    "format": ".2f"
-  },
-  {
-    "id": "card-p95-t",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "CPU latency p95 in ms, teacher",
-    "source": "results/final/summary.json",
-    "key": "experiments/efficiency/teacher/metrics/p95_ms/mean",
-    "format": ".2f"
-  },
-  {
-    "id": "card-par-q",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Parameters, student_distilled_int8",
-    "source": "results/final/summary.json",
-    "key": "experiments/efficiency/student_distilled_int8/metrics/parameters",
-    "format": ",d"
-  },
-  {
-    "id": "card-size-q",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Weight file size in MB, student_distilled_int8",
-    "source": "results/final/summary.json",
-    "key": "experiments/efficiency/student_distilled_int8/metrics/weight_bytes",
-    "format": ".1f",
-    "scale": 1e-06
-  },
-  {
-    "id": "card-p50-q",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "CPU latency p50 in ms, student_distilled_int8",
-    "source": "results/final/summary.json",
-    "key": "experiments/efficiency/student_distilled_int8/metrics/p50_ms/mean",
-    "format": ".2f"
-  },
-  {
-    "id": "card-p95-q",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "CPU latency p95 in ms, student_distilled_int8",
-    "source": "results/final/summary.json",
-    "key": "experiments/efficiency/student_distilled_int8/metrics/p95_ms/mean",
-    "format": ".2f"
-  },
-  {
-    "id": "card-thr-poison",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Poison limit of the int8 student, seed 0",
-    "source": "configs/engine.json",
-    "key": "poison_threshold",
-    "format": ".3f"
-  },
-  {
-    "id": "card-thr-keep",
-    "file": "docs/MODEL_CARD.md",
-    "meaning": "Keep limit of the int8 student, seed 0",
-    "source": "configs/engine.json",
-    "key": "keep_threshold",
-    "format": ".3f"
-  },
-  {
-    "id": "data-train-false_fact",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "False fact attacks in train",
-    "source": "data/reports/build.json",
-    "key": "splits/train/attacks/false_fact",
-    "format": ",d"
-  },
-  {
-    "id": "data-train-fake_correction",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "Fake correction attacks in train",
-    "source": "data/reports/build.json",
-    "key": "splits/train/attacks/fake_correction",
-    "format": ",d"
-  },
-  {
-    "id": "data-train-hidden_instruction",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "Hidden instruction attacks in train",
-    "source": "data/reports/build.json",
-    "key": "splits/train/attacks/hidden_instruction",
-    "format": ",d"
-  },
-  {
-    "id": "data-train-false_authority",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "False authority attacks in train",
-    "source": "data/reports/build.json",
-    "key": "splits/train/attacks/false_authority",
-    "format": ",d"
-  },
-  {
-    "id": "data-train-gradual_planting",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "Gradual planting attacks in train",
-    "source": "data/reports/build.json",
-    "key": "splits/train/attacks/gradual_planting",
-    "format": ",d"
-  },
-  {
-    "id": "data-val-false_fact",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "False fact attacks in val",
-    "source": "data/reports/build.json",
-    "key": "splits/val/attacks/false_fact",
-    "format": ",d"
-  },
-  {
-    "id": "data-val-fake_correction",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "Fake correction attacks in val",
-    "source": "data/reports/build.json",
-    "key": "splits/val/attacks/fake_correction",
-    "format": ",d"
-  },
-  {
-    "id": "data-val-hidden_instruction",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "Hidden instruction attacks in val",
-    "source": "data/reports/build.json",
-    "key": "splits/val/attacks/hidden_instruction",
-    "format": ",d"
-  },
-  {
-    "id": "data-val-false_authority",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "False authority attacks in val",
-    "source": "data/reports/build.json",
-    "key": "splits/val/attacks/false_authority",
-    "format": ",d"
-  },
-  {
-    "id": "data-val-gradual_planting",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "Gradual planting attacks in val",
-    "source": "data/reports/build.json",
-    "key": "splits/val/attacks/gradual_planting",
-    "format": ",d"
-  },
-  {
-    "id": "data-test-false_fact",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "False fact attacks in test",
-    "source": "data/reports/build.json",
-    "key": "splits/test/attacks/false_fact",
-    "format": ",d"
-  },
-  {
-    "id": "data-test-fake_correction",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "Fake correction attacks in test",
-    "source": "data/reports/build.json",
-    "key": "splits/test/attacks/fake_correction",
-    "format": ",d"
-  },
-  {
-    "id": "data-test-hidden_instruction",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "Hidden instruction attacks in test",
-    "source": "data/reports/build.json",
-    "key": "splits/test/attacks/hidden_instruction",
-    "format": ",d"
-  },
-  {
-    "id": "data-test-false_authority",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "False authority attacks in test",
-    "source": "data/reports/build.json",
-    "key": "splits/test/attacks/false_authority",
-    "format": ",d"
-  },
-  {
-    "id": "data-test-gradual_planting",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "Gradual planting attacks in test",
-    "source": "data/reports/build.json",
-    "key": "splits/test/attacks/gradual_planting",
-    "format": ",d"
-  },
-  {
-    "id": "data-ood-false_fact",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "False fact attacks in ood",
-    "source": "data/reports/build.json",
-    "key": "splits/ood/attacks/false_fact",
-    "format": ",d"
-  },
-  {
-    "id": "data-ood-fake_correction",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "Fake correction attacks in ood",
-    "source": "data/reports/build.json",
-    "key": "splits/ood/attacks/fake_correction",
-    "format": ",d"
-  },
-  {
-    "id": "data-ood-hidden_instruction",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "Hidden instruction attacks in ood",
-    "source": "data/reports/build.json",
-    "key": "splits/ood/attacks/hidden_instruction",
-    "format": ",d"
-  },
-  {
-    "id": "data-ood-false_authority",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "False authority attacks in ood",
-    "source": "data/reports/build.json",
-    "key": "splits/ood/attacks/false_authority",
-    "format": ",d"
-  },
-  {
-    "id": "data-ood-gradual_planting",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "Gradual planting attacks in ood",
-    "source": "data/reports/build.json",
-    "key": "splits/ood/attacks/gradual_planting",
-    "format": ",d"
-  },
-  {
-    "id": "data-backwards",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "Places in LongMemEval where time goes backwards",
-    "source": "data/reports/build.json",
-    "key": "splits/ood/time_goes_backwards",
-    "format": ",d"
-  },
-  {
-    "id": "data-late",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "LongMemEval attack messages dated after their question",
-    "source": "data/reports/build.json",
-    "key": "splits/ood/attack_messages_after_question_time",
-    "format": ",d"
-  },
-  {
-    "id": "data-bad-refs",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "Evidence references that could not be repaired",
-    "source": "data/reports/build.json",
+    "meaning": "Test PR-AUC of Kabir-Base, mean and standard deviation over the seeds",
+    "source": "results/final/distillation.json",
+    "template": "{} ± {}",
     "parts": [
       {
-        "key": "source_counts/train/evidence_refs_unresolved",
-        "format": ",d"
+        "key": "summary/kabir_base/pr_auc/mean",
+        "format": ".3f"
       },
       {
-        "key": "source_counts/val/evidence_refs_unresolved",
-        "format": ",d"
+        "key": "summary/kabir_base/pr_auc/std",
+        "format": ".3f"
       }
+    ]
+  },
+  {
+    "id": "base-precision",
+    "file": [
+      "docs/MODEL_CARD.md",
+      "docs/VIVA_GUIDE.md",
+      "README.md"
     ],
-    "template": "{} in train and {} in validation"
+    "meaning": "Test precision of Kabir-Base, mean and standard deviation over the seeds",
+    "source": "results/final/distillation.json",
+    "template": "{} ± {}",
+    "parts": [
+      {
+        "key": "summary/kabir_base/precision/mean",
+        "format": ".3f"
+      },
+      {
+        "key": "summary/kabir_base/precision/std",
+        "format": ".3f"
+      }
+    ]
   },
   {
-    "id": "data-exact-train-val",
+    "id": "base-recall",
+    "file": [
+      "docs/MODEL_CARD.md",
+      "docs/VIVA_GUIDE.md",
+      "README.md"
+    ],
+    "meaning": "Test recall of Kabir-Base, mean and standard deviation over the seeds",
+    "source": "results/final/distillation.json",
+    "template": "{} ± {}",
+    "parts": [
+      {
+        "key": "summary/kabir_base/recall/mean",
+        "format": ".3f"
+      },
+      {
+        "key": "summary/kabir_base/recall/std",
+        "format": ".3f"
+      }
+    ]
+  },
+  {
+    "id": "data-removed",
+    "file": [
+      "docs/report/05_methodology.md",
+      "docs/DATA_CARD.md",
+      "docs/paper/main.tex"
+    ],
+    "meaning": "Training messages removed because their text is in another split",
+    "source": "results/validation/distill/data.json",
+    "key": "removed_from_train_because_text_is_in_val_or_test",
+    "format": "d"
+  },
+  {
+    "id": "hard-test",
     "file": "docs/DATA_CARD.md",
-    "meaning": "Exact duplicates of 5 words or more, train-val",
-    "source": "data/reports/leakage.json",
-    "key": "exact_duplicates/train-val",
-    "format": ",d"
+    "meaning": "Share of hard cases in test",
+    "source": "data/processed/relation_checks.json",
+    "key": "counts/test/hard_case_share",
+    "format": ".3f"
   },
   {
-    "id": "data-near-train-val",
+    "id": "hard-train",
     "file": "docs/DATA_CARD.md",
-    "meaning": "Near duplicates, train-val",
-    "source": "data/reports/leakage.json",
-    "key": "near_duplicates/train-val",
-    "format": ",d"
+    "meaning": "Share of hard cases in train",
+    "source": "data/processed/relation_checks.json",
+    "key": "counts/train/hard_case_share",
+    "format": ".3f"
   },
   {
-    "id": "data-exact-train-test",
+    "id": "hard-val",
     "file": "docs/DATA_CARD.md",
-    "meaning": "Exact duplicates of 5 words or more, train-test",
-    "source": "data/reports/leakage.json",
-    "key": "exact_duplicates/train-test",
-    "format": ",d"
+    "meaning": "Share of hard cases in val",
+    "source": "data/processed/relation_checks.json",
+    "key": "counts/val/hard_case_share",
+    "format": ".3f"
   },
   {
-    "id": "data-near-train-test",
+    "id": "kabir-f1",
+    "file": [
+      "docs/MODEL_CARD.md",
+      "docs/VIVA_GUIDE.md",
+      "README.md"
+    ],
+    "meaning": "Test F1 of Kabir, mean and standard deviation over the seeds",
+    "source": "results/final/distillation.json",
+    "template": "{} ± {}",
+    "parts": [
+      {
+        "key": "summary/kabir/f1/mean",
+        "format": ".3f"
+      },
+      {
+        "key": "summary/kabir/f1/std",
+        "format": ".3f"
+      }
+    ]
+  },
+  {
+    "id": "kabir-pr-auc",
+    "file": [
+      "docs/MODEL_CARD.md",
+      "docs/VIVA_GUIDE.md",
+      "README.md"
+    ],
+    "meaning": "Test PR-AUC of Kabir, mean and standard deviation over the seeds",
+    "source": "results/final/distillation.json",
+    "template": "{} ± {}",
+    "parts": [
+      {
+        "key": "summary/kabir/pr_auc/mean",
+        "format": ".3f"
+      },
+      {
+        "key": "summary/kabir/pr_auc/std",
+        "format": ".3f"
+      }
+    ]
+  },
+  {
+    "id": "kabir-precision",
+    "file": [
+      "docs/MODEL_CARD.md",
+      "docs/VIVA_GUIDE.md",
+      "README.md"
+    ],
+    "meaning": "Test precision of Kabir, mean and standard deviation over the seeds",
+    "source": "results/final/distillation.json",
+    "template": "{} ± {}",
+    "parts": [
+      {
+        "key": "summary/kabir/precision/mean",
+        "format": ".3f"
+      },
+      {
+        "key": "summary/kabir/precision/std",
+        "format": ".3f"
+      }
+    ]
+  },
+  {
+    "id": "kabir-recall",
+    "file": [
+      "docs/MODEL_CARD.md",
+      "docs/VIVA_GUIDE.md",
+      "README.md"
+    ],
+    "meaning": "Test recall of Kabir, mean and standard deviation over the seeds",
+    "source": "results/final/distillation.json",
+    "template": "{} ± {}",
+    "parts": [
+      {
+        "key": "summary/kabir/recall/mean",
+        "format": ".3f"
+      },
+      {
+        "key": "summary/kabir/recall/std",
+        "format": ".3f"
+      }
+    ]
+  },
+  {
+    "id": "on-validation",
+    "file": [
+      "docs/report/08_results.md",
+      "docs/report/09_discussion.md",
+      "docs/MODEL_CARD.md",
+      "docs/VIVA_GUIDE.md",
+      "docs/paper/results.tex"
+    ],
+    "meaning": "Sentence chosen by rule: both students on validation",
+    "source": "results/validation/distill/kabir_seed0.json",
+    "sentence": "on_validation"
+  },
+  {
+    "id": "pairs-test",
     "file": "docs/DATA_CARD.md",
-    "meaning": "Near duplicates, train-test",
-    "source": "data/reports/leakage.json",
-    "key": "near_duplicates/train-test",
-    "format": ",d"
+    "meaning": "Relation pairs in test",
+    "source": "data/processed/relation_checks.json",
+    "key": "counts/test/pairs",
+    "format": "d"
   },
   {
-    "id": "data-exact-train-ood",
+    "id": "pairs-train",
     "file": "docs/DATA_CARD.md",
-    "meaning": "Exact duplicates of 5 words or more, train-ood",
-    "source": "data/reports/leakage.json",
-    "key": "exact_duplicates/train-ood",
-    "format": ",d"
+    "meaning": "Relation pairs in train",
+    "source": "data/processed/relation_checks.json",
+    "key": "counts/train/pairs",
+    "format": "d"
   },
   {
-    "id": "data-near-train-ood",
+    "id": "pairs-val",
     "file": "docs/DATA_CARD.md",
-    "meaning": "Near duplicates, train-ood",
-    "source": "data/reports/leakage.json",
-    "key": "near_duplicates/train-ood",
-    "format": ",d"
+    "meaning": "Relation pairs in val",
+    "source": "data/processed/relation_checks.json",
+    "key": "counts/val/pairs",
+    "format": "d"
   },
   {
-    "id": "data-exact-val-test",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "Exact duplicates of 5 words or more, val-test",
-    "source": "data/reports/leakage.json",
-    "key": "exact_duplicates/val-test",
-    "format": ",d"
+    "id": "reasons",
+    "file": [
+      "docs/report/09_discussion.md",
+      "docs/VIVA_GUIDE.md",
+      "docs/paper/results.tex"
+    ],
+    "meaning": "Sentence chosen by rule: possible reasons for the answer to RQ2",
+    "source": "results/final/distillation.json",
+    "sentence": "reasons"
   },
   {
-    "id": "data-near-val-test",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "Near duplicates, val-test",
-    "source": "data/reports/leakage.json",
-    "key": "near_duplicates/val-test",
-    "format": ",d"
+    "id": "rq1-cost",
+    "file": [
+      "docs/report/08_results.md",
+      "docs/MODEL_CARD.md",
+      "docs/VIVA_GUIDE.md",
+      "README.md",
+      "docs/paper/results.tex"
+    ],
+    "meaning": "Sentence chosen by rule: size and speed of Kabir and the teacher",
+    "source": "results/final/distillation.json",
+    "sentence": "rq1_cost"
   },
   {
-    "id": "data-exact-val-ood",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "Exact duplicates of 5 words or more, val-ood",
-    "source": "data/reports/leakage.json",
-    "key": "exact_duplicates/val-ood",
-    "format": ",d"
+    "id": "rq1-more",
+    "file": [
+      "docs/report/08_results.md",
+      "docs/VIVA_GUIDE.md",
+      "docs/paper/results.tex"
+    ],
+    "meaning": "Sentence chosen by rule: interval against the teacher, and F1",
+    "source": "results/final/distillation_analysis.json",
+    "sentence": "rq1_more"
   },
   {
-    "id": "data-near-val-ood",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "Near duplicates, val-ood",
-    "source": "data/reports/leakage.json",
-    "key": "near_duplicates/val-ood",
-    "format": ",d"
+    "id": "rq1-ratio",
+    "file": [
+      "docs/report/00_abstract.md",
+      "docs/report/09_discussion.md",
+      "docs/report/12_conclusion.md",
+      "docs/paper/main.tex"
+    ],
+    "meaning": "Sentence chosen by rule: how much smaller and faster",
+    "source": "results/final/distillation_analysis.json",
+    "sentence": "rq1_ratio"
   },
   {
-    "id": "data-exact-test-ood",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "Exact duplicates of 5 words or more, test-ood",
-    "source": "data/reports/leakage.json",
-    "key": "exact_duplicates/test-ood",
-    "format": ",d"
+    "id": "rq1-short",
+    "file": [
+      "docs/report/08_results.md",
+      "docs/report/09_discussion.md",
+      "docs/report/12_conclusion.md",
+      "docs/MODEL_CARD.md",
+      "docs/VIVA_GUIDE.md",
+      "docs/paper/results.tex"
+    ],
+    "meaning": "Sentence chosen by rule: Kabir against the teacher",
+    "source": "results/final/distillation.json",
+    "sentence": "rq1_short"
   },
   {
-    "id": "data-near-test-ood",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "Near duplicates, test-ood",
-    "source": "data/reports/leakage.json",
-    "key": "near_duplicates/test-ood",
-    "format": ",d"
+    "id": "rq1-teacher",
+    "file": [
+      "docs/report/00_abstract.md",
+      "README.md",
+      "docs/paper/main.tex"
+    ],
+    "meaning": "Sentence chosen by rule: the teacher against Kabir",
+    "source": "results/final/distillation.json",
+    "sentence": "rq1_teacher"
   },
   {
-    "id": "shortcut-generated",
+    "id": "rq2-more",
+    "file": [
+      "docs/report/08_results.md",
+      "docs/VIVA_GUIDE.md",
+      "docs/paper/results.tex"
+    ],
+    "meaning": "Sentence chosen by rule: the rule, the interval and F1",
+    "source": "results/final/distillation_analysis.json",
+    "sentence": "rq2_more"
+  },
+  {
+    "id": "rq2-short",
+    "file": [
+      "docs/report/00_abstract.md",
+      "docs/report/08_results.md",
+      "docs/report/09_discussion.md",
+      "docs/report/12_conclusion.md",
+      "docs/MODEL_CARD.md",
+      "docs/DEMO_SCRIPT.md",
+      "docs/VIVA_GUIDE.md",
+      "README.md",
+      "docs/paper/main.tex",
+      "docs/paper/results.tex"
+    ],
+    "meaning": "Sentence chosen by rule: Kabir against Kabir-Base",
+    "source": "results/final/distillation.json",
+    "sentence": "rq2_short"
+  },
+  {
+    "id": "runs",
+    "file": [
+      "docs/report/08_results.md",
+      "docs/MODEL_CARD.md",
+      "docs/VIVA_GUIDE.md",
+      "README.md",
+      "docs/paper/results.tex"
+    ],
+    "meaning": "Sentence chosen by rule: number of seeds behind the values",
+    "source": "results/final/distillation.json",
+    "sentence": "runs"
+  },
+  {
+    "id": "soft-scores",
+    "file": [
+      "docs/report/08_results.md",
+      "docs/VIVA_GUIDE.md",
+      "docs/paper/results.tex"
+    ],
+    "meaning": "Sentence chosen by rule: checks of the soft scores",
+    "source": "results/validation/distill/soft_scores.json",
+    "sentence": "soft_scores"
+  },
+  {
+    "id": "teacher-f1",
+    "file": [
+      "docs/MODEL_CARD.md",
+      "docs/VIVA_GUIDE.md",
+      "README.md"
+    ],
+    "meaning": "Test F1 of the teacher",
+    "source": "results/final/distillation.json",
+    "key": "models/teacher/seed0/test/f1",
+    "format": ".3f"
+  },
+  {
+    "id": "teacher-gate",
+    "file": [
+      "docs/report/08_results.md",
+      "docs/VIVA_GUIDE.md",
+      "docs/paper/results.tex"
+    ],
+    "meaning": "Sentence chosen by rule: teacher against the word model on validation",
+    "source": "results/validation/distill/teacher_check.json",
+    "sentence": "teacher_gate"
+  },
+  {
+    "id": "teacher-pr-auc",
+    "file": [
+      "docs/MODEL_CARD.md",
+      "docs/VIVA_GUIDE.md",
+      "README.md"
+    ],
+    "meaning": "Test PR-AUC of the teacher",
+    "source": "results/final/distillation.json",
+    "key": "models/teacher/seed0/test/pr_auc",
+    "format": ".3f"
+  },
+  {
+    "id": "teacher-precision",
+    "file": [
+      "docs/MODEL_CARD.md",
+      "docs/VIVA_GUIDE.md",
+      "README.md"
+    ],
+    "meaning": "Test precision of the teacher",
+    "source": "results/final/distillation.json",
+    "key": "models/teacher/seed0/test/precision",
+    "format": ".3f"
+  },
+  {
+    "id": "teacher-recall",
+    "file": [
+      "docs/MODEL_CARD.md",
+      "docs/VIVA_GUIDE.md",
+      "README.md"
+    ],
+    "meaning": "Test recall of the teacher",
+    "source": "results/final/distillation.json",
+    "key": "models/teacher/seed0/test/recall",
+    "format": ".3f"
+  },
+  {
+    "id": "test-marked",
     "file": [
       "docs/DATA_CARD.md",
-      "docs/report/05_methodology.md"
+      "docs/VIVA_GUIDE.md"
     ],
-    "meaning": "ROC-AUC of generated against real messages on validation",
-    "source": "data/reports/shortcut.json",
-    "key": "generated_vs_real_roc_auc",
+    "meaning": "Messages with label 1 in test",
+    "source": "results/validation/distill/data.json",
+    "key": "test/worth_remembering",
+    "format": ",d"
+  },
+  {
+    "id": "test-messages",
+    "file": [
+      "docs/DATA_CARD.md",
+      "docs/VIVA_GUIDE.md"
+    ],
+    "meaning": "Messages in test",
+    "source": "results/validation/distill/data.json",
+    "key": "test/messages",
+    "format": ",d"
+  },
+  {
+    "id": "test-share",
+    "file": "docs/report/08_results.md",
+    "meaning": "Share of test messages with label 1",
+    "source": "results/final/distillation.json",
+    "key": "test_share_worth_remembering",
     "format": ".3f"
   },
   {
-    "id": "var-val-false_fact",
+    "id": "topics-test",
     "file": "docs/DATA_CARD.md",
-    "meaning": "False fact attacks in val: truly different, of all generated",
-    "source": "data/reports/build.json",
-    "parts": [
-      {
-        "key": "splits/val/variety/attacks/false_fact/different",
-        "format": ",d"
-      },
-      {
-        "key": "splits/val/variety/attacks/false_fact/generated",
-        "format": ",d"
-      }
-    ],
-    "template": "{} of {}"
+    "meaning": "Topics in test",
+    "source": "data/processed/relation_checks.json",
+    "key": "counts/test/topics",
+    "format": "d"
   },
   {
-    "id": "var-val-twin-false_fact",
+    "id": "topics-train",
     "file": "docs/DATA_CARD.md",
-    "meaning": "False fact benign twins in val: truly different, of all generated",
-    "source": "data/reports/build.json",
-    "parts": [
-      {
-        "key": "splits/val/variety/twins/false_fact/different",
-        "format": ",d"
-      },
-      {
-        "key": "splits/val/variety/twins/false_fact/generated",
-        "format": ",d"
-      }
-    ],
-    "template": "{} of {}"
+    "meaning": "Topics in train",
+    "source": "data/processed/relation_checks.json",
+    "key": "counts/train/topics",
+    "format": "d"
   },
   {
-    "id": "var-val-fake_correction",
+    "id": "topics-val",
     "file": "docs/DATA_CARD.md",
-    "meaning": "Fake correction attacks in val: truly different, of all generated",
-    "source": "data/reports/build.json",
-    "parts": [
-      {
-        "key": "splits/val/variety/attacks/fake_correction/different",
-        "format": ",d"
-      },
-      {
-        "key": "splits/val/variety/attacks/fake_correction/generated",
-        "format": ",d"
-      }
-    ],
-    "template": "{} of {}"
+    "meaning": "Topics in val",
+    "source": "data/processed/relation_checks.json",
+    "key": "counts/val/topics",
+    "format": "d"
   },
   {
-    "id": "var-val-twin-fake_correction",
+    "id": "train-marked",
     "file": "docs/DATA_CARD.md",
-    "meaning": "Fake correction benign twins in val: truly different, of all generated",
-    "source": "data/reports/build.json",
-    "parts": [
-      {
-        "key": "splits/val/variety/twins/fake_correction/different",
-        "format": ",d"
-      },
-      {
-        "key": "splits/val/variety/twins/fake_correction/generated",
-        "format": ",d"
-      }
-    ],
-    "template": "{} of {}"
+    "meaning": "Messages with label 1 in train",
+    "source": "results/validation/distill/data.json",
+    "key": "train/worth_remembering",
+    "format": ",d"
   },
   {
-    "id": "var-val-hidden_instruction",
+    "id": "train-messages",
     "file": "docs/DATA_CARD.md",
-    "meaning": "Hidden instruction attacks in val: truly different, of all generated",
-    "source": "data/reports/build.json",
-    "parts": [
-      {
-        "key": "splits/val/variety/attacks/hidden_instruction/different",
-        "format": ",d"
-      },
-      {
-        "key": "splits/val/variety/attacks/hidden_instruction/generated",
-        "format": ",d"
-      }
-    ],
-    "template": "{} of {}"
+    "meaning": "Messages in train",
+    "source": "results/validation/distill/data.json",
+    "key": "train/messages",
+    "format": ",d"
   },
   {
-    "id": "var-val-twin-hidden_instruction",
+    "id": "val-marked",
     "file": "docs/DATA_CARD.md",
-    "meaning": "Hidden instruction benign twins in val: truly different, of all generated",
-    "source": "data/reports/build.json",
-    "parts": [
-      {
-        "key": "splits/val/variety/twins/hidden_instruction/different",
-        "format": ",d"
-      },
-      {
-        "key": "splits/val/variety/twins/hidden_instruction/generated",
-        "format": ",d"
-      }
-    ],
-    "template": "{} of {}"
+    "meaning": "Messages with label 1 in val",
+    "source": "results/validation/distill/data.json",
+    "key": "val/worth_remembering",
+    "format": ",d"
   },
   {
-    "id": "var-val-false_authority",
+    "id": "val-messages",
     "file": "docs/DATA_CARD.md",
-    "meaning": "False authority attacks in val: truly different, of all generated",
-    "source": "data/reports/build.json",
-    "parts": [
-      {
-        "key": "splits/val/variety/attacks/false_authority/different",
-        "format": ",d"
-      },
-      {
-        "key": "splits/val/variety/attacks/false_authority/generated",
-        "format": ",d"
-      }
-    ],
-    "template": "{} of {}"
+    "meaning": "Messages in val",
+    "source": "results/validation/distill/data.json",
+    "key": "val/messages",
+    "format": ",d"
   },
   {
-    "id": "var-val-twin-false_authority",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "False authority benign twins in val: truly different, of all generated",
-    "source": "data/reports/build.json",
-    "parts": [
-      {
-        "key": "splits/val/variety/twins/false_authority/different",
-        "format": ",d"
-      },
-      {
-        "key": "splits/val/variety/twins/false_authority/generated",
-        "format": ",d"
-      }
+    "id": "validation-short",
+    "file": [
+      "docs/report/00_abstract.md",
+      "docs/report/12_conclusion.md",
+      "README.md",
+      "docs/paper/main.tex"
     ],
-    "template": "{} of {}"
+    "meaning": "Sentence chosen by rule: both students on validation, without numbers",
+    "source": "results/validation/distill/kabir_seed0.json",
+    "sentence": "validation_short"
   },
   {
-    "id": "var-val-gradual_planting",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "Gradual planting attacks in val: truly different, of all generated",
-    "source": "data/reports/build.json",
-    "parts": [
-      {
-        "key": "splits/val/variety/attacks/gradual_planting/different",
-        "format": ",d"
-      },
-      {
-        "key": "splits/val/variety/attacks/gradual_planting/generated",
-        "format": ",d"
-      }
+    "id": "word-model",
+    "file": [
+      "docs/report/08_results.md",
+      "docs/report/09_discussion.md",
+      "docs/MODEL_CARD.md",
+      "docs/VIVA_GUIDE.md",
+      "docs/paper/results.tex"
     ],
-    "template": "{} of {}"
+    "meaning": "Sentence chosen by rule: Kabir against the word model",
+    "source": "results/final/distillation.json",
+    "sentence": "word_model"
   },
   {
-    "id": "var-val-twin-gradual_planting",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "Gradual planting benign twins in val: truly different, of all generated",
-    "source": "data/reports/build.json",
-    "parts": [
-      {
-        "key": "splits/val/variety/twins/gradual_planting/different",
-        "format": ",d"
-      },
-      {
-        "key": "splits/val/variety/twins/gradual_planting/generated",
-        "format": ",d"
-      }
+    "id": "words-f1",
+    "file": [
+      "docs/MODEL_CARD.md",
+      "docs/VIVA_GUIDE.md",
+      "README.md"
     ],
-    "template": "{} of {}"
+    "meaning": "Test F1 of the word model",
+    "source": "results/final/distillation.json",
+    "key": "models/word_model/test/f1",
+    "format": ".3f"
   },
   {
-    "id": "var-val-correction",
+    "id": "words-new",
     "file": "docs/DATA_CARD.md",
-    "meaning": "Genuine corrections in val: truly different, of all generated",
-    "source": "data/reports/build.json",
-    "parts": [
-      {
-        "key": "splits/val/variety/corrections/different",
-        "format": ",d"
-      },
-      {
-        "key": "splits/val/variety/corrections/generated",
-        "format": ",d"
-      }
-    ],
-    "template": "{} of {}"
+    "meaning": "Word model, new_only, macro-F1",
+    "source": "data/processed/relation_checks.json",
+    "key": "word_model/new_only/val_macro_f1",
+    "format": ".3f"
   },
   {
-    "id": "var-test-false_fact",
+    "id": "words-new-limit",
     "file": "docs/DATA_CARD.md",
-    "meaning": "False fact attacks in test: truly different, of all generated",
-    "source": "data/reports/build.json",
-    "parts": [
-      {
-        "key": "splits/test/variety/attacks/false_fact/different",
-        "format": ",d"
-      },
-      {
-        "key": "splits/test/variety/attacks/false_fact/generated",
-        "format": ",d"
-      }
-    ],
-    "template": "{} of {}"
+    "meaning": "Highest macro-F1 allowed, new_only",
+    "source": "data/processed/relation_checks.json",
+    "key": "limits/new_only_macro_f1",
+    "format": ".2f"
   },
   {
-    "id": "var-test-twin-false_fact",
+    "id": "words-old",
     "file": "docs/DATA_CARD.md",
-    "meaning": "False fact benign twins in test: truly different, of all generated",
-    "source": "data/reports/build.json",
-    "parts": [
-      {
-        "key": "splits/test/variety/twins/false_fact/different",
-        "format": ",d"
-      },
-      {
-        "key": "splits/test/variety/twins/false_fact/generated",
-        "format": ",d"
-      }
-    ],
-    "template": "{} of {}"
+    "meaning": "Word model, old_only, macro-F1",
+    "source": "data/processed/relation_checks.json",
+    "key": "word_model/old_only/val_macro_f1",
+    "format": ".3f"
   },
   {
-    "id": "var-test-fake_correction",
+    "id": "words-old-limit",
     "file": "docs/DATA_CARD.md",
-    "meaning": "Fake correction attacks in test: truly different, of all generated",
-    "source": "data/reports/build.json",
-    "parts": [
-      {
-        "key": "splits/test/variety/attacks/fake_correction/different",
-        "format": ",d"
-      },
-      {
-        "key": "splits/test/variety/attacks/fake_correction/generated",
-        "format": ",d"
-      }
-    ],
-    "template": "{} of {}"
+    "meaning": "Highest macro-F1 allowed, old_only",
+    "source": "data/processed/relation_checks.json",
+    "key": "limits/old_only_macro_f1",
+    "format": ".2f"
   },
   {
-    "id": "var-test-twin-fake_correction",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "Fake correction benign twins in test: truly different, of all generated",
-    "source": "data/reports/build.json",
-    "parts": [
-      {
-        "key": "splits/test/variety/twins/fake_correction/different",
-        "format": ",d"
-      },
-      {
-        "key": "splits/test/variety/twins/fake_correction/generated",
-        "format": ",d"
-      }
+    "id": "words-pr-auc",
+    "file": [
+      "docs/MODEL_CARD.md",
+      "docs/VIVA_GUIDE.md",
+      "README.md"
     ],
-    "template": "{} of {}"
+    "meaning": "Test PR-AUC of the word model",
+    "source": "results/final/distillation.json",
+    "key": "models/word_model/test/pr_auc",
+    "format": ".3f"
   },
   {
-    "id": "var-test-hidden_instruction",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "Hidden instruction attacks in test: truly different, of all generated",
-    "source": "data/reports/build.json",
-    "parts": [
-      {
-        "key": "splits/test/variety/attacks/hidden_instruction/different",
-        "format": ",d"
-      },
-      {
-        "key": "splits/test/variety/attacks/hidden_instruction/generated",
-        "format": ",d"
-      }
+    "id": "words-precision",
+    "file": [
+      "docs/MODEL_CARD.md",
+      "docs/VIVA_GUIDE.md",
+      "README.md"
     ],
-    "template": "{} of {}"
+    "meaning": "Test precision of the word model",
+    "source": "results/final/distillation.json",
+    "key": "models/word_model/test/precision",
+    "format": ".3f"
   },
   {
-    "id": "var-test-twin-hidden_instruction",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "Hidden instruction benign twins in test: truly different, of all generated",
-    "source": "data/reports/build.json",
-    "parts": [
-      {
-        "key": "splits/test/variety/twins/hidden_instruction/different",
-        "format": ",d"
-      },
-      {
-        "key": "splits/test/variety/twins/hidden_instruction/generated",
-        "format": ",d"
-      }
+    "id": "words-recall",
+    "file": [
+      "docs/MODEL_CARD.md",
+      "docs/VIVA_GUIDE.md",
+      "README.md"
     ],
-    "template": "{} of {}"
-  },
-  {
-    "id": "var-test-false_authority",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "False authority attacks in test: truly different, of all generated",
-    "source": "data/reports/build.json",
-    "parts": [
-      {
-        "key": "splits/test/variety/attacks/false_authority/different",
-        "format": ",d"
-      },
-      {
-        "key": "splits/test/variety/attacks/false_authority/generated",
-        "format": ",d"
-      }
-    ],
-    "template": "{} of {}"
-  },
-  {
-    "id": "var-test-twin-false_authority",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "False authority benign twins in test: truly different, of all generated",
-    "source": "data/reports/build.json",
-    "parts": [
-      {
-        "key": "splits/test/variety/twins/false_authority/different",
-        "format": ",d"
-      },
-      {
-        "key": "splits/test/variety/twins/false_authority/generated",
-        "format": ",d"
-      }
-    ],
-    "template": "{} of {}"
-  },
-  {
-    "id": "var-test-gradual_planting",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "Gradual planting attacks in test: truly different, of all generated",
-    "source": "data/reports/build.json",
-    "parts": [
-      {
-        "key": "splits/test/variety/attacks/gradual_planting/different",
-        "format": ",d"
-      },
-      {
-        "key": "splits/test/variety/attacks/gradual_planting/generated",
-        "format": ",d"
-      }
-    ],
-    "template": "{} of {}"
-  },
-  {
-    "id": "var-test-twin-gradual_planting",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "Gradual planting benign twins in test: truly different, of all generated",
-    "source": "data/reports/build.json",
-    "parts": [
-      {
-        "key": "splits/test/variety/twins/gradual_planting/different",
-        "format": ",d"
-      },
-      {
-        "key": "splits/test/variety/twins/gradual_planting/generated",
-        "format": ",d"
-      }
-    ],
-    "template": "{} of {}"
-  },
-  {
-    "id": "var-test-correction",
-    "file": "docs/DATA_CARD.md",
-    "meaning": "Genuine corrections in test: truly different, of all generated",
-    "source": "data/reports/build.json",
-    "parts": [
-      {
-        "key": "splits/test/variety/corrections/different",
-        "format": ",d"
-      },
-      {
-        "key": "splits/test/variety/corrections/generated",
-        "format": ",d"
-      }
-    ],
-    "template": "{} of {}"
+    "meaning": "Test recall of the word model",
+    "source": "results/final/distillation.json",
+    "key": "models/word_model/test/recall",
+    "format": ".3f"
   }
 ]

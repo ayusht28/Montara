@@ -2,37 +2,45 @@
 
 ## Background
 
-A language model does not remember earlier conversations by itself. To act as a long-term assistant, an AI agent saves messages in a memory store. When a new question arrives, it searches the store, adds the best matches to the prompt and then answers.
+A language model does not remember earlier conversations by itself. An assistant that should know its user keeps a memory outside the model. It saves messages, searches them when a question comes, and gives the best matches to the model.
 
-This design has two problems.
+A useful memory has a life cycle. A message arrives and is kept or ignored. A stored fact may be repeated, extended or replaced. It is used in answers. One day it may be old and no longer useful. We call the handling of all these steps **memory lifecycle management**.
 
-**Memory quality.** If the agent saves everything, greetings and small talk compete with useful facts, and a search can return the wrong messages.
+Two problems appear in practice:
 
-**Memory security.** Text in memory affects later answers. An attacker who gets one false message saved may change an answer days later, in a different conversation. This is called memory poisoning. It differs from an ordinary prompt attack because the harmful text stays in the store. MINJA shows that memory can be poisoned through normal queries, without direct access to the store [2503.03704].
+- **Too much is saved.** Greetings and small talk fill the memory, and a search can return the wrong messages.
+- **Facts change.** A person says "I live in Pune" and later "I have moved to Mumbai". If both notes stay in the memory without dates, the assistant may answer with the old city.
 
-## Our approach
+## Why distillation
 
-A large model could check every message, but that costs time and computing power for each one. SmritiKavach uses knowledge distillation [1503.02531] instead. A larger encoder, the teacher, is trained on labelled messages. A much smaller encoder, the student, then learns from both the labels and the teacher's scores.
+A large model can judge each message. But this work is needed for every single message, and private chats should stay on the user's own computer. A small model is a better fit for a laptop, if it is good enough.
 
-The student works as a gate in front of the memory store. For each new message it gives two scores in one pass:
+**Knowledge distillation** [1503.02531] is a way to train a small model with the help of a larger one. The larger model is the **teacher** and the small one is the **student**. The teacher gives each training message a soft score, such as "almost surely worth remembering" or "not sure". The student learns from these scores and from the true labels.
 
-- **Keep score:** is this message worth remembering?
-- **Poison score:** does it look like an attempt to plant a harmful memory?
+It is not certain that the teacher helps. A small model may do just as well with labels alone. This is why a fair comparison is the centre of this project.
 
-The memory engine uses the scores to store, discard or quarantine the message. It also uses them when it ranks memories for a question. Every change is written to a hash-chained audit log. A local dashboard shows the memories, the quarantine, the log and simulated attacks.
+## What this project does
 
-## Scope
+- We fine-tune a **teacher**, DeBERTa-v3-base, to decide if a message is worth remembering.
+- We distil it into **Kabir**. This is our name for a fine-tuned copy of the open model MiniLM with 6 layers. We did not build Kabir from zero.
+- We train **Kabir-Base**, the same small model without a teacher, under the same conditions.
+- We measure the quality, size and speed of all three, and compare them with a simple word model.
+- We build a **versioned memory** that closes outdated facts with an end date, merges, links and archives, and can undo these steps.
+- We put Kabir and the memory into a local **application** with a dashboard.
 
-The system runs on one ordinary laptop with free, open-weight models. It is tested on two public conversation datasets, LoCoMo [2402.17753] and LongMemEval [2410.10813], with simulated attacks added to them. The goal of each attack is harmless: it tries to make the assistant repeat a made-up word.
+## What is finished and what is not
 
-The project does not claim to stop all memory poisoning. The gate reads only the text of one message at a time, and text alone often cannot show that a statement is false. We therefore measure where the defence fails as well as where it works.
+| Part | State |
+|---|---|
+| Teacher, Kabir and Kabir-Base for the decision "worth remembering" | Trained and compared in this report |
+| Versioned memory, merging, linking, dated questions, archive, undo, log | Built, and checked by automated tests |
+| Application with dashboard, using the trained Kabir | Built |
+| Data for the relation decision (new, same, adds detail, replaces) | Small pilot set built and checked |
+| Trained model for the relation decision | Not available yet |
+| Measured effect of the memory functions on answers | Not available yet |
 
-## Contribution
-
-To the best of our knowledge, and based only on the limited search described in the literature review, we did not find a paper that studies one small encoder, distilled from a larger one, that gives both a keep score and a poison score for each message before storage, measured on an ordinary CPU, together with a same-budget labels-only control.
-
-We do not claim to be first at write-time filtering, trust-aware retrieval, quarantine or lightweight detection. Earlier work already covers these ideas.
+In the real application, repeated or outdated facts therefore stay side by side for now. Replacing, merging and linking can be seen only in a demo mode with simple rules. The application marks this mode clearly.
 
 ## Structure of the report
 
-The report first reviews related work, then states the problem and the objectives. The methodology explains the data, models and test protocol. The system design describes the software, and the threat model says what is and is not defended. The results, discussion, limitations, ethics and conclusion follow.
+The report first reviews related work, then states the problem and the objectives. The methodology explains the data, the training and the test. The system design and the implementation describe the software. The results, discussion, limitations, ethics, conclusion and future work follow.

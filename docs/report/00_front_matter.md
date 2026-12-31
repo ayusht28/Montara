@@ -1,12 +1,12 @@
-# SmritiKavach: Distilled, Poisoning-Resistant Long-Term Memory for AI Agents
+# SmritiKavach: Distilled Memory Lifecycle Management for AI Agents
 
-M.Tech in Computer Science and Engineering (Cybersecurity), capstone project report
+B.Tech final-year project report
 
 | Field | Value |
 |---|---|
 | Student name | [[STUDENT NAME]] |
 | Roll number | [[ROLL NUMBER]] |
-| College | [[COLLEGE]] |
 | Department | [[DEPARTMENT]] |
+| College | [[COLLEGE]] |
 | Guide | [[GUIDE]] |
 | Date | [[DATE]] |

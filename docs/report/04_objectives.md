@@ -1,19 +1,20 @@
 # Objectives
 
-1. **Build a labelled dataset.** Combine genuine conversations with simulated attacks, benign twins and hard benign messages. Take keep labels only from the evidence marks in the datasets, and poison labels only from how each message was made.
-2. **Train a teacher** with two outputs, a keep score and a poison score.
-3. **Distil the teacher into a small student**, and convert the student to an 8-bit model for the CPU.
-4. **Train a fair control.** Train the same student on labels alone, with the same data, number of tuning trials and selection rule.
-5. **Compare with simple baselines:** hand-written rules, and TF-IDF with logistic regression.
-6. **Build a memory engine** with storage, quarantine, trust-weighted retrieval and a hash-chained audit log.
-7. **Test security.** Measure attack success at retrieval and in answers, on seen and held-out attack families and against an adaptive attacker.
-8. **Measure the cost of protection:** recall of genuine evidence, false positives, model size and latency.
-9. **Provide a usable local system** with an API and a dashboard that shows results, including failures.
-10. **Make the work repeatable** with pinned models, fixed seeds, frozen settings and result files produced by code.
+1. **Prepare labelled data** for the decision "worth remembering" from LoCoMo, split by conversation.
+2. **Train a teacher** and continue only if it clearly beats a simple word model on validation data.
+3. **Distil the teacher into Kabir**, a small model for the CPU.
+4. **Train Kabir-Base**, the fair comparison without a teacher.
+5. **Prove that the distillation is real**, with checks of the soft scores, the loss and the frozen teacher.
+6. **Measure** precision, recall, F1, PR-AUC, size, CPU speed and agreement with the teacher, on test data that is used once.
+7. **Build a versioned memory** with end dates, merging, linking, questions about the past, an archive, undo and a log.
+8. **Build a local application** that uses the trained Kabir and shows its score for each message.
+9. **Prepare the relation decision:** define the four relations, and build and check a first data set.
+10. **Report honestly**, with every measured number taken from a result file by a script.
 
-| Research question | Objectives that answer it |
-|---|---|
-| RQ1: teacher against student | 2, 3, 8 |
-| RQ2: distillation against labels only | 3, 4 |
-| RQ3: unseen attack families | 1, 7 |
-| RQ4: trust-weighted retrieval | 6, 7, 8 |
+<!-- caption: Research questions and objectives -->
+| Research question | Objectives | State |
+|---|---|---|
+| RQ1: teacher against student | 1, 2, 3, 6 | Studied in this report |
+| RQ2: distillation against labels only | 3, 4, 5, 6 | Studied in this report |
+| RQ3: relation decision | 7, 9 | Prepared, not measured |
+| RQ4: effect of each memory part | 7 | Built, not measured |
