@@ -46,3 +46,12 @@ distill:  # the "worth remembering" decision; fixed before the first training ru
   teacher: {seed: 0, lr: 0.00002, epochs: 4, batch: 16}
   student: {seeds: [0, 1, 2], lr: 0.00006, epochs: 6, batch: 32}
   teacher_margin: 0.03  # the teacher must beat the word model on val by this much PR-AUC, with a 95% interval above 0
+relation:  # the relation decision; fixed before the full data existed
+  temperature: 2.0
+  alpha: 0.5
+  dropout: 0.1
+  teacher: {seed: 0, lr: 0.00002, epochs: 3, batch: 16}
+  student: {seeds: [0, 1, 2], lr: 0.00006, epochs: 6, batch: 32}
+  teacher_margin: 0.05  # macro-F1 over the word model on val, with a 95% interval over topics above 0
+  max_wrong_replacements: 0.02
+relations: {new_only_macro_f1: 0.50, old_only_macro_f1: 0.35, hard_case_share: 0.30, leakage_jaccard: 0.8}
