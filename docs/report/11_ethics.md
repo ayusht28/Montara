@@ -27,7 +27,7 @@ Our labels follow the questions of one English dataset. We did not test whether 
 ## Honest reporting
 
 - All measured numbers in this report come from result files that the project's code wrote.
-- The settings were fixed before training, and the test ran once.
+- The settings were not tuned, they were saved before any student was trained, and the test ran once.
 - Negative results are reported, and unfinished parts are named as unfinished.
 - The name Kabir stands for a fine-tuned open model. We do not claim to have built a language model.
 

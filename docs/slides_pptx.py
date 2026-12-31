@@ -239,7 +239,7 @@ model, but it sees only the labels. The teacher stays frozen while the students 
     d.figure("training", "The teacher gives soft scores to Kabir; Kabir-Base uses labels only", 1.35, 4.5)
     d.text(LEFT, 6.05, FULL, 0.7, [
         "Loss of Kabir: half distillation loss, half label loss. The temperature is 2. "
-        "Both values were fixed before training.",
+        "Both values were not tuned and were saved before any student was trained.",
     ], 17, SOFT)  # fmt: skip
 
 

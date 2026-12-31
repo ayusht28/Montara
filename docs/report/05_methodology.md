@@ -11,7 +11,7 @@ The work on the trained model has six steps:
 5. Train Kabir with the soft scores and the labels, and Kabir-Base with the labels only.
 6. Freeze everything, then run the test once.
 
-The training settings were written into the settings file before the first training run. They were not tuned.
+The training settings were not tuned. The project history shows that they were saved a few minutes after the training of the teacher had started, and before the teacher was checked, before any student was trained and before the test. They were not changed after that.
 
 ## Data for the keep decision
 
@@ -134,14 +134,14 @@ The second decision compares a new message with one stored memory:
 
 A program builds pairs of an old memory and a new message, so each label is known from the way the pair was made. The sentences come from templates that were written with AI help (gap G1). The pairs come in groups of four: one old memory with four new messages, one for each label. So the old memory alone cannot give the answer away. Topics, templates and names differ between the splits.
 
-<!-- caption: Pilot data for the relation decision -->
+<!-- caption: Data for the relation decision -->
 <!-- table: relation_data -->
 
 Hard cases are pairs that look like a change but are not, such as past facts, temporary changes, plans, jokes and facts about other people.
 
 **Check for shortcuts.** If a simple word model could find the answer from one text alone, the task would be too easy. We fixed the highest allowed values before the data existed. With four classes, guessing gives about 0.25.
 
-<!-- caption: Word model on the pilot pairs -->
+<!-- caption: Word model on the relation pairs -->
 <!-- table: relation_words -->
 
-This pilot is too small to train and test a model properly. **No relation model has been trained, so results for this decision are not available yet.**
+The data set is complete. **No finished and tested relation model is part of this report, so results for this decision are not available yet.**

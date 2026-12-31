@@ -35,7 +35,7 @@ It is not certain that the teacher helps. A small model may do just as well with
 | Teacher, Kabir and Kabir-Base for the decision "worth remembering" | Trained and compared in this report |
 | Versioned memory, merging, linking, dated questions, archive, undo, log | Built, and checked by automated tests |
 | Application with dashboard, using the trained Kabir | Built |
-| Data for the relation decision (new, same, adds detail, replaces) | Small pilot set built and checked |
+| Data for the relation decision (new, same, adds detail, replaces) | Built and checked |
 | Trained model for the relation decision | Not available yet |
 | Measured effect of the memory functions on answers | Not available yet |
 
