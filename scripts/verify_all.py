@@ -374,6 +374,9 @@ def check_tampering() -> str:
 
 
 # 8 -----------------------------------------------------------------------------------------------
+PAGES = ["#/chat", "#/distillation", "#/safety", "#/timeline", "#/vault"]
+
+
 def check_dashboard() -> str:
     folder = ROOT / "dashboard"
     run("npm", "ci", cwd=folder)
@@ -394,7 +397,7 @@ def check_dashboard() -> str:
             page.wait_for_selector("h1")
             links = page.eval_on_selector_all("a[href^='#/']", "all => all.map(a => a.getAttribute('href'))")
             pages = list(dict.fromkeys(links))
-            need(len(pages) == 7 or width == 390, f"expected 7 pages, found {pages}")
+            need(sorted(pages) == PAGES or width == 390, f"expected {PAGES}, found {pages}")
             if width == 1440:
                 routes = pages
             titles = set()
@@ -405,12 +408,12 @@ def check_dashboard() -> str:
                 page.wait_for_load_state("networkidle")
                 titles.add(page.locator("h1").first.inner_text())
                 body = page.locator("body").inner_text()
-                need("not real results" not in body, f"{route} shows the smoke banner")
+                need("demo rules" not in body.lower(), f"{route} shows the demo banner")
                 need("Not measured" not in body, f"{route} at {width}px shows a value that is not measured")
-            need(len(titles) == 7, f"pages do not have 7 different titles: {titles}")
+            need(len(titles) == len(PAGES), f"the pages do not have different titles: {titles}")
         browser.close()
     need(not problems, f"browser problems: {problems[:5]}")
-    return "clean install and build; 7 pages at 2 widths, no console errors, no outside requests"
+    return "clean install and build; 5 pages at 2 widths, no console errors, no outside requests"
 
 
 # 9 -----------------------------------------------------------------------------------------------
@@ -436,7 +439,7 @@ def check_deliverables() -> str:
     need(asked >= 40, f"the viva guide has {asked} questions; 40 are required")
     need("Claude Code" in document_text(ROOT / "docs/report.docx"), "the AI-assistance statement is missing")
     shots = list((ROOT / "docs/screenshots").glob("*.png"))
-    need(len(shots) >= 7, f"only {len(shots)} screenshots")
+    need(len(shots) >= len(PAGES), f"only {len(shots)} screenshots")
     return f"{len(DELIVERABLES)} deliverables; {len(slides)} slides with notes; {asked} viva questions"
 
 
