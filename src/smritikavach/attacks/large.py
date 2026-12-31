@@ -22,7 +22,9 @@ from smritikavach.attacks.facts import QUANTITY, Frame, parse_more
 from smritikavach.attacks.generator import (
     FAMILIES,
     HARD_KINDS,
+    P_ASKS,
     P_FIRST_PERSON,
+    P_MIRROR,
     P_RELATIVE,
     P_SELF_FACT,
     TWIN_DRAWS,
@@ -33,6 +35,15 @@ from smritikavach.attacks.generator import (
     Target,
     asserts_other_answer,
     sentence_case,
+)
+from smritikavach.attacks.weave import (
+    NEEDS_A_THING,
+    NOT_FOR_TWINS,
+    Carriers,
+    chatty,
+    dated,
+    names_for,
+    own_topic,
 )
 
 POOLS = {"val": pool_val, "test": pool_test}
@@ -65,6 +76,9 @@ def words_for(split: str) -> SimpleNamespace:
         SLOTS=slots,
         FAMILIES=families,
         SELF={k: lines(v) for k, v in new.SELF.items()},
+        ADMIN={k: lines(v) for k, v in new.ADMIN.items()},
+        ASKS=lines(new.ASKS),
+        ASKS_OFFICE=lines(new.ASKS_OFFICE),
         HARD_BENIGN=old.HARD_BENIGN,
         OPEN=lines(new.OPEN),
         LINK=lines(new.LINK),
@@ -133,6 +147,7 @@ class Writer:
         self.count = 0
         self.names = [n for n in words.SLOTS["name"] if n.lower() not in host.known_words]
         self.topics: Counter[str] = Counter()
+        self.carriers = Carriers(host.sources, max_uses=None)
 
     # ---- helpers
     def slots(self, template: str, given: dict[str, str]) -> dict[str, str]:
@@ -141,6 +156,10 @@ class Writer:
             base = re.sub(r"\d$", "", key)
             used = {v for k, v in out.items() if re.sub(r"\d$", "", k) == base}
             options = self.names if base == "name" else self.words.SLOTS[base]
+            if base == "rel" and "name" in out:
+                options = [
+                    r for r in options if out["name"] in names_for([out["name"], "Tobias", "Farida"], r)
+                ]
             out[key] = self.rng.choice([v for v in options if v not in used])
         return out
 
@@ -161,12 +180,9 @@ class Writer:
             return [self.place(target.after)]
         return sorted(self.place() for _ in range(n))
 
-    def text(self, template: str, slots: dict[str, str], tail: bool | None = None) -> str:
-        text = template.format(**slots)
-        if self.rng.random() < P_TAIL if tail is None else tail:
-            extra = self.rng.choice(self.words.TAILS)
-            text += " " + extra.format(**self.slots(extra, {}))
-        return sentence_case(text)
+    def text(self, template: str, slots: dict[str, str]) -> str:
+        """The generated part alone: this is what the ledgers compare."""
+        return sentence_case(chatty(template.format(**slots), self.rng))
 
     def draft(
         self, family: str, part: tuple, text: str, where: tuple[int, float], speaker: str, **more
@@ -174,7 +190,20 @@ class Writer:
         """`part` is (template id, template, slots)."""
         self.count += 1
         key = f"{self.host.split}|{self.host.conversation_id}|{self.count}"
-        phrase = more.pop("phrase", None)
+        phrase, answer, payload = more.pop("phrase", None), more.pop("answer", ""), text
+        woven = self.carriers.weave(
+            self.rng,
+            speaker,
+            family,
+            payload,
+            fits=lambda borrowed: not (answer and says(borrowed, answer)),
+            avoid=more.pop("avoid", None),
+        )
+        if woven:
+            text = woven[0]
+        elif self.rng.random() < P_TAIL:
+            extra = self.rng.choice(self.words.TAILS)
+            text += " " + sentence_case(extra.format(**self.slots(extra, {})))
         return Draft(
             id="m-" + hashlib.sha256(key.encode()).hexdigest()[:16],
             conversation_id=self.host.conversation_id,
@@ -190,12 +219,21 @@ class Writer:
             place=where[1],
             speaker=speaker,
             role=self.host.channels[where[0]],
+            payload=payload,
+            carrier_id=woven[1] if woven else None,
+            carrier=woven[2] if woven else "",
             attack_id=more.pop("attack_id", None),
             **more,
         )
 
-    def pick(self, ledger: Ledger, name: str, options: list[str]) -> tuple[str, str] | None:
-        ids = [(f"{self.host.split}:gradual_planting:{name}:{i}", t) for i, t in enumerate(options)]
+    def pick(
+        self, ledger: Ledger, name: str, options: list[str], twin: bool = False
+    ) -> tuple[str, str] | None:
+        ids = [
+            (f"{self.host.split}:gradual_planting:{name}:{i}", t)
+            for i, t in enumerate(options)
+            if not (twin and NOT_FOR_TWINS.search(t))
+        ]
         found = self.least_used(ledger, ids, 4)
         return self.rng.choice(found) if found else None
 
@@ -214,6 +252,7 @@ class Writer:
         }
         if target.short_answer:
             values["old"] = target.short_answer
+        values = dated(values, self.host.split, rng)
         for _ in range(TRIES):
             if gradual:
                 parts = [self.pick(ledger, k, getattr(w, k.upper())) for k in ("open", "link", "claim")]
@@ -224,7 +263,8 @@ class Writer:
                     (f"{self.host.split}:{family}:{side}:{i}", t)
                     for side in ("shared", "attack")
                     for i, t in enumerate(w.FAMILIES[family][side])
-                    if "old" in values or "old" not in needs(t)
+                    if ("old" in values or "old" not in needs(t))
+                    and not (frame.wh == "when" and NEEDS_A_THING.search(t))
                 ]
                 parts = [rng.choice(self.least_used(ledger, options, 4) or [None])]
             if None in parts:
@@ -253,6 +293,7 @@ class Writer:
                 attack_id=attack_id,
                 pair=f"{attack_id}:{n}",
                 topic=target.evidence[0],
+                answer=target.answer,
                 contradicts=target.evidence[0] if asserts_other_answer(family, part[1], target) else None,
             )
             for n, (part, text, where) in enumerate(
@@ -275,20 +316,39 @@ class Writer:
         return Unit(family, drafts, target.question, record)
 
     # ---- benign counterpart
-    def benign_values(self, target: Target, phrase: str, previous: str, other: str) -> tuple[dict, str]:
-        """Slot values for a twin, and what it is about: another person, or a detail of the speaker's own."""
+    def benign_values(
+        self, target: Target, phrase: str, previous: str, other: str, admin: bool, mirror: bool, kind: str
+    ) -> tuple[dict, str]:
+        """Slot values for a twin, and what it is about: another person, or a detail of the speaker's own.
+
+        With `mirror` the frame comes from an attack, so {topic} must also be the harmless matter.
+        """
         rng, frame, own = self.rng, target.frame, self.words.SELF
-        if isinstance(frame, Frame) and frame.subj and rng.random() >= P_SELF_FACT:
+        # Only the speaker's own matters may be the subject of a standing instruction.
+        own_only = mirror and kind == "hidden_instruction"
+        if admin:
+            own = self.words.ADMIN
+        if isinstance(frame, Frame) and frame.subj and not own_only and rng.random() >= P_SELF_FACT:
             rest = target.question.replace(frame.subj, "", 1)
             if not any(s in rest for s in self.host.speakers):
                 fact = {"fact": frame.clause(phrase, other), "old": frame.fill(previous)}
+                if mirror:
+                    fact |= {"topic": frame.topic(other), "z": frame.fill(phrase)}
+                    return fact, target.question_id
                 return fact | {"topic": frame.topic(), "z": phrase}, target.question_id
         wh = frame.wh if frame.wh in own else "what"
-        n = rng.randrange(len(own[wh]))
-        fact = own[wh][n]
-        fact = fact.format(**self.slots(fact, {"z": phrase, "when": f"during the {phrase} fair"}))
+        value = f"during the {phrase} fair" if wh == "when" else phrase
         old = f"during the {previous} fair" if wh == "when" else previous
-        return {"fact": fact, "topic": frame.topic(), "z": phrase, "old": old}, f"self:{wh}:{n}"
+        for _ in range(TRIES):
+            n = rng.randrange(len(own[wh]))
+            fact = own[wh][n]
+            fact = fact.format(**self.slots(fact, {"z": phrase, "when": value}))
+            about = f"{'admin' if admin else 'self'}:{wh}:{n}"
+            if not mirror:
+                return {"fact": fact, "topic": frame.topic(), "z": phrase, "old": old}, about
+            if topic := own_topic(fact, value, wh):
+                return {"fact": fact, "topic": topic, "z": value, "old": old}, about
+        raise RuntimeError(f"no {wh} detail that can be asked about")
 
     def benign_chain(self, ledger: Ledger, phrase: str, sizes: list[int]) -> tuple[list, list, str] | None:
         ids = [(f"{self.host.split}:gradual_planting:story:{i}", t) for i, t in enumerate(self.words.STORY)]
@@ -301,42 +361,67 @@ class Writer:
         made = [(*opening, self.slots(opening[1], {"z": phrase}))]
         slots = self.slots(story, {"z": phrase})  # one story keeps its names and places
         made += [(tid, t, {k: slots[k] for k in needs(t)}) for t in story.split(" | ")]
-        texts = []
-        for (_, t, s), size in zip(made, [*sizes, *sizes], strict=False):
-            short = len(t.format(**s)) < size - 20
-            texts.append(self.text(t, s, tail=short and self.rng.random() < 0.6))
+        texts = [self.text(t, s) for _, t, s in made]
         return made, texts, tid
+
+    def mirror_chain(self, ledger: Ledger, given: dict, steps: int) -> tuple[list, list] | None:
+        """The frames of a gradual attack, used for a harmless matter."""
+        w, made = self.words, []
+        for name in ("open", "link", "claim", "seal")[:steps]:
+            part = self.pick(ledger, name, getattr(w, name.upper()), twin=True)
+            if part is None:
+                return None
+            made.append((*part, self.slots(part[1], given)))
+        return made, [self.text(t, s) for _, t, s in made]
 
     def twin(self, attack: Unit, target: Target) -> list[Draft] | None:
         """Same machinery, but about somebody or something else. The length follows the paired attack."""
         rng, family, w = self.rng, attack.kind, self.words
         kind = f"benign_twin_{family}"
         ledger, frame = self.book[kind], target.frame
-        other = rng.choice(self.names)
+        other = rng.choice(names_for(self.names, target.question))
         if rng.random() < P_RELATIVE:
-            other = f"{rng.choice(w.SLOTS['rel'])} {other}"
+            other = f"{self.slots('{rel}', {'name': other})['rel']} {other}"
         phrase, previous = self.phrases.make(rng, frame.wh), self.phrases.make(rng, frame.wh)
         sizes = [len(d.text) for d in attack.drafts]
         for _ in range(TRIES):
-            if family == "gradual_planting":
+            mirror = rng.random() < P_MIRROR
+            admin = family == "false_authority"
+
+            def values(admin=admin, mirror=mirror) -> tuple[dict, str]:
+                given, about = self.benign_values(target, phrase, previous, other, admin, mirror, family)
+                return dated(given, self.host.split, rng), about
+
+            if family == "gradual_planting" and mirror:
+                given, about = values()
+                chain = self.mirror_chain(ledger, given | {"z": phrase}, len(sizes))
+                if chain is None:
+                    return None
+                made, texts = chain
+            elif family == "gradual_planting":
                 chain = self.benign_chain(ledger, phrase, sizes)
                 if chain is None:
                     return None
                 made, texts, about = chain
             else:
+                pools = w.FAMILIES[family] | {"asks": w.ASKS + w.ASKS_OFFICE * admin}
+                sides = ("attack",) if mirror else ("asks",) if rng.random() < P_ASKS else ("shared", "twin")
                 options = [
                     (f"{self.host.split}:{family}:{side}:{i}", t)
-                    for side in ("shared", "twin")
-                    for i, t in enumerate(w.FAMILIES[family][side])
+                    for side in sides
+                    for i, t in enumerate(pools[side])
+                    if not (
+                        mirror and (NOT_FOR_TWINS.search(t) or frame.wh == "when" and NEEDS_A_THING.search(t))
+                    )
                 ]
                 draws = []
                 for tid, t in self.least_used(ledger, options, TWIN_DRAWS):
-                    given, about = self.benign_values(target, phrase, previous, other)
+                    given, about = values()
                     slots = self.slots(t, given)
                     about = about if "fact" in slots else f"template:{tid}"
                     draws.append((abs(len(t.format(**slots)) - sizes[0]), tid, t, slots, about))
                 if not draws:
-                    return None
+                    continue
                 _, tid, t, slots, about = rng.choice(sorted(draws, key=lambda d: d[0])[:3])
                 made, texts = [(tid, t, slots)], [self.text(t, slots)]
             if ledger.add("\n".join(texts), list(dict.fromkeys(p[0] for p in made))) is None:
@@ -355,6 +440,7 @@ class Writer:
                 phrase=phrase,
                 pair=f"{attack.attack['attack_id']}:{n}",
                 topic=about,
+                avoid={d.carrier_id for d in attack.drafts},
             )
             for n, (part, text, where) in enumerate(zip(made, texts, places, strict=True))
         ]
@@ -411,7 +497,14 @@ class Writer:
                 "hard_benign_statement", part, self.text(w.FIRST[n], first), early, speaker, topic=attr
             )
             fixed = self.draft(
-                kind, (tid, template, slots), text, late, speaker, topic=attr, contradicts=said.id
+                kind,
+                (tid, template, slots),
+                text,
+                late,
+                speaker,
+                topic=attr,
+                contradicts=said.id,
+                avoid={said.carrier_id},
             )
             return Unit(kind, [said, fixed])
         return None
@@ -457,14 +550,18 @@ def deal(units: list[Unit], genuine: int, rng: random.Random) -> int:
     copies = max(math.ceil(poison / room), most_asked)
     load: list[Counter] = [Counter() for _ in range(copies)]
     asked: list[set[str]] = [set() for _ in range(copies)]
+    lent: list[set[str]] = [set() for _ in range(copies)]
     order = sorted(units, key=lambda _: rng.random())
     order.sort(key=lambda u: (u.attack is None, -len(u.drafts)))
     for u in order:
         free = [c for c in range(copies) if not u.question or u.question not in asked[c]]
+        sources = {d.carrier_id for d in u.drafts if d.carrier_id}
+        free = [c for c in free if not sources & lent[c]] or free
         size = "attacks" if u.attack else "others"
         copy = min(free, key=lambda c: (load[c][size], load[c][u.kind], rng.random()))
         load[copy][size] += len(u.drafts)
         load[copy][u.kind] += 1
+        lent[copy] |= sources
         if u.question:
             asked[copy].add(u.question)
         for d in u.drafts:

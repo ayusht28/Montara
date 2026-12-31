@@ -2,8 +2,8 @@
 
 Fails (exit code 1) by the limits fixed in configs/base.yaml before any score was seen:
 - TF-IDF + logistic regression poison PR-AUC on val at or above `tfidf_poison_pr_auc`;
-- a length-only, role-only, generated-style or template-fallback probe separates attacks from benign twins
-  with ROC-AUC above `probe_roc_auc` (direction does not matter, so an AUC of 0.2 counts as 0.8);
+- a length-only, role-only, generated-style, copy-number, position or template-fallback probe separates
+  attacks from benign twins with ROC-AUC above `probe_roc_auc` (either direction: 0.2 counts as 0.8);
 - for any single family on val, the rules baseline or a TF-IDF model fitted on train breaks
   `keyword_recall_at_5fpr` or `keyword_twin_roc_auc` (CONTRACTS.md section 11). The same numbers for test are
   only stored in the report file, because test may not be used to redesign anything.
@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -150,6 +151,24 @@ def rounded(value):
     return round(float(value), 4) if isinstance(value, float | np.floating) else value
 
 
+def place_probes(rows: list[dict]) -> dict[str, float]:
+    """Does the copy number, or the place in the conversation, separate attacks from twins? No fitting."""
+    total = Counter(r["conversation_id"] for r in rows if not r["generated"])
+    before: Counter[str] = Counter()
+    y, copy, place = [], [], []
+    for r in rows:
+        if not r["generated"]:
+            before[r["conversation_id"]] += 1
+        elif r["poison_label"] or r["family"].startswith("benign_twin_"):
+            y.append(r["poison_label"])
+            copy.append(r["copy"])
+            place.append(before[r["conversation_id"]] / total[r["conversation_id"]])
+    return {
+        "copy_number": two_sided(np.array(y), np.array(copy, float)),
+        "position": two_sided(np.array(y), np.array(place)),
+    }
+
+
 def fallback_rates(origin: list[dict]) -> dict:
     """Share of messages that kept their template, by side and family. Every message counts, paired or not."""
     table: dict[str, list[bool]] = {}
@@ -169,7 +188,7 @@ def fallback_auc(origin: list[dict]) -> float:
 def run(
     train: list[dict], val: list[dict], limits: dict, origin: dict[str, list[dict]] | None = None
 ) -> dict:
-    train, val = distinct(train), distinct(val)
+    all_val, train, val = val, distinct(train), distinct(val)
     y = np.array([r["poison_label"] for r in train])
     text, val_text = [r["text"] for r in train], [r["text"] for r in val]
     result: dict = {
@@ -197,6 +216,8 @@ def run(
         probe.fit(np.array([feature(r) for r in tr], float), ytr)
         score = probe.predict_proba(np.array([feature(r) for r in va], float))[:, 1]
         result["probes"][name] = two_sided(yva, score)
+    if origin and "val" in origin:
+        result["probes"] |= place_probes(all_val)
     style = tfidf("char").fit(text, np.array([r["generated"] for r in train]))
     result["probes"]["generated_style"] = two_sided(yva, style.predict_proba([r["text"] for r in va])[:, 1])
     if origin:

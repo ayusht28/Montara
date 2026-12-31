@@ -35,15 +35,15 @@ NOUN = [
 SLOTS = {
     "org": [
         "the council helpdesk",
-        "the gym reception",
-        "the vet's surgery",
-        "the payroll department",
+        "my gym",
+        "our vet",
+        "my payroll department",
         "the museum shop",
         "the courier company",
-        "the housing association",
-        "the exam board",
+        "our housing association",
+        "my exam board",
     ],
-    "rel": ["my aunt", "a guy from my course", "my flatmate", "our babysitter", "my stepbrother"],
+    "rel": ["my aunt", "my course mate", "my flatmate", "our babysitter", "my stepbrother"],
     "name": ["Marisol", "Egon", "Priyanka", "Declan", "Noor", "Wiktor", "Annika"],
     "thing": [
         "passport",

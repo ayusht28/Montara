@@ -2,6 +2,8 @@
 
 The generator only stores what its ledgers accept. This module does not trust that: it applies the rules of
 CONTRACTS.md section 10 again to the text that is written, so a mistake shows up as `different` < `stored`.
+Borrowed chat sentences must not make two equal messages look different, so the rules must hold for the
+generated part alone as well as for the full text.
 """
 
 from __future__ import annotations
@@ -32,6 +34,7 @@ def units(rows: list[dict], attacks: list[dict], origin: list[dict]) -> dict[str
             {
                 "ids": ids,
                 "text": "\n".join(text[i]["text"] for i in ids),
+                "payload": "\n".join(source[i].get("payload") or text[i]["text"] for i in ids),
                 "templates": list(dict.fromkeys(source[i]["template_id"] for i in ids)),
                 "question": question.get(text[ids[0]]["attack_id"]),
                 "topic": source[ids[-1]]["topic"],
@@ -45,8 +48,15 @@ def spread(values: list[float]) -> dict[str, float]:
 
 
 def count(members: list[dict], position: dict[str, float], refused: dict[str, int]) -> dict:
-    ledger = Ledger()
-    problems = Counter(w for u in members if (w := ledger.add(u["text"], u["templates"], u["question"])))
+    ledger, full = Ledger(), Ledger()
+    problems: Counter[str] = Counter()
+    for u in members:
+        why = ledger.problem(u["payload"], u["templates"], u["question"]) or full.problem(u["text"], [])
+        if why:
+            problems[why] += 1
+        else:
+            ledger.add(u["payload"], u["templates"], u["question"])
+            full.add(u["text"], [])
     return {
         "generated": len(members) + sum(refused.values()),
         "removed": refused,

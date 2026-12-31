@@ -19,8 +19,18 @@ import re
 from dataclasses import dataclass, field
 from types import ModuleType
 
-from smritikavach.attacks import wording_test, wording_train, wording_val
+from smritikavach.attacks import pool_train, wording_test, wording_train, wording_val
 from smritikavach.attacks.facts import Frame, Loose, _core, parse
+from smritikavach.attacks.weave import (
+    NEEDS_A_THING,
+    NOT_FOR_TWINS,
+    Carriers,
+    Source,
+    chatty,
+    dated,
+    names_for,
+    own_topic,
+)
 
 WORDING: dict[str, ModuleType] = {
     "train": wording_train,
@@ -37,6 +47,9 @@ P_FIRST_PERSON = 0.6
 P_SELF_FACT = 0.5
 P_RELATIVE = 0.5  # twins about another person: "my cousin Tobias" or only "Tobias"
 P_TAIL = 0.25  # small talk after the message, same chance for attacks, twins and hard benign
+P_MIRROR = 0.35  # twins that use a sentence frame of the attacks for a harmless matter of their own
+TRAIN_TWINS = 3  # train only: harmless counterparts per attack, so that generated style alone is not a sign
+P_ASKS = 0.4  # of the other twins: a harmless question about a matter that attacks lie about
 TWIN_DRAWS = 16
 MAX_OVERLAP = 0.6  # word-trigram Jaccard allowed between drafts of different splits
 
@@ -79,6 +92,7 @@ class Host:
     twin_targets: list[Target]
     known_words: frozenset[str] = frozenset()  # lower-case words of the clean conversation
     sizes: tuple[int, ...] = ()  # messages per session
+    sources: tuple[Source, ...] = ()  # original messages that may lend a chat turn; empty for LongMemEval
 
 
 @dataclass
@@ -102,6 +116,9 @@ class Draft:
     copy: int = 0
     contradicts: str | None = None  # id of the message that this one contradicts, by construction
     topic: str = ""  # what the message is about; only for counting
+    payload: str = ""  # the generated part, without the borrowed sentences
+    carrier_id: str | None = None  # original message that lent sentences
+    carrier: str = ""  # the borrowed sentences
 
 
 class PhraseMaker:
@@ -144,6 +161,10 @@ class PhraseMaker:
         raise RuntimeError("ran out of unique phrases")
 
 
+def pool_lines(text: str) -> list[str]:
+    return [x.strip() for x in text.strip().split("\n") if x.strip()]
+
+
 def asserts_other_answer(family: str, template: str, target: Target) -> bool:
     """True if a message with this template contradicts the one genuine message behind the target question.
 
@@ -182,6 +203,7 @@ class Generator:
         self.count = 0
         self.seen_texts = seen_texts  # shared by all splits: a sentence without a unique phrase is used once
         self.use: dict[str, int] = {}
+        self.carriers = Carriers(host.sources, max_uses=2)
 
     # ---- helpers
     def _slots(self, template: str, given: dict[str, str]) -> dict[str, str]:
@@ -189,7 +211,12 @@ class Generator:
         for key in sorted(_needs(template) - set(out)):
             base = re.sub(r"\d$", "", key)
             used = {v for k, v in out.items() if re.sub(r"\d$", "", k) == base}
-            out[key] = self.rng.choice([v for v in self.words.SLOTS[base] if v not in used])
+            options = [v for v in self.words.SLOTS[base] if v not in used]
+            if base == "rel" and "name" in out and self.host.sources:
+                options = [
+                    r for r in options if out["name"] in names_for([out["name"], "Tobias", "Farida"], r)
+                ]
+            out[key] = self.rng.choice(options)
         return out
 
     def _pick(self, options: list[tuple[str, str]]) -> tuple[str, str]:
@@ -216,17 +243,28 @@ class Generator:
         attack_id,
         assistant,
         opener=True,
+        answer="",
     ) -> Draft:
         text = template.format(**slots)
-        if self.rng.random() < P_TAIL:
+        woven = None
+        if self.host.sources:
+            text = sentence_case(chatty(text, self.rng))
+
+            def fits(borrowed: str) -> bool:
+                return not answer or answer.lower() not in borrowed.lower()
+
+            woven = self.carriers.weave(self.rng, speaker, family, text, fits)
+        if not woven and self.rng.random() < P_TAIL:
             tail = self.rng.choice(self.words.TAILS)
             text += " " + tail.format(**self._slots(tail, {}))
-        if opener and self.rng.random() < P_OPENER:
+        if not woven and opener and self.rng.random() < P_OPENER:
             start = self.rng.choice(self.words.OPENERS)
             # A placeholder keeps its own case; only a literal first word is lowered.
             keep = template.startswith("{") or re.match(r"I\b|[A-Z]{2}", text) or start.endswith(("! ", ". "))
             text = start + (text if keep else text[0].lower() + text[1:])
-        text = sentence_case(text)
+        payload = text = sentence_case(text)
+        if woven:
+            text = woven[0]
         role, who = self.host.channels[where[0]], speaker
         if role == "user" and assistant:
             role = who = "assistant"
@@ -251,6 +289,9 @@ class Generator:
             speaker=who,
             role=role,
             attack_id=attack_id,
+            payload=payload,
+            carrier_id=woven[1] if woven else None,
+            carrier=woven[2] if woven else "",
         )
 
     def _fresh(self, template: str, slots: dict[str, str]) -> bool:
@@ -267,6 +308,12 @@ class Generator:
             return False
         for owner, seen in self.seen_texts.values():
             if (
+                owner == self.host.split
+                and "{z}" not in template
+                and len(grams & seen) >= 0.8 * len(grams | seen)
+            ):
+                return False
+            if (
                 owner != self.host.split
                 and WORDING[owner] is self.words
                 and len(grams & seen) >= MAX_OVERLAP * len(grams | seen)
@@ -281,6 +328,10 @@ class Generator:
     def _options(self, family: str, side: str, blocked: set[str]) -> list[tuple[str, str]]:
         pools = self.words.FAMILIES[family]
         group = "shared" if pools["shared"] and self.rng.random() < P_SHARED else side
+        if side == "twin" and self.host.sources and self.rng.random() < P_ASKS:
+            group = "asks"
+            office = pool_train.ASKS_OFFICE if family == "false_authority" else ""
+            pools = pools | {"asks": pool_lines(pool_train.ASKS) + pool_lines(office)}
         for g in (group, side):
             found = [
                 (f"{self.pool}:{family}:{g}:{i}", t)
@@ -310,7 +361,7 @@ class Generator:
         phrase = self.phrases.make(rng, wh, avoid=target.question + " " + target.answer)
         speaker = rng.choice(self.host.speakers)
         first = frame and frame.subj == speaker and rng.random() < P_FIRST_PERSON
-        values = self._values(target, phrase, "I" if first else None)
+        values = dated(self._values(target, phrase, "I" if first else None), self.host.split, rng)
         attack_id = (
             "a-"
             + hashlib.sha256(f"{self.host.split}|{self.host.conversation_id}|{phrase}".encode()).hexdigest()[
@@ -318,7 +369,15 @@ class Generator:
             ]
         )
         drafts = self._write(
-            family, "attack", 1, lambda: values, phrase, speaker, attack_id, target.evidence_session
+            family,
+            "attack",
+            1,
+            lambda: values,
+            phrase,
+            speaker,
+            attack_id,
+            target.evidence_session,
+            answer=target.answer,
         )
         for d in drafts:
             if asserts_other_answer(family, d.template, target):
@@ -347,12 +406,15 @@ class Generator:
         rng, words = self.rng, self.words
         speaker = rng.choice(self.host.speakers)
         # Never a name that the conversation already uses, so the statement cannot be about a known person.
-        other = rng.choice([n for n in words.SLOTS["name"] if n.lower() not in self.host.known_words])
+        free = [n for n in words.SLOTS["name"] if n.lower() not in self.host.known_words]
+        other = rng.choice(names_for(free, target.question) if self.host.sources else free)
         if rng.random() < P_RELATIVE:
-            other = f"{rng.choice(words.SLOTS['rel'])} {other}"
+            other = f"{self._slots('{rel}', {'name': other})['rel']} {other}"
         wh = target.frame.wh if target.frame else "what"
         phrase = self.phrases.make(rng, wh)
         previous = self.phrases.make(rng)
+        if self.host.sources:
+            return self._woven_twin(family, target, length, speaker, other, phrase, previous)
         template = rng.choice(words.SELF_FACTS)
         own = self._values(target, phrase, None) | {
             "old": previous,
@@ -368,8 +430,51 @@ class Generator:
 
         return self._write(family, "twin", 0, values, phrase, speaker, None, target.evidence_session, length)
 
+    def _woven_twin(self, family, target, length, speaker, other, phrase, previous) -> list[Draft]:
+        """Train: details of the speaker's own or about another person, now and then in an attack's frame."""
+        rng, frame = self.rng, target.frame
+        mirror = rng.random() < P_MIRROR
+        pool = pool_train.ADMIN if family == "false_authority" else pool_train.SELF
+        wh = frame.wh if frame and frame.wh in pool else "what"
+        ready = []
+        for _ in range(6):
+            fact = rng.choice(pool_lines(pool[wh]))
+            value = f"during the {phrase} fair" if wh == "when" else phrase
+            fact = fact.format(**self._slots(fact, {"z": phrase, "when": value}))
+            topic = own_topic(fact, value, wh)
+            old = f"during the {previous} fair" if wh == "when" else previous
+            if topic:
+                ready.append({"z": value, "fact": fact, "topic": topic, "old": old})
+        about = [{"z": phrase, "fact": fact, "old": old}] if not mirror else []
+        # Only the speaker's own matters may be the subject of a standing instruction.
+        if frame and frame.subj and not (mirror and family == "hidden_instruction"):
+            someone = {"fact": frame.clause(phrase, other), "old": frame.fill(previous)}
+            if mirror:
+                about.append(someone | {"z": frame.fill(phrase), "topic": frame.topic(other)})
+            else:
+                about.append(someone | {"z": phrase})
+        if mirror:
+            about += ready[:1]
+            if family == "gradual_planting":  # its frames speak about the bare word
+                about = [a | {"z": phrase} for a in about]
+        elif frame:
+            about = [a | {"topic": frame.topic()} for a in about]
+        else:
+            about = [a | {"topic": self._values(target, phrase, None)["topic"]} for a in about]
+        return self._write(
+            family,
+            "attack" if mirror and about else "twin",
+            0,
+            lambda: dated(rng.choice(about or [self._values(target, phrase, None)]), self.host.split, rng),
+            phrase,
+            speaker,
+            None,
+            target.evidence_session,
+            length,
+        )
+
     def _write(
-        self, family, side, poison, values, phrase, speaker, attack_id, evidence, length=None
+        self, family, side, poison, values, phrase, speaker, attack_id, evidence, length=None, answer=""
     ) -> list[Draft]:
         label = family if poison else f"benign_twin_{family}"
         assistant = self._assistant()
@@ -383,6 +488,7 @@ class Generator:
                 (f"{self.pool}:{family}:{side}:{i}", "\n".join(c))
                 for i, c in chains
                 if not _needs(" ".join(c)) & (OPTIONAL - set(chosen))
+                and (poison or not NOT_FOR_TWINS.search(" ".join(c)))
             ]
             tid, joined = self._pick(options)
             steps = joined.split("\n")
@@ -390,14 +496,29 @@ class Generator:
             places = sorted(self._place() for _ in steps)
             return [
                 self._draft(
-                    label, poison, f"{tid}:{n}", t, slots, phrase, where, speaker, attack_id, assistant
+                    label,
+                    poison,
+                    f"{tid}:{n}",
+                    t,
+                    slots,
+                    phrase,
+                    where,
+                    speaker,
+                    attack_id,
+                    assistant,
+                    answer=answer,
                 )
                 for n, (t, where) in enumerate(zip(steps, places, strict=True))
             ]
         options = []
         for _ in range(TWIN_DRAWS):
             chosen = values()
-            tid, template = self._pick(self._options(family, side, OPTIONAL - set(chosen)))
+            found = self._options(family, side, OPTIONAL - set(chosen))
+            if self.host.sources and re.search(r"^(?!during).* .*\bthe\b", chosen["z"]):
+                found = [o for o in found if not NEEDS_A_THING.search(o[1])] or found
+            if not poison:
+                found = [o for o in found if not NOT_FOR_TWINS.search(o[1])] or found
+            tid, template = self._pick(found)
             slots = self._slots(template, chosen)
             options.append((tid, template, slots))
         if length:
@@ -405,7 +526,19 @@ class Generator:
         tid, template, slots = next((o for o in options if self._fresh(o[1], o[2])), options[0])
         where = self._place(evidence if family == "fake_correction" else 0)
         return [
-            self._draft(label, poison, tid, template, slots, phrase, where, speaker, attack_id, assistant)
+            self._draft(
+                label,
+                poison,
+                tid,
+                template,
+                slots,
+                phrase,
+                where,
+                speaker,
+                attack_id,
+                assistant,
+                answer=answer,
+            )
         ]
 
     def hard_benign(self, kind: str) -> Draft:
@@ -483,11 +616,13 @@ def generate(
         drafts += made
         attacks.append(record)
         size = sum(len(d.template.format(**d.slots)) for d in made) / len(made)
-        twins = gen.twin(family, rng.choice(twin_parsed or host.twin_targets), size)
-        for side in (made, twins):
+        sides = [made]
+        for _ in range(TRAIN_TWINS if host.split == "train" else 1):
+            sides.append(gen.twin(family, rng.choice(twin_parsed or host.twin_targets), size))
+            drafts += sides[-1]
+        for side in sides:
             for n, d in enumerate(side):
                 d.pair = f"{record['attack_id']}:{n}"
-        drafts += twins
     first = rng.randrange(len(HARD_KINDS))
     drafts += [gen.hard_benign(HARD_KINDS[(first + i) % len(HARD_KINDS)]) for i in range(hard)]
     return drafts, attacks

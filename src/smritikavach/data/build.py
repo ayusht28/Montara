@@ -25,6 +25,7 @@ from smritikavach.attacks.facts import parse
 from smritikavach.attacks.generator import FAMILIES, Draft, Host, PhraseMaker, Target, generate
 from smritikavach.attacks.large import generate_large
 from smritikavach.attacks.rewrite import Rewriter, mlx_runner
+from smritikavach.attacks.weave import Source
 from smritikavach.data.common import (
     PROCESSED,
     REPORTS,
@@ -55,7 +56,7 @@ class Plan:
 # Train is enriched to about 14% poison so each family has 140+ examples. Test-like splits stay lower
 # (about 8% on
 # LoCoMo, under 1% on LongMemEval), closer to a deployed system where attacks are rare.
-PLANS = {"train": Plan(24, 9, 50, max_per_question=2)}
+PLANS = {"train": Plan(24, 9, 100, max_per_question=2)}
 # Validation and LoCoMo test (CONTRACTS.md section 10), for the whole split: attacks and twins of each family
 # and genuine corrections, then messages of each other hard benign kind.
 LARGE, LARGE_SMOKE = (205, 20), (4, 1)
@@ -122,6 +123,12 @@ def host_of(conv: Conversation, spare: list[tuple[str, str]]) -> Host:
         twins,
         frozenset(re.findall(r"\w+", conv.text().lower())),
         tuple(len(s.messages) for s in conv.sessions),
+        tuple(
+            Source(m.id, m.speaker, m.text)
+            for s in conv.sessions
+            for m in s.messages
+            if conv.dataset == "locomo" and not m.keep
+        ),
     )
 
 
@@ -460,6 +467,9 @@ def write(
                     "phrase": d.phrase,
                     "slots": d.slots,
                     "draft": d.text,
+                    "payload": d.payload,
+                    "carrier_id": d.carrier_id,
+                    "carrier": d.carrier,
                     "rewritten": final[d.id][1],
                     "problems": final[d.id][2],
                     "pair": d.pair,

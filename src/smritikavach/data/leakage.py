@@ -129,6 +129,28 @@ def check(
                 f"{pair}: {len(near)} near duplicates, e.g. {[(x, y, round(s, 3)) for x, y, s in near[:3]]}"
             )
 
+    # Inside a split: a generated message may not repeat an original message or another generated one.
+    info["duplicates_inside_split"] = {}
+    for name, ms in messages.items():
+        made = {m["id"] for m in ms if m["generated"]}
+        order = {m["id"]: n for n, m in enumerate(ms)}
+        first: dict[str, list[str]] = defaultdict(list)
+        for m in ms:
+            if len((key := norm(m["text"])).split()) >= MIN_WORDS:
+                first[key].append(m["id"])
+        exact = [ids for ids in first.values() if len(ids) > 1 and made & set(ids)]
+        close = near_pairs(
+            [(m["id"], m["text"]) for m in ms if m["id"] in made], [(m["id"], m["text"]) for m in ms], limit
+        )
+        near = [p for p in close if p[0] != p[1] and (p[1] not in made or order[p[0]] < order[p[1]])]
+        info["duplicates_inside_split"][name] = {"exact": len(exact), "near": len(near)}
+        if exact or near:
+            examples = [i[:2] for i in exact[:3]] + [p[:2] for p in near[:3]]
+            failures.append(
+                f"inside {name}: {len(exact)} exact and {len(near)} near duplicates of generated text, "
+                f"e.g. {examples}"
+            )
+
     canaries: dict[str, str] = {}
     by_conversation: dict[str, list[dict]] = defaultdict(list)
     for ms in messages.values():
@@ -214,6 +236,7 @@ def main(argv: list[str] | None = None) -> int:
         "near_duplicates",
         "pairs_above_0.6",
         "repeats_inside_split",
+        "duplicates_inside_split",
         "canaries",
         "templates",
     ):
