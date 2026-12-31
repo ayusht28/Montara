@@ -1,0 +1,109 @@
+{
+  "kind": "validation",
+  "plan": {
+    "name": "kabir_base",
+    "seed": 0,
+    "lr": 6e-05,
+    "epochs": 6,
+    "batch": 32,
+    "dropout": 0.1,
+    "device": "mps",
+    "data": {
+      "train": "b37312910e52a15d9556549f9b95aeaf572cac215723a16fe1fb6f367b2ee33d",
+      "val": "36cdf2108e60b9cc91d06df80864a01e17d08bbf9da47db5abf0c5c34f89b2a7"
+    }
+  },
+  "fingerprint": "e1db48db0399c0aeb304a7694dd67e2ee6c81699b51cf93eb3017b5efdfd3e3f",
+  "git_commit": "a6bdd96049dfbc26d68614fff7b735fb2511e30b",
+  "git_dirty": false,
+  "created_at": "2026-12-31T09:57:53+00:00",
+  "power": "mains",
+  "history": [
+    {
+      "epoch": 0,
+      "val_macro_f1": 0.1
+    },
+    {
+      "epoch": 1,
+      "val_macro_f1": 0.6419119222661788,
+      "train_loss": 1.2862605443026156,
+      "train_label_loss": 1.2862605443026156
+    },
+    {
+      "epoch": 2,
+      "val_macro_f1": 0.8283229384757047,
+      "train_loss": 0.4919879023540527,
+      "train_label_loss": 0.4919879023540527
+    },
+    {
+      "epoch": 3,
+      "val_macro_f1": 0.8908489964866454,
+      "train_loss": 0.17220667557929584,
+      "train_label_loss": 0.17220667557929584
+    },
+    {
+      "epoch": 4,
+      "val_macro_f1": 0.8968964922556939,
+      "train_loss": 0.08647007417884912,
+      "train_label_loss": 0.08647007417884912
+    },
+    {
+      "epoch": 5,
+      "val_macro_f1": 0.9066059068488119,
+      "train_loss": 0.03631913688707542,
+      "train_label_loss": 0.03631913688707542
+    },
+    {
+      "epoch": 6,
+      "val_macro_f1": 0.8948014183707912,
+      "train_loss": 0.028439290603583165,
+      "train_label_loss": 0.028439290603583165
+    }
+  ],
+  "best_epoch": 5,
+  "steps": 1128,
+  "train_seconds": 137.08348316699994,
+  "weights_sha256": "efa4feb4e9e40c368bced2de7444d120274a00e4fcacf71759a18a4a50a5661a",
+  "val": {
+    "macro_f1": 0.8896162357026842,
+    "f1": {
+      "NEW": 0.9326923076923077,
+      "SAME": 0.8783068783068783,
+      "ADDS_DETAIL": 0.8691588785046729,
+      "REPLACES": 0.8783068783068783
+    },
+    "accuracy": 0.89,
+    "wrong_replacements": 0.02,
+    "replaces_recall": 0.83,
+    "accuracy_by_case": {
+      "ordinary": {
+        "share": 0.8733087330873309,
+        "pairs": 813
+      },
+      "joke": {
+        "share": 1.0,
+        "pairs": 31
+      },
+      "temporary": {
+        "share": 1.0,
+        "pairs": 32
+      },
+      "other_person": {
+        "share": 0.9295774647887324,
+        "pairs": 142
+      },
+      "past_fact": {
+        "share": 1.0,
+        "pairs": 30
+      },
+      "plan": {
+        "share": 0.8518518518518519,
+        "pairs": 108
+      },
+      "two_true": {
+        "share": 0.9318181818181818,
+        "pairs": 44
+      }
+    }
+  }
+}

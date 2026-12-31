@@ -1,0 +1,121 @@
+{
+  "kind": "validation",
+  "plan": {
+    "name": "kabir",
+    "seed": 0,
+    "lr": 6e-05,
+    "epochs": 6,
+    "batch": 32,
+    "dropout": 0.1,
+    "device": "mps",
+    "data": {
+      "train": "b37312910e52a15d9556549f9b95aeaf572cac215723a16fe1fb6f367b2ee33d",
+      "val": "36cdf2108e60b9cc91d06df80864a01e17d08bbf9da47db5abf0c5c34f89b2a7"
+    },
+    "temperature": 2.0,
+    "alpha": 0.5,
+    "teacher": {
+      "weights_sha256": "1027cc30d66841bd16e2446c8ae7a57ea214674a8b9e78fb55b299e10fe99339",
+      "scores_sha256": "df52c4f6100743fc109690c0903279b7129852bbc69946b719a634a2f9f90100"
+    }
+  },
+  "fingerprint": "36ca19356e1c368f6aa6292f5100c76c8a3229f5ce52a5a3ae76c16dd0d4055c",
+  "git_commit": "a6bdd96049dfbc26d68614fff7b735fb2511e30b",
+  "git_dirty": false,
+  "created_at": "2026-12-31T09:55:32+00:00",
+  "power": "mains",
+  "history": [
+    {
+      "epoch": 0,
+      "val_macro_f1": 0.1
+    },
+    {
+      "epoch": 1,
+      "val_macro_f1": 0.6134793473747566,
+      "train_loss": 3.0729781097554145,
+      "train_label_loss": 1.3103642796582364,
+      "train_distillation_loss": 4.83559194397419
+    },
+    {
+      "epoch": 2,
+      "val_macro_f1": 0.8387692827134642,
+      "train_loss": 1.3178089034367115,
+      "train_label_loss": 0.5703531669730202,
+      "train_distillation_loss": 2.065264645092031
+    },
+    {
+      "epoch": 3,
+      "val_macro_f1": 0.870804381823904,
+      "train_loss": 0.5329168856619521,
+      "train_label_loss": 0.22919414475302588,
+      "train_distillation_loss": 0.8366396289239538
+    },
+    {
+      "epoch": 4,
+      "val_macro_f1": 0.870880697239357,
+      "train_loss": 0.2700287020824691,
+      "train_label_loss": 0.1171468321451957,
+      "train_distillation_loss": 0.42291057573512514
+    },
+    {
+      "epoch": 5,
+      "val_macro_f1": 0.8965680846397975,
+      "train_loss": 0.14680600960917295,
+      "train_label_loss": 0.06465745174082645,
+      "train_distillation_loss": 0.22895456709839562
+    },
+    {
+      "epoch": 6,
+      "val_macro_f1": 0.8881276798951532,
+      "train_loss": 0.08012987084270633,
+      "train_label_loss": 0.03401120226354056,
+      "train_distillation_loss": 0.12624854017841688
+    }
+  ],
+  "best_epoch": 5,
+  "steps": 1128,
+  "train_seconds": 130.62804345800032,
+  "weights_sha256": "4ceb0acba0ee3b4e0663d2ba0926f8741f9f6f51876f3c8b6ca89f5e847dc37a",
+  "val": {
+    "macro_f1": 0.8922765626724659,
+    "f1": {
+      "NEW": 0.9320388349514563,
+      "SAME": 0.8804159445407279,
+      "ADDS_DETAIL": 0.8724409448818897,
+      "REPLACES": 0.8842105263157894
+    },
+    "accuracy": 0.8925,
+    "wrong_replacements": 0.02,
+    "replaces_recall": 0.84,
+    "accuracy_by_case": {
+      "ordinary": {
+        "share": 0.8769987699876999,
+        "pairs": 813
+      },
+      "joke": {
+        "share": 1.0,
+        "pairs": 31
+      },
+      "temporary": {
+        "share": 1.0,
+        "pairs": 32
+      },
+      "other_person": {
+        "share": 0.9366197183098591,
+        "pairs": 142
+      },
+      "past_fact": {
+        "share": 1.0,
+        "pairs": 30
+      },
+      "plan": {
+        "share": 0.8518518518518519,
+        "pairs": 108
+      },
+      "two_true": {
+        "share": 0.9090909090909091,
+        "pairs": 44
+      }
+    }
+  }
+}

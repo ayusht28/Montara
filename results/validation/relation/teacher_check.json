@@ -1,0 +1,11 @@
+{
+  "kind": "validation",
+  "created_at": "2026-12-31T09:51:59+00:00",
+  "macro_f1_gain_over_word_model": 0.47487341891372414,
+  "interval_95_over_topics": [
+    0.42181160280538244,
+    0.53329795956594
+  ],
+  "needed_gain": 0.05,
+  "passed": true
+}

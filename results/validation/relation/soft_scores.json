@@ -1,0 +1,17 @@
+{
+  "kind": "validation",
+  "created_at": "2026-12-31T09:53:06+00:00",
+  "rows": 6000,
+  "all_finite": true,
+  "logit_std_per_class": [
+    4.614832897836701,
+    5.146209230868493,
+    4.6840965751139745,
+    4.461904362006953
+  ],
+  "largest_difference_when_64_rows_are_scored_again": 3.814697265625e-06,
+  "train_macro_f1": 0.9996666110184753,
+  "mean_highest_soft_score": 0.9855468762092131,
+  "teacher_weights_sha256": "1027cc30d66841bd16e2446c8ae7a57ea214674a8b9e78fb55b299e10fe99339",
+  "passed": true
+}
