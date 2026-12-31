@@ -226,3 +226,8 @@
 - Attack redesign stopped by the change (G7). Last full scores: two of five types passed, three failed.
 - Failing now: 3 tests in `tests/data`, from the stopped redesign.
 - Next: the pilot. Arjun makes about 400 relation pairs; Meera builds the versioned memory.
+
+## 2026-12-31, 10:09 - Author names standardised (Janani)
+- All 27 references now use initials, in the reference list, the related-work table, the report and the paper. More than six authors are shortened to "et al.".
+- The Word and PowerPoint files carried default author names of the libraries; they now hold the marked blank for the student.
+- Proof: `pytest tests/docs`; a search of all current project files. Raw datasets and model vocabulary files were not edited.
