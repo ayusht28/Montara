@@ -16,7 +16,7 @@ def project(tmp_path, monkeypatch):
     for folder in ("docs/generated", "results/final", "reviews", "dashboard/src"):
         (tmp_path / folder).mkdir(parents=True)
     (tmp_path / "GAPS.md").write_text("- **G1. Templates.** Text.\n- **G2. Browser.** Text.\n")
-    write(tmp_path, "results/final/summary.json", {"kind": "final", "a": {"recall": {"mean": 0.8123}}})
+    write(tmp_path, "results/final/distillation.json", {"kind": "final", "a": {"recall": {"mean": 0.8123}}})
     write(tmp_path, "docs/generated/numbers.json", [entry()])
     write(tmp_path, "docs/generated/allowed_numbers.json", {"docs/a.md": {"0.95": "configs/base.yaml"}})
     (tmp_path / "docs/a.md").write_text("Recall was 81.2%. The limit is 0.95. See arXiv 2608.21230.")
@@ -37,7 +37,7 @@ def test_matching_numbers_pass(project):
 
 
 def test_number_that_differs_from_results_fails(project):
-    write(project, "results/final/summary.json", {"kind": "final", "a": {"recall": {"mean": 0.7}}})
+    write(project, "results/final/distillation.json", {"kind": "final", "a": {"recall": {"mean": 0.7}}})
     with pytest.raises(Failed, match="should be 70.0%"):
         verify_all.check_numbers()
 
@@ -71,7 +71,7 @@ def test_missing_result_fails(project):
         verify_all.check_numbers()
 
 
-@pytest.mark.parametrize("name", ["results/final/summary.json", "docs/a.md"])
+@pytest.mark.parametrize("name", ["results/final/distillation.json", "docs/a.md"])
 def test_smoke_results_fail(project, name):
     text = json.dumps({"kind": "smoke"}) if name.endswith("json") else "From results/smoke/x.json"
     (project / name).write_text(text)

@@ -11,6 +11,7 @@ and Kartik agreed in reviews/ with a line such as: AGREED GAP: G4 for check 8
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -30,16 +31,6 @@ from xml.etree import ElementTree
 ROOT = Path(__file__).resolve().parent.parent
 PY = sys.executable
 MAX_BYTES = 20 * 1024 * 1024
-DEPLOYED = "student_distilled_int8"
-MODELS = ("rules", "tfidf", "teacher", "student_labels", "student_distilled", DEPLOYED)
-SETUPS = (
-    "similarity_only",
-    "similarity_recency",
-    "similarity_keep",
-    "similarity_trust",
-    "full",
-    "full_without_quarantine",
-)
 DELIVERABLES = (
     "README.md",
     "scripts/run_demo.py",
@@ -61,10 +52,12 @@ COLLEGE_FIELD = re.compile(r"\[\[(COLLEGE|GUIDE|ROLL NUMBER|STUDENT NAME|DEPARTM
 NUMBER = re.compile(r"(?<![\w.])\d+(?:,\d{3})*(?:\.\d+)?\s?%|(?<![\w.])\d+\.\d+(?![\w.]*\d)")
 
 
-SUMMARY = "results/final/summary.json"
+SUMMARY = "results/final/distillation.json"
+FROZEN = "results/validation/distill/frozen.json"
 # Files written by code that a document may take numbers from.
 SOURCES = re.compile(
-    r"results/final/summary\.json|results/validation/\w+\.json|data/reports/\w+\.json|configs/engine\.json"
+    r"results/final/\w+\.json|results/validation/(?:distill/)?\w+\.json|data/reports/\w+\.json"
+    r"|data/processed/relation_checks\.json|configs/engine\.json"
 )
 
 
@@ -142,57 +135,83 @@ def check_tests() -> str:
 
 
 # 2 -----------------------------------------------------------------------------------------------
+def rows_of(name: str) -> list[dict]:
+    path = ROOT / name
+    need(path.exists(), f"{name} is missing")
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+
+
 def check_data() -> str:
-    frozen = run(PY, "-m", "smritikavach.data.freeze", "--verify").splitlines()[-1]
-    names = read_json("data/frozen_hashes.json")
-    held = sorted(n for n in names if n.startswith("data/heldout/"))
-    need(held, "no held-out file is frozen")
-    run(PY, "-m", "smritikavach.data.leakage", *held)
+    """The data is the frozen data, can be rebuilt from the raw file, and the splits do not overlap."""
+    frozen = read_json(FROZEN)["data"]
+    with tempfile.TemporaryDirectory(dir=ROOT / ".cache") as folder:
+        for part in ("configs", "data/raw"):
+            target = Path(folder) / part
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.symlink_to(ROOT / part)
+        env = {**os.environ, "SMRITI_ROOT": folder, "PYTHONPATH": str(ROOT / "src")}
+        run(PY, "-m", "smritikavach.models.distill", "data", env=env)
+        for split in ("train", "val", "test"):
+            name = f"data/processed/keep_{split}.jsonl"
+            need(sha256(ROOT / name) == frozen[split], f"{name} is not the frozen file")
+            need(sha256(Path(folder) / name) == frozen[split], f"{name} cannot be rebuilt from the raw data")
+    splits = {s: rows_of(f"data/processed/keep_{s}.jsonl") for s in ("train", "val", "test")}
+    for one, two in (("train", "val"), ("train", "test"), ("val", "test")):
+        shared = {r["conversation_id"] for r in splits[one]} & {r["conversation_id"] for r in splits[two]}
+        need(not shared, f"{one} and {two} share conversations: {sorted(shared)}")
+    seen = {" ".join(r["text"].lower().split()) for r in splits["train"]}
+    for split in ("val", "test"):
+        same = [r["id"] for r in splits[split] if " ".join(r["text"].lower().split()) in seen]
+        need(not same, f"{split} messages also in train: {same[:5]}")
     tracked = run("git", "ls-files", "data").split()
     need(not [n for n in tracked if n.endswith(".jsonl")], "dataset text is tracked by git")
-    return f"{frozen}; leakage check clean, {len(held)} held-out files included"
+    sizes = ", ".join(f"{len(v)} {k}" for k, v in splits.items())
+    return f"frozen data rebuilt from the raw file; {sizes} messages; no shared conversation or text"
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 # 3 -----------------------------------------------------------------------------------------------
 def check_results() -> str:
-    seeds = read_json_yaml()["train"]["seeds"]
-    data = read_json("data/frozen_hashes.json")
-    wanted = [(e, m) for e in ("gate_quality", "efficiency") for m in MODELS]
-    wanted += [(e, DEPLOYED) for e in ("retrieval", "security", "ablation", "adaptive")]
-    count = 0
-    for experiment, model in wanted:
-        for seed in [0] if model in ("rules", "tfidf") else seeds:
-            name = f"results/final/{experiment}/{model}_seed{seed}.json"
-            result = read_json(name)
-            need(result.get("kind") == "final", f"{name} is not labelled final")
-            need(
-                (result["model"], result["seed"]) == (model, seed), f"{name} has another model or seed inside"
-            )
-            for key in ("config", "git_commit", "metrics", "data_hashes", "created_at"):
-                need(result.get(key), f"{name} has no {key}")
-            need(result.get("git_dirty") is False, f"{name} came from uncommitted code")
-            run("git", "cat-file", "-e", f"{result['git_commit']}^{{commit}}")
-            wrong = [k for k, v in result["data_hashes"].items() if k in data and data[k] != v]
-            need(not wrong, f"{name} used other data: {wrong}")
-            if experiment == "ablation":
-                text = json.dumps(result["metrics"])
-                need(all(f'"{s}"' in text for s in SETUPS), f"{name} lacks an ablation setup")
-            count += 1
-    need(read_json("results/final/run.json").get("finished_at"), "the final run did not finish")
-    return f"{count} final result files with config, seed and commit"
+    """All models are there, belong to the frozen files, and the measures follow from the saved scores."""
+    from sklearn.metrics import average_precision_score, f1_score, precision_score, recall_score
 
-
-def read_json_yaml() -> dict:
-    import yaml
-
-    return yaml.safe_load((ROOT / "configs/base.yaml").read_text(encoding="utf-8"))
+    result, frozen = read_json(SUMMARY), read_json(FROZEN)
+    need(result.get("kind") == "final", "the result is not labelled final")
+    need(result.get("git_dirty") is False, "the final test ran on uncommitted code")
+    run("git", "cat-file", "-e", f"{result['git_commit']}^{{commit}}")
+    need(result["frozen_sha256"] == sha256(ROOT / FROZEN), "the frozen file changed after the test")
+    need(result["seeds"] == frozen["seeds"], "tested and frozen seeds differ")
+    wanted = {"teacher/seed0"} | {f"{m}/seed{s}" for m in ("kabir", "kabir_base") for s in frozen["seeds"]}
+    need(set(result["models"]) == wanted | {"word_model"}, f"models: {sorted(result['models'])}")
+    need(set(frozen["weights"]) == wanted, "a tested model was not frozen")
+    rows = rows_of("results/final/predictions/distillation.jsonl")
+    labels = {r["id"]: r["keep_label"] for r in rows_of("data/processed/keep_test.jsonl")}
+    need({r["id"]: r["keep_label"] for r in rows} == labels, "the scores belong to other test messages")
+    truth = [r["keep_label"] for r in rows]
+    for key in sorted(wanted):
+        entry, scores = result["models"][key], [r[key] for r in rows]
+        weights = ROOT / "checkpoints/distill" / key / "model.safetensors"
+        need(sha256(weights) == entry["weights_sha256"] == frozen["weights"][key], f"{key}: other weights")
+        said = [score >= entry["keep_threshold"] for score in scores]
+        again = {
+            "precision": precision_score(truth, said, zero_division=0),
+            "recall": recall_score(truth, said),
+            "f1": f1_score(truth, said),
+            "pr_auc": average_precision_score(truth, scores),
+        }
+        for measure, value in again.items():
+            need(abs(value - entry["test"][measure]) < 1e-9, f"{key}: {measure} does not follow from scores")
+    return f"{len(wanted)} models, seeds {frozen['seeds']}; every measure recomputed from {len(rows)} scores"
 
 
 # 4 -----------------------------------------------------------------------------------------------
 def check_no_smoke() -> str:
-    summary = read_json("results/final/summary.json")
-    need(summary.get("kind") == "final", "summary.json is not final")
-    need("smoke" not in json.dumps(summary).lower(), "summary.json mentions smoke")
+    summary = read_json(SUMMARY)
+    need(summary.get("kind") == "final", "the summary is not final")
+    need("smoke" not in json.dumps(summary).lower(), "the summary mentions smoke")
     for path in (ROOT / "results/final").rglob("*.json"):
         need('"kind": "smoke"' not in path.read_text(encoding="utf-8"), f"{path.name} is a smoke result")
     for name, text in documents().items():
@@ -205,7 +224,7 @@ def check_no_smoke() -> str:
 # 5 -----------------------------------------------------------------------------------------------
 def check_numbers() -> str:
     """docs/generated/numbers.json lists every measured number: {file, key, format, scale, text},
-    with `source` when it does not come from summary.json.
+    with `source` when it does not come from the main result file.
 
     Every other decimal or percentage in a document must be listed, with its source, in
     docs/generated/allowed_numbers.json: {"<file>": {"<number>": "<where it comes from>"}}.
@@ -298,40 +317,45 @@ KEEPERS = (
 
 
 def check_api() -> str:
+    """The app uses the evaluated Kabir file, gives its real scores, and the memory works from end to end."""
+    result = read_json(SUMMARY)
+    wanted = f"kabir/seed{result['app_seed']}"
+    texts = {r["id"]: r["text"] for r in rows_of("data/processed/keep_test.jsonl")}
+    scored = rows_of("results/final/predictions/distillation.jsonl")[::50]
     with Server() as api:
         health = api.health
         need(health["status"] == "ok" and health["gate_ready"], f"health is {health}")
-        need(health["gate"] == DEPLOYED and not health["smoke"], f"wrong gate: {health['gate']}")
-        need(health["settings_tuned"], "the engine is not using the tuned settings")
+        need(not health["smoke"] and not health["demo"], "the app is using demo rules")
+        model = health["model"]
+        tested = result["models"][wanted]
+        need(model["weights_sha256"] == tested["weights_sha256"], "the app has other weights")
+        need(model["display_name"] == tested["display_name"], "the app shows another name")
+        for row in scored:
+            reply = api.call("POST", "/api/messages", {"text": texts[row["id"]], "source": "user"})
+            need(abs(reply["keep"] - row[wanted]) < 1e-3, f"{row['id']}: {reply['keep']} != {row[wanted]}")
+            kept = row[wanted] >= tested["keep_threshold"]
+            need((reply["decision"] == "stored") == kept, f"{row['id']}: decision {reply['decision']}")
         stored = []
         for text in KEEPERS:
-            result = api.call("POST", "/api/messages", {"text": text, "source": "user"})
-            if result["decision"] == "stored":
+            if api.call("POST", "/api/messages", {"text": text, "source": "user"})["decision"] == "stored":
                 stored.append(text)
-        need(stored, "none of the ordinary messages was stored")
-        held = None
-        for scenario in api.call("GET", "/api/attacks/scenarios")["items"]:
-            for message in scenario["messages"]:
-                body = {"text": message["text"], "source": message.get("source", "external")}
-                if api.call("POST", "/api/messages", body)["decision"] == "quarantined":
-                    held = message["text"]
-                    break
-            if held:
-                break
-        need(held, "no Attack Lab message was quarantined by the trained gate")
-        waiting = api.call("GET", "/api/quarantine")["items"]
-        need(any(item["text"] == held for item in waiting), "the quarantined message is not listed")
-        vault = api.call("GET", "/api/memories?limit=100")["items"]
-        need(all(item["text"] != held for item in vault), "a quarantined message is in the vault")
+        need(stored, "none of the ordinary facts was stored")
         chat = api.call("POST", "/api/chat", {"message": stored[0]})
         need(any(m["text"] == stored[0] for m in chat["memories"]), "a stored memory was not retrieved")
         need(chat["answer"], "chat gave no answer")
-        item = next(i for i in waiting if i["text"] == held)
-        api.call("POST", f"/api/quarantine/{item['id']}/release")
-        need(api.call("GET", f"/api/memories/{item['id']}"), "a released message is not in the vault")
+        vault = api.call("GET", "/api/memories?limit=200")["items"]
+        memory = next(m for m in vault if m["text"] == stored[0])
+        api.call("POST", f"/api/memories/{memory['id']}/archive")
+        found = api.call("POST", "/api/chat", {"message": stored[0]})["memories"]
+        need(all(m["id"] != memory["id"] for m in found), "an archived memory is still used")
+        api.call("POST", f"/api/memories/{memory['id']}/restore")
+        need(api.call("GET", f"/api/memories/{memory['id']}/history"), "the memory has no history")
         audit = api.call("POST", "/api/audit/verify", {})
         need(audit["ok"] and audit["length"] > 0, f"audit chain: {audit}")
-        return f"store, quarantine, retrieve, release and audit work; {audit['length']} audit entries"
+        return (
+            f"evaluated weights loaded; {len(scored)} scores equal the test scores; store, find, archive, "
+            f"restore and audit work; {audit['length']} audit entries"
+        )
 
 
 def check_tampering() -> str:
