@@ -245,3 +245,10 @@
 - Relation data is complete (6,000, 1,200 and 1,200 pairs), and Kartik wrote 400 hidden pairs. The relation teacher reaches a macro-F1 of 0.972 on validation, the word model 0.498.
 - The charger was unplugged at about 10:53. The relation runs are paused and continue by themselves when power is back.
 - `verify_all.py`: 10 of 11 checks passed. The reference check could not reach arXiv (error 429, then a timeout).
+
+## 2026-12-31, 11:50 - First reviewed submission (Janani)
+- Kartik's re-check of the fixes: PASS WITH GAPS (`reviews/recheck_report.md`). The small wording points he still found are corrected.
+- `scripts/verify_all.py`: 11 of 11 checks passed, exit code 0, 889 tests. The gaps G1 to G11 are all in the report's limitations.
+- `submission/` holds this version. It contains no relation model and no timeline result, and the report says so.
+- The timeline evaluation was corrected after his comments and before its first run: comparison over all seeds, only frozen models, saved outcomes, no test on uncommitted code.
+- Waiting for mains power: relation teacher check, soft scores, six student runs.

@@ -4,7 +4,7 @@
 - Order: (a) complete report and working demo, (b) distillation of the keep decision (`models/distill.py`: teacher, soft, students, freeze, test), (c) real results in report, slides and dashboard, (d) Kartik's full check and fixes, (e) 3 seeds, (f) distilled relation decision, (g) more tests and polish
 - Always keep a ready version in `submission/`, replaced only by a version that Kartik passed, and keep READ_ME_FIRST.md up to date
 - Something that fails 3 times: simplest correct option, into GAPS.md, move on
-- Done: a, b, c and e for the keep decision. Kartik's first review passed with gaps; his re-check of the fixes is running
+- Done: a, b, c and e for the keep decision. Kartik's review and re-check: PASS WITH GAPS; `verify_all.py` passed 11 of 11; `submission/` holds this version
 - Running: relation teacher check, then soft scores and students (paused without mains power; log `logs/relation.log`, `logs/long_jobs.log`)
 - Next: relation `freeze` (includes Kartik's hidden pairs) and commit; `evaluation.timelines tune` and commit; relation `test` once; `evaluation.timelines test` once; then report, app, dashboard, G8, G9; full `verify_all.py`; Kartik's final review; new `submission/`
 - Nobody who writes training data may open `src/smritikavach/heldout/`
