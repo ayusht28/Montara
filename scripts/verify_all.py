@@ -235,7 +235,7 @@ def check_relation_results() -> str:
     )
     run("git", "cat-file", "-e", f"{result['git_commit']}^{{commit}}")
     need(result["frozen_sha256"] == sha256(ROOT / RELATION_FROZEN), "relation: the frozen file changed")
-    need(set(result["models"]) == set(frozen["weights"]) | {"word_model"}, "relation: other models tested")
+    need(set(result["models"]) == set(frozen["weights"]) | {"word_model", "rule"}, "relation: other models tested")
     need(set(result["pairs"]) == {"test", "hidden"}, "relation: the test or the hidden pairs are missing")
     need(result["seeds"] == frozen["seeds"], "relation: tested and frozen seeds differ")
     names = ("NEW", "SAME", "ADDS_DETAIL", "REPLACES")

@@ -367,6 +367,46 @@ def run_baseline() -> dict:
     return report
 
 
+def compare_with_rule(repeats: int = 1000) -> dict:
+    """On val: is Kabir better than the rule that the app uses? Whole topics are drawn for the interval."""
+    from montara.memory.rule import RuleRelation
+
+    val, settings = Pairs("val"), load_settings()["relation"]
+    rule = decide(RuleRelation().relate(val.pairs), 0.5)
+    said = {}
+    for seed in settings["student"]["seeds"]:
+        model = RelationModel("kabir", seed, best_device())
+        said[f"kabir/seed{seed}"] = decide(model.relate(val.pairs), model.replace_threshold)
+
+    def gain(i) -> float:
+        score = [
+            f1_score(val.labels[i], s[i], average="macro", labels=range(4), zero_division=0)
+            for s in said.values()
+        ]
+        return float(np.mean(score)) - float(
+            f1_score(val.labels[i], rule[i], average="macro", labels=range(4), zero_division=0)
+        )
+
+    topics = np.array([r["topic"] for r in val.rows])
+    names, rng = np.unique(topics), np.random.default_rng(0)
+    draws = [
+        gain(np.concatenate([np.flatnonzero(topics == t) for t in rng.choice(names, len(names))]))
+        for _ in range(repeats)
+    ]
+    low, high = np.percentile(draws, [2.5, 97.5])
+    report = {
+        "kind": "validation",
+        "created_at": now_iso(),
+        "rule": quality(val.rows, val.labels, rule),
+        **{k: quality(val.rows, val.labels, s) for k, s in said.items()},
+        "macro_f1_gain_of_kabir_over_rule": gain(np.arange(len(val))),
+        "interval_95_over_topics": [float(low), float(high)],
+        "kabir_is_better": bool(low > 0),
+    }
+    write_json(report_path("rule_comparison"), report)
+    return report
+
+
 def teacher_check(repeats: int = 1000) -> dict:
     """The teacher may only be distilled if it clearly beats the word model on val."""
     train, val, settings = Pairs("train"), Pairs("val"), load_settings()["relation"]
@@ -504,7 +544,13 @@ def final_test() -> dict:
             raise RuntimeError(f"the {split} data changed after the freeze")
     sets = {s: Pairs(s) for s in ("test", "hidden") if s in frozen["data"]}
     words = word_model(Pairs("train"))
-    results = {"word_model": {s: quality(d.rows, d.labels, words(d.rows)) for s, d in sets.items()}}
+    from montara.memory.rule import RuleRelation
+
+    rule = RuleRelation()
+    results = {
+        "word_model": {s: quality(d.rows, d.labels, words(d.rows)) for s, d in sets.items()},
+        "rule": {s: quality(d.rows, d.labels, decide(rule.relate(d.pairs), 0.5)) for s, d in sets.items()},
+    }
     said: dict[str, dict[str, np.ndarray]] = {}
     saved = {s: [{"pair_id": r["pair_id"], "label": r["label"]} for r in d.rows] for s, d in sets.items()}
     for key, weights in frozen["weights"].items():
@@ -572,7 +618,9 @@ def final_test() -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    parser.add_argument("stage", choices=["baseline", "teacher", "soft", "students", "freeze", "test"])
+    parser.add_argument(
+        "stage", choices=["baseline", "teacher", "soft", "students", "compare", "freeze", "test"]
+    )
     stage = parser.parse_args().stage
     (project_root() / "logs").mkdir(exist_ok=True)
     logging.basicConfig(
@@ -595,7 +643,13 @@ def main() -> None:
                 train_model(name, seed)
         report = {"seeds": settings["student"]["seeds"]}
     else:
-        stages = {"baseline": run_baseline, "soft": save_soft_scores, "freeze": freeze, "test": final_test}
+        stages = {
+            "baseline": run_baseline,
+            "compare": compare_with_rule,
+            "soft": save_soft_scores,
+            "freeze": freeze,
+            "test": final_test,
+        }
         report = stages[stage]()
     log.info("%s: %s", stage, json.dumps(report))
     if stage == "teacher" and not report["passed"]:

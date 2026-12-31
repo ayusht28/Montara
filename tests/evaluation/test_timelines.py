@@ -173,7 +173,7 @@ def outcome(right: int, wrong: int) -> dict:
 def test_students_are_compared_over_all_seeds_and_shares_count_questions():
     runs = {f"{m}/seed{s}": [outcome(1, 1), outcome(3, 0)] for m in ("kabir", "kabir_base") for s in (0, 1)}
     runs["kabir_base/seed1"] = [outcome(0, 2), outcome(3, 0)]
-    names = ("teacher/seed0", "always_add", "threshold", "newest_wins", *timelines.ABLATIONS)
+    names = ("teacher/seed0", "always_add", "threshold", "newest_wins", "rule", *timelines.ABLATIONS)
     runs |= {name: [outcome(1, 1), outcome(3, 0)] for name in names}
     found = timelines.conclusions({"all_facts_stored": runs}, "kabir/seed0")
     assert found["systems"]["kabir/seed0"]["all_facts_stored"]["current_right"] == 0.8

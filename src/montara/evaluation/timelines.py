@@ -7,6 +7,7 @@ relation decision differs:
   always_add    no relation decision, every kept message is its own memory
   threshold     very similar = SAME, similar = REPLACES, else NEW
   newest_wins   the closest memory above a limit is always replaced
+  rule          the sentence patterns of the app (memory/rule.py)
   teacher, kabir, kabir_base    the trained relation models
   true_relation the right answer for every pair of timeline messages: the best this engine can do
 
@@ -28,6 +29,7 @@ from functools import cache
 import numpy as np
 
 from montara.memory import EngineSettings, MemoryEngine, SentenceEmbedder
+from montara.memory.rule import RuleRelation
 
 from ..models import distill, distill_relation
 from ..models.common import (
@@ -225,6 +227,8 @@ def system(name: str, bench: Bench, high: float | None = None):
         gate = Gate(keep_all)
     elif name in ("threshold", "newest_wins"):
         gate = SimilarityRule(keep_all, bench.embedder, high)
+    elif name == "rule":
+        gate = Gate(keep_all, RuleRelation().relate)
     elif name == "true_relation":
         return lambda timeline: Gate(keep_all, true_relation(timeline))
     else:
@@ -268,7 +272,7 @@ def tune() -> dict:
         raise PermissionError("the final test has already run")
     code = git_state()
     bench, chosen = Bench("val"), {}
-    for name in ("always_add", "threshold", "newest_wins", *model_names(), "true_relation"):
+    for name in ("always_add", "threshold", "newest_wins", "rule", *model_names(), "true_relation"):
         trials = []
         for high in HIGH if name == "threshold" else (None,):
             gate_for = system(name, bench, high)
@@ -331,7 +335,8 @@ def conclusions(raw: dict[str, dict[str, list[dict]]], app: str) -> dict:
         "teacher_minus_kabir": (over_seeds(main, "teacher"), kabir),
     }
     pairs |= {
-        f"app_minus_{k}": (main[app], main[k]) for k in ("always_add", "threshold", "newest_wins", *ABLATIONS)
+        f"app_minus_{k}": (main[app], main[k])
+        for k in ("always_add", "threshold", "newest_wins", "rule", *ABLATIONS)
     }
     comparisons = {k: {m: interval(a, b, m) for m in MEASURES} for k, (a, b) in pairs.items()}
     return {"systems": systems, "summary": groups, "comparisons": comparisons}
