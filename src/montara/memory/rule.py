@@ -9,6 +9,7 @@ import re
 import numpy as np
 
 from .facts import (
+    _EVENT,
     ANY,
     CANCELLED,
     ENDED,
@@ -27,6 +28,10 @@ from .facts import (
 from .relation import RELATIONS
 
 _INSTEAD = re.compile(r"\b(?:instead|changed my mind|rather than|not anymore)\b", re.I)
+_SWAP = re.compile(
+    r"\b(?:switched|replaced|traded|upgraded|exchanged|swapped|instead|changed|not anymore|no longer|used to)\b",
+    re.I,
+)
 _FILLER = set(
     "i a an the my we our am is are was were be been in at to of on for and so now currently btw by way just also"
     " have has had that this it you know really still these days hey hi ok well actually live living stay staying"
@@ -94,7 +99,7 @@ def compare(old: Fact, new: Fact, new_text: str = "") -> str:
         return "SAME"
     if part_of(old.value, new.value):
         return "ADDS_DETAIL"
-    return "REPLACES" if new.single else "NEW"
+    return "REPLACES" if new.single or _SWAP.search(new_text) else "NEW"
 
 
 def _words(text: str) -> set[str]:
@@ -104,6 +109,9 @@ def _words(text: str) -> set[str]:
 _OVER = re.compile(
     r"\b(?:stopped|quit|gave up|no longer|not .+ anymore|sold|lost|cancell?ed|deleted|returned my)\b", re.I
 )
+
+
+_ANY_PLAN = {"trip", "plan", "go", "visit", "have", "travel"}
 
 
 def _stems(text: str) -> set[str]:
@@ -121,7 +129,13 @@ def _ended(old: str, new: str, old_facts: tuple[Fact, ...]) -> bool:
         or not re.match(r"(?:\w+ ){0,3}?(?:i|we|my|our)\b", new_clean, re.I)
     ):
         return False
-    left = _stems(new)
+    left = _stems(new) - _ANY_PLAN
+    if re.search(r"\bno longer have\b|\bcancell?ed\b", new_clean):  # the plain forms of memory/reader.py
+        off = "ancel" in new_clean
+        fixed = {"home", "hometown", "age", "employer", "job", "college", "studies", "like", "dislike"}
+        fits = all(f.status in (PLAN, STAY) or _EVENT.search(f.attribute) for f in old_facts) if off else all(
+            f.status == NOW and f.attribute not in fixed for f in old_facts)  # fmt: skip
+        return bool(left) and fits and left <= _stems(old)
     if not left or any(f.status not in (NOW, STAY) or f.subject != ME for f in old_facts):
         return False
     known = {w for f in old_facts for w in _stems(f.attribute)} if old_facts else _stems(old)

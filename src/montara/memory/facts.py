@@ -47,6 +47,8 @@ class Part:
 
 # ---- words ----------------------------------------------------------------------------------------
 _SHORT = {
+    r"jus|juz": "just", r"re-?joined": "joined", r"re-?joining": "joining",
+    r"liv|livin": "live", r"frm|fm": "from",
     r"i ?['’]?m|iam": "I am", r"i['’]ve|ive": "I have", r"i['’]d": "I would", r"i['’]ll": "I will",
     r"we['’]re": "we are", r"we['’]ve": "we have", r"we['’]ll": "we will",
     r"don['’]?t": "do not",
@@ -111,8 +113,18 @@ def _spell(match: re.Match) -> str:
     return best if distance(low, best) <= allowed and best[0] == low[0] else word
 
 
+SAID = re.compile(r"\s*\[said: .*\]\s*$", re.S)  # the user's own words behind a rewritten fact
+
+
+def unreal(text: str) -> bool:
+    """A joke, a condition, or what somebody else thinks."""
+    return bool(_UNREAL.search(clean(text)) or _HEARSAY.search(clean(text)))
+
+
 @lru_cache(maxsize=4096)
 def clean(text: str) -> str:
+    text = SAID.sub("", text)
+    text = re.sub(r"\b(mov(?:e|ed|ing)|shift(?:ed|ing)?) too (?=[A-Za-z])", r"\1 to ", text, flags=re.I)
     text = " ".join(text.replace("’", "'").split())
     for pattern, full in _SHORT.items():
         text = pattern.sub(full, text)
@@ -176,6 +188,8 @@ def plain(value: str) -> str:
 
 def same_attribute(a: str, b: str) -> bool:
     """ "DBMS exam" and "exam" are the same event, unless both are named more closely."""
+    if a.rstrip("s") == b.rstrip("s"):
+        return True
     return a == b or (
         bool(_EVENT.search(a) and _EVENT.search(b)) and (a.endswith(" " + b) or b.endswith(" " + a))
     )
@@ -573,7 +587,15 @@ def _mine(text: str) -> list[Fact]:
             or re.search(r" (?:not|no longer)$", match["value"])
         )
         if value and not re.match(r"(?:this|that|it|he|she|what|which|who)\b", value, re.I):
-            return [Fact(ME, attribute, re.sub(r" (?:not|no longer)$", "", value), ENDED if ended else NOW)]
+            return [
+                Fact(
+                    ME,
+                    attribute,
+                    re.sub(r" (?:not|no longer)$", "", value),
+                    ENDED if ended else NOW,
+                    single=_one_only(attribute),
+                )
+            ]
     match = _MY.search(text)
     if not match:
         return []
@@ -620,7 +642,7 @@ def _mine(text: str) -> list[Fact]:
     if not value or len(value.split()) > 10:
         return []
     label = next((m[0] for m in [re.search(re.escape(attribute), text, re.I)] if m), "")
-    return [Fact(subject, attribute, value, status, single=bool(_SINGLE.search(attribute)), label=label)]
+    return [Fact(subject, attribute, value, status, single=_one_only(attribute), label=label)]
 
 
 _EVENT = re.compile(
@@ -635,6 +657,17 @@ def _date_value(raw: str) -> str:
     ].strip(" ,'\"")
 
 
+_MANY = re.compile(
+    r"(?:s|friend|hobby|language|skill|subject|colleague|classmate|teacher|child|children|people|goal|dream|plan|habit)$",
+    re.I,
+)
+
+
+def _one_only(attribute: str) -> bool:
+    """ "My phone" and "my viva" have one value at a time, "my friends" and "my hobby" can have several."""
+    return bool(_SINGLE.search(attribute) or _EVENT.search(attribute)) or not _MANY.search(attribute)
+
+
 def _attribute(name: str) -> str:
     name = re.sub(r"\bfavorite\b", "favourite", " ".join(name.lower().split()))
     name = re.sub(
@@ -646,7 +679,8 @@ def _attribute(name: str) -> str:
             "phone no": "phone number", "number": "phone number", "email id": "email", "job title": "job",
             "profession": "job", "occupation": "job", "company": "employer", "employer": "employer",
             "home address": "address", "city": "home", "birth date": "birthday", "date of birth": "birthday",
-            "dob": "birthday", "full name": "name", "mobile": "phone",
+            "dob": "birthday", "full name": "name", "mobile": "phone", "course": "studies", "major": "studies", "branch": "studies", "stream": "studies",
+            "degree": "studies",
             }.get(name, name)  # fmt: skip
 
 
@@ -834,10 +868,26 @@ def read(text: str) -> tuple[Fact, ...]:
         text,
         flags=re.I,
     )
+    text = re.sub(
+        r"\b(?:can ?not|could not|can't) (?:really )?(?:stand|bear|tolerate)\b", "hate", text, flags=re.I
+    )
     text = _BARE.sub(lambda m: "I " + m[0], text)
     facts: list[Fact] = []
     facts += _home(text)
     facts += _job(text)
+    if not facts and (
+        many := re.match(
+            r"\W*my (?P<what>\w+s) are (?P<v>[A-Z]\w+(?:(?:, | and |, and )[A-Z]\w+)+)\W*$", text, re.I
+        )
+    ):
+        return tuple(Fact(ME, many["what"].lower()[:-1], v, NOW, single=False, label=many["what"][:-1])
+                     for v in re.split(r",? and |, ", many["v"]))  # fmt: skip
+    if (
+        not facts
+        and re.match(r"\W*my \w+ (?:is|was) ", text, re.I)
+        and not re.match(rf"\W*my (?:{_PEOPLE})\b", text, re.I)
+    ):
+        facts += _mine(text)
     if not facts:
         facts += _being(text)
         if (

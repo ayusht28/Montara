@@ -23,6 +23,7 @@ from .facts import (
     NOW,
     PAST,
     PLAN,
+    SAID,
     Fact,
     Part,
     _attribute,
@@ -34,7 +35,9 @@ from .facts import (
     same_attribute,
     same_value,
     split,
+    unreal,
 )  # fmt: skip
+from .reader import rewrite
 from .records import IngestResult, Memory, RetrievedMemory
 from .rule import compare, same_subject
 
@@ -137,7 +140,7 @@ def sentence(fact: Fact, status: str = "") -> str:
             if verb == "are":
                 return f"{you} {'are' if fact.subject == ME else 'is'} not {rest}"
             return f"{you} {'do' if fact.subject == ME else 'does'} not {denied}"
-    if re.fullmatch(_ACTIONS, fact.attribute):
+    if re.fullmatch(_ACTIONS, fact.attribute) and not fact.label:
         phrase = ("{x} {v}", "{x} {v}", "want to {x} {v}")[when].replace("{x}", fact.attribute)
     elif fact.attribute in _SAY and not (fact.attribute == "name"):
         phrase = _SAY[fact.attribute][when]
@@ -209,6 +212,7 @@ def _whose(text: str) -> str:
 
 
 def understand(question: str) -> Query | None:
+    question = re.sub(r"\bdo(?:es)? for (?:a )?(?:living|work)\b", "do as a job", question, flags=re.I)
     """Which stored fact a question asks for; None if it is an open question."""
     text = clean(question)
     text = (
@@ -436,8 +440,15 @@ def known_facts(memories: Sequence[Memory], as_of: str | None = None) -> list[Kn
 
 def _about(facts: list[Known], subject: str, attribute: str) -> list[Known]:
     # "My sister Meena lives in Delhi" also tells who Meena is.
-    subject = next((k.fact.subject for k in facts if k.fact.name == subject), subject)
-    asked = Fact(subject, attribute, "", NOW)
+    known = next(
+        (
+            k.fact.subject
+            for k in facts
+            if k.fact.name == subject and subject != ME and k.fact.subject != subject
+        ),
+        "",
+    )
+    asked = Fact(known, attribute, "", NOW, subject) if known else Fact(subject, attribute, "", NOW)
     return [k for k in facts if same_attribute(k.fact.attribute, attribute) and same_subject(asked, k.fact)]
 
 
@@ -512,6 +523,8 @@ def answer_from_facts(query: Query, facts: list[Known]) -> tuple[str, list[Known
                          and same_subject(Fact(query.subject, "", "", PLAN), k.fact)])  # fmt: skip
         return (_capital(_list(plans, PLAN)) + ".", plans) if plans else None
     state = state_of(facts, query.subject, query.attribute)
+    if query.attribute == "name" and query.subject != ME and not (state.now or state.past):
+        state = state_of(facts, ME, query.subject)  # "What is my shop called?"
     if query.attribute == "employer" and not any((state.now, state.past, state.plans, state.over)):
         other = state_of(facts, query.subject, "workplace")
         state = other if any((other.now, other.past, other.plans)) else state_of(facts, query.subject, "job")
@@ -654,11 +667,29 @@ _CORRECTION = re.compile(
 _CONCRETE = re.compile(r"(?<=[a-z,] )[A-Z][a-z]+|\d")
 
 
+_ACK = re.compile(
+    r"^\W*(?:(?:ok|okay|k|cool|nice|great|good|fine|sure|alright|right|got it|hm+|haha+|lol|yes|no|yep|yeah|nope|wow|perfect"
+    r"|awesome|no wait|wait|exactly|true|interesting|i see)\b\W*)+$",
+    re.I,
+)
+# more was said than one fact: a second clause behind a comma, or a slip of the tongue
+_MISTAKE = re.compile(r"\b(?:no wait|wait no|scratch that|i mean|i meant|oops|sorry|no no|or rather)\b", re.I)
+_MORE_SAID = re.compile(
+    rf"(?:[,;]|\s-\s|\band\b|\bbut\b|\bthen\b)\s*(?:\S+\s+){{2,}}\S+|{_MISTAKE.pattern}", re.I
+)
+
+
 def concrete(text: str) -> bool:
     """A statement of the speaker that names somebody, something or a number."""
     return bool(re.search(r"\b(?:I|i|my|My|we|We|our|Our)\b", text)) and bool(
         _CONCRETE.search(clean(text).replace(" I ", " i "))
     )
+
+
+def _yours(line: str) -> str:
+    """ "I no longer have my dog." becomes "You no longer have your dog."."""
+    swap = {"i": "you", "my": "your", "am": "are", "me": "you", "mine": "yours", "myself": "yourself"}
+    return _capital(re.sub(r"\b(?:I|my|am|me|mine|myself)\b", lambda m: swap[m[0].lower()], line, flags=re.I))
 
 
 def confirm(part: Part, result: IngestResult, closed: Sequence[Memory], facts: list[Known]) -> str:
@@ -670,6 +701,8 @@ def confirm(part: Part, result: IngestResult, closed: Sequence[Memory], facts: l
             return "You're welcome."
         if _BYE.match(part.text):
             return "Goodbye."
+        if _ACK.match(part.text):
+            return "Okay."
         return "Hello! Tell me something about yourself, or ask me about it." if _HELLO.match(part.text) else (
             "Okay. I did not save this, because it does not look like a lasting fact about you."
         )  # fmt: skip
@@ -678,6 +711,8 @@ def confirm(part: Part, result: IngestResult, closed: Sequence[Memory], facts: l
     if result.relation == "SAME":
         return f"I already know that {sentence(named[0])}." if named else "I already know that."
     if not named:
+        if SAID.search(part.text) and re.match(r"(?:I|My) ", part.text):
+            return f"Got it. {_yours(SAID.sub('', part.text))}"
         over = [
             f for m in closed for f in read(m.text) if any(compare(f, n) == "REPLACES" for n in part.facts)
         ]
@@ -724,9 +759,15 @@ _COMMON = set(
 )
 
 
+_FORMS = {"bought": "buy", "sold": "sell", "gave": "give", "given": "give", "went": "go", "ate": "eat", "met": "meet",
+          "taught": "teach", "wrote": "write", "won": "win", "lost": "lose", "broke": "break", "made": "make",
+          "began": "begin", "chose": "choose", "found": "find", "paid": "pay", "took": "take", "ran": "run"}  # fmt: skip
+
+
 def _content(text: str) -> set[str]:
+    text = text.replace("[said: ", " ").replace("]", " ")  # the user's own words count too
     return {
-        re.sub(r"(?:ing|ies|es|ed|s|y)$", "", w)
+        re.sub(r"(?:ing|ies|es|ed|s|y)$", "", _FORMS.get(w, w))
         for w in re.findall(r"[a-z0-9]+", clean(text).lower())
         if w not in _COMMON and len(w) > 1
     }
@@ -747,6 +788,12 @@ def grounded(answer: str, question: str, memories: Sequence[Memory]) -> bool:
     )
 
 
+def _plain_dates(text: str) -> str:
+    """ "December 20th" as "20 December", like everywhere else in the app."""
+    months = "January|February|March|April|May|June|July|August|September|October|November|December"
+    return re.sub(rf"\b({months}) (\d{{1,2}})(?:st|nd|rd|th)?\b(?!\d)", r"\2 \1", text)
+
+
 def quote(memories: Sequence[Memory]) -> str:
     texts = [f'"{m.text}"' for m in memories]
     return f"You told me: {_join(texts)}"
@@ -759,7 +806,7 @@ class Conversation:
         self._last: list[str] = []  # the memories of the answer before, for "who am I going with?"
 
     def reply(self, message: str, as_of: str | None = None, include_past: bool = False, k: int = 5) -> Reply:
-        parts = split(message) or [Part(message, False)]
+        parts = [p for part in split(message) or [Part(message, False)] for p in self._understood(part)]
         out = Reply("", "rule")
         texts, mode = [], "rule"
         for part in parts:
@@ -783,10 +830,74 @@ class Conversation:
         memories = self.engine.all_memories()
         return known_facts(memories, as_of), memories
 
+    def _understood(self, part: Part) -> list[Part]:
+        """The part itself, or what the language model reads in it where the patterns read nothing or not all."""
+        text = clean(part.text)
+        if part.question or unreal(text) or any(p.match(part.text) for p in (_THANKS, _BYE, _HELLO, _ACK)):
+            return [part]
+        back = re.search(r"\b(?:returned|back) to\b", text, re.I) and [
+            f for f in part.facts if f.attribute == "home"
+        ]
+        rest = _MORE_SAID.search(text)
+        vague = bool(part.facts) and all(f.attribute == ANY and f.status == NOW for f in part.facts)
+        if part.facts and not rest and not back and not vague:
+            return [part]
+        if _CORRECTION.match(text) and self._corrects(text):
+            return [part]
+        known = self._nearby(part.text)
+        if back:  # "I went back to Aldi": work or home, whatever it was before
+            for fact in (f for k in known for f in read(k)):
+                if (
+                    fact.subject == ME
+                    and fact.attribute in ("employer", "college")
+                    and same_value(fact.value, back[0].value)
+                ):
+                    verb = "work" if fact.attribute == "employer" else "study"
+                    line = f"I {verb} at {back[0].value}."
+                    return [Part(f"{line} [said: {part.text}]", False, read(line))]
+            if not rest:
+                return [part]
+        found = [
+            Part(f"{x} [said: {part.text}]", False, read(x)) for x in rewrite(self.llm, part.text, known)
+        ]
+        if not part.facts or vague:
+            return found or [part]
+        if _MISTAKE.search(text) and any(p.facts for p in found):
+            return found
+        have = {(f.subject, f.attribute, f.status) for f in part.facts}
+        return [
+            part,
+            *(
+                p
+                for p in found
+                if p.facts and not any((f.subject, f.attribute, f.status) in have for f in p.facts)
+            ),
+        ]
+
+    def _nearby(self, text: str) -> list[str]:
+        """Known facts that a message may change: the ones most like it, and the newest two."""
+        rows = [m for m in self.engine.all_memories() if m.status in ("active", "closed")]
+        newest = sorted(rows, key=lambda m: (m.timestamp, m.created_at), reverse=True)
+        like = self.engine.retrieve(text, 3, include_past=True) if rows else []
+        return list(
+            dict.fromkeys([*(m.text for m in like), *(m.text for m in newest if m.status == "active")][:5])
+        )
+
+    def _corrects(self, text: str) -> bool:
+        match = _CORRECTION.match(text)
+        wrong = match and (match["old"] or match["other"])
+        rows = [f for m in self.engine.all_memories() if m.status == "active" for f in read(m.text)]
+        return any(f.value and (not wrong or same_value(f.value, wrong)) for f in rows)
+
     def _store(self, part: Part, out: Reply) -> str:
         if fixed := self._correct(part, out):
             return fixed
-        must = bool(part.facts) or bool(_KEEP_THIS.match(part.text)) or concrete(part.text)
+        must = (
+            bool(part.facts)
+            or bool(SAID.search(part.text))
+            or bool(_KEEP_THIS.match(part.text))
+            or concrete(part.text)
+        )
         result = self.engine.ingest(part.text, "user", must_keep=must)
         out.ingests.append(result)
         closed = [self.engine.get(i) for i in result.closed_ids]
@@ -811,6 +922,16 @@ class Conversation:
                 result = self.engine.ingest(text, "user", must_keep=True)
                 out.ingests.append(result)
                 return "Got it, I corrected that. " + _capital(sentence(read(text)[0])) + "."
+            if (
+                not wrong
+                and memory.status == "active"
+                and _DATE.match(right)
+                and (day := _DATE.search(memory.text))
+            ):
+                text = f"{memory.text[: day.start()]}{right}{memory.text[day.end() :]}"
+                self.engine.archive(memory.id)
+                out.ingests.append(self.engine.ingest(text, "user", must_keep=True))
+                return "Got it, I corrected that. " + _yours(SAID.sub("", text).rstrip(".")) + "."
             if not wrong:
                 return ""  # only the very last message can be meant
         return ""
@@ -834,7 +955,16 @@ class Conversation:
         memories = self.engine.retrieve(question, k, as_of=as_of, include_past=past)
         memories = [m for m in memories if fits(question, m)]
         if query:  # a fact was asked for that no pattern found: another kind of fact is not an answer
-            memories = [m for m in memories if not read(m.text) and _content(question) & _content(m.text)]
+            memories = [
+                m
+                for m in memories
+                if _content(question) & _content(m.text)
+                and all(
+                    query.subject in (f.subject, f.name.lower())
+                    and (f.attribute == ANY or (f.status == PLAN and query.time == "plan"))
+                    for f in read(m.text)
+                )
+            ]
         if not memories and not query and self._last:
             again = self.engine.retrieve(question, k, as_of=as_of, only=self._last)
             memories = [m for m in again if m.status == "active" and _content(question) & _content(m.text)]
@@ -848,7 +978,30 @@ class Conversation:
                 "rule",
                 [],
             )
+        about = _whose(clean(question))
+        if about != ME:  # what I play says nothing about what my brother plays
+            memories = [m for m in memories if re.search(rf"\b{re.escape(about)}", clean(m.text), re.I)]
+            if not memories:
+                return f"{UNKNOWN}. You have not told me about that.", "rule", []
+        memories = self._with_news(question, memories, k, as_of, past)
         answer = self.llm.answer(question, [*memories, *(x for m in memories for x in m.linked)])
         if answer.mode == "llm" and not grounded(answer.text, question, memories):
             return quote(memories[:1]), "extractive", memories
-        return _capital(answer.text), answer.mode, memories
+        text = re.sub(r"^Yes(?=, [^.]*\b(?:never|not|no longer)\b)", "No", answer.text)
+        if any(text.strip(" .") == SAID.sub("", m.text).strip(" .") for m in memories):
+            text = _yours(text)  # the model only repeated the note
+        return _capital(_plain_dates(text)), answer.mode, memories
+
+    def _with_news(self, question: str, memories: list, k: int, as_of: str | None, past: bool) -> list:
+        """Also the newer memories that name the same thing: "Bruno ran away" matters for "Do I have a dog?"."""
+        names = {w for m in memories for w in re.findall(r"\b[A-Z][a-z]{2,}\b", SAID.sub("", m.text)[2:])}
+        seen = {m.id for m in memories}
+        news = [
+            m.id
+            for m in self.engine.all_memories()
+            if m.status == "active"
+            and m.id not in seen
+            and names & set(re.findall(r"\b[A-Z][a-z]{2,}\b", m.text))
+        ]
+        more = self.engine.retrieve(question, 3, as_of=as_of, include_past=past, only=news) if news else []
+        return sorted([*memories, *more], key=lambda m: m.timestamp) if more else memories

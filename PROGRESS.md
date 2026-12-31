@@ -271,3 +271,5 @@
 - Fixed with a general fact reader (`memory/facts.py`), a relation rule (`memory/rule.py`) and answers from the state of the memories (`memory/conversation.py`), shown in the app as "Rule". Proof: `scripts/talk.py` types into the real app. Kartik is testing it with 40 conversations.
 - Mistakes of version 1 on validation (at least 2 of 3 seeds): 50 useful messages missed, 189 wrongly kept. The teacher makes 72% of the same mistakes. Long messages are half of the wrongly kept ones (93 of 189), and 36 of the 50 missed ones have a word such as "it" or "that". So steps a (context) and b (better teacher) fit the causes. Labels are also indirect (G10). File: `results/validation/distill/mistakes_v1.json`.
 - Expected times on mains power: relation 20 minutes; version 2 search about 2 hours (4 teachers of 8 to 10 minutes, about 27 student runs of 1 to 4 minutes, scoring of 10,931 extra messages 5 minutes for each teacher). The Mac is on battery, so both wait for the charger.
+
+- 2026-12-31: Chat round 2: 22 of 40 (REJECT). New design with a checked rewriter; both seen lists now pass 40 of 40 (seen data, not a pass rate). Next: round 3 with a new list.
