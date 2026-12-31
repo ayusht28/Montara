@@ -18,6 +18,7 @@ import os
 import re
 import socket
 import sqlite3
+import statistics
 import subprocess
 import sys
 import tempfile
@@ -61,7 +62,7 @@ TIMELINES_TUNED = "results/validation/timelines.json"
 # Files written by code that a document may take numbers from.
 SOURCES = re.compile(
     r"results/final/\w+\.json|results/validation/(?:distill/|relation/)?\w+\.json|data/reports/\w+\.json"
-    r"|data/processed/relation_checks\.json|configs/engine\.json"
+    r"|configs/engine\.json"
 )
 
 
@@ -234,6 +235,8 @@ def check_relation_results() -> str:
     run("git", "cat-file", "-e", f"{result['git_commit']}^{{commit}}")
     need(result["frozen_sha256"] == sha256(ROOT / RELATION_FROZEN), "relation: the frozen file changed")
     need(set(result["models"]) == set(frozen["weights"]) | {"word_model"}, "relation: other models tested")
+    need(set(result["pairs"]) == {"test", "hidden"}, "relation: the test or the hidden pairs are missing")
+    need(result["seeds"] == frozen["seeds"], "relation: tested and frozen seeds differ")
     names = ("NEW", "SAME", "ADDS_DETAIL", "REPLACES")
     count = 0
     for split in result["pairs"]:
@@ -244,25 +247,41 @@ def check_relation_results() -> str:
         rows = rows_of(f"results/final/predictions/relation_{split}.jsonl")
         labels = {r["pair_id"]: r["label"] for r in rows_of(source)}
         need({r["pair_id"]: r["label"] for r in rows} == labels, f"relation: scores of other {split} pairs")
-        truth = [r["label"] for r in rows]
+        need(len(rows) == len(labels) == result["pairs"][split] > 0, f"relation: number of {split} pairs")
+        truth, found = [r["label"] for r in rows], {}
         for key, weights in frozen["weights"].items():
-            entry = result["models"][key]
-            stored = sha256(ROOT / "checkpoints/relation" / key / "model.safetensors")
+            entry, folder = result["models"][key], ROOT / "checkpoints/relation" / key
+            stored = sha256(folder / "model.safetensors")
             need(stored == weights == entry["weights_sha256"], f"relation {key}: other weights")
-            said = []
-            for row in rows:
-                p = row[key]
-                replaces = p[3] >= entry["replace_threshold"]
-                said.append("REPLACES" if replaces else names[max(range(3), key=lambda i: p[i])])
+            need(sha256(folder / "gate.json") == frozen["gates"][key], f"relation {key}: the limits changed")
+            limit = json.loads((folder / "gate.json").read_text())["replace_threshold"]
+            need(limit == entry["replace_threshold"], f"relation {key}: another limit than the frozen one")
+            said = [
+                "REPLACES" if p[3] >= limit else names[max(range(3), key=lambda i, p=p: p[i])]
+                for p in (row[key] for row in rows)
+            ]
             other = [s for s, t in zip(said, truth, strict=True) if t != "REPLACES"]
-            again = {
-                "macro_f1": f1_score(truth, said, labels=names, average="macro", zero_division=0),
+            changed = [s for s, t in zip(said, truth, strict=True) if t == "REPLACES"]
+            each = f1_score(truth, said, labels=names, average=None, zero_division=0)
+            found[key] = {
+                "macro_f1": sum(each) / 4,
                 "accuracy": sum(s == t for s, t in zip(said, truth, strict=True)) / len(truth),
                 "wrong_replacements": other.count("REPLACES") / len(other),
+                "replaces_recall": changed.count("REPLACES") / len(changed),
             }
-            for measure, value in again.items():
+            for measure, value in found[key].items():
                 same = abs(value - entry[split][measure]) < 1e-9
                 need(same, f"relation {key}: {measure} on {split} does not follow from the scores")
+            for name, value in zip(names, each, strict=True):
+                same = abs(value - entry[split]["f1"][name]) < 1e-9
+                need(same, f"relation {key}: F1 of {name} on {split} does not follow from the scores")
+        for model in ("kabir", "kabir_base"):
+            for measure, said_mean in result["summary"][model][split].items():
+                values = [found[f"{model}/seed{s}"][measure] for s in frozen["seeds"]]
+                same = abs(statistics.mean(values) - said_mean["mean"]) < 1e-9 and (
+                    len(values) == 1 or abs(statistics.stdev(values) - said_mean["std"]) < 1e-9
+                )
+                need(same, f"relation: mean or spread of {measure} of {model} on {split} is wrong")
         count += len(rows)
     return f"{len(frozen['weights'])} relation models recomputed on {count} pairs"
 
@@ -285,8 +304,33 @@ def check_timeline_results() -> str:
     )
     data = sha256(ROOT / "data/processed/timelines_test.jsonl")
     need(tuned["data_sha256"]["test"] == data, "the test timelines changed")
-    need(set(result["systems"]) == set(tuned["chosen"]), "timelines: a system is missing")
-    return f"{len(result['systems'])} systems on {result['timelines']} timelines"
+    run("git", "cat-file", "-e", f"{result['git_commit']}^{{commit}}")
+    outcomes = "results/final/predictions/timelines.json"
+    need(result["outcomes_sha256"] == sha256(ROOT / outcomes), "timelines: the saved outcomes changed")
+    raw, number = read_json(outcomes), len(rows_of("data/processed/timelines_test.jsonl"))
+    ablations = {"no_versions", "no_merging_or_linking"}
+    app = f"kabir/seed{read_json(RELATION_FROZEN)['app_seed']}"
+    need(result["app_model"] == app, "timelines: another model of the app")
+    for name in set(tuned["chosen"]) | ablations:
+        chosen, used = tuned["chosen"][app if name in ablations else name], result["limits"].get(name, {})
+        need(all(used.get(k) == chosen[k] for k in ("floor", "high")), f"timelines {name}: other limits")
+    for view, systems in raw.items():
+        need(set(systems) == set(tuned["chosen"]) | ablations, f"timelines: a system is missing in {view}")
+        for name, rows in systems.items():
+            need(len(rows) == number == result["timelines"], f"timelines {name}: a timeline is missing")
+            for measure, value in result["systems"][name][view].items():
+                if measure != "questions":
+                    values = [v for row in rows for v in row[measure]]
+                    same = abs(sum(values) / len(values) - value) < 1e-9
+                    need(same, f"timelines {name}: {measure} does not follow from the outcomes")
+    from smritikavach.evaluation.timelines import conclusions
+
+    again = json.loads(json.dumps(conclusions(raw, app)))
+    need(
+        again == {k: result[k] for k in again},
+        "timelines: means or intervals do not follow from the outcomes",
+    )
+    return f"{len(result['systems'])} systems on {number} timelines recomputed"
 
 
 # 4 -----------------------------------------------------------------------------------------------
