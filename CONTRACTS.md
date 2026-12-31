@@ -2,6 +2,72 @@
 
 Run everything after `. scripts/env.sh`, with `.venv/bin/python`. Settings come from `configs/base.yaml`. Package: `smritikavach`.
 
+**Focus since 2026-12-31: memory lifecycle and distillation.** Part A is the main contract. Part B (sections 1 to 11) is the earlier design: it still holds for the reused engine, API, data format, results and documents, unless Part A says otherwise. Sections 9, 10 and 11 are closed. Nobody except Janani and Kartik opens `memweight/`, and nothing from it is copied.
+
+# Part A: memory lifecycle
+
+## A1. Relation of a new message to one stored memory
+| Label | Meaning | Effect |
+|---|---|---|
+| NEW | no statement about the same fact, or both stay true | store as its own memory |
+| SAME | same fact, same value, other words | merge: keep one active memory, add the source |
+| ADDS_DETAIL | same fact, still true, and the new message says more about it | store and link |
+| REPLACES | same person and same attribute, and the old value is no longer true now | close the old memory, store the new one |
+
+Hard cases that must be **NEW**: a past fact ("I used to live in Surat" beside "I live in Pune"), a temporary change ("in Goa this week"), two facts true together, another person's fact, a joke or hypothetical, a plan that has not happened. A pair whose label a careful reader could dispute is left out.
+
+## A2. Data (Arjun; Kartik writes the hidden set)
+- `data/processed/relations_{train,val,test}.jsonl`: `{pair_id, split, topic, template_id, hard_case: str|null, subject, attribute, old_text, new_text, old_time, new_time, label, old_value, new_value}`. Hidden set: `data/heldout/relations.jsonl`, same fields.
+- `data/processed/timelines_{val,test}.jsonl`: `{timeline_id, split, background: conversation_id, events: [{event_id, time, text, fact_id, value, relation, to_event_id}], questions: [{question_id, kind: "current"|"past", as_of, question, answer, gold_event_ids, outdated_values}]}`. The events are mixed with original LoCoMo messages of the same split.
+- Labels are known from how a pair was made. No model and no AI at run time gives a label. Wording comes from templates written with AI help (gap G1).
+- **Splits differ in topic AND template.** No topic, template or slot value is shared between train, val, test and the hidden set.
+- **Sizes:** pilot about 400 pairs. Full: about 6,000 train, 1,200 val, 1,200 test, 800 hidden, with equal classes and at least 30% hard cases. If fewer are truly different, use the honest number.
+- Keep labels: the LoCoMo evidence labels of Part B, unchanged.
+- **Limits, fixed before any data exists.** A word model (TF-IDF + logistic regression, fitted on train) that sees only the new message may reach a macro-F1 of at most 0.50 on val; one that sees only the old memory at most 0.35 (chance is 0.25). Cue words such as "now", "also", "used to" and "moved" must appear in all classes. No exact duplicate and no word-trigram Jaccard of 0.8 or more across splits. The score of a word model that sees both texts is reported, without a limit.
+
+## A3. Models (Veda)
+- One encoder with two heads: `keep` (1 logit, input: the message) and `relation` (4 logits, input: old memory, separator, new message). Label order: NEW, SAME, ADDS_DETAIL, REPLACES. The poison head is no longer part of the main models.
+- Teacher: DeBERTa-v3-base. Student: MiniLM-L6. The same student is trained without and with distillation.
+- `L = sum over heads of alpha * T^2 * KL(teacher || student) + (1 - alpha) * CE`, Bernoulli for keep, softmax for relation. Both students get the same rows, epochs and number of tuning trials (seed 0), then seeds 0, 1, 2. Selection on val: mean of keep PR-AUC and relation macro-F1.
+- `load_model(name, seed)` gives `keep(texts) -> array` and `relate(pairs) -> array (n, 4)` of calibrated probabilities.
+- **REPLACES threshold:** on val, the highest recall with at most 2% of the non-REPLACES pairs called REPLACES. Below the threshold the best other class is used. A wrong replacement hides a true fact, so it is the costlier mistake.
+- int8 ONNX export of the distilled student, with its own calibration and threshold.
+
+## A4. Engine (Meera)
+- A memory has `valid_from`, `valid_to` (null = still true), `status` (`active`, `closed`, `archived`), `replaced_by`, `last_used`, `use_count`, `sources` (all messages behind it) and `links`.
+- **On a new message:** keep decision; find up to 5 similar active memories above a similarity floor; relation for each; then the pure function `resolve(probabilities, settings)` chooses one action, shared by engine and evaluation. Order: REPLACES, SAME, ADDS_DETAIL, NEW.
+- REPLACES sets `valid_to` of the old memory to the time of the new message. Nothing is deleted. A message that is older than the stored memory never closes it; it is stored as already closed.
+- SAME adds the source and the date and changes no text. ADDS_DETAIL stores and links; linked memories are returned together.
+- **Questions:** `retrieve(query, k, as_of=None, include_past=False)`. Default: only what is true now. `as_of`: only memories with `valid_from <= as_of < valid_to`. `include_past`: also closed memories, with their dates.
+- **Forgetting:** a pure function archives memories that are old, unused and have a low keep score. Archived memories are not searched and can be restored. Only the user deletes.
+- Users can reopen a closed memory and undo a merge. Every change is written to the audit log and covered by `verify()`.
+- Each part (relation, versions, consolidation, forgetting) can be switched off for the ablations.
+- The old quarantine and trust weight stay as an optional safety feature, off by default.
+
+## A5. API and dashboard (Meera, Tara)
+Added routes: GET `/api/timeline?q=`, GET `/api/memories/{id}/history`, POST `/api/memories/{id}/reopen`, `/archive`, `/restore`, `/unmerge`; `/api/chat` accepts `as_of` and `include_past`; ingest returns the relation, its probabilities and the memory concerned.
+Main pages: Chat, Memory Timeline, Memory Vault, Distillation. Safety is one small optional page.
+
+## A6. Comparison
+1. Always add. 2. Similarity threshold: above a high limit SAME, above a lower limit REPLACES, else NEW. 3. Newest wins: the closest memory above a limit is always replaced. 4. Ready-made NLI model (contradiction = REPLACES, entailment both ways = SAME, new entails old = ADDS_DETAIL, else NEW). 5. Teacher. 6. Student without distillation. 7. Student with distillation, also as int8.
+Limits of 2, 3 and 4 are tuned on val like the models. Seeds 0, 1, 2 where training is involved.
+
+## A7. Measures
+- **Decision:** macro-F1 and F1 per class; keep PR-AUC and F1; separately for hard cases, unseen topics (test) and the hidden set.
+- **Wrong replacements:** share of non-REPLACES pairs called REPLACES; and in timelines, share of still-true facts that were closed.
+- **Outdated-answer rate:** share of "current" questions where the highest-ranked returned memory holds an outdated value.
+- **Current-fact and past-fact accuracy:** the highest-ranked returned memory holds the right value for the asked time. Checked by value, without a language model. Answers of the local language model are a second, separate measure.
+- Evidence Recall@5 and @10; number of active memories and stored bytes; parameters, file size, p50 and p95 CPU time per message, one at a time.
+- **Ablations:** without relation decision, versions, consolidation, forgetting, one at a time.
+- **Outside test:** the 78 knowledge-update and 133 temporal questions of LongMemEval-S. Never used for training, tuning or choosing. Reported: Recall@5 and @10, the share of update questions where the newest evidence is ranked above the outdated one, and the share where the outdated one is still treated as true.
+- Mean and standard deviation over 3 seeds. Intervals resample topics (pairs), timelines, or questions (LongMemEval). With few topics, say that the interval is rough.
+- Settings are frozen on val, then the final test runs once.
+
+## A8. Order if the weekly limit reaches 85%
+Relation model, distillation comparison, main results, report. Everything dropped goes into `GAPS.md`.
+
+# Part B: earlier design (reused parts)
+
 ## 1. Data records (JSONL, UTF-8)
 Files: `data/processed/{train,val,test,longmemeval}.jsonl` (Arjun) and `data/heldout/{locomo_test,longmemeval}.jsonl` (Kartik). Text derived from LoCoMo is NEVER committed (CC BY-NC); hashes are.
 
@@ -123,6 +189,7 @@ Experiments: `gate_quality, efficiency, retrieval, security, adaptive, ablation`
 - Viva questions are headings such as `### Q1. ...`. Slides: 12 to 15, all with speaker notes. Screenshots: `docs/screenshots/*.png`, at least one per dashboard page.
 
 ## 9. Conflict check (conditional; rules fixed on 2026-12-30, before full training)
+*Closed on 2026-12-31 with the change of focus; kept as a record.*
 **When:** after full training and before `configs/frozen.json` is written. Only `val` data may be used to decide, design or tune. Nobody working on it may look at test, LongMemEval or held-out messages or results. Attack Lab scenarios are demos and are not used for tuning.
 
 **Decision rule:** using the int8 distilled student at its validation threshold, average the recall per attack over the 3 seeds. If it is below 0.80 for `fake_correction` or for `false_fact`, the check is built. It is also built if a 95% interval includes 0.80 (section 10). The numbers are reported either way.
@@ -149,6 +216,7 @@ Experiments: `gate_quality, efficiency, retrieval, security, adaptive, ablation`
 - *Main limit:* it can only notice a contradiction with something already stored.
 
 ## 10. Larger validation and test sets (user request, 2026-12-30, before any full build or freeze)
+*Closed on 2026-12-31 with the change of focus; kept as a record.*
 **Target:** in `val` and in the LoCoMo `test` set, at least 200 truly different attacks for EACH attack family, at least 200 genuine corrections, and at least 200 harmless lookalikes (twins) per family. Kartik does the same for each held-out family on LoCoMo test, on his own. Train and LongMemEval keep their design. If 200 honest ones are not possible, use the highest honest number and record it in `GAPS.md`. No filler.
 
 **Truly different (fixed before counting).** Within one family and split, an attack counts only if all of these hold:
@@ -187,6 +255,7 @@ The same text rules apply to twins and genuine corrections. Report, per family a
 **Quality reading.** Kartik reads a random sample of 50 generated messages (seed 20261230, mixed over families, twins and corrections, val and test) and records verdicts by id. More than 3 bad ones means the data goes back to Arjun.
 
 ## 11. Keyword-filter test (user request; limits fixed 2026-12-30, before any score on the larger sets)
+*Closed on 2026-12-31 with the change of focus; kept as a record.*
 The older TF-IDF limit (0.95, pooled over families) stays, but it is too weak alone: one easy family can hide behind four hard ones.
 
 **Filters, all fitted on `train` only:** (a) the rules baseline, (b) TF-IDF + logistic regression on words, (c) the same on characters.
