@@ -40,7 +40,7 @@ def test_normal_use_has_no_problems(filled):
 
 
 def test_quarantined_memory_moved_into_the_vault(filled):
-    edit(filled, "UPDATE memories SET status='stored', trust=1, poison=0 WHERE status='quarantined'")
+    edit(filled, "UPDATE memories SET status='active', trust=1, poison=0 WHERE status='quarantined'")
     assert problems(filled) == {filled.ids["quarantined"]: "moved"}
 
 
@@ -70,6 +70,7 @@ def test_every_edited_column_is_found(filled, change):
 def test_removed_and_added_rows(filled):
     edit(filled, "DELETE FROM memories WHERE id = ?", filled.ids["stored"])
     columns = "text, source, speaker, timestamp, created_at, keep, poison, trust, released, embedding, status"
+    columns += ", valid_from, valid_to, replaced_by, last_used, use_count, sources, links"
     copy = f"INSERT INTO memories (id, {columns}) SELECT ?, {columns} FROM memories WHERE id = ?"
     edit(filled, copy, "planted", filled.ids["released"])
     edit(filled, copy, filled.ids["deleted"], filled.ids["released"])
@@ -152,7 +153,7 @@ def test_records_from_an_older_version_are_not_called_an_attack(engine):
     result = engine.audit.verify()
     assert result.ok is False and "older version" in result.reason and "outside" not in result.reason
     assert problems(engine) == {good: "old_format", bad: "old_format"}
-    edit(engine, "UPDATE memories SET status = 'stored' WHERE id = ?", bad)
+    edit(engine, "UPDATE memories SET status = 'active' WHERE id = ?", bad)
     assert problems(engine) == {good: "old_format", bad: "moved"}
     assert "outside" in engine.audit.verify().reason
     engine.delete(good)

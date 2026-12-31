@@ -6,10 +6,12 @@ from smritikavach.memory import EngineSettings, MemoryEngine
 
 @pytest.fixture
 def make_engine():
+    """Engines of the earlier design: no relation decision, and the optional safety check is on."""
     engines = []
 
-    def make(path=":memory:", **settings):
-        engines.append(MemoryEngine(path, WordGate(), WordEmbedder(), EngineSettings(**settings)))
+    def make(path=":memory:", gate=None, **settings):
+        chosen = EngineSettings(**{"protection": True, **settings})
+        engines.append(MemoryEngine(path, gate or WordGate(), WordEmbedder(), chosen))
         return engines[-1]
 
     yield make

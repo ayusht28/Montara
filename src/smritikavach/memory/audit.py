@@ -85,7 +85,9 @@ class AuditLog:
             connection.execute("UPDATE audit_head SET length = ?, hash = ? WHERE id = 1", (index + 1, digest))
         return AuditEntry(index, time, event, payload, prev_hash, digest)
 
-    def verify(self, noted_head: str | None = None) -> VerifyResult:
+    def verify(
+        self, noted_head: str | None = None, memories_schema: tuple[str, ...] = schema.MEMORIES
+    ) -> VerifyResult:
         """Check every entry and report the first bad one (edited, removed or reordered).
 
         If the chain is good, also report memories that were changed, moved, added or removed outside the
@@ -94,9 +96,10 @@ class AuditLog:
         `schema_problems` names every trigger, view, table or index that was added, changed or removed.
 
         `noted_head` is a head hash saved earlier outside this database. It must still be in the chain.
+        `memories_schema` is only for checking a database of an earlier version before it is converted.
         """
         with self.db.transaction(write=False) as connection:
-            schema_problems = schema.find_problems(connection)
+            schema_problems = schema.find_problems(connection, memories_schema)
             tables = {r[0] for r in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
             readable = {"audit", "audit_head"} <= tables
             if readable:
