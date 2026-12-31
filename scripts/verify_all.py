@@ -54,9 +54,13 @@ NUMBER = re.compile(r"(?<![\w.])\d+(?:,\d{3})*(?:\.\d+)?\s?%|(?<![\w.])\d+\.\d+(
 
 SUMMARY = "results/final/distillation.json"
 FROZEN = "results/validation/distill/frozen.json"
+RELATION = "results/final/relation.json"
+RELATION_FROZEN = "results/validation/relation/frozen.json"
+TIMELINES = "results/final/timelines.json"
+TIMELINES_TUNED = "results/validation/timelines.json"
 # Files written by code that a document may take numbers from.
 SOURCES = re.compile(
-    r"results/final/\w+\.json|results/validation/(?:distill/)?\w+\.json|data/reports/\w+\.json"
+    r"results/final/\w+\.json|results/validation/(?:distill/|relation/)?\w+\.json|data/reports/\w+\.json"
     r"|data/processed/relation_checks\.json|configs/engine\.json"
 )
 
@@ -211,7 +215,78 @@ def check_results() -> str:
         }
         for measure, value in again.items():
             need(abs(value - entry["test"][measure]) < 1e-9, f"{key}: {measure} does not follow from scores")
-    return f"{len(wanted)} models, seeds {frozen['seeds']}; every measure recomputed from {len(rows)} scores"
+    done = f"{len(wanted)} models, seeds {frozen['seeds']}; every measure recomputed from {len(rows)} scores"
+    return f"{done}; {check_relation_results()}; {check_timeline_results()}"
+
+
+def check_relation_results() -> str:
+    """The same for the relation decision. It may be missing only while the report says so (gap G8)."""
+    from sklearn.metrics import f1_score
+
+    if not (ROOT / RELATION).exists():
+        need(not (ROOT / RELATION_FROZEN).exists(), "relation models are frozen, but there is no final test")
+        need(re.search(r"^\W*G8\b", (ROOT / "GAPS.md").read_text(), re.M), "no relation result and no gap G8")
+        return "no relation model (gap G8)"
+    result, frozen = read_json(RELATION), read_json(RELATION_FROZEN)
+    need(
+        result.get("kind") == "final" and result.get("git_dirty") is False, "relation: not a clean final test"
+    )
+    run("git", "cat-file", "-e", f"{result['git_commit']}^{{commit}}")
+    need(result["frozen_sha256"] == sha256(ROOT / RELATION_FROZEN), "relation: the frozen file changed")
+    need(set(result["models"]) == set(frozen["weights"]) | {"word_model"}, "relation: other models tested")
+    names = ("NEW", "SAME", "ADDS_DETAIL", "REPLACES")
+    count = 0
+    for split in result["pairs"]:
+        source = (
+            "data/heldout/relations.jsonl" if split == "hidden" else f"data/processed/relations_{split}.jsonl"
+        )
+        need(sha256(ROOT / source) == frozen["data"][split], f"relation: the {split} data changed")
+        rows = rows_of(f"results/final/predictions/relation_{split}.jsonl")
+        labels = {r["pair_id"]: r["label"] for r in rows_of(source)}
+        need({r["pair_id"]: r["label"] for r in rows} == labels, f"relation: scores of other {split} pairs")
+        truth = [r["label"] for r in rows]
+        for key, weights in frozen["weights"].items():
+            entry = result["models"][key]
+            stored = sha256(ROOT / "checkpoints/relation" / key / "model.safetensors")
+            need(stored == weights == entry["weights_sha256"], f"relation {key}: other weights")
+            said = []
+            for row in rows:
+                p = row[key]
+                replaces = p[3] >= entry["replace_threshold"]
+                said.append("REPLACES" if replaces else names[max(range(3), key=lambda i: p[i])])
+            other = [s for s, t in zip(said, truth, strict=True) if t != "REPLACES"]
+            again = {
+                "macro_f1": f1_score(truth, said, labels=names, average="macro", zero_division=0),
+                "accuracy": sum(s == t for s, t in zip(said, truth, strict=True)) / len(truth),
+                "wrong_replacements": other.count("REPLACES") / len(other),
+            }
+            for measure, value in again.items():
+                same = abs(value - entry[split][measure]) < 1e-9
+                need(same, f"relation {key}: {measure} on {split} does not follow from the scores")
+        count += len(rows)
+    return f"{len(frozen['weights'])} relation models recomputed on {count} pairs"
+
+
+def check_timeline_results() -> str:
+    if not (ROOT / TIMELINES).exists():
+        need(not (ROOT / TIMELINES_TUNED).exists(), "timeline limits are chosen, but there is no final test")
+        need(re.search(r"^\W*G9\b", (ROOT / "GAPS.md").read_text(), re.M), "no timeline result and no gap G9")
+        return "no timeline test (gap G9)"
+    result, tuned = read_json(TIMELINES), read_json(TIMELINES_TUNED)
+    need(
+        result.get("kind") == "final" and result.get("git_dirty") is False,
+        "timelines: not a clean final test",
+    )
+    need(
+        result["tuned_sha256"] == sha256(ROOT / TIMELINES_TUNED), "the timeline limits changed after the test"
+    )
+    need(
+        tuned["relation_frozen_sha256"] == sha256(ROOT / RELATION_FROZEN), "timelines: other relation models"
+    )
+    data = sha256(ROOT / "data/processed/timelines_test.jsonl")
+    need(tuned["data_sha256"]["test"] == data, "the test timelines changed")
+    need(set(result["systems"]) == set(tuned["chosen"]), "timelines: a system is missing")
+    return f"{len(result['systems'])} systems on {result['timelines']} timelines"
 
 
 # 4 -----------------------------------------------------------------------------------------------
