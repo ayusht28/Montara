@@ -195,7 +195,8 @@ def test_results_that_are_not_final_are_refused(client, tmp_path):
         file.write_text(json.dumps(content))
         assert client.get("/api/results/distillation").json() == {"available": False}
     file.write_text('{"kind": "final", "value": NaN}')
-    assert client.get("/api/results/distillation").json() == {"kind": "final", "value": None, "available": True}
+    shown = client.get("/api/results/distillation").json()
+    assert shown == {"kind": "final", "value": None, "available": True}
 
 
 def test_repeated_release_and_delete(client):
