@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MESSAGE = re.compile(r"(wip|feat|fix|test|docs|refactor|perf|build|chore|style)(\([a-z0-9-]+\))?: \S.{5,}")
 FORBIDDEN = re.compile(
-    r"(^|/)(\.env[^/]*|\.venv|node_modules|\.cache|checkpoints)(/|$)"
+    r"(?i:(^|/)memweight(/|$))|(^|/)(\.env[^/]*|\.venv|node_modules|\.cache|checkpoints)(/|$)"
     r"|^data/(raw|processed|heldout|runtime)/|\.(safetensors|onnx|pt|pth|bin|db|jsonl|pem|key)$"
 )
 SECRET = re.compile(

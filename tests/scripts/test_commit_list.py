@@ -47,6 +47,7 @@ def test_refuses_empty_and_whitespace_changes(repo, content):
         "data/heldout/x.txt",
         "m/model.safetensors",
         "node_modules/a.js",
+        "memweight/a.py",
     ],
 )
 def test_refuses_local_only_files(repo, name):
