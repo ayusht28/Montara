@@ -80,6 +80,7 @@ def main() -> int:
     shutil.copytree(ROOT / "dashboard/dist", code / "dashboard/dist", dirs_exist_ok=True)
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout
     files = sorted(p for p in new.rglob("*") if p.is_file())
+    size = sum(p.stat().st_size for p in files) / 1e6
     lines = [f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(new)}" for p in files]
     (new / "CHECKSUMS.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
     (new / "VERSION.txt").write_text(f"commit {commit.strip()}\nreview: {verdict}\n", encoding="utf-8")
@@ -89,7 +90,6 @@ def main() -> int:
         TARGET.rename(old)
     new.rename(TARGET)
     shutil.rmtree(old, ignore_errors=True)
-    size = sum(p.stat().st_size for p in files) / 1e6
     print(f"submission/ is ready: {len(files)} files, {size:.0f} MB, review: {verdict}")
     return 0
 
