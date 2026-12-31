@@ -536,14 +536,15 @@ def check_references() -> str:
         need(match, f"reference without a confirmed arXiv link: {item.get('title')}")
         ids[match.group(1)] = item
     url = "https://export.arxiv.org/api/query?max_results=100&id_list=" + ",".join(ids)
-    for attempt in range(3):
+    waits = (30, 60, 120)  # arXiv limits how often it may be asked
+    for attempt in range(len(waits) + 1):
         try:
             with urllib.request.urlopen(url, timeout=60) as reply:
                 feed = ElementTree.fromstring(reply.read())
             break
         except (OSError, ElementTree.ParseError) as error:
-            need(attempt < 2, f"arXiv could not be reached: {error}")
-            time.sleep(10)
+            need(attempt < len(waits), f"arXiv could not be reached: {error}")
+            time.sleep(waits[attempt])
     atom = "{http://www.w3.org/2005/Atom}"
 
     def plain(text: str) -> str:
