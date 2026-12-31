@@ -88,3 +88,6 @@
 
 ## 2026-12-31: The Chat reads unknown wording with the local language model, and checks every line
 Two rounds of new conversations each gave 22 of 40 with sentence patterns alone. New patterns did not help with new wording. Now the patterns read first. What they cannot read, the local model (Qwen2.5-1.5B) writes again as short plain facts, and the same rule compares them. A line is used only if its value was said in the message, there is a word for that kind of fact, and an end was really said (`src/montara/memory/reader.py`). The user's own words are stored next to it. The lists of rounds 1 and 2 are seen data, so only a new list counts as a pass rate.
+
+## 2026-12-31: The Chat target of 36 of 40 is not reached
+Three different attempts, each tested once by Kartik on a new list: patterns 22 of 40, more patterns 22 of 40, patterns with a checked rewriter 20 of 40 (15 with false claims counted as failures). The 40 of 40 on lists 1 and 2 is on seen data and is not a pass rate. By the user's rule, work on the score stops here. Later fixes are bug fixes without a new pass rate, unless a fourth unseen list is run.

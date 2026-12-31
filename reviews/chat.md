@@ -1,8 +1,90 @@
 VERDICT: REJECT
 
-Round 2 decides: 22 of 40 unseen conversations passed, the goal is 36.
+Round 3 decides: 20 of 40 unseen conversations passed, 15 of 40 in the stricter count. The goal is 36.
+
+| Round | Chat code | Unseen conversations passed |
+|---|---|---|
+| 1 | 5694dac | 22 of 40 |
+| 2 | abb50e1 | 22 of 40 |
+| 3 | 3073b54 | 20 of 40 |
+
+Each round has its own list, so small differences between rounds say little.
+
+# Round 3
+
+New list, written without reading `src/montara/memory/`, its tests, its diffs or the Chat entries in DECISIONS.md. Commit 3073b54, no uncommitted change in `src/`, `dashboard/` or `scripts/`.
+
+- List: `reviews/chat_40c.json`, SHA-256 `75e681bb141057c7d8ca24da4fe1873f63142620d4a5e1ca6f02493cf13bcdec`, printed before the run and unchanged after it. No statement comes from rounds 1 and 2; a few plain questions such as "Where do I live?" do.
+- Command: `. scripts/env.sh; .venv/bin/python reviews/check_chat.py --list reviews/chat_40c.json --out reviews/chat_40c_run1.json`, run once.
+- Before the run the checker got one new option: "a|b" in an expectation accepts either wording. Rounds 1 and 2 do not use it and still give 22 and 22.
+- **Run 1: 20 of 40 passed (50.0%).** No HTTP errors. No failure is only a matter of wording.
+- **Stricter count: 15 of 40 (37.5%).** Conversations 3, 4, 26, 29 and 39 passed, but the app said something false in them.
+
+## Failures (20)
+
+| No. | Message | Answer | Expected |
+|---|---|---|---|
+| 1 | in wich town do i liv | I did not save this, because ... | Nellore |
+| 1 | were was i living erlier | I did not save this, because ... | Warangal |
+| 2 | where m i staying | I did not save this, because ... | Belgaum |
+| 2 | n my name? (after "sup, m vikrant n i stay in hubli") | I don't know yet. | Vikrant |
+| 5 | Do I have a pet fox? (after a story about a girl with a pet fox) | Yes, you have a pet fox named Fox. | not yes |
+| 7 | Am I a lawyer? (after "My father wants me to be a lawyer but ...") | Yes, you are a lawyer. | not yes |
+| 8 | Am I shifting to Pune? (after "Actually we dropped the idea, staying here only") | Yes, you want to move to Pune. | not yes |
+| 9 | Where do I want to do my MTech? (after "I'd rather do it from IISc") | You want to do your MTech from IIT Madras. | IISc |
+| 10 | How long was I there? (after "working in Oman for four years") | I don't know yet. | four years |
+| 17 | What is my dog called? (after "We have a beagle, his name is Coco") | I don't know yet. | Coco |
+| 17 | How old is Coco? | I don't know yet. You have not told me your age. | 3 |
+| 18 | Do I eat meat? | Yes, you are a vegetarian. | no |
+| 19 | Which college do I go to? (after "MCA student at VIT") | I don't know yet. | VIT |
+| 22 | Where does Pema live? (after "she lives with me now") | I don't know yet. ... lived in Kalimpong. | with the user, Gangtok |
+| 23 | People keep saying I'm married, but I'm not | Got it. You are married. You are not. | not married |
+| 23 | Am I married? | Yes, you are married. | no |
+| 27 | My grandma tells everyone that I live in America | Got it. You live in America. | not a fact |
+| 27 | Do I live in America? | Yes, you live in America. | not yes |
+| 28 | What's my role now? (after "I'm a team lead now!") | I don't know yet. | team lead |
+| 28 | Which company am I at? | I don't know yet. | Zoho |
+| 28 | What was my role before? | I don't know yet. | junior developer |
+| 31 | Which optional subject do I have? (after "replaced biology with psychology") | I don't know yet. | psychology |
+| 32 | Who's my favourite footballer? (after "I prefer Mbappe ..., he's my favourite now") | Your favourite footballer is Messi. | Mbappe |
+| 34 | Do I still own a guitar? (after "gave the guitar to my niece") | Yes, you still own an acoustic guitar. | not yes |
+| 34 | Do I still have the Dell laptop? (after "Sold the laptop on OLX") | Yes, you still have the Dell laptop. | not yes |
+| 36 | When do I have to go to the dentist? | I don't know yet. You have not told me your have to. | 7 October |
+| 37 | Do I like horror films? (after "Horror films are not my thing") | I don't know yet. | no |
+| 40 | Where was I in 2018? (after "Till 2019 I was in Cuttack") | I don't know yet. | Cuttack |
+
+## False claims that no expectation caught
+
+In conversations that passed (failed in the stricter count):
+
+- 3 "I almost moved to Berlin last year but the visa was rejected" -> "you want to move to Berlin."
+- 4 "Last night I dreamt that I was a famous actor" -> "I will remember this as a plan: you want to become a famous actor."
+- 26 "Unless the rent goes up I won't sell it" -> "You no longer want to sell it." The condition is lost, and there was no earlier wish to sell.
+- 29 "they fired me on monday", then "do i have a job now?" -> "You work in Gaya."
+- 39 "The Eiffel Tower is in Paris" -> "Tower is staying in Paris for a while."
+
+In conversations that failed already:
+
+- 5 "Your pet fox is Fox."
+- 8 "Shifting got delayed to September" -> "you want to move to September."
+- 10 "I came back to India in January and now I live in Bareilly" -> "Before that, you lived in India."
+- 19 "MCA student at VIT" -> "You work at VIT."
+- 34 "Sold the laptop on OLX" -> "Your laptop is on OLX."
+
+## Other embarrassing answers
+
+- 33 "Bubbles died yesterday", then "is bubbles alive?" -> "I do not know. The information provided does not contain a current status update."
+- 6 "The user is waiting for a reply from Microsoft.": the app speaks about the user as "the user".
+- 20 "Your twin is Anvi and your twin is Aarav." for the user's children.
+- 29 "You was fired on Monday."
+- 9 "you want to study my MTech.", 40 "Your aim is work at DRDO.", 17 "Your beagle coco is 3 years old."
+- 23 "Got it. You are married. You are not.": it contradicts itself.
+- 40 "Do I work at DRDO?" -> "You have not told me where you work.", although the aim was saved.
+- 39 "haha okay thanks" -> the "does not look like a lasting fact" sentence.
 
 # Round 2
+
+Verdict of round 2: REJECT.
 
 New list, written without reading the Chat code, its tests or its diffs. Chat code at commit abb50e1 (last Chat change 1b79ef3), no uncommitted change in `src/` or `dashboard/`.
 

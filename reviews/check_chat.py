@@ -5,6 +5,7 @@
     .venv/bin/python reviews/check_chat.py --list LIST.json --out ANSWERS.json --only-check
 
 Without --out the answers go to the next free LIST_runN.json. An existing file is never overwritten.
+In "all", "10 May|May 10" means that one of the two is enough.
 """
 
 import argparse
@@ -71,7 +72,7 @@ def next_free(talks: Path) -> Path:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    parser.add_argument("--list", type=Path, default=ROOT / "reviews" / "chat_40b.json")
+    parser.add_argument("--list", type=Path, default=ROOT / "reviews" / "chat_40c.json")
     parser.add_argument("--out", type=Path, help="answers; default: the next free LIST_runN.json")
     parser.add_argument("--workers", type=int, default=4, help="conversations at the same time")
     parser.add_argument("--only-check", action="store_true", help="check saved answers, do not run the app")
@@ -98,7 +99,7 @@ def main() -> int:
             broken.append("  not every message has an answer")
         for want in item["expect"]:
             answer = item["answers"][want["turn"] - 1]
-            missing = [s for s in want["all"] if plain(s) not in plain(answer)]
+            missing = [s for s in want["all"] if not any(plain(o) in plain(answer) for o in s.split("|"))]
             wrong = [s for s in want["none"] if plain(s) in plain(answer)]
             if missing or wrong or not answer.strip() or answer.startswith("[NO ANSWER"):
                 said = item["say"][want["turn"] - 1]

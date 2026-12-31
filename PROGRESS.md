@@ -273,3 +273,5 @@
 - Expected times on mains power: relation 20 minutes; version 2 search about 2 hours (4 teachers of 8 to 10 minutes, about 27 student runs of 1 to 4 minutes, scoring of 10,931 extra messages 5 minutes for each teacher). The Mac is on battery, so both wait for the charger.
 
 - 2026-12-31: Chat round 2: 22 of 40 (REJECT). New design with a checked rewriter; both seen lists now pass 40 of 40 (seen data, not a pass rate). Next: round 3 with a new list.
+
+- 2026-12-31: Chat round 3: 20 of 40 (REJECT; strict count 15). Target not reached after three attempts; recorded and moved on.
