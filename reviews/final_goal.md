@@ -1,4 +1,41 @@
-VERDICT: PASS WITH GAPS
+VERDICT: REJECT
+
+HEAD 0f8be15. One reason: quotes are given without the warning, also when the fact in them is out of date. The Chat now breaks the user's most important rule more often than the version of round 4. With that repaired I expect PASS WITH GAPS again.
+
+## What must be repaired
+
+Eight short conversations of my own in the real app, 14 questions, 11 answered with a quote, none of them with a warning:
+
+| Kind of quote | Count | Example |
+|---|---|---|
+| Right and current | 3 | passport, plants; spare keys (old and new message together) |
+| **Only the old fact, after a change or correction** | **6** | see below |
+| Somebody else's fact, for a question about the user | 2 | "Am I scared of dogs?" -> You told me: "My cousin Ila is scared of dogs" |
+
+| Said after the first fact | Asked | Answer |
+|---|---|---|
+| the teacher moved me next to Gopal | Who do I sit next to? | You told me: "I sit next to Farah in class" |
+| no more guitar lessons since May | Do I take guitar lessons? | You told me: "I take guitar lessons from Mr Paul" |
+| (same) | Who gives me guitar lessons? | You told me: "I take guitar lessons from Mr Paul" |
+| no it was Akash, not Nikhil | Who lent me 500 rupees? | You told me: "Nikhil lent me 500 rupees" |
+| Annapurna mess shut down, now we get lunch from Sagar tiffins | Where do we order lunch from? | You told me: "We order lunch from Annapurna mess" |
+| had to leave the shelter work because of exams | Do I volunteer anywhere? | You told me: "I volunteer at the animal shelter" |
+
+- 5 of the 6 conversations with a change end in an outdated quote. This is a probe, not a rate.
+- The words are the user's own, so nothing is invented. But as the answer to "Who lent me 500 rupees?" the quote gives the wrong person, although the user had corrected it.
+- Cause: `Conversation.reply` skips both `unsure` and `_doubted` when the text starts with "You told me". Before 7216aff every answer that the rule did not find had the warning.
+- Repair: keep quotes without a warning only if `_doubted` finds nothing newer; otherwise warn, or show the newer message too, as in the spare keys answer. Add a test with a quote after a change.
+- The two quotes about other people are clear enough to a reader, but they do not answer the question.
+
+## The other points
+
+- **Round 4 in the documents: done.** README, G12, `08_results.md`, `10_limitations.md` and `report.docx` give 22, 22, 20 and 18. "About half" in the abstract, viva guide and slide notes is right (82 of 160).
+- **One sentence is now wrong**, in `GAPS.md:15` and `docs/report/10_limitations.md:11`: "It also says this when something newer about the same thing was not understood." Not for quotes. "In the fourth none" was measured before this change; the text says that no new list has measured it, which is right.
+- G12 gives the strict count of round 3 (15) but not of round 4 (14). Add it.
+- **The two changed tests are fair.** `test_api_failures.py` still makes the language model fail and checks that nothing private leaks. `test_conversation.py` still checks the warning on a written answer and adds a check for the quote. No test covers a quote after a change.
+- **verify_all.py:** the coordinator's run ended at 17:40:20, after the last commit (17:38:19): 11 of 11 passed, 969 tests. I did not repeat it.
+
+# Second verdict (history): PASS WITH GAPS, HEAD a2b32bc and bb4fc05
 
 Recheck of HEAD a2b32bc. Only the rejected points were checked again; the rest is in the first verdict below.
 
