@@ -1,6 +1,8 @@
-# SmritiKavach
+# Montara (formerly SmritiKavach)
 
-**Distilled memory lifecycle management for AI agents.** (Smriti = memory, Kavach = shield)
+**Memory that moves with you.**
+
+Distilled memory lifecycle management for AI agents. The code, folders and older records keep the name SmritiKavach (Smriti = memory, Kavach = shield).
 
 An AI assistant with long-term memory must decide what to remember, and it must handle facts that change. This B.Tech final-year project has two parts:
 

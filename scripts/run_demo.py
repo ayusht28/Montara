@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Start SmritiKavach with one command: python scripts/run_demo.py
+"""Start Montara with one command: python scripts/run_demo.py
 
 Works on Windows, macOS and Linux. Uses the project's own virtual environment and caches,
 builds the dashboard if needed, starts the API on 127.0.0.1 and opens the browser.
@@ -79,7 +79,7 @@ def main() -> None:
     signal.signal(signal.SIGTERM, raise_interrupt)
     signal.signal(signal.SIGINT, raise_interrupt)
     parser = argparse.ArgumentParser(
-        description="Start the SmritiKavach demo on this computer only."
+        description="Start the Montara demo on this computer only."
     )
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--no-browser", action="store_true")
@@ -92,7 +92,7 @@ def main() -> None:
     url = f"http://127.0.0.1:{args.port}"
     try:
         health = wait_for_health(url, server, 180)
-        print(f"\nSmritiKavach is running at {url}")
+        print(f"\nMontara is running at {url}")
         print(f"  gate: {health['gate']} (ready: {health['gate_ready']})")
         print(f"  answers: {health['llm']} (ready: {health['llm_ready']})")
         print("  Press Ctrl+C to stop.\n")

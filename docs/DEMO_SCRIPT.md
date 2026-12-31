@@ -1,4 +1,6 @@
-# Five-minute live demo
+# Montara: five-minute live demo
+
+*Memory that moves with you.* Montara is the new public name of SmritiKavach. The report and slides keep the old name.
 
 The demo has two parts. The first shows the **real application** with the trained Kabir. The second shows how facts are replaced, in the **demo mode** with simple rules. Always say which one is on the screen.
 
