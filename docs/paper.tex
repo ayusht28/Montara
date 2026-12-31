@@ -95,7 +95,7 @@ where $q^{T}_{\mathrm{t}}$ and $q^{T}_{\mathrm{s}}$ are the probabilities of tea
 
 \subsection{Fair Comparison}
 
-Both students get the same rows, order, seeds (0, 1 and 2), epochs (6), batch size (32), learning rate and dropout. The settings were fixed before the first training run and were not tuned. The teacher was trained once. For every model, the epoch with the best validation PR-AUC is kept, and calibration and the decision limit are fitted on validation data. A TF-IDF word model with logistic regression is the simple baseline.
+Both students get the same rows, order, seeds (0, 1 and 2), epochs (6), batch size (32), learning rate and dropout. The settings were not tuned. They were saved before any student was trained, though a few minutes after the training of the teacher had started, and they did not change after that. The teacher was trained once. For every model, the epoch with the best validation PR-AUC is kept, and calibration and the decision limit are fitted on validation data. A TF-IDF word model with logistic regression is the simple baseline.
 
 \subsection{Checks}
 
@@ -103,7 +103,7 @@ The teacher is distilled only if it beats the word model on validation by at lea
 
 \subsection{Test}
 
-All data, settings and weights are frozen by their hashes, and then the test runs once. We report precision, recall, F1, PR-AUC, size, CPU speed for one message, and agreement with the teacher. We use one simple rule: a difference between the two students can count only if it is larger than the larger standard deviation over the seeds. We add paired intervals from 5,000 resamples of the test messages. These rules for reading the result were not saved before the test. They do not cover the choice of the two conversations. We call a gain proven on this data only if the rule is met, Kabir is higher for every seed, and the intervals of PR-AUC and F1 both lie above 0.
+All data, settings and weights are frozen by their hashes, and then the test runs once. We report precision, recall, F1, PR-AUC, size, CPU speed for one message, and agreement with the teacher. We use one simple rule: a difference between the two students can count only if it is larger than the larger standard deviation over the seeds. We add paired intervals from 5,000 resamples of the test messages. These rules for reading the result were not saved before the test. The intervals do not cover the choice of the two conversations. We call a gain proven on this data only if the rule is met, Kabir is higher for every seed, and the intervals of PR-AUC and F1 both lie above 0.
 
 \section{Results}
 

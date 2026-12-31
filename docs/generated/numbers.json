@@ -39,48 +39,6 @@
   },
   {
     "file": "docs/report.docx",
-    "key": "val/pr_auc",
-    "format": ".3f",
-    "text": "0.625",
-    "source": "results/validation/distill/kabir_seed0.json"
-  },
-  {
-    "file": "docs/report.docx",
-    "key": "val/pr_auc",
-    "format": ".3f",
-    "text": "0.625",
-    "source": "results/validation/distill/kabir_base_seed0.json"
-  },
-  {
-    "file": "docs/report.docx",
-    "key": "val/pr_auc",
-    "format": ".3f",
-    "text": "0.597",
-    "source": "results/validation/distill/kabir_seed1.json"
-  },
-  {
-    "file": "docs/report.docx",
-    "key": "val/pr_auc",
-    "format": ".3f",
-    "text": "0.597",
-    "source": "results/validation/distill/kabir_base_seed1.json"
-  },
-  {
-    "file": "docs/report.docx",
-    "key": "val/pr_auc",
-    "format": ".3f",
-    "text": "0.637",
-    "source": "results/validation/distill/kabir_seed2.json"
-  },
-  {
-    "file": "docs/report.docx",
-    "key": "val/pr_auc",
-    "format": ".3f",
-    "text": "0.640",
-    "source": "results/validation/distill/kabir_base_seed2.json"
-  },
-  {
-    "file": "docs/report.docx",
     "key": "models/teacher/seed0/test/pr_auc",
     "format": ".3f",
     "text": "0.725"
@@ -153,119 +111,119 @@
     "key": "counts/train/pairs",
     "format": "d",
     "text": "6000",
-    "source": "data/processed/relation_checks.json"
+    "source": "results/validation/relation/data_checks.json"
   },
   {
     "file": "docs/report.docx",
     "key": "counts/train/topics",
     "format": "d",
     "text": "39",
-    "source": "data/processed/relation_checks.json"
+    "source": "results/validation/relation/data_checks.json"
   },
   {
     "file": "docs/report.docx",
     "key": "counts/train/distinct_old_texts",
     "format": "d",
     "text": "1493",
-    "source": "data/processed/relation_checks.json"
+    "source": "results/validation/relation/data_checks.json"
   },
   {
     "file": "docs/report.docx",
     "key": "counts/train/hard_case_share",
     "format": ".3f",
     "text": "0.322",
-    "source": "data/processed/relation_checks.json"
+    "source": "results/validation/relation/data_checks.json"
   },
   {
     "file": "docs/report.docx",
     "key": "counts/val/pairs",
     "format": "d",
     "text": "1200",
-    "source": "data/processed/relation_checks.json"
+    "source": "results/validation/relation/data_checks.json"
   },
   {
     "file": "docs/report.docx",
     "key": "counts/val/topics",
     "format": "d",
     "text": "12",
-    "source": "data/processed/relation_checks.json"
+    "source": "results/validation/relation/data_checks.json"
   },
   {
     "file": "docs/report.docx",
     "key": "counts/val/distinct_old_texts",
     "format": "d",
     "text": "300",
-    "source": "data/processed/relation_checks.json"
+    "source": "results/validation/relation/data_checks.json"
   },
   {
     "file": "docs/report.docx",
     "key": "counts/val/hard_case_share",
     "format": ".3f",
     "text": "0.323",
-    "source": "data/processed/relation_checks.json"
+    "source": "results/validation/relation/data_checks.json"
   },
   {
     "file": "docs/report.docx",
     "key": "counts/test/pairs",
     "format": "d",
     "text": "1200",
-    "source": "data/processed/relation_checks.json"
+    "source": "results/validation/relation/data_checks.json"
   },
   {
     "file": "docs/report.docx",
     "key": "counts/test/topics",
     "format": "d",
     "text": "12",
-    "source": "data/processed/relation_checks.json"
+    "source": "results/validation/relation/data_checks.json"
   },
   {
     "file": "docs/report.docx",
     "key": "counts/test/distinct_old_texts",
     "format": "d",
     "text": "300",
-    "source": "data/processed/relation_checks.json"
+    "source": "results/validation/relation/data_checks.json"
   },
   {
     "file": "docs/report.docx",
     "key": "counts/test/hard_case_share",
     "format": ".3f",
     "text": "0.301",
-    "source": "data/processed/relation_checks.json"
+    "source": "results/validation/relation/data_checks.json"
   },
   {
     "file": "docs/report.docx",
     "key": "word_model/new_only/val_macro_f1",
     "format": ".3f",
     "text": "0.482",
-    "source": "data/processed/relation_checks.json"
+    "source": "results/validation/relation/data_checks.json"
   },
   {
     "file": "docs/report.docx",
     "key": "limits/new_only_macro_f1",
     "format": ".2f",
     "text": "0.50",
-    "source": "data/processed/relation_checks.json"
+    "source": "results/validation/relation/data_checks.json"
   },
   {
     "file": "docs/report.docx",
     "key": "word_model/old_only/val_macro_f1",
     "format": ".3f",
     "text": "0.100",
-    "source": "data/processed/relation_checks.json"
+    "source": "results/validation/relation/data_checks.json"
   },
   {
     "file": "docs/report.docx",
     "key": "limits/old_only_macro_f1",
     "format": ".2f",
     "text": "0.35",
-    "source": "data/processed/relation_checks.json"
+    "source": "results/validation/relation/data_checks.json"
   },
   {
     "file": "docs/report.docx",
     "key": "word_model/both_texts/val_macro_f1",
     "format": ".3f",
     "text": "0.498",
-    "source": "data/processed/relation_checks.json"
+    "source": "results/validation/relation/data_checks.json"
   },
   {
     "file": "docs/report.docx",
@@ -386,6 +344,48 @@
     "format": ".3f",
     "text": "0.020",
     "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.625",
+    "source": "results/validation/distill/kabir_seed0.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.625",
+    "source": "results/validation/distill/kabir_base_seed0.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.597",
+    "source": "results/validation/distill/kabir_seed1.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.597",
+    "source": "results/validation/distill/kabir_base_seed1.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.637",
+    "source": "results/validation/distill/kabir_seed2.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.640",
+    "source": "results/validation/distill/kabir_base_seed2.json"
   },
   {
     "file": "docs/report.docx",
@@ -1376,48 +1376,6 @@
   },
   {
     "file": "docs/paper.tex",
-    "key": "val/pr_auc",
-    "format": ".3f",
-    "text": "0.625",
-    "source": "results/validation/distill/kabir_seed0.json"
-  },
-  {
-    "file": "docs/paper.tex",
-    "key": "val/pr_auc",
-    "format": ".3f",
-    "text": "0.625",
-    "source": "results/validation/distill/kabir_base_seed0.json"
-  },
-  {
-    "file": "docs/paper.tex",
-    "key": "val/pr_auc",
-    "format": ".3f",
-    "text": "0.597",
-    "source": "results/validation/distill/kabir_seed1.json"
-  },
-  {
-    "file": "docs/paper.tex",
-    "key": "val/pr_auc",
-    "format": ".3f",
-    "text": "0.597",
-    "source": "results/validation/distill/kabir_base_seed1.json"
-  },
-  {
-    "file": "docs/paper.tex",
-    "key": "val/pr_auc",
-    "format": ".3f",
-    "text": "0.637",
-    "source": "results/validation/distill/kabir_seed2.json"
-  },
-  {
-    "file": "docs/paper.tex",
-    "key": "val/pr_auc",
-    "format": ".3f",
-    "text": "0.640",
-    "source": "results/validation/distill/kabir_base_seed2.json"
-  },
-  {
-    "file": "docs/paper.tex",
     "key": "times_smaller_than_teacher",
     "format": ".1f",
     "text": "8.1",
@@ -1554,6 +1512,48 @@
     "format": ".3f",
     "text": "0.020",
     "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.625",
+    "source": "results/validation/distill/kabir_seed0.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.625",
+    "source": "results/validation/distill/kabir_base_seed0.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.597",
+    "source": "results/validation/distill/kabir_seed1.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.597",
+    "source": "results/validation/distill/kabir_base_seed1.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.637",
+    "source": "results/validation/distill/kabir_seed2.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.640",
+    "source": "results/validation/distill/kabir_base_seed2.json"
   },
   {
     "file": "docs/paper.tex",
@@ -2079,48 +2079,6 @@
     "format": ".3f",
     "text": "0.011",
     "source": "results/final/distillation_analysis.json"
-  },
-  {
-    "file": "README.md",
-    "key": "val/pr_auc",
-    "format": ".3f",
-    "text": "0.625",
-    "source": "results/validation/distill/kabir_seed0.json"
-  },
-  {
-    "file": "README.md",
-    "key": "val/pr_auc",
-    "format": ".3f",
-    "text": "0.625",
-    "source": "results/validation/distill/kabir_base_seed0.json"
-  },
-  {
-    "file": "README.md",
-    "key": "val/pr_auc",
-    "format": ".3f",
-    "text": "0.597",
-    "source": "results/validation/distill/kabir_seed1.json"
-  },
-  {
-    "file": "README.md",
-    "key": "val/pr_auc",
-    "format": ".3f",
-    "text": "0.597",
-    "source": "results/validation/distill/kabir_base_seed1.json"
-  },
-  {
-    "file": "README.md",
-    "key": "val/pr_auc",
-    "format": ".3f",
-    "text": "0.637",
-    "source": "results/validation/distill/kabir_seed2.json"
-  },
-  {
-    "file": "README.md",
-    "key": "val/pr_auc",
-    "format": ".3f",
-    "text": "0.640",
-    "source": "results/validation/distill/kabir_base_seed2.json"
   },
   {
     "file": "README.md",
