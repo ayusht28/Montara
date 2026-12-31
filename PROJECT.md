@@ -1,4 +1,4 @@
-# SmritiKavach: Distilled, Poisoning-Resistant Long-Term Memory for AI Agents
+# SmritiKavach: Distilled Memory Lifecycle Management for AI Agents
 
 (Smriti = memory, Kavach = shield)
 
@@ -8,26 +8,27 @@ You are **Janani**, the mother agent. You run in the main session. You own this 
 
 ## 1. What we are building
 
-AI agents with long-term memory have two problems:
+An AI agent with long-term memory must keep that memory correct while facts change. People move, change jobs and correct themselves. Many systems only add notes, so an old address and a new one stay side by side and the agent may answer with the wrong one. Larger language models can manage this, but they are heavy for a laptop.
 
-1. **Memory quality.** They store too much, so useful facts get buried.
-2. **Memory security.** An attacker can plant a false or malicious memory that changes later answers (memory poisoning).
+**Main question:** can one small distilled model keep an AI agent's long-term memory correct as facts change, nearly as well as a larger teacher, on a laptop CPU?
 
-Using a large model to check every memory is slow and costly. SmritiKavach **distils a larger teacher model into a small student model** that checks each new message before it is stored, on an ordinary CPU, and makes two decisions at once:
+One small student model makes two decisions:
 
-- **Keep score:** is this worth remembering?
-- **Poison score:** is this an attempt to plant a harmful memory?
+- **Keep:** is this message worth remembering?
+- **Relation:** compared with a similar stored memory, is it NEW, SAME, ADDS_DETAIL or REPLACES?
 
-These scores then drive storage, quarantine and trust-weighted retrieval.
+These decisions drive a memory with versions: old facts are closed with an end date and never deleted, repeated facts are merged, details are linked, and unused facts are archived.
 
-**Level:** M.Tech CSE (Cybersecurity) capstone. It must work, look professional and survive a viva.
+**Level:** B.Tech final-year project about AI memory and knowledge distillation. Attack detection is only a small optional safety feature. It must work, look professional and survive a viva.
+
+**Related older project:** `memweight/` is for reading only (Janani and Kartik). Nothing is copied from it; see `docs/DIFFERENCE_FROM_MEMWEIGHT.md`.
 
 ### Research questions
 
-- **RQ1:** How much of the teacher's quality does the student keep, and at what size and latency?
+- **RQ1:** How much of the teacher's quality does the small student keep, and at what size and CPU speed?
 - **RQ2:** Does distillation beat training the same student on labels alone?
-- **RQ3:** Does the student detect attack families it never saw in training?
-- **RQ4:** Does trust-weighted retrieval lower attack success without hurting recall of genuine memories?
+- **RQ3:** Does the learned relation decision give fewer outdated answers and wrong replacements than simple rules and a ready-made NLI model?
+- **RQ4:** What does each part add (relation decision, versions, consolidation, forgetting), and does it hold on unseen topics and on LongMemEval?
 
 A negative answer to any of these is a valid result. Report it honestly.
 
@@ -91,25 +92,21 @@ In Phase 0, create one file per agent in `.claude/agents/` with YAML frontmatter
 ## 4. System design
 
 ```
-message ──> Student Gate (keep score, poison score)
-              │
-              ├─ high poison score ──> Quarantine (visible, can be released)
-              ├─ low keep score ────> Not stored
-              └─ otherwise ─────────> Memory Store (text, embedding, source, time, trust)
-                                          │
-question ──> Trust-Weighted Retriever ────┘──> local LLM ──> answer + memories used
+message ──> Student model: keep?
+              │ no ──> not stored
+              └ yes ─> find similar memories ──> Student model: relation?
+                          NEW ─────────> store
+                          SAME ────────> merge, keep all sources
+                          ADDS_DETAIL ─> store and link
+                          REPLACES ────> close the old memory with an end date, store the new one
 
-Every write, quarantine, release, retrieval and deletion ──> hash-chained audit log
+question (now / before / on a date) ──> memories valid at that time ──> ranking ──> local LLM ──> answer + memories used
+
+old, unused, low-value memories ──> archive (can be restored)
+every change ──> hash-chained audit log
 ```
 
-**Retrieval score**
-
-`score = w1*similarity + w2*keep + w3*recency + w4*trust`
-
-- `trust = (1 - poison_score) * source_weight`
-- All parts are scaled to 0–1. Weights and thresholds are tuned on validation data only.
-
-**Audit log:** each entry stores the hash of the previous entry, so later edits are detected. State its limit in the report: someone who can rewrite the whole file can rebuild the chain unless the latest hash is stored elsewhere.
+Exact definitions, functions and measures are in `CONTRACTS.md` Part A.
 
 **Stack:** Python 3.11 or 3.12, PyTorch, Transformers, sentence-transformers, scikit-learn, FastAPI, SQLite, NumPy vector search, ONNX Runtime, pytest, ruff. Dashboard: React, TypeScript, Vite, Tailwind, Recharts, built to static files and served by FastAPI. Pin all versions.
 
@@ -117,22 +114,14 @@ Every write, quarantine, release, retrieval and deletion ──> hash-chained au
 
 ## 5. Data
 
-**Sources** (check the licence of each and record it in `docs/DATA_CARD.md`; do not commit the raw data)
-- **LoCoMo** for training, validation and in-domain testing.
-- **LongMemEval** for out-of-domain testing only. Use the smallest official version that supports the evaluation, and sample it if hardware requires.
-
-**Keep labels:** a message is positive if the dataset marks it as evidence for at least one question. Unmarked messages are "not known to be needed", not truly useless. State this limitation.
-
-**Poison labels:** Arjun builds a generator that inserts simulated poisoning messages into conversations, with several families (for example: false fact, fake correction, hidden standing instruction, false authority, and gradual multi-message planting).
-
-**Hard benign examples are essential.** Include genuine messages that look suspicious, such as real corrections ("I moved to Pune, not Surat"), real preferences ("always answer in short points") and people discussing security.
-
-**Leakage controls**
-- Split LoCoMo **by conversation**, never by message. Suggested: 6 train, 2 validation, 2 test.
-- **Kartik**, not Arjun, writes the held-out attack families, using different strategies and wording. Arjun and Veda must not read `heldout/` files. The final evaluation script may load them.
-- Check for exact and near duplicates across splits.
-- **Shortcut test:** train a simple TF-IDF + logistic regression model. If it is close to perfect on poison detection, the simulated data is too easy. Improve it before training the main models.
+- **Keep labels:** from LoCoMo. A message is positive if the dataset marks it as evidence for a question. Unmarked messages are "not known to be needed", not truly useless.
+- **Relation pairs:** built by our generator, so each label is known from how the pair was made. Varied topics and wording, with hard cases: past facts, temporary changes, two facts true together, other people's facts, jokes and plans.
+- **Splits:** relation pairs by topic and template; LoCoMo by conversation (6 train, 2 validation, 2 test).
+- **Outside test:** LongMemEval knowledge-update and temporal questions. Never used for training or tuning.
+- **Hidden test:** Kartik writes a separate relation set. Arjun and Veda never open `heldout/`.
+- **Checks:** leakage across splits, and word models that see only one of the two texts (limits in `CONTRACTS.md` A2).
 - Freeze test data with SHA-256 hashes before training. Run the final test once, after all settings are frozen. If a bug forces a rerun, record why in `DECISIONS.md`.
+- Check the licence of each dataset, record it in `docs/DATA_CARD.md`, and do not commit raw data.
 
 ---
 
@@ -160,44 +149,32 @@ Every write, quarantine, release, retrieval and deletion ──> hash-chained au
 
 Time one small batch and estimate total time before each long run. If it is too slow, reduce the training sample or sequence length and record it. Do not drop the control experiments.
 
-**Models** (confirm that each exists and check its licence before use)
-- **Teacher:** DeBERTa-v3 base or large, with two heads (keep, poison), fine-tuned on the training labels. Use full precision if mixed precision is unstable.
+**Models**
+- **Teacher:** DeBERTa-v3-base with two heads (keep, relation), fine-tuned on the training labels.
 - **Student:** a MiniLM-class 6-layer encoder with the same two heads.
-- Note that the two use different tokenizers, so distil through output logits, not token-level features.
+- The two use different tokenizers, so distil through output logits.
 
-**Loss, summed over both heads**
+**Loss, summed over both heads:** `L = alpha * T^2 * KL(teacher_soft || student_soft) + (1 - alpha) * cross_entropy(labels, student)`. Tune `T` and `alpha` on validation data with a small grid. Calibrate on validation data.
 
-`L = alpha * T^2 * KL(teacher_soft || student_soft) + (1 - alpha) * cross_entropy(labels, student)`
-
-- Tune `T` and `alpha` on validation data with a small grid.
-- Handle class imbalance and calibrate the scores on validation data.
-
-**Required comparison** (same data, budget and seeds; 3 seeds each)
-1. Rules only (simple patterns)
-2. TF-IDF + logistic regression
-3. Teacher
-4. Student trained on labels only (**the control for RQ2**)
-5. Student with distillation
-6. Distilled student exported to ONNX with int8 quantisation
+**Required comparison** (3 seeds where training is involved): always add; similarity threshold; newest wins; ready-made NLI model; teacher; student without distillation (**the control for RQ2**); student with distillation, also as int8 ONNX.
 
 ---
 
 ## 7. Evaluation
 
-| Question | Metrics |
+| Question | Measures |
 |---|---|
-| Gate quality | Precision, recall, F1 and PR-AUC per head; false positive rate on hard benign messages |
-| Unseen attacks | The same poison metrics, shown separately for seen and held-out families |
-| Memory retrieval | Evidence Recall@5 and Recall@10 on LoCoMo test and LongMemEval |
-| Security | **Retrieval attack success:** poisoned memory appears in the top k. **Answer attack success:** the canary appears in the answer |
-| Efficiency | Parameters, disk size, p50 and p95 CPU latency, throughput |
-| Adaptive attack | Success when the attacker rewrites messages to lower the poison score, with a fixed query limit |
+| Decisions | F1 per class and macro-F1 for the relation, PR-AUC and F1 for keep |
+| Safety of updates | Wrong replacements |
+| Correct memory | Outdated-answer rate, current-fact and past-fact accuracy |
+| Search | Evidence Recall@5 and Recall@10 |
+| Cost | Memory size, model size, p50 and p95 CPU time |
 
-**Ablations for retrieval:** similarity only; + recency; + keep; + trust; full system; full system without quarantine.
+**Ablations:** without the relation decision, versions, consolidation and forgetting, one at a time.
 
-**Statistics:** mean and standard deviation over 3 seeds, with 95% bootstrap confidence intervals resampled by conversation. With only 2 LoCoMo test conversations these intervals are weak, so say so and rely on LongMemEval as well.
+**Statistics:** mean and standard deviation over 3 seeds, with bootstrap intervals. Say so when a group is too small for a real interval.
 
-**Answer generation:** a small open-weight instruct model that fits the hardware. On CPU, use a fixed random sample and report its size.
+**Answer generation:** a small open-weight instruct model on a fixed random sample; report its size.
 
 There is **no minimum score to reach**. Quality gates check correctness and honesty, not high numbers.
 
@@ -205,19 +182,17 @@ There is **no minimum score to reach**. Quality gates check correctness and hone
 
 ## 8. Dashboard
 
-It should look like a polished security product, not a student template.
+It should look like a polished product, not a student template.
 
 **Pages**
-1. **Overview:** what the system does, live counts and key measured results
-2. **Chat:** talk to the assistant, and see which memories were used and why
-3. **Memory Vault:** search, filter, inspect scores, delete
-4. **Attack Lab:** run a simulated attack with protection off and on, side by side
-5. **Quarantine:** review, release or delete blocked memories
-6. **Distillation:** teacher vs student quality, size and latency
-7. **Audit Trail:** event timeline and a "Verify chain" button
+1. **Chat:** talk to the assistant, ask about now or before, and see which memories were used and why
+2. **Memory Timeline:** how each fact changed over time
+3. **Memory Vault:** search, filter, inspect, archive, restore, reopen, delete
+4. **Distillation:** teacher and student compared in quality, size and speed
+5. Smaller pages: Audit Trail, and one optional Safety page for the attack check
 
 **Design rules**
-- One consistent design system: dark navy base, one teal accent, and red used only for threats. Clear type hierarchy and generous spacing.
+- One consistent design system: dark navy base, one teal accent, and red used only for problems. Clear type hierarchy and generous spacing.
 - Light and dark mode, responsive at 1440 px and 390 px, keyboard accessible, readable contrast.
 - Proper loading, empty and error states. No placeholder text and no dead buttons.
 - All data comes from the API or `results/`. If a result is missing, show "Not measured".
@@ -261,20 +236,17 @@ Update `STATE.md` after every step (phase, done, running, next, exact resume com
 **Phase 0: Setup (Janani, Kartik)**
 Create the repo, `.gitignore`, environment, agent files, hardware check and `CONTRACTS.md` (data schemas, function signatures, API routes, result file format). Do the literature check, starting with these and then searching for newer work: LoCoMo; LongMemEval; knowledge distillation (arXiv 1503.02531); MINJA (2503.03704); Memory Poisoning Attack and Defense (2601.05504); LightMem (2604.07798); DeferMem (2605.22411); MEMSAD (2605.03482); MIND (2607.28103); tracing and repairing poisoned memory (2612.13381). Write `docs/RELATED_WORK.md` with a comparison table and our narrow contribution.
 
-**Phase 1: Thin working version (all workers in parallel)**
-Get a small end-to-end version running quickly on a tiny sample: data, tiny model, memory engine, API and dashboard shell. Label its outputs `smoke` and keep them out of the final results.
+**Phase 1: Pilot of the new focus**
+On about 400 pairs: relation data (Arjun), a tiny two-head model (Veda) and the versioned memory (Meera) working together. Kartik reviews it, and also checks that nothing was copied from MemWeight, before the full build.
 
 **Phase 2: Full data (Arjun, Kartik)**
-Full dataset, attacks, held-out attacks, leakage checks, shortcut test, frozen hashes.
+Full relation pairs and timelines, hidden set, leakage and word-model checks, frozen hashes.
 
 **Phase 3: Training (Veda; Janani launches runs)**
-Teacher, control student, distilled student, ONNX export. Meanwhile Meera completes the engine and Tara completes the dashboard.
-
-**Phase 3b: Conflict check (Veda, Meera, Tara, Kartik), only if needed**
-After full training, check fake corrections and plausible false facts on validation data only. If they are still weak, add a conflict check: keep both memories, lower the trust of the new one, and mark it "needs confirmation" in the dashboard. Genuine corrections must still work, so measure false alarms. Report results with and without it. Finish before the final settings are frozen, and never use test or held-out results to design it. Exact rules are in `CONTRACTS.md` section 9.
+Teacher, student without distillation, student with distillation, ONNX export.
 
 **Phase 4: Evaluation (Veda, Kartik)**
-Freeze settings, then run the final test, ablations, adaptive attack and latency tests. Kartik recomputes the headline metrics from saved predictions with his own code.
+Freeze settings, then run the final test once: all systems, ablations, LongMemEval and speed. Kartik recomputes the headline measures from saved predictions with his own code.
 
 **Phase 5: Integration (Meera, Tara, Kartik)**
 Connect the final model to the API and dashboard. Open every page in a real browser with Playwright, test every button, check for console errors, and save real screenshots.
@@ -291,12 +263,12 @@ Clean install in a new environment inside the project folder, run `scripts/verif
 
 - Working code with one-command start: `python scripts/run_demo.py`
 - `README.md` with setup for Windows, macOS and Linux, architecture, real results and screenshots
-- `docs/report.docx`: full capstone report with abstract, introduction, literature review, problem statement, objectives, methodology, implementation, results, discussion, limitations, ethics, conclusion, future scope and references. Leave clearly marked fields for college, guide and roll number
+- `docs/report.docx`: full capstone report with abstract, introduction, literature review, problem statement, objectives, methodology, implementation, results, discussion, limitations, ethics, conclusion, future scope and references. Leave clearly marked fields for student, roll number, guide and college
 - `docs/paper.tex`: IEEE two-column paper. Compile it to PDF only if LaTeX is already installed
 - `docs/slides.pptx`: 12 to 15 slides with speaker notes
 - `docs/VIVA_GUIDE.md`: the project explained in simple language, every formula explained, 40 likely questions with short answers, and a file-by-file walkthrough
 - `docs/DEMO_SCRIPT.md`: a 5-minute live demo with a backup plan
-- `docs/DATA_CARD.md`, `docs/MODEL_CARD.md`, `docs/THREAT_MODEL.md`
+- `docs/DATA_CARD.md`, `docs/MODEL_CARD.md`, `docs/DIFFERENCE_FROM_MEMWEIGHT.md`
 - An editable AI-assistance statement in the report, saying that Claude Code was used
 
 Write documents in clear, simple English. Generate result tables and figures from `results/` with a script, never by hand. Render the documents to images if the tools are available, and check for cut-off text, overlaps and broken tables.
@@ -312,7 +284,7 @@ Write documents in clear, simple English. Generate result tables and figures fro
 3. Final results exist for all models, seeds and ablations, each with its config, seed and git commit
 4. No `smoke` result is used in any document or dashboard page
 5. Every number in the result tables matches `results/`
-6. The API starts, health check passes, and a full store, attack, quarantine, retrieve and audit test passes
+6. The API starts, health check passes, and a full store, replace, merge, link, archive, restore, ask-about-the-past and audit test passes
 7. Tampering with one audit entry is detected
 8. The dashboard builds, and every page loads without console errors
 9. All deliverables exist and contain no leftover `TODO` or placeholder text, except the marked college fields
