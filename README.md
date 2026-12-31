@@ -21,7 +21,7 @@ Everything runs on one laptop. No chat leaves the computer.
 | Model that decides if a message is new, repeats, extends or replaces a memory | **Not available yet.** The data for it is built |
 | Measured effect of the memory on answers | **Not available yet** |
 
-In the real application, repeated or outdated facts therefore stay side by side for now. The [demo mode](#demo-mode) shows the full behaviour with simple rules.
+In the real application a simple rule closes an old fact when it understands the change. If it does not, the old and the new fact stay side by side. The [demo mode](#demo-mode) shows the behaviour with made-up messages.
 
 ## How it works
 

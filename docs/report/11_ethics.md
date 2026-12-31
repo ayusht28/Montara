@@ -35,4 +35,4 @@ Our labels follow the questions of one English dataset. We did not test whether 
 
 Claude Code, an AI programming assistant, was used to write code, the sentence templates of the relation pairs, tests and drafts of the documents, under the direction of the student. Several AI agents had different roles, and one of them reviewed the work of the others. This review does not replace a review by the guide.
 
-Claude gave no labels and no training data to the teacher, Kabir or Kabir-Base. Their labels come from LoCoMo, and the soft scores come from our own teacher model. The student is responsible for the content of this report.
+For the keep decision, Claude gave no labels and no training data: the labels come from LoCoMo, and the soft scores come from our own teacher model. For the relation decision this is different. Its pairs were built by our program from sentence templates that were written with help from Claude, although the project rules said that the assistant's texts should not be training data. The relation models are therefore not used in the application. The student is responsible for the content of this report.

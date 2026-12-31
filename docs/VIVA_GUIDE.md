@@ -283,7 +283,7 @@ If the relation is REPLACES, the old memory gets an end date and the new one sta
 The engine is the part that every relation model needs. It is tested with given relations. The trained model can be connected without changing the memory, but it did not pass the review for the application.
 
 ### Q35. Why does the application use a rule and not your relation model?
-The model is better on generated pairs, but it misses short messages such as "I moved to Pune". The rule gets these right and never closed an unrelated message in the test. The app labels it as a rule.
+The model is better on generated pairs, but it misses short messages such as "I moved to Pune". The rule gets these right and closed only one unrelated message in the test. The app labels it as a rule.
 
 ### Q36. What do the four relations mean?
 NEW is another fact. SAME is the same fact in other words. ADDS_DETAIL gives more detail to a fact that stays true. REPLACES means that the old value is no longer true.

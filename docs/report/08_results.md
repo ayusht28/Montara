@@ -78,7 +78,7 @@ We also generated 40 timelines in which facts change, with questions about the p
 <!-- table: timelines_final -->
 
 - **Outdated facts.** Kabir shows an outdated value first less often than the rule and than storing everything. It is not better than "newest wins".
-- **Lost messages.** Kabir closes unrelated messages by mistake. The rule never does.
+- **Lost messages.** Kabir closes unrelated messages by mistake. The rule closed only one of them.
 - **Versions.** Without versions, most questions about the past are answered wrongly. This is the clearest gain of the memory design.
 - **Merging and linking** show no gain in this test.
 

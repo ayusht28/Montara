@@ -39,7 +39,7 @@ It is not certain that the teacher helps. A small model may do just as well with
 | Trained model for the relation decision | Trained and tested; not used in the application, which uses a simple rule |
 | Measured effect of the memory functions on answers | Not available yet |
 
-In the real application, repeated or outdated facts therefore stay side by side for now. Replacing, merging and linking can be seen only in a demo mode with simple rules. The application marks this mode clearly.
+In the real application a simple rule closes an old fact when it understands the change. If it does not, the old and the new fact stay side by side. A demo mode, which is clearly marked, shows the behaviour with made-up messages.
 
 ## Structure of the report
 

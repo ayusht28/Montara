@@ -94,7 +94,7 @@ Fig.~\ref{fig:system} shows the path of a message and of a question. Kabir decid
 
 %% figure: system | Path of a message (top) and of a question (bottom).
 
-The relation between a new message and an old memory (new, same, adds detail, replaces) needs a second decision. We trained a model for it on generated pairs. It beats a simple rule there, but distillation shows no gain, and it misses short chat messages, so the application keeps the rule. The real application therefore stores each kept message as its own memory. Only a marked demo mode with simple rules shows replacing and merging.
+The relation between a new message and an old memory (new, same, adds detail, replaces) needs a second decision. We trained a model for it on generated pairs. It beats a simple rule there, but distillation shows no gain, and it misses short chat messages, so the application keeps the rule. In the real application a simple rule closes old facts when it understands the change.
 
 \section{Limitations}
 
@@ -106,7 +106,7 @@ We compared a small distilled classifier for memory admission with its teacher a
 
 \section*{Use of AI}
 
-Claude Code, an AI programming assistant, was used to write code, tests and drafts of the documents under the direction of the student. It gave no labels and no training data to the models in this paper.
+Claude Code, an AI programming assistant, was used to write code, tests and drafts of the documents under the direction of the student. For the keep decision it gave no labels and no training data. The pairs for the relation decision were built from sentence templates that were written with its help.
 
 %% references
 

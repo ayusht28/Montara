@@ -26,7 +26,7 @@ Montara is one local application. A Python service holds Kabir, the memory engin
 5. **Forgetting.** Old, unused memories with a low keep score can be archived.
 6. **Undo.** The user can reopen a closed memory, take a merge apart and restore an archived memory.
 
-**State today.** In the real application a simple rule makes the decision of step 2. A trained model exists, but it did not pass the review for the application (gap G8). If the rule does not understand the wording, an outdated and a new value can stay side by side. Merging, linking and replacing work in the engine, but they can be seen only in demo mode, where a few simple rules take the place of the model.
+**State today.** In the real application a simple rule makes the decision of step 2. A trained model exists, but it did not pass the review for the application (gap G8). If the rule does not understand the wording, an outdated and a new value can stay side by side.
 
 ## Versions
 

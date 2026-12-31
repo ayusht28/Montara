@@ -12,6 +12,7 @@ from __future__ import annotations
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from typing import Any
 
 from .facts import (
@@ -795,6 +796,14 @@ def _plain_dates(text: str) -> str:
     return re.sub(rf"\b({months}) (\d{{1,2}})(?:st|nd|rd|th)?\b(?!\d)", r"\2 \1", text)
 
 
+def _when(stamp: str) -> datetime:
+    return datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+
+
+def _known_kind(text: str) -> bool:
+    return any(f.attribute != ANY or f.status != NOW for f in read(text))
+
+
 def unsure(text: str) -> str:
     """For everything that the rule did not find itself: a wrong answer must never sound certain."""
     if (
@@ -815,6 +824,7 @@ def quote(memories: Sequence[Memory]) -> str:
 class Conversation:
     def __init__(self, engine: Any, llm: Any) -> None:
         self.engine, self.llm = engine, llm
+        self._refused: list[tuple[datetime, str]] = []  # statements that were neither understood nor saved
         self._last: list[str] = []  # the memories of the answer before, for "who am I going with?"
 
     def reply(self, message: str, as_of: str | None = None, include_past: bool = False, k: int = 5) -> Reply:
@@ -825,7 +835,11 @@ class Conversation:
             out.texts.append(part.text)
             if part.question:
                 text, mode, memories = self._answer(part.text, as_of, include_past, k)
-                if mode != "rule" or any(SAID.search(m.text) for m in memories):
+                if (
+                    mode != "rule"
+                    or any(SAID.search(m.text) for m in memories)
+                    or self._doubted(memories, part.text)
+                ):
                     text = unsure(text)
                 self._last = [m.id for m in memories]
                 seen = {m.id for m in out.memories}
@@ -833,6 +847,9 @@ class Conversation:
                 out.ingests.append(self.engine.skip(part.text, "A question is answered, not stored."))
             else:
                 text = self._store(part, out)
+                small_talk = any(p.match(part.text) for p in (_THANKS, _BYE, _HELLO, _ACK))
+                if not small_talk and text.startswith("Okay. I did not save"):
+                    self._refused.append((datetime.now(UTC), part.text))
                 if SAID.search(part.text):  # the language model read this message, not the rule
                     text = unsure(text.removeprefix("Got it. "))
             if text not in texts:
@@ -847,6 +864,26 @@ class Conversation:
             ]
         out.text, out.mode = " ".join(said), mode
         return out
+
+    def _doubted(self, used: list, question: str) -> bool:
+        """True if something newer was said about the same thing that no pattern could read. The old fact may
+        then be out of date, for example after "the interview got shifted by a week"."""
+        ids = {m.id for m in used}
+        rows = [m for m in self.engine.all_memories() if m.status == "active"]
+        times = [_when(m.created_at) for m in rows if m.id in ids]
+        if not times:
+            return False
+        old = max(times)
+        clear = [_when(m.created_at) for m in rows if m.id not in ids and _known_kind(m.text)]
+        unclear = [(_when(m.created_at), m.text) for m in rows if m.id not in ids and not _known_kind(m.text)]
+        about = _content(question).union(*(_content(m.text) for m in used))
+        for when, text in [*unclear, *self._refused]:
+            if when <= old or unreal(text):
+                continue
+            next_one = not any(old < c < when for c in clear)  # "it" can only mean what was said just before
+            if _content(text) & about or (next_one and re.search(r"\b(?:it|that|them|those)\b", text, re.I)):
+                return True
+        return False
 
     def _facts(self, as_of: str | None = None) -> tuple[list[Known], list[Memory]]:
         memories = self.engine.all_memories()

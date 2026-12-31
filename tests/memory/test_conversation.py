@@ -247,3 +247,23 @@ def test_the_chat_says_when_it_is_not_sure(tmp_path):
     engine.ingest("I play the violin at weddings", must_keep=True)
     assert chat.reply("Do I play the violin at weddings?").text.startswith(sure)
     engine.close()
+
+
+@pytest.mark.parametrize(
+    ("before", "change", "question"),
+    [
+        ("My interview is on 1 June", "the interview got shifted by a week", "When is my interview?"),
+        ("My phone is a Nokia", "traded it in for something else", "What is my phone?"),
+    ],
+)
+def test_an_old_fact_is_not_certain_after_a_change_that_was_not_understood(chat, before, change, question):
+    chat.say(before)
+    assert not chat.say(question).startswith("I'm not sure")
+    chat.say(change)
+    assert chat.say(question).startswith(("I'm not sure", "I don't know"))
+
+
+def test_an_unclear_message_about_something_else_leaves_no_doubt(chat):
+    chat.say("I live in Oslo")
+    chat.say("the interview got shifted by a week")
+    assert chat.say("Where do I live?") == "You live in Oslo."
