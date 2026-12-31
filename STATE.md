@@ -29,3 +29,6 @@ Apple M5 MacBook Air (Mac17,3), 10 cores (4+6), 16 GB RAM, integrated GPU via MP
 - Chat: target of 36 of 40 NOT reached (22, 22, 20 on three unseen lists; strict count of the third: 15). Recorded as G12. The three-attempt rule applies: no more work on the score.
 - `scripts/verify_all.py` exit 0 on commit 6b09be7. Its API check now asks the Chat a question, because a statement is stored and no longer searched for. Kartik must look at this change.
 - Still open, waiting for mains power: relation training (20 minutes), version 2 search (2 hours), then freeze, the final tests, documents, Kartik's final verdict. The app uses the rule.
+
+## User order (after Chat round 3)
+When the relation training ends: 1. `distill_relation compare` (rule against Kabir on validation); 2. freeze, commit, final test once; 3. Kartik first checks the changed API check in verify_all.py (reject if easier), then gives his verdict; the app switches only if the model is better and he passes it; 4. limitations, results, documents, verify_all.py, commit; 5. version 2 only if limit is left. No new Chat patterns. When unsure, the Chat must say "I'm not sure, please confirm". Stop at 88% weekly.
