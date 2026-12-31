@@ -258,3 +258,10 @@
 - Kabir gives the same score as before for all 1,077 test messages. No result, data split or model file changed.
 - `scripts/after_rename.sh` rebuilds `.venv` after the folder is renamed. It was tested on a copy, including a case that must fail.
 - The relation training queue is stopped. Its finished teacher is kept.
+
+## 2026-12-31, 13:30 - Improving Kabir: plan saved, work paused at the 5-hour limit (Janani)
+- User task: finish the relation decision, then improve the keep decision as version 2. Version 1 and `submission/` stay unchanged. The rules for keeping or dropping a step are in DECISIONS.md, written before any version 2 run.
+- Usage: 5-hour 90%, weekly 81%. No new work before the reset at 14:30. No version 2 code or result exists yet.
+- Queued: relation teacher check, soft scores and 6 student runs. Expected time: about 20 minutes on mains power (teacher check 1, soft scores 3, students 15, estimated from the keep students at about 0.085 s per step). The Mac is on battery, so the queue waits for the charger.
+- Next step: see "Current user task" in STATE.md.
+- New user goal, about 13:35: the live Chat comes first. The user found it answering with an old city, and treating a wish to move as a fact. Not looked into yet; it is the first task after the reset. Order and proof needed: "GOAL" in STATE.md.
