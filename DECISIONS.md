@@ -93,3 +93,6 @@ Two rounds of new conversations each gave 22 of 40 with sentence patterns alone.
 
 ## 2026-12-31: The Chat target of 36 of 40 is not reached
 Three different attempts, each tested once by Kartik on a new list: patterns 22 of 40, more patterns 22 of 40, patterns with a checked rewriter 20 of 40 (15 with false claims counted as failures). The 40 of 40 on lists 1 and 2 is on seen data and is not a pass rate. By the user's rule, work on the score stops here. Later fixes are bug fixes without a new pass rate, unless a fourth unseen list is run.
+
+## 2026-12-31: Direct questions are answered with the user's own words
+In rounds 3 and 4 the local model wrote 64 answers to direct questions: 53 right, 11 wrong, all with a warning. With a quote of the stored words 60 of 65 were right and none was invented. So a direct question gets a rule answer or a quote; only open requests go to the model, with "I'm not sure, please confirm". Measured on lists that were already seen, so it is a design choice and not a pass rate. Round 4 on a new list, before this change: 18 of 40.

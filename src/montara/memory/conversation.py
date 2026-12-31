@@ -815,8 +815,27 @@ def unsure(text: str) -> str:
     return f"{NOT_SURE}: {text}"
 
 
+_DIRECT = re.compile(  # "Do I play chess?", not "Tell me about my hobbies"
+    r"^\W*(?:(?:and|so|but|ok|hey|btw|also|then|well)\W+)*(?:who|whose|what|which|where|when|how|do|does|did|am|is|are|was"
+    r"|were|have|has|had|will|can|could|should|would)\b",
+    re.I,
+)
+
+
+def _closest(question: str, memories: Sequence[RetrievedMemory]) -> list[RetrievedMemory]:
+    """The memories that fit a question best, at most two, the older one first."""
+    asked = _content(question)
+    active = [m for m in memories if m.status == "active"] or list(memories)
+    best = sorted(active, key=lambda m: -(len(asked & _content(m.text)) + m.similarity))[:2]
+    top = len(asked & _content(best[0].text))
+    return sorted((m for m in best if len(asked & _content(m.text)) == top), key=lambda m: m.timestamp)
+
+
 def quote(memories: Sequence[Memory]) -> str:
-    texts = [f'"{m.text}"' for m in memories]
+    """What the user said, in the user's own words."""
+    said = [SAID.search(m.text) for m in memories]
+    own = [s[0].strip()[len("[said: ") : -1] if s else m.text for s, m in zip(said, memories, strict=True)]
+    texts = [f'"{t}"' for t in dict.fromkeys(own)]
     return f"You told me: {_join(texts)}"
 
 
@@ -836,11 +855,9 @@ class Conversation:
             out.texts.append(part.text)
             if part.question:
                 text, mode, memories = self._answer(part.text, as_of, include_past, k)
-                if (
-                    mode != "rule"
-                    or any(SAID.search(m.text) for m in memories)
-                    or self._doubted(memories, part.text)
-                ):
+                quoted = text.startswith("You told me")
+                read_by_model = mode != "rule" or any(SAID.search(m.text) for m in memories)
+                if not quoted and (read_by_model or self._doubted(memories, part.text)):
                     text = unsure(text)
                 self._last = [m.id for m in memories]
                 seen = {m.id for m in out.memories}
@@ -1052,6 +1069,8 @@ class Conversation:
             memories[0].text
         ):  # a wish of others, a joke, a story: only what was said, no yes or no
             return quote(memories[:1]), "extractive", memories
+        if _DIRECT.match(clean(question)):  # the user's own words are never invented; a written answer can be
+            return quote(_closest(question, memories)), "extractive", memories
         memories = self._with_news(question, memories, k, as_of, past)
         answer = self.llm.answer(question, [*memories, *(x for m in memories for x in m.linked)])
         if answer.mode == "llm" and not grounded(answer.text, question, memories):

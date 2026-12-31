@@ -245,7 +245,9 @@ def test_the_chat_says_when_it_is_not_sure(tmp_path):
     chat.reply("I live in Oslo")
     assert chat.reply("Where do I live?").text == "You live in Oslo."  # the rule read this itself
     engine.ingest("I play the violin at weddings", must_keep=True)
-    assert chat.reply("Do I play the violin at weddings?").text.startswith(sure)
+    assert chat.reply("Tell me about the violin at weddings").text.startswith(sure)
+    own_words = 'You told me: "I play the violin at weddings"'
+    assert chat.reply("Do I play the violin at weddings?").text == own_words
     engine.close()
 
 

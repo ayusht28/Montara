@@ -84,7 +84,7 @@ We also generated 40 timelines in which facts change, with questions about the p
 
 ## The Chat
 
-A reviewer wrote three new lists of 40 conversations. The Chat passed 22, 22 and 20 of them; the goal of 36 was not reached (gap G12).
+A reviewer wrote four new lists of 40 conversations. The Chat passed 22, 22, 20 and 18 of them; the goal of 36 was not reached (gap G12).
 
 ## Not available yet
 

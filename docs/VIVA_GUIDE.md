@@ -18,7 +18,7 @@ An AI assistant with long-term memory must decide what to remember, and facts ch
 
 **The memory.** Each fact has `valid_from` and `valid_to`. The engine can store, merge, link and close. It can archive old facts that nobody uses. The user can undo these steps. Every change goes into a log with a hash chain.
 
-**What is weak.** The relation decision (NEW, SAME, ADDS_DETAIL, REPLACES) has a trained and tested model, but the application does not use it, because it misses short chat messages. A simple rule decides instead. The Chat passed only about half of the conversations in three independent reviews.
+**What is weak.** The relation decision (NEW, SAME, ADDS_DETAIL, REPLACES) has a trained and tested model, but the application does not use it, because it misses short chat messages. A simple rule decides instead. The Chat passed only about half of the conversations in four independent reviews.
 
 ### The research questions
 

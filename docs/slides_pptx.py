@@ -218,8 +218,9 @@ def system(d: Deck) -> None:
     d.new("Every message passes Kabir before it is stored", """
 Follow the upper row. A message arrives, and Kabir gives it a score. If the score is too low, the message
 is not stored. Then the memory compares it with similar facts and stores, merges, links or replaces. The
-lower row is a question. It searches only what is true at the asked time, and a local language model
-writes the answer. A simple rule compares the facts. I also trained a model for this step, but it misses
+lower row is a question. It searches only what is true at the asked time. The answer
+comes from a rule or quotes the user's own words. A local language model helps to read unknown wording
+and answers only open requests, with a warning. A simple rule compares the facts. I also trained a model for this step, but it misses
 short chat messages, so the application does not use it.
 """)  # fmt: skip
     d.figure("system", "Path of a message and of a question through the system", 1.35, 4.35)

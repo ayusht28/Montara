@@ -34,7 +34,7 @@ message --> Kabir: worth remembering? --no--> not stored
                      v
             versioned memory: store, merge, link or replace
                      |
-question --> search what is true at that time --> local language model --> answer
+question --> search what is true at that time --> rule, or the user's own words --> answer
 
 Every change --> log with a hash chain
 ```
@@ -227,7 +227,7 @@ The settings are in `configs/base.yaml`, under `distill`. The teacher must clear
 ## Limits
 
 - The relation model was trained and tested on pairs that we generated, not on real messages. The app does not use it and keeps a simple rule (gap G8). The whole memory was measured only on generated timelines (gap G9).
-- The Chat often fails on new wording: it passed 22, 22 and 20 of 40 conversations in three independent reviews (gap G12).
+- The Chat often fails on new wording: it passed 22, 22, 20 and 18 of 40 conversations in four independent reviews (gap G12).
 - The test has only two conversations, the labels are indirect, and the teacher has one seed (gap G10).
 - Kabir reads one message at a time, in English only.
 - There is no login, and the application does not encrypt the database (gap G2).

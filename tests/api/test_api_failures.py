@@ -72,7 +72,7 @@ def test_failing_answer_model_does_not_leak(make_client):  # noqa: F811
 
     client = make_client(llm=Failing(), raise_errors=False)
     client.post("/api/messages", json={"text": "The private words are hidden in the garden"})
-    response = client.post("/api/chat", json={"message": "Who hides private words in the garden?"})
+    response = client.post("/api/chat", json={"message": "Tell me about the private words in the garden"})
     assert response.status_code == 500
     assert "private" not in response.text and "/Users" not in response.text
 
