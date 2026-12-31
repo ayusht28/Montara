@@ -1,0 +1,247 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{url}
+
+\begin{document}
+
+\title{SmritiKavach: Distilled Memory Lifecycle Management for AI Agents}
+
+\author{\IEEEauthorblockN{[[STUDENT NAME]]}
+\IEEEauthorblockA{[[DEPARTMENT]]\\
+{}[[COLLEGE]]\\
+Guide: [[GUIDE]]}}
+
+\maketitle
+
+\begin{abstract}
+An AI assistant with long-term memory must decide which messages to remember and must stay correct when facts change. Large models can make these decisions but are heavy for a laptop. We study one decision, whether a message is worth remembering, and ask if a small classifier learns it better with the help of a larger teacher. A fine-tuned DeBERTa-v3-base is the teacher. The student, Kabir, is a fine-tuned open MiniLM encoder with six layers. A control, Kabir-Base, is the same student trained on labels alone with the same data, order, seeds and settings. Kabir reaches a test PR-AUC of 0.714 (standard deviation 0.011), Kabir-Base 0.703 (standard deviation 0.010). The gain is 0.011, about as large as the spread over the seeds, and Kabir is higher for 2 of 3 seeds. This is a small gain on this data, not a proven one. On the validation conversations, the two students were almost equal. The teacher reaches a test PR-AUC of 0.725. Its difference from Kabir is not clear on our test, which does not mean that the two are equal. Kabir is 8.1 times smaller than the teacher and 5.9 times faster on the CPU of our laptop. Kabir runs in a local application whose memory gives each fact a start date and an end date. The model that recognises replaced facts is not trained yet, and the effect of the memory on answers is not measured.
+\end{abstract}
+
+\begin{IEEEkeywords}
+AI agents, long-term memory, knowledge distillation, text classification, versioned memory
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+A language model does not remember earlier conversations by itself. An assistant that should know its user keeps a memory outside the model. It saves messages, searches them when a question arrives, and adds the best matches to the prompt.
+
+Two problems appear. If everything is saved, small talk competes with useful facts. And facts change: after ``I live in Pune'' and ``I have moved to Mumbai'', a memory without dates may return the old city. We call the handling of a memory from its arrival to its archiving \emph{memory lifecycle management}.
+
+A large model can judge each message, but this work is needed for every message, and private chats should stay on the user's computer. Knowledge distillation trains a small model with the help of a larger one~\cite{1503.02531}. It is not certain that the teacher helps, because a small model may learn the task from labels alone. We therefore ask:
+
+\begin{itemize}
+\item \textbf{RQ1.} How much of the teacher's quality does the small student keep, and at what size and CPU speed?
+\item \textbf{RQ2.} Does distillation beat training the same student on labels alone?
+\end{itemize}
+
+Two further questions are open and are not answered here: whether a learned decision about the relation between a new message and an old memory gives fewer outdated answers (RQ3), and what each part of the memory adds (RQ4).
+
+\section{Related Work}
+
+Our descriptions of other papers are based on their abstracts. We do not compare numbers, because the test setups differ.
+
+\textbf{Memory systems.} Mem0 extracts, combines and retrieves important information~\cite{2504.19413}. Zep uses a knowledge graph that keeps historical relations~\cite{2501.13956}. ChronoMem adds version control~\cite{2607.27773}, and FadeMem adds forgetting by decay~\cite{2601.18642}. Dated facts, versions and forgetting are therefore not new.
+
+\textbf{Deciding what to store.} A-MAC treats admission to memory as a separate decision with five factors~\cite{2603.04549}. SLICE-Mem uses a compact classifier to find user messages worth keeping~\cite{2610.33015}. MemReader trains a small distilled model and a larger one for memory extraction~\cite{2604.07877}. Our question is narrower: what does a teacher add to such a classifier?
+
+\textbf{Distillation for memory.} MemLoRA is the closest work~\cite{2512.04763}. It distils small language models with adapters for knowledge extraction, memory update and answering. We distil a small encoder that gives one score, and compare it with the same encoder trained without a teacher. The abstract of MemLoRA does not mention such a control.
+
+\textbf{Updating and benchmarks.} Memory-R1 trains a model with reinforcement learning to add, update or delete memories~\cite{2508.19828}. Supersede studies the use of outdated facts~\cite{2606.27472}. LoCoMo~\cite{2402.17753} and LongMemEval~\cite{2410.10813} test long-term memory, Memora measures reliance on outdated memory~\cite{2604.20006}, and MEMFORGET tests selective forgetting~\cite{2612.44150}.
+
+We make no claim of a new method. Our contribution is a controlled comparison and a complete local application.
+
+\section{Method}
+
+\subsection{Data}
+
+LoCoMo has ten long conversations, written by language-model agents and then checked and edited by people. For each question, it names the messages that hold the evidence. A message gets label 1 if it is evidence for at least one question, and 0 otherwise. A label of 0 means ``not known to be needed'', not ``useless''. No AI model gave a label.
+
+Table~\ref{tab:keep_data} shows the split. It is by whole conversation, in file order. We removed 2 training messages whose text also occurs in validation or test. The models see only the text of one message.
+
+\begin{table*}[!t]
+\caption{Messages for the Keep Decision}
+\label{tab:keep_data}
+\centering
+\footnotesize
+\begin{tabular}{llll}
+\hline
+Split & Conversations & Messages & Marked as worth remembering \\
+\hline
+Train & 6 & 3,433 & 811 \\
+Validation & 2 & 1,370 & 300 \\
+Test & 2 & 1,077 & 319 \\
+\hline
+\end{tabular}
+\end{table*}
+
+\subsection{Models and Loss}
+
+The teacher is DeBERTa-v3-base~\cite{2111.09543}. The student is a MiniLM encoder with six layers~\cite{2002.10957}. In both, the state of the first token goes through dropout into one linear output. Kabir is thus a fine-tuned open model and was not built from zero. Fig.~\ref{fig:training} shows the training. Kabir minimises
+\begin{equation}
+\alpha T^2 \, \mathrm{KL}(q^{T}_{\mathrm{t}} \,\|\, q^{T}_{\mathrm{s}}) + (1 - \alpha) \, \mathrm{CE}(y, q_{\mathrm{s}}) ,
+\label{eq:loss}
+\end{equation}
+where $q^{T}_{\mathrm{t}}$ and $q^{T}_{\mathrm{s}}$ are the probabilities of teacher and student after dividing the raw outputs by the temperature $T$. We use $T = 2$ and $\alpha = 0.5$. Kabir-Base uses only the label loss, which is (\ref{eq:loss}) with $\alpha = 0$. Messages with label 1 are fewer and get a higher weight in the label loss.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{generated/figures/training.png}
+\caption{How the teacher trains Kabir. Kabir-Base never sees the teacher.}
+\label{fig:training}
+\end{figure*}
+
+\subsection{Fair Comparison}
+
+Both students get the same rows, order, seeds (0, 1 and 2), epochs (6), batch size (32), learning rate and dropout. The settings were fixed before the first training run and were not tuned. The teacher was trained once. For every model, the epoch with the best validation PR-AUC is kept, and calibration and the decision limit are fitted on validation data. A TF-IDF word model with logistic regression is the simple baseline.
+
+\subsection{Checks}
+
+The teacher is distilled only if it beats the word model on validation by at least 0.03 in PR-AUC, with a 95\% interval above 0. The saved soft scores must be finite, differ between messages and match the training rows. Automated tests show that $\alpha = 0$ gives the same model as training on labels only, that the distillation loss falls, and that the teacher does not change.
+
+\subsection{Test}
+
+All data, settings and weights are frozen by their hashes, and then the test runs once. We report precision, recall, F1, PR-AUC, size, CPU speed for one message, and agreement with the teacher. We use one simple rule: a difference between the two students can count only if it is larger than the larger standard deviation over the seeds. We add paired intervals from 5,000 resamples of the test messages. These rules for reading the result were not saved before the test. They do not cover the choice of the two conversations. We call a gain proven on this data only if the rule is met, Kabir is higher for every seed, and the intervals of PR-AUC and F1 both lie above 0.
+
+\section{Results}
+
+On validation, the PR-AUC of the teacher is higher than that of the word model by 0.127. The interval from resampled messages goes from 0.074 to 0.177, and the needed gain was 0.03. The teacher passed the check. The teacher gave a soft score to 3,433 training messages, with 3,432 different values. When 64 of them were scored again one by one, the largest difference was 0.000004. All checks passed.
+
+Table~\ref{tab:quality} and Fig.~\ref{fig:test} show the quality on the test conversations. Values of Kabir and Kabir-Base are given as a mean over 3 seeds, with the standard deviation.
+
+\begin{table*}[!t]
+\caption{Quality on the Test Conversations}
+\label{tab:quality}
+\centering
+\footnotesize
+\begin{tabular}{lllll}
+\hline
+Model & Precision & Recall & F1 & PR-AUC \\
+\hline
+DeBERTa-v3-base (teacher) & 0.694 & 0.589 & 0.637 & 0.725 \\
+Kabir (distilled) & 0.645 $\pm$ 0.013 & 0.654 $\pm$ 0.046 & 0.649 $\pm$ 0.020 & 0.714 $\pm$ 0.011 \\
+Kabir-Base (no distillation) & 0.639 $\pm$ 0.024 & 0.651 $\pm$ 0.093 & 0.641 $\pm$ 0.033 & 0.703 $\pm$ 0.010 \\
+Word model (TF-IDF) & 0.611 & 0.636 & 0.624 & 0.667 \\
+\hline
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{generated/figures/test.png}
+\caption{PR-AUC on the two test conversations, with every seed.}
+\label{fig:test}
+\end{figure*}
+
+\textbf{RQ1.} Kabir reaches a test PR-AUC of 0.714 (standard deviation 0.011), the teacher 0.725. This difference is not clear on our test, which does not mean that the two are equal. The interval for the PR-AUC of the teacher minus that of Kabir goes from -0.018 to 0.037. The F1 of the teacher is not higher than that of Kabir: 0.637 against 0.649 (standard deviation 0.020). The interval for this difference goes from -0.040 to 0.016. Kabir is 8.1 times smaller than the teacher and 5.9 times faster on the CPU of our laptop. Kabir has 22,565,761 parameters and a file of 90.3 MB. The teacher has 183,832,321 parameters and a file of 735.4 MB. One message takes 4.59 ms with Kabir and 27.21 ms with the teacher (median). Table~\ref{tab:cost} gives the details.
+
+\begin{table*}[!t]
+\caption{Size and CPU Speed for One Message}
+\label{tab:cost}
+\centering
+\footnotesize
+\begin{tabular}{lllll}
+\hline
+Model & Parameters & File size, MB & CPU p50, ms & CPU p95, ms \\
+\hline
+DeBERTa-v3-base (teacher) & 183,832,321 & 735.4 & 27.21 & 39.62 \\
+Kabir (distilled) & 22,565,761 & 90.3 & 4.59 & 6.38 \\
+Kabir-Base (no distillation) & 22,565,761 & 90.3 & 4.55 & 6.37 \\
+\hline
+\end{tabular}
+\end{table*}
+
+\textbf{RQ2.} Kabir reaches a test PR-AUC of 0.714 (standard deviation 0.011), Kabir-Base 0.703 (standard deviation 0.010). The gain is 0.011, about as large as the spread over the seeds, and Kabir is higher for 2 of 3 seeds. This is a small gain on this data, not a proven one. Our simple rule is only just met: the gain is 0.0110 and the larger standard deviation is 0.0109. The interval for the PR-AUC difference goes from 0.003 to 0.019. It lies above 0, but it covers only the choice of messages. It does not cover the choice of the two test conversations or a new training run. F1 is 0.649 (standard deviation 0.020) for Kabir and 0.641 (standard deviation 0.033) for Kabir-Base. The interval for this difference goes from -0.005 to 0.020, so it is not clear. On the validation conversations, Kabir and Kabir-Base had almost the same PR-AUC: 0.625 and 0.625 (seed 0), 0.597 and 0.597 (seed 1), 0.637 and 0.640 (seed 2).
+
+\textbf{Simple baseline.} The word model reaches a test PR-AUC of 0.667 and an F1 of 0.624. In PR-AUC, every run of the neural models is above it. In F1, 1 of 7 neural runs is not above it: Kabir-Base with seed 0.
+
+\textbf{Agreement.} Agreement with the teacher, Kabir against Kabir-Base: same decision 0.907 against 0.891, kappa 0.768 against 0.731, rank correlation 0.893 against 0.872. Kabir is closer to the teacher in all three. This is what distillation should do. It does not by itself make the decisions more correct. Table~\ref{tab:agreement} gives further measures.
+
+\begin{table*}[!t]
+\caption{Agreement with the Teacher on the Test Conversations}
+\label{tab:agreement}
+\centering
+\footnotesize
+\begin{tabular}{llll}
+\hline
+Compared with the teacher & Same decision & Cohen's kappa & Rank correlation \\
+\hline
+Kabir (distilled) & 0.907 $\pm$ 0.013 & 0.768 $\pm$ 0.027 & 0.893 $\pm$ 0.008 \\
+Kabir-Base (no distillation) & 0.891 $\pm$ 0.022 & 0.731 $\pm$ 0.037 & 0.872 $\pm$ 0.016 \\
+\hline
+\end{tabular}
+\end{table*}
+
+\textbf{Model in the application.} The application uses seed 2 of Kabir. It had the best validation PR-AUC and was chosen before the test. On the test it reaches a PR-AUC of 0.705, the lowest of the Kabir seeds. We did not change the choice afterwards.
+
+\textbf{Possible reasons.} There are several possible reasons why the teacher adds little or nothing. We did not test them. There are only 3,433 training messages. The labels are indirect and noisy, and the teacher learned the same noise. In a yes or no task, the labels may already hold most of the information. The temperature and alpha were fixed and not tuned. And the teacher itself is only a little better than the students, so it has little to pass on.
+
+\section{Application}
+
+Fig.~\ref{fig:system} shows the path of a message and of a question. Kabir decides whether to keep a message. Each memory has a start date and an end date. If a fact is replaced, the old memory is closed and not deleted, so a question can ask for the present or for a past date. The memory also supports merging, links, archiving and undo, and writes each change to a log with a hash chain. Automated tests check these functions. Search uses a Sentence-BERT model~\cite{1908.10084}, and a local Qwen2.5 model~\cite{2412.15115} writes answers.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{generated/figures/system.png}
+\caption{Path of a message (top) and of a question (bottom).}
+\label{fig:system}
+\end{figure*}
+
+The relation between a new message and an old memory (new, same, adds detail, replaces) needs a second trained model, which is not available yet. The real application therefore stores each kept message as its own memory. Only a marked demo mode with simple rules shows replacing and merging.
+
+\section{Limitations}
+
+The test has two conversations, and the labels depend on the questions of one dataset. LoCoMo is not a record of real chats. Three seeds give only a rough spread, and all of them share one teacher. The teacher scored its own training messages, so its soft scores may be too sure. The temperature and $\alpha$ were not tuned. Validation data was used for several choices. The models read one message at a time, in English. Speed was measured on one laptop. The effect of the memory on answers is not measured.
+
+\section{Conclusion}
+
+We compared a small distilled classifier for memory admission with its teacher and with the same classifier trained without a teacher. Kabir reaches a test PR-AUC of 0.714 (standard deviation 0.011), Kabir-Base 0.703 (standard deviation 0.010). The gain is 0.011, about as large as the spread over the seeds, and Kabir is higher for 2 of 3 seeds. This is a small gain on this data, not a proven one. Kabir is 8.1 times smaller than the teacher and 5.9 times faster on the CPU of our laptop. The next steps are the relation decision, a test of outdated answers, and soft scores from a teacher that did not see the scored messages.
+
+\section*{Use of AI}
+
+Claude Code, an AI programming assistant, was used to write code, tests and drafts of the documents under the direction of the student. It gave no labels and no training data to the models in this paper.
+
+\begin{thebibliography}{99}
+\bibitem{1503.02531}
+G. Hinton, O. Vinyals, and J. Dean, ``Distilling the Knowledge in a Neural Network,'' arXiv:1503.02531, 2015.
+\bibitem{2504.19413}
+P. Chhikara, D. Khant, S. Aryan, T. Singh, and D. Yadav, ``Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory,'' arXiv:2504.19413, 2025.
+\bibitem{2501.13956}
+P. Rasmussen, P. Paliychuk, T. Beauvais, J. Ryan, and D. Chalef, ``Zep: A Temporal Knowledge Graph Architecture for Agent Memory,'' arXiv:2501.13956, 2025.
+\bibitem{2607.27773}
+Y. Su, W. Xu, C. Zuo, and E. Bertino, ``ChronoMem: Version Control and Semantic Rollback for Large Language Model Agent Memory,'' arXiv:2607.27773, 2026.
+\bibitem{2601.18642}
+L. Wei, X. Peng, X. Dong, N. Xie, and B. Wang, ``FadeMem: Biologically-Inspired Forgetting for Efficient Agent Memory,'' arXiv:2601.18642, 2026.
+\bibitem{2603.04549}
+G. Zhang et al., ``Adaptive Memory Admission Control for LLM Agents,'' arXiv:2603.04549, 2026.
+\bibitem{2610.33015}
+X. Chen, D. Jin, L. Shu, D. Sun, and X. Tao, ``SLICE-Mem: Salience-Gated Lightweight Information Curation for Efficient LLM Agent Memory,'' arXiv:2610.33015, 2026.
+\bibitem{2604.07877}
+J. Kang, C. Li, D. Chen, B. Tang, F. Xiong, and Z. Li, ``MemReader: From Passive to Active Extraction for Long-Term Agent Memory,'' arXiv:2604.07877, 2026.
+\bibitem{2512.04763}
+M. Bini, O. Bohdal, U. Michieli, Z. Akata, M. Ozay, and T. Ceritli, ``MemLoRA: Distilling Expert Adapters for On-Device Memory Systems,'' arXiv:2512.04763, 2025.
+\bibitem{2508.19828}
+S. Yan et al., ``Memory-R1: Enhancing Large Language Model Agents to Manage and Utilize Memories via Reinforcement Learning,'' arXiv:2508.19828, 2025.
+\bibitem{2606.27472}
+V. Patel, ``Supersede: Diagnosing and Training the Memory-Update Gap in LLM Agents,'' arXiv:2606.27472, 2026.
+\bibitem{2402.17753}
+A. Maharana, D.-H. Lee, S. Tulyakov, M. Bansal, F. Barbieri, and Y. Fang, ``Evaluating Very Long-Term Conversational Memory of LLM Agents,'' arXiv:2402.17753, 2024.
+\bibitem{2410.10813}
+D. Wu, H. Wang, W. Yu, Y. Zhang, K.-W. Chang, and D. Yu, ``LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory,'' arXiv:2410.10813, 2024.
+\bibitem{2604.20006}
+M. N. Uddin, K. Shubham, E. Blanco, C. Baral, and G. Wang, ``From Recall to Forgetting: Benchmarking Long-Term Memory for Personalized Agents,'' arXiv:2604.20006, 2026.
+\bibitem{2612.44150}
+W. Tan, X. Huang, and J. Sang, ``Can Personalized Agents Really Forget? A Multi-Scenario Benchmark for Selective Forgetting,'' arXiv:2612.44150, 2026.
+\bibitem{2111.09543}
+P. He, J. Gao, and W. Chen, ``DeBERTaV3: Improving DeBERTa using ELECTRA-Style Pre-Training with Gradient-Disentangled Embedding Sharing,'' arXiv:2111.09543, 2021.
+\bibitem{2002.10957}
+W. Wang, F. Wei, L. Dong, H. Bao, N. Yang, and M. Zhou, ``MiniLM: Deep Self-Attention Distillation for Task-Agnostic Compression of Pre-Trained Transformers,'' arXiv:2002.10957, 2020.
+\bibitem{1908.10084}
+N. Reimers and I. Gurevych, ``Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks,'' arXiv:1908.10084, 2019.
+\bibitem{2412.15115}
+Qwen et al., ``Qwen2.5 Technical Report,'' arXiv:2412.15115, 2024.
+\end{thebibliography}
+
+\end{document}

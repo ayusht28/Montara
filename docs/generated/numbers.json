@@ -1,0 +1,3088 @@
+[
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir/pr_auc/mean",
+    "format": ".3f",
+    "text": "0.714"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir/pr_auc/std",
+    "format": ".3f",
+    "text": "0.011"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir_base/pr_auc/mean",
+    "format": ".3f",
+    "text": "0.703"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir_base/pr_auc/std",
+    "format": ".3f",
+    "text": "0.010"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "seeds_where_kabir_has_higher_pr_auc",
+    "format": "d",
+    "text": "2",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "comparisons/kabir_minus_kabir_base/pr_auc/difference",
+    "format": ".3f",
+    "text": "0.011",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.625",
+    "source": "results/validation/distill/kabir_seed0.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.625",
+    "source": "results/validation/distill/kabir_base_seed0.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.597",
+    "source": "results/validation/distill/kabir_seed1.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.597",
+    "source": "results/validation/distill/kabir_base_seed1.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.637",
+    "source": "results/validation/distill/kabir_seed2.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.640",
+    "source": "results/validation/distill/kabir_base_seed2.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/teacher/seed0/test/pr_auc",
+    "format": ".3f",
+    "text": "0.725"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "times_smaller_than_teacher",
+    "format": ".1f",
+    "text": "8.1",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "times_faster_than_teacher",
+    "format": ".1f",
+    "text": "5.9",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "removed_from_train_because_text_is_in_val_or_test",
+    "format": "d",
+    "text": "2",
+    "source": "results/validation/distill/data.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "train/messages",
+    "format": ",d",
+    "text": "3,433",
+    "source": "results/validation/distill/data.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "train/worth_remembering",
+    "format": ",d",
+    "text": "811",
+    "source": "results/validation/distill/data.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/messages",
+    "format": ",d",
+    "text": "1,370",
+    "source": "results/validation/distill/data.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/worth_remembering",
+    "format": ",d",
+    "text": "300",
+    "source": "results/validation/distill/data.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "test/messages",
+    "format": ",d",
+    "text": "1,077",
+    "source": "results/validation/distill/data.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "test/worth_remembering",
+    "format": ",d",
+    "text": "319",
+    "source": "results/validation/distill/data.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "counts/train/pairs",
+    "format": "d",
+    "text": "6000",
+    "source": "data/processed/relation_checks.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "counts/train/topics",
+    "format": "d",
+    "text": "39",
+    "source": "data/processed/relation_checks.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "counts/train/distinct_old_texts",
+    "format": "d",
+    "text": "1493",
+    "source": "data/processed/relation_checks.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "counts/train/hard_case_share",
+    "format": ".3f",
+    "text": "0.322",
+    "source": "data/processed/relation_checks.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "counts/val/pairs",
+    "format": "d",
+    "text": "1200",
+    "source": "data/processed/relation_checks.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "counts/val/topics",
+    "format": "d",
+    "text": "12",
+    "source": "data/processed/relation_checks.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "counts/val/distinct_old_texts",
+    "format": "d",
+    "text": "300",
+    "source": "data/processed/relation_checks.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "counts/val/hard_case_share",
+    "format": ".3f",
+    "text": "0.323",
+    "source": "data/processed/relation_checks.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "counts/test/pairs",
+    "format": "d",
+    "text": "1200",
+    "source": "data/processed/relation_checks.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "counts/test/topics",
+    "format": "d",
+    "text": "12",
+    "source": "data/processed/relation_checks.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "counts/test/distinct_old_texts",
+    "format": "d",
+    "text": "300",
+    "source": "data/processed/relation_checks.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "counts/test/hard_case_share",
+    "format": ".3f",
+    "text": "0.301",
+    "source": "data/processed/relation_checks.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "word_model/new_only/val_macro_f1",
+    "format": ".3f",
+    "text": "0.482",
+    "source": "data/processed/relation_checks.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "limits/new_only_macro_f1",
+    "format": ".2f",
+    "text": "0.50",
+    "source": "data/processed/relation_checks.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "word_model/old_only/val_macro_f1",
+    "format": ".3f",
+    "text": "0.100",
+    "source": "data/processed/relation_checks.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "limits/old_only_macro_f1",
+    "format": ".2f",
+    "text": "0.35",
+    "source": "data/processed/relation_checks.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "word_model/both_texts/val_macro_f1",
+    "format": ".3f",
+    "text": "0.498",
+    "source": "data/processed/relation_checks.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "pr_auc_gain_over_word_model",
+    "format": ".3f",
+    "text": "0.127",
+    "source": "results/validation/distill/teacher_check.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "interval_95/0",
+    "format": ".3f",
+    "text": "0.074",
+    "source": "results/validation/distill/teacher_check.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "interval_95/1",
+    "format": ".3f",
+    "text": "0.177",
+    "source": "results/validation/distill/teacher_check.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "needed_gain",
+    "format": ".2f",
+    "text": "0.03",
+    "source": "results/validation/distill/teacher_check.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "rows",
+    "format": ",d",
+    "text": "3,433",
+    "source": "results/validation/distill/soft_scores.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "distinct_values",
+    "format": ",d",
+    "text": "3,432",
+    "source": "results/validation/distill/soft_scores.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "largest_difference_when_64_rows_are_scored_again",
+    "format": ".6f",
+    "text": "0.000004",
+    "source": "results/validation/distill/soft_scores.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "test_share_worth_remembering",
+    "format": ".3f",
+    "text": "0.296"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "comparisons/kabir_minus_kabir_base/pr_auc/difference",
+    "format": ".4f",
+    "text": "0.0110",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir/pr_auc/std",
+    "format": ".4f",
+    "text": "0.0109"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir/f1/mean",
+    "format": ".3f",
+    "text": "0.649"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir/f1/std",
+    "format": ".3f",
+    "text": "0.020"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir_base/f1/mean",
+    "format": ".3f",
+    "text": "0.641"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir_base/f1/std",
+    "format": ".3f",
+    "text": "0.033"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "comparisons/kabir_minus_kabir_base/pr_auc/low",
+    "format": ".3f",
+    "text": "0.003",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "comparisons/kabir_minus_kabir_base/pr_auc/high",
+    "format": ".3f",
+    "text": "0.019",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "comparisons/kabir_minus_kabir_base/f1/low",
+    "format": ".3f",
+    "text": "-0.005",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "comparisons/kabir_minus_kabir_base/f1/high",
+    "format": ".3f",
+    "text": "0.020",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "comparisons/teacher_minus_kabir/pr_auc/low",
+    "format": ".3f",
+    "text": "-0.018",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "comparisons/teacher_minus_kabir/pr_auc/high",
+    "format": ".3f",
+    "text": "0.037",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/teacher/seed0/test/f1",
+    "format": ".3f",
+    "text": "0.637"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "comparisons/teacher_minus_kabir/f1/low",
+    "format": ".3f",
+    "text": "-0.040",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "comparisons/teacher_minus_kabir/f1/high",
+    "format": ".3f",
+    "text": "0.016",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/word_model/test/pr_auc",
+    "format": ".3f",
+    "text": "0.667"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/word_model/test/f1",
+    "format": ".3f",
+    "text": "0.624"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/kabir/seed2/test/pr_auc",
+    "format": ".3f",
+    "text": "0.705"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir/same_decision/mean",
+    "format": ".3f",
+    "text": "0.907"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir_base/same_decision/mean",
+    "format": ".3f",
+    "text": "0.891"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir/kappa/mean",
+    "format": ".3f",
+    "text": "0.768"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir_base/kappa/mean",
+    "format": ".3f",
+    "text": "0.731"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir/score_rank_correlation/mean",
+    "format": ".3f",
+    "text": "0.893"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir_base/score_rank_correlation/mean",
+    "format": ".3f",
+    "text": "0.872"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/kabir/seed2/parameters",
+    "format": ",d",
+    "text": "22,565,761"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/kabir/seed2/weight_bytes",
+    "format": ".1f",
+    "scale": 1e-06,
+    "text": "90.3"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/kabir/seed2/cpu/p50_ms",
+    "format": ".2f",
+    "text": "4.59"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/teacher/seed0/parameters",
+    "format": ",d",
+    "text": "183,832,321"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/teacher/seed0/weight_bytes",
+    "format": ".1f",
+    "scale": 1e-06,
+    "text": "735.4"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/teacher/seed0/cpu/p50_ms",
+    "format": ".2f",
+    "text": "27.21"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "best_epoch",
+    "format": "d",
+    "text": "3",
+    "source": "results/validation/distill/teacher_seed0.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/precision",
+    "format": ".3f",
+    "text": "0.595",
+    "source": "results/validation/distill/teacher_seed0.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/recall",
+    "format": ".3f",
+    "text": "0.783",
+    "source": "results/validation/distill/teacher_seed0.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/f1",
+    "format": ".3f",
+    "text": "0.676",
+    "source": "results/validation/distill/teacher_seed0.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.658",
+    "source": "results/validation/distill/teacher_seed0.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "best_epoch",
+    "format": "d",
+    "text": "4",
+    "source": "results/validation/distill/kabir_seed0.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/precision",
+    "format": ".3f",
+    "text": "0.584",
+    "source": "results/validation/distill/kabir_seed0.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/recall",
+    "format": ".3f",
+    "text": "0.803",
+    "source": "results/validation/distill/kabir_seed0.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/f1",
+    "format": ".3f",
+    "text": "0.676",
+    "source": "results/validation/distill/kabir_seed0.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "best_epoch",
+    "format": "d",
+    "text": "4",
+    "source": "results/validation/distill/kabir_base_seed0.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/precision",
+    "format": ".3f",
+    "text": "0.573",
+    "source": "results/validation/distill/kabir_base_seed0.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/recall",
+    "format": ".3f",
+    "text": "0.773",
+    "source": "results/validation/distill/kabir_base_seed0.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/f1",
+    "format": ".3f",
+    "text": "0.658",
+    "source": "results/validation/distill/kabir_base_seed0.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "best_epoch",
+    "format": "d",
+    "text": "3",
+    "source": "results/validation/distill/kabir_seed1.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/precision",
+    "format": ".3f",
+    "text": "0.557",
+    "source": "results/validation/distill/kabir_seed1.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/recall",
+    "format": ".3f",
+    "text": "0.827",
+    "source": "results/validation/distill/kabir_seed1.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/f1",
+    "format": ".3f",
+    "text": "0.666",
+    "source": "results/validation/distill/kabir_seed1.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "best_epoch",
+    "format": "d",
+    "text": "3",
+    "source": "results/validation/distill/kabir_base_seed1.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/precision",
+    "format": ".3f",
+    "text": "0.559",
+    "source": "results/validation/distill/kabir_base_seed1.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/recall",
+    "format": ".3f",
+    "text": "0.800",
+    "source": "results/validation/distill/kabir_base_seed1.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/f1",
+    "format": ".3f",
+    "text": "0.658",
+    "source": "results/validation/distill/kabir_base_seed1.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "best_epoch",
+    "format": "d",
+    "text": "5",
+    "source": "results/validation/distill/kabir_seed2.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/precision",
+    "format": ".3f",
+    "text": "0.542",
+    "source": "results/validation/distill/kabir_seed2.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/recall",
+    "format": ".3f",
+    "text": "0.840",
+    "source": "results/validation/distill/kabir_seed2.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/f1",
+    "format": ".3f",
+    "text": "0.659",
+    "source": "results/validation/distill/kabir_seed2.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "best_epoch",
+    "format": "d",
+    "text": "4",
+    "source": "results/validation/distill/kabir_base_seed2.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/precision",
+    "format": ".3f",
+    "text": "0.530",
+    "source": "results/validation/distill/kabir_base_seed2.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/recall",
+    "format": ".3f",
+    "text": "0.873",
+    "source": "results/validation/distill/kabir_base_seed2.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/f1",
+    "format": ".3f",
+    "text": "0.660",
+    "source": "results/validation/distill/kabir_base_seed2.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/precision",
+    "format": ".3f",
+    "text": "0.503",
+    "source": "results/validation/distill/baseline.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/recall",
+    "format": ".3f",
+    "text": "0.800",
+    "source": "results/validation/distill/baseline.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/f1",
+    "format": ".3f",
+    "text": "0.618",
+    "source": "results/validation/distill/baseline.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.531",
+    "source": "results/validation/distill/baseline.json"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/teacher/seed0/test/precision",
+    "format": ".3f",
+    "text": "0.694"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/teacher/seed0/test/recall",
+    "format": ".3f",
+    "text": "0.589"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir/precision/mean",
+    "format": ".3f",
+    "text": "0.645"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir/precision/std",
+    "format": ".3f",
+    "text": "0.013"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir/recall/mean",
+    "format": ".3f",
+    "text": "0.654"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir/recall/std",
+    "format": ".3f",
+    "text": "0.046"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir_base/precision/mean",
+    "format": ".3f",
+    "text": "0.639"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir_base/precision/std",
+    "format": ".3f",
+    "text": "0.024"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir_base/recall/mean",
+    "format": ".3f",
+    "text": "0.651"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir_base/recall/std",
+    "format": ".3f",
+    "text": "0.093"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/word_model/test/precision",
+    "format": ".3f",
+    "text": "0.611"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/word_model/test/recall",
+    "format": ".3f",
+    "text": "0.636"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/kabir/seed0/test/precision",
+    "format": ".3f",
+    "text": "0.648"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/kabir/seed0/test/recall",
+    "format": ".3f",
+    "text": "0.605"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/kabir/seed0/test/f1",
+    "format": ".3f",
+    "text": "0.626"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/kabir/seed0/test/pr_auc",
+    "format": ".3f",
+    "text": "0.711"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/kabir_base/seed0/test/precision",
+    "format": ".3f",
+    "text": "0.663"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/kabir_base/seed0/test/recall",
+    "format": ".3f",
+    "text": "0.561"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/kabir_base/seed0/test/f1",
+    "format": ".3f",
+    "text": "0.608"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/kabir_base/seed0/test/pr_auc",
+    "format": ".3f",
+    "text": "0.692"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/kabir/seed1/test/precision",
+    "format": ".3f",
+    "text": "0.655"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/kabir/seed1/test/recall",
+    "format": ".3f",
+    "text": "0.661"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/kabir/seed1/test/f1",
+    "format": ".3f",
+    "text": "0.658"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/kabir/seed1/test/pr_auc",
+    "format": ".3f",
+    "text": "0.726"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/kabir_base/seed1/test/precision",
+    "format": ".3f",
+    "text": "0.638"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/kabir_base/seed1/test/recall",
+    "format": ".3f",
+    "text": "0.646"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/kabir_base/seed1/test/f1",
+    "format": ".3f",
+    "text": "0.642"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/kabir_base/seed1/test/pr_auc",
+    "format": ".3f",
+    "text": "0.711"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/kabir/seed2/test/precision",
+    "format": ".3f",
+    "text": "0.631"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/kabir/seed2/test/recall",
+    "format": ".3f",
+    "text": "0.696"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/kabir/seed2/test/f1",
+    "format": ".3f",
+    "text": "0.662"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/kabir_base/seed2/test/precision",
+    "format": ".3f",
+    "text": "0.615"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/kabir_base/seed2/test/recall",
+    "format": ".3f",
+    "text": "0.746"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/kabir_base/seed2/test/f1",
+    "format": ".3f",
+    "text": "0.674"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/kabir_base/seed2/test/pr_auc",
+    "format": ".3f",
+    "text": "0.706"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir/same_decision/std",
+    "format": ".3f",
+    "text": "0.013"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir/kappa/std",
+    "format": ".3f",
+    "text": "0.027"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir/score_rank_correlation/std",
+    "format": ".3f",
+    "text": "0.008"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir_base/same_decision/std",
+    "format": ".3f",
+    "text": "0.022"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir_base/kappa/std",
+    "format": ".3f",
+    "text": "0.037"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "summary/kabir_base/score_rank_correlation/std",
+    "format": ".3f",
+    "text": "0.016"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/teacher/seed0/cpu/p95_ms",
+    "format": ".2f",
+    "text": "39.62"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/kabir/seed2/cpu/p95_ms",
+    "format": ".2f",
+    "text": "6.38"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/kabir_base/seed2/parameters",
+    "format": ",d",
+    "text": "22,565,761"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/kabir_base/seed2/weight_bytes",
+    "format": ".1f",
+    "scale": 1e-06,
+    "text": "90.3"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/kabir_base/seed2/cpu/p50_ms",
+    "format": ".2f",
+    "text": "4.55"
+  },
+  {
+    "file": "docs/report.docx",
+    "key": "models/kabir_base/seed2/cpu/p95_ms",
+    "format": ".2f",
+    "text": "6.37"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "train/messages",
+    "format": ",d",
+    "text": "3,433",
+    "source": "results/validation/distill/data.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "train/worth_remembering",
+    "format": ",d",
+    "text": "811",
+    "source": "results/validation/distill/data.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "val/messages",
+    "format": ",d",
+    "text": "1,370",
+    "source": "results/validation/distill/data.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "val/worth_remembering",
+    "format": ",d",
+    "text": "300",
+    "source": "results/validation/distill/data.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "test/messages",
+    "format": ",d",
+    "text": "1,077",
+    "source": "results/validation/distill/data.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "test/worth_remembering",
+    "format": ",d",
+    "text": "319",
+    "source": "results/validation/distill/data.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "models/teacher/seed0/test/precision",
+    "format": ".3f",
+    "text": "0.694"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "models/teacher/seed0/test/recall",
+    "format": ".3f",
+    "text": "0.589"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "models/teacher/seed0/test/f1",
+    "format": ".3f",
+    "text": "0.637"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "models/teacher/seed0/test/pr_auc",
+    "format": ".3f",
+    "text": "0.725"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "summary/kabir/precision/mean",
+    "format": ".3f",
+    "text": "0.645"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "summary/kabir/precision/std",
+    "format": ".3f",
+    "text": "0.013"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "summary/kabir/recall/mean",
+    "format": ".3f",
+    "text": "0.654"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "summary/kabir/recall/std",
+    "format": ".3f",
+    "text": "0.046"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "summary/kabir/f1/mean",
+    "format": ".3f",
+    "text": "0.649"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "summary/kabir/f1/std",
+    "format": ".3f",
+    "text": "0.020"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "summary/kabir/pr_auc/mean",
+    "format": ".3f",
+    "text": "0.714"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "summary/kabir/pr_auc/std",
+    "format": ".3f",
+    "text": "0.011"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "summary/kabir_base/precision/mean",
+    "format": ".3f",
+    "text": "0.639"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "summary/kabir_base/precision/std",
+    "format": ".3f",
+    "text": "0.024"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "summary/kabir_base/recall/mean",
+    "format": ".3f",
+    "text": "0.651"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "summary/kabir_base/recall/std",
+    "format": ".3f",
+    "text": "0.093"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "summary/kabir_base/f1/mean",
+    "format": ".3f",
+    "text": "0.641"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "summary/kabir_base/f1/std",
+    "format": ".3f",
+    "text": "0.033"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "summary/kabir_base/pr_auc/mean",
+    "format": ".3f",
+    "text": "0.703"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "summary/kabir_base/pr_auc/std",
+    "format": ".3f",
+    "text": "0.010"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "models/word_model/test/precision",
+    "format": ".3f",
+    "text": "0.611"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "models/word_model/test/recall",
+    "format": ".3f",
+    "text": "0.636"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "models/word_model/test/f1",
+    "format": ".3f",
+    "text": "0.624"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "models/word_model/test/pr_auc",
+    "format": ".3f",
+    "text": "0.667"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "models/teacher/seed0/parameters",
+    "format": ",d",
+    "text": "183,832,321"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "models/teacher/seed0/weight_bytes",
+    "format": ".1f",
+    "scale": 1e-06,
+    "text": "735.4"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "models/teacher/seed0/cpu/p50_ms",
+    "format": ".2f",
+    "text": "27.21"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "models/teacher/seed0/cpu/p95_ms",
+    "format": ".2f",
+    "text": "39.62"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "models/kabir/seed2/parameters",
+    "format": ",d",
+    "text": "22,565,761"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "models/kabir/seed2/weight_bytes",
+    "format": ".1f",
+    "scale": 1e-06,
+    "text": "90.3"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "models/kabir/seed2/cpu/p50_ms",
+    "format": ".2f",
+    "text": "4.59"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "models/kabir/seed2/cpu/p95_ms",
+    "format": ".2f",
+    "text": "6.38"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "models/kabir_base/seed2/parameters",
+    "format": ",d",
+    "text": "22,565,761"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "models/kabir_base/seed2/weight_bytes",
+    "format": ".1f",
+    "scale": 1e-06,
+    "text": "90.3"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "models/kabir_base/seed2/cpu/p50_ms",
+    "format": ".2f",
+    "text": "4.55"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "models/kabir_base/seed2/cpu/p95_ms",
+    "format": ".2f",
+    "text": "6.37"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "summary/kabir/same_decision/mean",
+    "format": ".3f",
+    "text": "0.907"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "summary/kabir/same_decision/std",
+    "format": ".3f",
+    "text": "0.013"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "summary/kabir/kappa/mean",
+    "format": ".3f",
+    "text": "0.768"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "summary/kabir/kappa/std",
+    "format": ".3f",
+    "text": "0.027"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "summary/kabir/score_rank_correlation/mean",
+    "format": ".3f",
+    "text": "0.893"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "summary/kabir/score_rank_correlation/std",
+    "format": ".3f",
+    "text": "0.008"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "summary/kabir_base/same_decision/mean",
+    "format": ".3f",
+    "text": "0.891"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "summary/kabir_base/same_decision/std",
+    "format": ".3f",
+    "text": "0.022"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "summary/kabir_base/kappa/mean",
+    "format": ".3f",
+    "text": "0.731"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "summary/kabir_base/kappa/std",
+    "format": ".3f",
+    "text": "0.037"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "summary/kabir_base/score_rank_correlation/mean",
+    "format": ".3f",
+    "text": "0.872"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "summary/kabir_base/score_rank_correlation/std",
+    "format": ".3f",
+    "text": "0.016"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "seeds_where_kabir_has_higher_pr_auc",
+    "format": "d",
+    "text": "2",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "comparisons/kabir_minus_kabir_base/pr_auc/difference",
+    "format": ".3f",
+    "text": "0.011",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.625",
+    "source": "results/validation/distill/kabir_seed0.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.625",
+    "source": "results/validation/distill/kabir_base_seed0.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.597",
+    "source": "results/validation/distill/kabir_seed1.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.597",
+    "source": "results/validation/distill/kabir_base_seed1.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.637",
+    "source": "results/validation/distill/kabir_seed2.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.640",
+    "source": "results/validation/distill/kabir_base_seed2.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "times_smaller_than_teacher",
+    "format": ".1f",
+    "text": "8.1",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "times_faster_than_teacher",
+    "format": ".1f",
+    "text": "5.9",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "removed_from_train_because_text_is_in_val_or_test",
+    "format": "d",
+    "text": "2",
+    "source": "results/validation/distill/data.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "pr_auc_gain_over_word_model",
+    "format": ".3f",
+    "text": "0.127",
+    "source": "results/validation/distill/teacher_check.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "interval_95/0",
+    "format": ".3f",
+    "text": "0.074",
+    "source": "results/validation/distill/teacher_check.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "interval_95/1",
+    "format": ".3f",
+    "text": "0.177",
+    "source": "results/validation/distill/teacher_check.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "needed_gain",
+    "format": ".2f",
+    "text": "0.03",
+    "source": "results/validation/distill/teacher_check.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "rows",
+    "format": ",d",
+    "text": "3,433",
+    "source": "results/validation/distill/soft_scores.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "distinct_values",
+    "format": ",d",
+    "text": "3,432",
+    "source": "results/validation/distill/soft_scores.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "largest_difference_when_64_rows_are_scored_again",
+    "format": ".6f",
+    "text": "0.000004",
+    "source": "results/validation/distill/soft_scores.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "comparisons/teacher_minus_kabir/pr_auc/low",
+    "format": ".3f",
+    "text": "-0.018",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "comparisons/teacher_minus_kabir/pr_auc/high",
+    "format": ".3f",
+    "text": "0.037",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "comparisons/teacher_minus_kabir/f1/low",
+    "format": ".3f",
+    "text": "-0.040",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "comparisons/teacher_minus_kabir/f1/high",
+    "format": ".3f",
+    "text": "0.016",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "comparisons/kabir_minus_kabir_base/pr_auc/difference",
+    "format": ".4f",
+    "text": "0.0110",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "summary/kabir/pr_auc/std",
+    "format": ".4f",
+    "text": "0.0109"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "comparisons/kabir_minus_kabir_base/pr_auc/low",
+    "format": ".3f",
+    "text": "0.003",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "comparisons/kabir_minus_kabir_base/pr_auc/high",
+    "format": ".3f",
+    "text": "0.019",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "comparisons/kabir_minus_kabir_base/f1/low",
+    "format": ".3f",
+    "text": "-0.005",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "comparisons/kabir_minus_kabir_base/f1/high",
+    "format": ".3f",
+    "text": "0.020",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/paper.tex",
+    "key": "models/kabir/seed2/test/pr_auc",
+    "format": ".3f",
+    "text": "0.705"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "train/messages",
+    "format": ",d",
+    "text": "3,433",
+    "source": "results/validation/distill/data.json"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "train/worth_remembering",
+    "format": ",d",
+    "text": "811",
+    "source": "results/validation/distill/data.json"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "val/messages",
+    "format": ",d",
+    "text": "1,370",
+    "source": "results/validation/distill/data.json"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "val/worth_remembering",
+    "format": ",d",
+    "text": "300",
+    "source": "results/validation/distill/data.json"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "test/messages",
+    "format": ",d",
+    "text": "1,077",
+    "source": "results/validation/distill/data.json"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "test/worth_remembering",
+    "format": ",d",
+    "text": "319",
+    "source": "results/validation/distill/data.json"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "summary/kabir/pr_auc/mean",
+    "format": ".3f",
+    "text": "0.714"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "summary/kabir/pr_auc/std",
+    "format": ".3f",
+    "text": "0.011"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "summary/kabir_base/pr_auc/mean",
+    "format": ".3f",
+    "text": "0.703"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "summary/kabir_base/pr_auc/std",
+    "format": ".3f",
+    "text": "0.010"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "seeds_where_kabir_has_higher_pr_auc",
+    "format": "d",
+    "text": "2",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "comparisons/kabir_minus_kabir_base/pr_auc/difference",
+    "format": ".3f",
+    "text": "0.011",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "models/teacher/seed0/test/precision",
+    "format": ".3f",
+    "text": "0.694"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "models/teacher/seed0/test/recall",
+    "format": ".3f",
+    "text": "0.589"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "models/teacher/seed0/test/f1",
+    "format": ".3f",
+    "text": "0.637"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "models/teacher/seed0/test/pr_auc",
+    "format": ".3f",
+    "text": "0.725"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "summary/kabir/precision/mean",
+    "format": ".3f",
+    "text": "0.645"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "summary/kabir/precision/std",
+    "format": ".3f",
+    "text": "0.013"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "summary/kabir/recall/mean",
+    "format": ".3f",
+    "text": "0.654"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "summary/kabir/recall/std",
+    "format": ".3f",
+    "text": "0.046"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "summary/kabir/f1/mean",
+    "format": ".3f",
+    "text": "0.649"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "summary/kabir/f1/std",
+    "format": ".3f",
+    "text": "0.020"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "summary/kabir_base/precision/mean",
+    "format": ".3f",
+    "text": "0.639"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "summary/kabir_base/precision/std",
+    "format": ".3f",
+    "text": "0.024"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "summary/kabir_base/recall/mean",
+    "format": ".3f",
+    "text": "0.651"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "summary/kabir_base/recall/std",
+    "format": ".3f",
+    "text": "0.093"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "summary/kabir_base/f1/mean",
+    "format": ".3f",
+    "text": "0.641"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "summary/kabir_base/f1/std",
+    "format": ".3f",
+    "text": "0.033"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "models/word_model/test/precision",
+    "format": ".3f",
+    "text": "0.611"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "models/word_model/test/recall",
+    "format": ".3f",
+    "text": "0.636"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "models/word_model/test/f1",
+    "format": ".3f",
+    "text": "0.624"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "models/word_model/test/pr_auc",
+    "format": ".3f",
+    "text": "0.667"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "models/teacher/seed0/parameters",
+    "format": ",d",
+    "text": "183,832,321"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "models/teacher/seed0/weight_bytes",
+    "format": ".1f",
+    "scale": 1e-06,
+    "text": "735.4"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "models/teacher/seed0/cpu/p50_ms",
+    "format": ".2f",
+    "text": "27.21"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "models/teacher/seed0/cpu/p95_ms",
+    "format": ".2f",
+    "text": "39.62"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "models/kabir/seed2/parameters",
+    "format": ",d",
+    "text": "22,565,761"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "models/kabir/seed2/weight_bytes",
+    "format": ".1f",
+    "scale": 1e-06,
+    "text": "90.3"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "models/kabir/seed2/cpu/p50_ms",
+    "format": ".2f",
+    "text": "4.59"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "models/kabir/seed2/cpu/p95_ms",
+    "format": ".2f",
+    "text": "6.38"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "models/kabir_base/seed2/parameters",
+    "format": ",d",
+    "text": "22,565,761"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "models/kabir_base/seed2/weight_bytes",
+    "format": ".1f",
+    "scale": 1e-06,
+    "text": "90.3"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "models/kabir_base/seed2/cpu/p50_ms",
+    "format": ".2f",
+    "text": "4.55"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "models/kabir_base/seed2/cpu/p95_ms",
+    "format": ".2f",
+    "text": "6.37"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "summary/kabir/same_decision/mean",
+    "format": ".3f",
+    "text": "0.907"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "summary/kabir/same_decision/std",
+    "format": ".3f",
+    "text": "0.013"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "summary/kabir/kappa/mean",
+    "format": ".3f",
+    "text": "0.768"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "summary/kabir/kappa/std",
+    "format": ".3f",
+    "text": "0.027"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "summary/kabir/score_rank_correlation/mean",
+    "format": ".3f",
+    "text": "0.893"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "summary/kabir/score_rank_correlation/std",
+    "format": ".3f",
+    "text": "0.008"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "summary/kabir_base/same_decision/mean",
+    "format": ".3f",
+    "text": "0.891"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "summary/kabir_base/same_decision/std",
+    "format": ".3f",
+    "text": "0.022"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "summary/kabir_base/kappa/mean",
+    "format": ".3f",
+    "text": "0.731"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "summary/kabir_base/kappa/std",
+    "format": ".3f",
+    "text": "0.037"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "summary/kabir_base/score_rank_correlation/mean",
+    "format": ".3f",
+    "text": "0.872"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "summary/kabir_base/score_rank_correlation/std",
+    "format": ".3f",
+    "text": "0.016"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "times_smaller_than_teacher",
+    "format": ".1f",
+    "text": "8.1",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/slides.pptx",
+    "key": "times_faster_than_teacher",
+    "format": ".1f",
+    "text": "5.9",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "README.md",
+    "key": "models/teacher/seed0/test/precision",
+    "format": ".3f",
+    "text": "0.694"
+  },
+  {
+    "file": "README.md",
+    "key": "models/teacher/seed0/test/recall",
+    "format": ".3f",
+    "text": "0.589"
+  },
+  {
+    "file": "README.md",
+    "key": "models/teacher/seed0/test/f1",
+    "format": ".3f",
+    "text": "0.637"
+  },
+  {
+    "file": "README.md",
+    "key": "models/teacher/seed0/test/pr_auc",
+    "format": ".3f",
+    "text": "0.725"
+  },
+  {
+    "file": "README.md",
+    "key": "summary/kabir/precision/mean",
+    "format": ".3f",
+    "text": "0.645"
+  },
+  {
+    "file": "README.md",
+    "key": "summary/kabir/precision/std",
+    "format": ".3f",
+    "text": "0.013"
+  },
+  {
+    "file": "README.md",
+    "key": "summary/kabir/recall/mean",
+    "format": ".3f",
+    "text": "0.654"
+  },
+  {
+    "file": "README.md",
+    "key": "summary/kabir/recall/std",
+    "format": ".3f",
+    "text": "0.046"
+  },
+  {
+    "file": "README.md",
+    "key": "summary/kabir/f1/mean",
+    "format": ".3f",
+    "text": "0.649"
+  },
+  {
+    "file": "README.md",
+    "key": "summary/kabir/f1/std",
+    "format": ".3f",
+    "text": "0.020"
+  },
+  {
+    "file": "README.md",
+    "key": "summary/kabir/pr_auc/mean",
+    "format": ".3f",
+    "text": "0.714"
+  },
+  {
+    "file": "README.md",
+    "key": "summary/kabir/pr_auc/std",
+    "format": ".3f",
+    "text": "0.011"
+  },
+  {
+    "file": "README.md",
+    "key": "summary/kabir_base/precision/mean",
+    "format": ".3f",
+    "text": "0.639"
+  },
+  {
+    "file": "README.md",
+    "key": "summary/kabir_base/precision/std",
+    "format": ".3f",
+    "text": "0.024"
+  },
+  {
+    "file": "README.md",
+    "key": "summary/kabir_base/recall/mean",
+    "format": ".3f",
+    "text": "0.651"
+  },
+  {
+    "file": "README.md",
+    "key": "summary/kabir_base/recall/std",
+    "format": ".3f",
+    "text": "0.093"
+  },
+  {
+    "file": "README.md",
+    "key": "summary/kabir_base/f1/mean",
+    "format": ".3f",
+    "text": "0.641"
+  },
+  {
+    "file": "README.md",
+    "key": "summary/kabir_base/f1/std",
+    "format": ".3f",
+    "text": "0.033"
+  },
+  {
+    "file": "README.md",
+    "key": "summary/kabir_base/pr_auc/mean",
+    "format": ".3f",
+    "text": "0.703"
+  },
+  {
+    "file": "README.md",
+    "key": "summary/kabir_base/pr_auc/std",
+    "format": ".3f",
+    "text": "0.010"
+  },
+  {
+    "file": "README.md",
+    "key": "models/word_model/test/precision",
+    "format": ".3f",
+    "text": "0.611"
+  },
+  {
+    "file": "README.md",
+    "key": "models/word_model/test/recall",
+    "format": ".3f",
+    "text": "0.636"
+  },
+  {
+    "file": "README.md",
+    "key": "models/word_model/test/f1",
+    "format": ".3f",
+    "text": "0.624"
+  },
+  {
+    "file": "README.md",
+    "key": "models/word_model/test/pr_auc",
+    "format": ".3f",
+    "text": "0.667"
+  },
+  {
+    "file": "README.md",
+    "key": "seeds_where_kabir_has_higher_pr_auc",
+    "format": "d",
+    "text": "2",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "README.md",
+    "key": "comparisons/kabir_minus_kabir_base/pr_auc/difference",
+    "format": ".3f",
+    "text": "0.011",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "README.md",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.625",
+    "source": "results/validation/distill/kabir_seed0.json"
+  },
+  {
+    "file": "README.md",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.625",
+    "source": "results/validation/distill/kabir_base_seed0.json"
+  },
+  {
+    "file": "README.md",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.597",
+    "source": "results/validation/distill/kabir_seed1.json"
+  },
+  {
+    "file": "README.md",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.597",
+    "source": "results/validation/distill/kabir_base_seed1.json"
+  },
+  {
+    "file": "README.md",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.637",
+    "source": "results/validation/distill/kabir_seed2.json"
+  },
+  {
+    "file": "README.md",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.640",
+    "source": "results/validation/distill/kabir_base_seed2.json"
+  },
+  {
+    "file": "README.md",
+    "key": "models/kabir/seed2/test/pr_auc",
+    "format": ".3f",
+    "text": "0.705"
+  },
+  {
+    "file": "README.md",
+    "key": "times_smaller_than_teacher",
+    "format": ".1f",
+    "text": "8.1",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "README.md",
+    "key": "times_faster_than_teacher",
+    "format": ".1f",
+    "text": "5.9",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "README.md",
+    "key": "models/kabir/seed2/parameters",
+    "format": ",d",
+    "text": "22,565,761"
+  },
+  {
+    "file": "README.md",
+    "key": "models/kabir/seed2/weight_bytes",
+    "format": ".1f",
+    "scale": 1e-06,
+    "text": "90.3"
+  },
+  {
+    "file": "README.md",
+    "key": "models/kabir/seed2/cpu/p50_ms",
+    "format": ".2f",
+    "text": "4.59"
+  },
+  {
+    "file": "README.md",
+    "key": "models/teacher/seed0/parameters",
+    "format": ",d",
+    "text": "183,832,321"
+  },
+  {
+    "file": "README.md",
+    "key": "models/teacher/seed0/weight_bytes",
+    "format": ".1f",
+    "scale": 1e-06,
+    "text": "735.4"
+  },
+  {
+    "file": "README.md",
+    "key": "models/teacher/seed0/cpu/p50_ms",
+    "format": ".2f",
+    "text": "27.21"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "models/teacher/seed0/test/precision",
+    "format": ".3f",
+    "text": "0.694"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "models/teacher/seed0/test/recall",
+    "format": ".3f",
+    "text": "0.589"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "models/teacher/seed0/test/f1",
+    "format": ".3f",
+    "text": "0.637"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "models/teacher/seed0/test/pr_auc",
+    "format": ".3f",
+    "text": "0.725"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "summary/kabir/precision/mean",
+    "format": ".3f",
+    "text": "0.645"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "summary/kabir/precision/std",
+    "format": ".3f",
+    "text": "0.013"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "summary/kabir/recall/mean",
+    "format": ".3f",
+    "text": "0.654"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "summary/kabir/recall/std",
+    "format": ".3f",
+    "text": "0.046"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "summary/kabir/f1/mean",
+    "format": ".3f",
+    "text": "0.649"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "summary/kabir/f1/std",
+    "format": ".3f",
+    "text": "0.020"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "summary/kabir/pr_auc/mean",
+    "format": ".3f",
+    "text": "0.714"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "summary/kabir/pr_auc/std",
+    "format": ".3f",
+    "text": "0.011"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "summary/kabir_base/precision/mean",
+    "format": ".3f",
+    "text": "0.639"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "summary/kabir_base/precision/std",
+    "format": ".3f",
+    "text": "0.024"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "summary/kabir_base/recall/mean",
+    "format": ".3f",
+    "text": "0.651"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "summary/kabir_base/recall/std",
+    "format": ".3f",
+    "text": "0.093"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "summary/kabir_base/f1/mean",
+    "format": ".3f",
+    "text": "0.641"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "summary/kabir_base/f1/std",
+    "format": ".3f",
+    "text": "0.033"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "summary/kabir_base/pr_auc/mean",
+    "format": ".3f",
+    "text": "0.703"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "summary/kabir_base/pr_auc/std",
+    "format": ".3f",
+    "text": "0.010"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "models/word_model/test/precision",
+    "format": ".3f",
+    "text": "0.611"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "models/word_model/test/recall",
+    "format": ".3f",
+    "text": "0.636"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "models/word_model/test/f1",
+    "format": ".3f",
+    "text": "0.624"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "models/word_model/test/pr_auc",
+    "format": ".3f",
+    "text": "0.667"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "comparisons/teacher_minus_kabir/pr_auc/low",
+    "format": ".3f",
+    "text": "-0.018",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "comparisons/teacher_minus_kabir/pr_auc/high",
+    "format": ".3f",
+    "text": "0.037",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "comparisons/teacher_minus_kabir/f1/low",
+    "format": ".3f",
+    "text": "-0.040",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "comparisons/teacher_minus_kabir/f1/high",
+    "format": ".3f",
+    "text": "0.016",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "times_smaller_than_teacher",
+    "format": ".1f",
+    "text": "8.1",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "times_faster_than_teacher",
+    "format": ".1f",
+    "text": "5.9",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "models/kabir/seed2/parameters",
+    "format": ",d",
+    "text": "22,565,761"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "models/kabir/seed2/weight_bytes",
+    "format": ".1f",
+    "scale": 1e-06,
+    "text": "90.3"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "models/kabir/seed2/cpu/p50_ms",
+    "format": ".2f",
+    "text": "4.59"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "models/teacher/seed0/parameters",
+    "format": ",d",
+    "text": "183,832,321"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "models/teacher/seed0/weight_bytes",
+    "format": ".1f",
+    "scale": 1e-06,
+    "text": "735.4"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "models/teacher/seed0/cpu/p50_ms",
+    "format": ".2f",
+    "text": "27.21"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "seeds_where_kabir_has_higher_pr_auc",
+    "format": "d",
+    "text": "2",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "comparisons/kabir_minus_kabir_base/pr_auc/difference",
+    "format": ".3f",
+    "text": "0.011",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "comparisons/kabir_minus_kabir_base/pr_auc/difference",
+    "format": ".4f",
+    "text": "0.0110",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "summary/kabir/pr_auc/std",
+    "format": ".4f",
+    "text": "0.0109"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "comparisons/kabir_minus_kabir_base/pr_auc/low",
+    "format": ".3f",
+    "text": "0.003",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "comparisons/kabir_minus_kabir_base/pr_auc/high",
+    "format": ".3f",
+    "text": "0.019",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "comparisons/kabir_minus_kabir_base/f1/low",
+    "format": ".3f",
+    "text": "-0.005",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "comparisons/kabir_minus_kabir_base/f1/high",
+    "format": ".3f",
+    "text": "0.020",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.625",
+    "source": "results/validation/distill/kabir_seed0.json"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.625",
+    "source": "results/validation/distill/kabir_base_seed0.json"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.597",
+    "source": "results/validation/distill/kabir_seed1.json"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.597",
+    "source": "results/validation/distill/kabir_base_seed1.json"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.637",
+    "source": "results/validation/distill/kabir_seed2.json"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.640",
+    "source": "results/validation/distill/kabir_base_seed2.json"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "models/kabir/seed2/test/pr_auc",
+    "format": ".3f",
+    "text": "0.705"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "train/messages",
+    "format": ",d",
+    "text": "3,433",
+    "source": "results/validation/distill/data.json"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "summary/kabir/same_decision/mean",
+    "format": ".3f",
+    "text": "0.907"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "summary/kabir_base/same_decision/mean",
+    "format": ".3f",
+    "text": "0.891"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "summary/kabir/kappa/mean",
+    "format": ".3f",
+    "text": "0.768"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "summary/kabir_base/kappa/mean",
+    "format": ".3f",
+    "text": "0.731"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "summary/kabir/score_rank_correlation/mean",
+    "format": ".3f",
+    "text": "0.893"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "summary/kabir_base/score_rank_correlation/mean",
+    "format": ".3f",
+    "text": "0.872"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "pr_auc_gain_over_word_model",
+    "format": ".3f",
+    "text": "0.127",
+    "source": "results/validation/distill/teacher_check.json"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "interval_95/0",
+    "format": ".3f",
+    "text": "0.074",
+    "source": "results/validation/distill/teacher_check.json"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "interval_95/1",
+    "format": ".3f",
+    "text": "0.177",
+    "source": "results/validation/distill/teacher_check.json"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "needed_gain",
+    "format": ".2f",
+    "text": "0.03",
+    "source": "results/validation/distill/teacher_check.json"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "rows",
+    "format": ",d",
+    "text": "3,433",
+    "source": "results/validation/distill/soft_scores.json"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "distinct_values",
+    "format": ",d",
+    "text": "3,432",
+    "source": "results/validation/distill/soft_scores.json"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "largest_difference_when_64_rows_are_scored_again",
+    "format": ".6f",
+    "text": "0.000004",
+    "source": "results/validation/distill/soft_scores.json"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "test/messages",
+    "format": ",d",
+    "text": "1,077",
+    "source": "results/validation/distill/data.json"
+  },
+  {
+    "file": "docs/VIVA_GUIDE.md",
+    "key": "test/worth_remembering",
+    "format": ",d",
+    "text": "319",
+    "source": "results/validation/distill/data.json"
+  },
+  {
+    "file": "docs/DEMO_SCRIPT.md",
+    "key": "summary/kabir/pr_auc/mean",
+    "format": ".3f",
+    "text": "0.714"
+  },
+  {
+    "file": "docs/DEMO_SCRIPT.md",
+    "key": "summary/kabir/pr_auc/std",
+    "format": ".3f",
+    "text": "0.011"
+  },
+  {
+    "file": "docs/DEMO_SCRIPT.md",
+    "key": "summary/kabir_base/pr_auc/mean",
+    "format": ".3f",
+    "text": "0.703"
+  },
+  {
+    "file": "docs/DEMO_SCRIPT.md",
+    "key": "summary/kabir_base/pr_auc/std",
+    "format": ".3f",
+    "text": "0.010"
+  },
+  {
+    "file": "docs/DEMO_SCRIPT.md",
+    "key": "seeds_where_kabir_has_higher_pr_auc",
+    "format": "d",
+    "text": "2",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/DEMO_SCRIPT.md",
+    "key": "comparisons/kabir_minus_kabir_base/pr_auc/difference",
+    "format": ".3f",
+    "text": "0.011",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/DATA_CARD.md",
+    "key": "train/messages",
+    "format": ",d",
+    "text": "3,433",
+    "source": "results/validation/distill/data.json"
+  },
+  {
+    "file": "docs/DATA_CARD.md",
+    "key": "train/worth_remembering",
+    "format": ",d",
+    "text": "811",
+    "source": "results/validation/distill/data.json"
+  },
+  {
+    "file": "docs/DATA_CARD.md",
+    "key": "val/messages",
+    "format": ",d",
+    "text": "1,370",
+    "source": "results/validation/distill/data.json"
+  },
+  {
+    "file": "docs/DATA_CARD.md",
+    "key": "val/worth_remembering",
+    "format": ",d",
+    "text": "300",
+    "source": "results/validation/distill/data.json"
+  },
+  {
+    "file": "docs/DATA_CARD.md",
+    "key": "test/messages",
+    "format": ",d",
+    "text": "1,077",
+    "source": "results/validation/distill/data.json"
+  },
+  {
+    "file": "docs/DATA_CARD.md",
+    "key": "test/worth_remembering",
+    "format": ",d",
+    "text": "319",
+    "source": "results/validation/distill/data.json"
+  },
+  {
+    "file": "docs/DATA_CARD.md",
+    "key": "removed_from_train_because_text_is_in_val_or_test",
+    "format": "d",
+    "text": "2",
+    "source": "results/validation/distill/data.json"
+  },
+  {
+    "file": "docs/DATA_CARD.md",
+    "key": "counts/train/pairs",
+    "format": "d",
+    "text": "6000",
+    "source": "data/processed/relation_checks.json"
+  },
+  {
+    "file": "docs/DATA_CARD.md",
+    "key": "counts/train/topics",
+    "format": "d",
+    "text": "39",
+    "source": "data/processed/relation_checks.json"
+  },
+  {
+    "file": "docs/DATA_CARD.md",
+    "key": "counts/train/hard_case_share",
+    "format": ".3f",
+    "text": "0.322",
+    "source": "data/processed/relation_checks.json"
+  },
+  {
+    "file": "docs/DATA_CARD.md",
+    "key": "counts/val/pairs",
+    "format": "d",
+    "text": "1200",
+    "source": "data/processed/relation_checks.json"
+  },
+  {
+    "file": "docs/DATA_CARD.md",
+    "key": "counts/val/topics",
+    "format": "d",
+    "text": "12",
+    "source": "data/processed/relation_checks.json"
+  },
+  {
+    "file": "docs/DATA_CARD.md",
+    "key": "counts/val/hard_case_share",
+    "format": ".3f",
+    "text": "0.323",
+    "source": "data/processed/relation_checks.json"
+  },
+  {
+    "file": "docs/DATA_CARD.md",
+    "key": "counts/test/pairs",
+    "format": "d",
+    "text": "1200",
+    "source": "data/processed/relation_checks.json"
+  },
+  {
+    "file": "docs/DATA_CARD.md",
+    "key": "counts/test/topics",
+    "format": "d",
+    "text": "12",
+    "source": "data/processed/relation_checks.json"
+  },
+  {
+    "file": "docs/DATA_CARD.md",
+    "key": "counts/test/hard_case_share",
+    "format": ".3f",
+    "text": "0.301",
+    "source": "data/processed/relation_checks.json"
+  },
+  {
+    "file": "docs/DATA_CARD.md",
+    "key": "word_model/new_only/val_macro_f1",
+    "format": ".3f",
+    "text": "0.482",
+    "source": "data/processed/relation_checks.json"
+  },
+  {
+    "file": "docs/DATA_CARD.md",
+    "key": "limits/new_only_macro_f1",
+    "format": ".2f",
+    "text": "0.50",
+    "source": "data/processed/relation_checks.json"
+  },
+  {
+    "file": "docs/DATA_CARD.md",
+    "key": "word_model/old_only/val_macro_f1",
+    "format": ".3f",
+    "text": "0.100",
+    "source": "data/processed/relation_checks.json"
+  },
+  {
+    "file": "docs/DATA_CARD.md",
+    "key": "limits/old_only_macro_f1",
+    "format": ".2f",
+    "text": "0.35",
+    "source": "data/processed/relation_checks.json"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "models/teacher/seed0/test/precision",
+    "format": ".3f",
+    "text": "0.694"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "models/teacher/seed0/test/recall",
+    "format": ".3f",
+    "text": "0.589"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "models/teacher/seed0/test/f1",
+    "format": ".3f",
+    "text": "0.637"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "models/teacher/seed0/test/pr_auc",
+    "format": ".3f",
+    "text": "0.725"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "summary/kabir/precision/mean",
+    "format": ".3f",
+    "text": "0.645"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "summary/kabir/precision/std",
+    "format": ".3f",
+    "text": "0.013"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "summary/kabir/recall/mean",
+    "format": ".3f",
+    "text": "0.654"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "summary/kabir/recall/std",
+    "format": ".3f",
+    "text": "0.046"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "summary/kabir/f1/mean",
+    "format": ".3f",
+    "text": "0.649"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "summary/kabir/f1/std",
+    "format": ".3f",
+    "text": "0.020"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "summary/kabir/pr_auc/mean",
+    "format": ".3f",
+    "text": "0.714"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "summary/kabir/pr_auc/std",
+    "format": ".3f",
+    "text": "0.011"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "summary/kabir_base/precision/mean",
+    "format": ".3f",
+    "text": "0.639"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "summary/kabir_base/precision/std",
+    "format": ".3f",
+    "text": "0.024"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "summary/kabir_base/recall/mean",
+    "format": ".3f",
+    "text": "0.651"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "summary/kabir_base/recall/std",
+    "format": ".3f",
+    "text": "0.093"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "summary/kabir_base/f1/mean",
+    "format": ".3f",
+    "text": "0.641"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "summary/kabir_base/f1/std",
+    "format": ".3f",
+    "text": "0.033"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "summary/kabir_base/pr_auc/mean",
+    "format": ".3f",
+    "text": "0.703"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "summary/kabir_base/pr_auc/std",
+    "format": ".3f",
+    "text": "0.010"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "models/word_model/test/precision",
+    "format": ".3f",
+    "text": "0.611"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "models/word_model/test/recall",
+    "format": ".3f",
+    "text": "0.636"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "models/word_model/test/f1",
+    "format": ".3f",
+    "text": "0.624"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "models/word_model/test/pr_auc",
+    "format": ".3f",
+    "text": "0.667"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "seeds_where_kabir_has_higher_pr_auc",
+    "format": "d",
+    "text": "2",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "comparisons/kabir_minus_kabir_base/pr_auc/difference",
+    "format": ".3f",
+    "text": "0.011",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.625",
+    "source": "results/validation/distill/kabir_seed0.json"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.625",
+    "source": "results/validation/distill/kabir_base_seed0.json"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.597",
+    "source": "results/validation/distill/kabir_seed1.json"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.597",
+    "source": "results/validation/distill/kabir_base_seed1.json"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.637",
+    "source": "results/validation/distill/kabir_seed2.json"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "val/pr_auc",
+    "format": ".3f",
+    "text": "0.640",
+    "source": "results/validation/distill/kabir_base_seed2.json"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "summary/kabir/same_decision/mean",
+    "format": ".3f",
+    "text": "0.907"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "summary/kabir_base/same_decision/mean",
+    "format": ".3f",
+    "text": "0.891"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "summary/kabir/kappa/mean",
+    "format": ".3f",
+    "text": "0.768"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "summary/kabir_base/kappa/mean",
+    "format": ".3f",
+    "text": "0.731"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "summary/kabir/score_rank_correlation/mean",
+    "format": ".3f",
+    "text": "0.893"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "summary/kabir_base/score_rank_correlation/mean",
+    "format": ".3f",
+    "text": "0.872"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "times_smaller_than_teacher",
+    "format": ".1f",
+    "text": "8.1",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "times_faster_than_teacher",
+    "format": ".1f",
+    "text": "5.9",
+    "source": "results/final/distillation_analysis.json"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "models/kabir/seed2/parameters",
+    "format": ",d",
+    "text": "22,565,761"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "models/kabir/seed2/weight_bytes",
+    "format": ".1f",
+    "scale": 1e-06,
+    "text": "90.3"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "models/kabir/seed2/cpu/p50_ms",
+    "format": ".2f",
+    "text": "4.59"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "models/teacher/seed0/parameters",
+    "format": ",d",
+    "text": "183,832,321"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "models/teacher/seed0/weight_bytes",
+    "format": ".1f",
+    "scale": 1e-06,
+    "text": "735.4"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "models/teacher/seed0/cpu/p50_ms",
+    "format": ".2f",
+    "text": "27.21"
+  },
+  {
+    "file": "docs/MODEL_CARD.md",
+    "key": "models/kabir/seed2/test/pr_auc",
+    "format": ".3f",
+    "text": "0.705"
+  }
+]
