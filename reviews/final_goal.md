@@ -2,6 +2,8 @@ VERDICT: PASS WITH GAPS
 
 Recheck of HEAD a2b32bc. Only the rejected points were checked again; the rest is in the first verdict below.
 
+**After round 4 of the Chat (commit bb4fc05): the verdict stays PASS WITH GAPS.** The Chat alone is rejected, but the project does not claim that it works well. Condition: gap G12 and the documents must also name round 4 (18 of 40). "Passed 22, 22 and 20" is now incomplete.
+
 ## Recheck
 
 - **Sentences:** all listed ones are corrected in the sources and in the rebuilt `report.docx`, `paper.tex` and `slides.pptx`. The slides now say that AI helped with the relation pairs.
@@ -23,8 +25,8 @@ Recheck of HEAD a2b32bc. Only the rejected points were checked again; the rest i
 
 ## Gaps
 
-1. The Chat target was missed: 22, 22 and 20 of 40; the goal was 36. The strict count of round 3 is 15. No new list was run after the last changes.
-2. Wrong answers can still sound certain (table above). The user's rule on this is not met.
+1. The Chat target was missed in all four rounds: 22, 22, 20 and 18 of 40; the goal was 36. The stricter counts of rounds 3 and 4 are 15 and 14. Round 4 ran on commit bb4fc05 (`reviews/chat.md`).
+2. Wrong answers that sound certain are much rarer: 11 of 89 questions in round 3, 0 of 76 in round 4, on different lists. It is not proven that they are gone (table above). The price is that 30 of 45 right answers in round 4 carry a needless warning.
 3. Version 2 of the keep model is not finished. Version 1 stays.
 4. The relation model and the whole memory were tested only on generated data. The training templates were written with Claude's help, against the project rule. This is disclosed, and the model is not used in the app.
 5. No LongMemEval result.

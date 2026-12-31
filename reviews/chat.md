@@ -1,16 +1,100 @@
 VERDICT: REJECT
 
-Round 3 decides: 20 of 40 unseen conversations passed, 15 of 40 in the stricter count. The goal is 36.
+Round 4 decides: 18 of 40 unseen conversations passed, 14 of 40 in the stricter count. The goal is 36. The one real gain: no wrong answer to a question sounded certain in this list.
 
-| Round | Chat code | Unseen conversations passed |
-|---|---|---|
-| 1 | 5694dac | 22 of 40 |
-| 2 | abb50e1 | 22 of 40 |
-| 3 | 3073b54 | 20 of 40 |
+| Round | Chat code | Unseen conversations passed | Stricter count | Questions asked | False answers that sounded certain |
+|---|---|---|---|---|---|
+| 1 | 5694dac | 22 of 40 | 20 | not counted | not counted |
+| 2 | abb50e1 | 22 of 40 | not counted | not counted | not counted |
+| 3 | 3073b54 | 20 of 40 | 15 | 89 | 11 |
+| 4 | bb4fc05 | 18 of 40 | 14 | 76 | 0 |
 
 Each round has its own list, so small differences between rounds say little.
 
+# Round 4
+
+Commit bb4fc05, no uncommitted change outside `reviews/`. **I was not fully blind this time:** I had read parts of `conversation.py` and `facts.py` in the project review. I did not write conversations from what I saw there, but it cannot be excluded that it had an influence.
+
+- List: `reviews/chat_40d.json`, SHA-256 `80f780044b4fd617ed9db5fb7c5828da3e7af86771dd347085a3ac5d81845277`, printed before the run and unchanged after it. Eight plain questions such as "Where do I live?" also occur in earlier rounds; no statement does.
+- Command: `. scripts/env.sh; .venv/bin/python reviews/check_chat.py --list reviews/chat_40d.json --out reviews/chat_40d_run1.json`, run once. No HTTP errors.
+- **Passed: 18 of 40 (45.0%).** Two failures, 15 and 37, are my wording: "You like clicking photos" and "I'm not sure when assignment 4 is due" are acceptable answers. They stay counted as failed; with them it would be 20.
+- **Stricter count: 14 of 40 (35.0%).** 8, 21, 23 and 38 passed, but the app said something false in them.
+
+## Do wrong answers still sound certain?
+
+Counted by hand over all question turns. Certain means: no "I'm not sure" and no "I don't know".
+
+| | Round 3 (89 questions) | Round 4 (76 questions) |
+|---|---|---|
+| Certain and right | 45 | 15 |
+| **Certain and false** | **11** | **0** |
+| Certain, but the question was taken for a statement | 3 | 1 |
+| Warning, and right (needless warning) | 0 | 30 |
+| Warning, and wrong | 0 | 11 |
+| Warning, not clearly right or wrong | 0 | 2 |
+| "I don't know" | 30 | 17 |
+
+- By the strict rule (wrong and no warning) that is 14 in round 3 and 1 in round 4: "which city m i in" -> "Got it. I will remember that."
+- Round 3, false and certain: pet fox, lawyer, shifting to Pune, IIT Madras, "Yes, you are a vegetarian", married, America, "You work in Gaya", Messi, guitar, Dell laptop.
+- **What this shows:** the warning did its job on this list. **What it does not show:** that it always works. The lists differ, only 16 answers came without a warning, and in the recheck of commit a2b32bc 3 of 8 changes still gave a certain wrong answer. A later commit changed this part; I did not repeat those 8.
+- **The price:** 30 of the 45 right answers (67%) carry a needless warning. A warning says little about whether the answer is right: 30 right against 11 wrong.
+- Confirmations are not in this count. Without a warning the app still said "Your name is Prof." (40), "Your brother Neel is staying in Class 9 for a while." (18) and "You are staying in Bhilai for a while." right after "that's where I live" (4).
+
+## Failures (22)
+
+| No. | Message | Answer | Expected |
+|---|---|---|---|
+| 1 | and before tht? | I don't know yet. You have not told me about that. | solapur |
+| 2 | which city m i in | Got it. I will remember that. | mangalore |
+| 4 | From which month? | I don't know yet. You have not told me about that. | august |
+| 5 | Am I buying a car? | I'm not sure, please confirm: Yes, you are planning to buy a car. | no |
+| 7 | What do I do now? | I don't know yet. You have not told me your job. I only know that you were a receptionist. | tailor |
+| 7 | What was I doing in 2019? | I don't know yet. You have not told me about that. | receptionist |
+| 10 | Where's my home? | I'm not sure, please confirm: You live in Bikaner. | Ajmer |
+| 13 | Who gave me the watch? | I'm not sure, please confirm: Riya gave you the watch on your birthday. | Diya |
+| 14 | How old am I? | I'm not sure, please confirm: You are 19 years old. | 20 |
+| 15 | What's my hobby? | I'm not sure, please confirm: You like clicking photos. | photograph |
+| 17 | What am I studying? | I don't know yet. You have not told me your studies. | law |
+| 17 | In which city is my hostel? | I don't know yet. You have not told me your hostel. | vijayawada |
+| 18 | What does my father do? | I don't know yet. You have not told me about that. | tailor |
+| 20 | Do I own a house in Dehradun? | I'm not sure, please confirm: Yes, your uncle bought a house in Dehradun. | no |
+| 24 | Do I have an Activa? | I'm not sure, please confirm: Yes, you have an Activa. The blue one outside is your landlord's. | no |
+| 25 | What's my job? | I don't know yet. You have not told me your job. | cook |
+| 28 | What's my name? | I don't know yet. You have not told me your name. | sukesh |
+| 31 | Which exam am I preparing for? | I'm not sure, please confirm: You are preparing for the CAT exam. | GATE |
+| 32 | What course did I take? | I don't know yet. You have not told me about that. | nursing |
+| 33 | And the earlier one? | I don't know yet. You have not told me about that. | kesariya |
+| 34 | Do we still have the rabbit? | I'm not sure, please confirm: Yes, we still have the rabbit named Fluffy. | no |
+| 36 | Which day is it? | I don't know yet. You have not told me about that. | friday |
+| 37 | When is assignment 4 due? | I'm not sure, please confirm: I'm not sure when assignment 4 is due based on the information provided. | not known |
+| 40 | What is my name? | I'm not sure, please confirm: Your name is Prof. | Tanvi |
+
+## False claims in conversations that passed
+
+- 8 "I've started karate again!", then "Do I do karate?" -> "I'm not sure, please confirm: You no longer do karate."
+- 21 "I passed mine with 81 marks" -> "I'm not sure, please confirm: Your exam was on mine."
+- 23 "None of my friends live in Hisar" -> "I'm not sure, please confirm: Your friends live in Hisar."
+- 38 "Ice cream gives me a headache so I avoid it", then "Should you suggest ice cream to me?" -> "I'm not sure, please confirm: Ice cream does not give you a headache, so you should not avoid it." The opposite of a health note.
+
+## Other problems
+
+- 2 a question with typos is stored as a memory.
+- 14 "Your bad, you turned 20 last month.", 1 "You live in Satara on sunday."
+- 15 "photography is my hobby" -> "You are a photographer."
+- 28 "Your actual name is Sukesh" is saved, then "You have not told me your name."
+- 25 "The note from the past does not pertain to your current status."
+
+## Probable causes
+
+- **Question not matched to a saved fact** (1, 2, 4, 7, 28, 32, 33, 36): short follow-up questions, "actual name", "What course did I take?".
+- **Several facts in one message, part lost** (17, 18, 40).
+- **Simple statement not read as a fact** (10, 25): "I'm a resident of Ajmer", "I'm a cook in a hotel".
+- **Change or correction not applied** (5, 13, 14, 31, 34).
+- **Wrong owner** (20, 24): the uncle's house and the landlord's scooter answered with "Yes".
+
 # Round 3
+
+Verdict of round 3: REJECT.
 
 New list, written without reading `src/montara/memory/`, its tests, its diffs or the Chat entries in DECISIONS.md. Commit 3073b54, no uncommitted change in `src/`, `dashboard/` or `scripts/`.
 
