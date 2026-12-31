@@ -112,11 +112,37 @@ class LazyGate:
         ]
 
 
+class TwoDecisions:
+    """The evaluated keep model and the evaluated relation model behind one interface."""
+
+    def __init__(self, keep: Any, relation: Any) -> None:
+        self._keep, self.relation_model = keep, relation
+        self.replace_threshold = relation.replace_threshold
+
+    def __getattr__(self, name: str) -> Any:  # names, weights and the keep limit are those of the keep model
+        return getattr(self._keep, name)
+
+    def relate(self, pairs: list[tuple[str, str]]) -> Any:
+        return self.relation_model.relate(pairs)
+
+
+def _trained_relation() -> Any:
+    """None while it is not trained. Changed weights are an error, not a missing model."""
+    try:
+        from smritikavach.models.distill_relation import load_relation
+
+        return load_relation()
+    except FileNotFoundError:
+        return None
+
+
 def _trained_student() -> Any:
     try:
         from smritikavach.models.distill import load_kabir
 
-        return load_kabir()
+        keep = load_kabir()
+        relation = _trained_relation()
+        return TwoDecisions(keep, relation) if relation else keep
     except (FileNotFoundError, ModuleNotFoundError) as error:
         missing = str(getattr(error, "name", None) or "smritikavach")
         if missing.startswith("smritikavach"):

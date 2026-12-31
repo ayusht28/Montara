@@ -244,6 +244,7 @@ def create_app(
                 "keep_threshold": engine.settings.keep_threshold,
             },
             "relation_available": relation,
+            "relation_model": _relation_model(model),
             "relation_detail": NO_RELATION if ready and not relation else None,
             "settings_tuned": tuned,
             "detail": None if ready else _gate_problem(lazy_gate),
@@ -446,6 +447,17 @@ def create_app(
         return FileResponse(index, headers={"Cache-Control": "no-cache"})  # a page of the dashboard
 
     return app
+
+
+def _relation_model(model: Any) -> dict[str, Any] | None:
+    """The trained relation model; None while there is none, and with the demo rules."""
+    trained = getattr(model, "relation_model", None)
+    return trained and {
+        "display_name": trained.display_name,
+        "seed": trained.seed,
+        "weights_sha256": trained.weights_sha256,
+        "replace_threshold": trained.replace_threshold,
+    }
 
 
 def _gate_problem(gate: LazyGate) -> str | None:

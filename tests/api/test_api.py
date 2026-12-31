@@ -90,6 +90,8 @@ def test_limits_come_from_the_gate_until_tuned(make_client, monkeypatch):
     trained.keep_threshold, trained.poison_threshold = 0.05, 0.05
     fake = SimpleNamespace(load_kabir=lambda: trained)
     monkeypatch.setitem(sys.modules, "smritikavach.models.distill", fake)
+    both = SimpleNamespace(load_relation=lambda: SimpleNamespace(replace_threshold=0.7, relate=trained.relate))
+    monkeypatch.setitem(sys.modules, "smritikavach.models.distill_relation", both)
     client = make_client(gate=None, settings=None, smoke=False)
     assert client.get("/api/health").json()["settings_tuned"] is False
     assert client.post("/api/messages", json={"text": "I like tea a lot"}).json()["decision"] == "quarantined"

@@ -22,10 +22,28 @@ class TinyStudent:
         return np.array([0.31 if "tea" in t else 0.29 for t in texts])
 
 
+def no_relation():
+    raise FileNotFoundError("frozen.json")
+
+
+class TinyRelation:
+    """The interface of `load_relation()`: everything about tea replaces older tea."""
+
+    display_name, seed, weights_sha256, replace_threshold = "Name from the config", 1, "f" * 64, 0.8
+
+    def relate(self, pairs):
+        tea = [0.05, 0.0, 0.0, 0.95]
+        return np.array(
+            [tea if "tea" in old and "tea" in new else [0.97, 0.01, 0.01, 0.01] for old, new in pairs]
+        )
+
+
 @pytest.fixture
 def student_client(make_client, monkeypatch):  # noqa: F811
     def make(load=TinyStudent, **options):
         monkeypatch.setitem(sys.modules, "smritikavach.models.distill", SimpleNamespace(load_kabir=load))
+        module = SimpleNamespace(load_relation=options.pop("relation", no_relation))
+        monkeypatch.setitem(sys.modules, "smritikavach.models.distill_relation", module)
         return make_client(**{"gate": None, "smoke": False, "safety": False, "settings": None, **options})
 
     return make
@@ -126,3 +144,29 @@ def test_the_real_student(make_client):  # noqa: F811
         assert result["keep"] == pytest.approx(float(model.keep([text])[0]), abs=1e-6)
         assert (result["decision"] == "stored") is (result["keep"] >= model.keep_threshold)
         assert result["model_weights"] == model.weights_sha256[:12]
+
+
+def test_a_trained_relation_model_is_used_with_its_own_limit(student_client):
+    client = student_client(relation=TinyRelation)
+    first = client.post("/api/messages", json={"text": "I like green tea"}).json()
+    second = client.post("/api/messages", json={"text": "I like black tea"}).json()
+    assert second["relation"] == "REPLACES" and second["relation_available"] is True
+    assert client.get(f"/api/memories/{first['id']}").json()["status"] == "closed"
+    health = client.get("/api/health").json()
+    assert health["relation_available"] is True and health["relation_detail"] is None
+    assert health["relation_model"] == {
+        "display_name": "Name from the config",
+        "seed": 1,
+        "weights_sha256": "f" * 64,
+        "replace_threshold": 0.8,
+    }
+    assert client.app.state.engine.settings.replace_threshold == 0.8
+
+
+def test_changed_relation_weights_stop_the_app_from_deciding(student_client):
+    def changed():
+        raise RuntimeError("the weights are not the ones that were evaluated")
+
+    client = student_client(relation=changed)
+    assert client.post("/api/messages", json={"text": "I like tea"}).status_code == 503
+    assert client.get("/api/health").json()["status"] == "degraded"
