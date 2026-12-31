@@ -249,16 +249,19 @@ def fit(
     temperature: float = 1.0,
     alpha: float = 0.0,
     deadline: float | None = None,
+    loss_of=distillation_loss,
+    positive_weight: float | None = None,
 ) -> dict:
-    """Trains `model` in place and saves the epoch with the best validation PR-AUC in `folder`."""
+    """Trains `model` in place and saves the epoch with the best validation PR-AUC in `folder`.
+
+    `loss_of` and `positive_weight` are for version 2, whose extra rows have no label (NaN)."""
     common = load_settings()["train"]
     sequences = tokenise(tokenizer, train.texts, common["max_length"])
     lengths = np.array([len(s) for s in sequences])
     labels = torch.tensor(train.labels)
-    positives = labels.sum().item()
-    pos_weight = torch.tensor(
-        min(max((len(train) - positives) / positives, 1.0), common["max_pos_weight"]), device=device
-    )
+    positives = labels.nansum().item()
+    ratio = positive_weight or (len(train) - positives) / positives
+    pos_weight = torch.tensor(min(max(ratio, 1.0), common["max_pos_weight"]), device=device)
     teacher = None if soft is None else torch.tensor(np.asarray(soft, np.float32))
     if teacher is not None and len(teacher) != len(train):
         raise ValueError("the soft scores do not belong to these training rows")
@@ -300,7 +303,7 @@ def fit(
                 raise Stopped(f"time limit reached at step {step} of {total_steps}")
             inputs = pad([sequences[i] for i in index], tokenizer.pad_token_id, common["max_length"])
             logits = model(**{k: v.to(device) for k, v in inputs.items()})[:, 0]
-            loss, soft_part, hard_part = distillation_loss(
+            loss, soft_part, hard_part = loss_of(
                 logits,
                 labels[index].to(device),
                 pos_weight,

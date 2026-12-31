@@ -265,3 +265,9 @@
 - Queued: relation teacher check, soft scores and 6 student runs. Expected time: about 20 minutes on mains power (teacher check 1, soft scores 3, students 15, estimated from the keep students at about 0.085 s per step). The Mac is on battery, so the queue waits for the charger.
 - Next step: see "Current user task" in STATE.md.
 - New user goal, about 13:35: the live Chat comes first. The user found it answering with an old city, and treating a wish to move as a fact. Not looked into yet; it is the first task after the reset. Order and proof needed: "GOAL" in STATE.md.
+
+## 2026-12-31, 14:47 - The Chat works; version 2 is ready to train (Janani)
+- Cause of the wrong answers: the live app had no relation decision, so old, new and wished-for homes were all current; statements were sent to the language model as if they were questions; and that small model had to guess what is current. The keep model also scores plain facts low ("I live in Surat" 0.104, limit 0.219).
+- Fixed with a general fact reader (`memory/facts.py`), a relation rule (`memory/rule.py`) and answers from the state of the memories (`memory/conversation.py`), shown in the app as "Rule". Proof: `scripts/talk.py` types into the real app. Kartik is testing it with 40 conversations.
+- Mistakes of version 1 on validation (at least 2 of 3 seeds): 50 useful messages missed, 189 wrongly kept. The teacher makes 72% of the same mistakes. Long messages are half of the wrongly kept ones (93 of 189), and 36 of the 50 missed ones have a word such as "it" or "that". So steps a (context) and b (better teacher) fit the causes. Labels are also indirect (G10). File: `results/validation/distill/mistakes_v1.json`.
+- Expected times on mains power: relation 20 minutes; version 2 search about 2 hours (4 teachers of 8 to 10 minutes, about 27 student runs of 1 to 4 minutes, scoring of 10,931 extra messages 5 minutes for each teacher). The Mac is on battery, so both wait for the charger.

@@ -1,0 +1,12 @@
+{
+  "repo": "allenai/soda",
+  "revision": "fdc848ab0183208ea7808206c91c724414d0a071",
+  "file": "valid.parquet",
+  "licence": "CC BY 4.0",
+  "dialogues": 1500,
+  "raw_sha256": "3e813e5b14c4edca5849cb7922f9c38568ecb71f27931a7c4c29ec1160bd0d1c",
+  "sha256": "1aed3046ef2fcccf7f98269893eb514c75ee812f070bc9b47ab7c75d6f343753",
+  "messages": 10931,
+  "dropped_repeated_or_in_our_data": 555,
+  "created_at": "2026-12-31T09:15:39+00:00"
+}

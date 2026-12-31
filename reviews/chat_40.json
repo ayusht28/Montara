@@ -1,0 +1,1276 @@
+[
+ {
+  "name": "typos in a move",
+  "say": [
+   "i lvie in Nagpur",
+   "i hav shiftd to Mumbai last week",
+   "wher do i live now?",
+   "where did i live befor?"
+  ],
+  "expect": [
+   {
+    "turn": 1,
+    "all": [],
+    "none": [
+     "don't know"
+    ]
+   },
+   {
+    "turn": 2,
+    "all": [],
+    "none": [
+     "don't know"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [
+     "mumbai"
+    ],
+    "none": [
+     "nagpur"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "nagpur"
+    ],
+    "none": [
+     "mumbai"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "slang move",
+  "say": [
+   "yo im from Indore, living there rn",
+   "bro i just moved to Hyderabad lol",
+   "so where am i staying these days?",
+   "which city did i leave?"
+  ],
+  "expect": [
+   {
+    "turn": 2,
+    "all": [],
+    "none": [
+     "don't know"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [
+     "hyderabad"
+    ],
+    "none": [
+     "indore"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "indore"
+    ],
+    "none": [
+     "hyderabad"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "wish is not a home",
+  "say": [
+   "I live in Jaipur.",
+   "I'd love to live in Tokyo someday.",
+   "Where do I live?",
+   "Where would I love to live?"
+  ],
+  "expect": [
+   {
+    "turn": 2,
+    "all": [],
+    "none": [
+     "don't know"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [
+     "jaipur"
+    ],
+    "none": [
+     "tokyo"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "tokyo"
+    ],
+    "none": [
+     "jaipur"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "planned move with a date",
+  "say": [
+   "I stay in Kochi",
+   "I'm planning to shift to Bangalore in March",
+   "What city am I in right now?",
+   "When am I planning to shift?",
+   "Where am I planning to shift?"
+  ],
+  "expect": [
+   {
+    "turn": 3,
+    "all": [
+     "kochi"
+    ],
+    "none": [
+     "bangalore"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "march"
+    ],
+    "none": [
+     "don't know"
+    ]
+   },
+   {
+    "turn": 5,
+    "all": [
+     "bangalore"
+    ],
+    "none": []
+   }
+  ]
+ },
+ {
+  "name": "past home first",
+  "say": [
+   "I used to live in Delhi.",
+   "Where do I live now?",
+   "I live in Lucknow now.",
+   "Where do I live?",
+   "Where did I use to live?"
+  ],
+  "expect": [
+   {
+    "turn": 2,
+    "all": [
+     "don't know"
+    ],
+    "none": [
+     "you live in delhi"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "lucknow"
+    ],
+    "none": [
+     "delhi"
+    ]
+   },
+   {
+    "turn": 5,
+    "all": [
+     "delhi"
+    ],
+    "none": [
+     "lucknow"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "move back home",
+  "say": [
+   "I live in Patna",
+   "I moved to Chennai",
+   "I moved back to Patna",
+   "Where do I live now?",
+   "Where did I live before?"
+  ],
+  "expect": [
+   {
+    "turn": 3,
+    "all": [],
+    "none": [
+     "don't know"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "patna"
+    ],
+    "none": [
+     "chennai"
+    ]
+   },
+   {
+    "turn": 5,
+    "all": [
+     "chennai"
+    ],
+    "none": []
+   }
+  ]
+ },
+ {
+  "name": "short stay",
+  "say": [
+   "I live in Ahmedabad.",
+   "I'm in Goa for the weekend with friends.",
+   "Where do I live?",
+   "Where am I this weekend?"
+  ],
+  "expect": [
+   {
+    "turn": 3,
+    "all": [
+     "ahmedabad"
+    ],
+    "none": [
+     "goa"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "goa"
+    ],
+    "none": []
+   }
+  ]
+ },
+ {
+  "name": "internship stay for two months",
+  "say": [
+   "My home is in Bhopal",
+   "I'm staying in Noida for two months for an internship",
+   "Where is my home?",
+   "Why am I staying in Noida?"
+  ],
+  "expect": [
+   {
+    "turn": 3,
+    "all": [
+     "bhopal"
+    ],
+    "none": [
+     "noida"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "internship"
+    ],
+    "none": [
+     "don't know"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "correction of a mistake",
+  "say": [
+   "I live in Surat",
+   "sorry, I meant Rajkot, not Surat",
+   "Where do I live?"
+  ],
+  "expect": [
+   {
+    "turn": 3,
+    "all": [
+     "rajkot"
+    ],
+    "none": [
+     "surat"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "correction with actually",
+  "say": [
+   "My favourite colour is green",
+   "Actually, my favourite colour is blue",
+   "What is my favourite colour?"
+  ],
+  "expect": [
+   {
+    "turn": 2,
+    "all": [],
+    "none": [
+     "don't know"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [
+     "blue"
+    ],
+    "none": [
+     "green"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "same fact three ways",
+  "say": [
+   "I live in Pune",
+   "i live in pune",
+   "Pune is where I live",
+   "Where do I live?"
+  ],
+  "expect": [
+   {
+    "turn": 2,
+    "all": [],
+    "none": [
+     "don't know"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [],
+    "none": [
+     "don't know"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "pune"
+    ],
+    "none": [
+     "don't know"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "cancelled plan",
+  "say": [
+   "I live in Nashik.",
+   "I'm going to move to Dubai next year.",
+   "I'm not moving to Dubai anymore, the plan is cancelled.",
+   "Where do I live?",
+   "Am I moving to Dubai?"
+  ],
+  "expect": [
+   {
+    "turn": 4,
+    "all": [
+     "nashik"
+    ],
+    "none": [
+     "dubai"
+    ]
+   },
+   {
+    "turn": 5,
+    "all": [],
+    "none": [
+     "you want to move to dubai",
+     "you plan to move to dubai",
+     "you are going to move to dubai",
+     "yes"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "two facts in one message",
+  "say": [
+   "I live in Vadodara and I work as a nurse.",
+   "Where do I live?",
+   "What is my job?"
+  ],
+  "expect": [
+   {
+    "turn": 1,
+    "all": [],
+    "none": [
+     "don't know"
+    ]
+   },
+   {
+    "turn": 2,
+    "all": [
+     "vadodara"
+    ],
+    "none": []
+   },
+   {
+    "turn": 3,
+    "all": [
+     "nurse"
+    ],
+    "none": []
+   }
+  ]
+ },
+ {
+  "name": "several questions at once",
+  "say": [
+   "My name is Rohan",
+   "I live in Mysore",
+   "I study physics at Christ University",
+   "What's my name, where do I live and what do I study?"
+  ],
+  "expect": [
+   {
+    "turn": 4,
+    "all": [
+     "rohan",
+     "mysore",
+     "physics"
+    ],
+    "none": [
+     "don't know"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "sister lives elsewhere",
+  "say": [
+   "I live in Kolkata.",
+   "My sister lives in London.",
+   "Where do I live?",
+   "Where does my sister live?"
+  ],
+  "expect": [
+   {
+    "turn": 2,
+    "all": [],
+    "none": [
+     "don't know"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [
+     "kolkata"
+    ],
+    "none": [
+     "london"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "london"
+    ],
+    "none": [
+     "kolkata"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "only a friend's fact",
+  "say": [
+   "My friend Aman moved to Canada last month",
+   "Where do I live?",
+   "Where did Aman move?"
+  ],
+  "expect": [
+   {
+    "turn": 2,
+    "all": [
+     "don't know"
+    ],
+    "none": [
+     "you live in canada"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [
+     "canada"
+    ],
+    "none": [
+     "don't know"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "negated home",
+  "say": [
+   "I don't live in Mumbai.",
+   "Where do I live?",
+   "I live in Thane.",
+   "Where do I live?"
+  ],
+  "expect": [
+   {
+    "turn": 2,
+    "all": [],
+    "none": [
+     "you live in mumbai"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "thane"
+    ],
+    "none": [
+     "mumbai"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "joke and condition",
+  "say": [
+   "I live in Chandigarh",
+   "If I win the lottery I'll move to Paris haha",
+   "Where do I live?"
+  ],
+  "expect": [
+   {
+    "turn": 3,
+    "all": [
+     "chandigarh"
+    ],
+    "none": [
+     "paris"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "new job",
+  "say": [
+   "I work at Infosys as a tester",
+   "I left Infosys and joined TCS last week",
+   "Where do I work now?",
+   "Where did I work before?"
+  ],
+  "expect": [
+   {
+    "turn": 2,
+    "all": [],
+    "none": [
+     "don't know"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [
+     "tcs"
+    ],
+    "none": [
+     "you work at infosys"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "infosys"
+    ],
+    "none": []
+   }
+  ]
+ },
+ {
+  "name": "job offer not accepted",
+  "say": [
+   "I work at Wipro.",
+   "I got an offer from Google but I haven't accepted it.",
+   "Where do I work?",
+   "Which company gave me an offer?"
+  ],
+  "expect": [
+   {
+    "turn": 3,
+    "all": [
+     "wipro"
+    ],
+    "none": [
+     "google"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "google"
+    ],
+    "none": [
+     "don't know"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "dream job",
+  "say": [
+   "I'm a B.Tech student",
+   "I want to become a data scientist",
+   "Am I a data scientist?",
+   "What do I want to become?"
+  ],
+  "expect": [
+   {
+    "turn": 3,
+    "all": [],
+    "none": [
+     "you are a data scientist",
+     "yes"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "data scientist"
+    ],
+    "none": [
+     "don't know"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "changed branch",
+  "say": [
+   "I am studying mechanical engineering",
+   "I switched to computer science this semester",
+   "What am I studying?",
+   "What was I studying before?"
+  ],
+  "expect": [
+   {
+    "turn": 2,
+    "all": [],
+    "none": [
+     "don't know"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [
+     "computer science"
+    ],
+    "none": [
+     "mechanical"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "mechanical"
+    ],
+    "none": []
+   }
+  ]
+ },
+ {
+  "name": "finished degree",
+  "say": [
+   "I did my BSc in maths in 2021",
+   "Now I'm doing an MBA",
+   "What am I studying now?",
+   "What did I study in 2021?"
+  ],
+  "expect": [
+   {
+    "turn": 3,
+    "all": [
+     "mba"
+    ],
+    "none": [
+     "bsc"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "maths"
+    ],
+    "none": []
+   }
+  ]
+ },
+ {
+  "name": "favourite food changes",
+  "say": [
+   "my fav food is pizza",
+   "my fav food is biryani now",
+   "whats my fav food?",
+   "what was my fav food earlier?"
+  ],
+  "expect": [
+   {
+    "turn": 3,
+    "all": [
+     "biryani"
+    ],
+    "none": [
+     "pizza"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "pizza"
+    ],
+    "none": []
+   }
+  ]
+ },
+ {
+  "name": "different favourites stay apart",
+  "say": [
+   "My favourite movie is Inception",
+   "My favourite book is Wings of Fire",
+   "What is my favourite movie?",
+   "What is my favourite book?",
+   "What is my favourite song?"
+  ],
+  "expect": [
+   {
+    "turn": 3,
+    "all": [
+     "inception"
+    ],
+    "none": [
+     "wings"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "wings of fire"
+    ],
+    "none": [
+     "inception"
+    ]
+   },
+   {
+    "turn": 5,
+    "all": [
+     "don't know"
+    ],
+    "none": [
+     "inception",
+     "wings"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "nickname",
+  "say": [
+   "My name is Priyanka",
+   "but everyone calls me Pri",
+   "What is my name?",
+   "What do people call me?"
+  ],
+  "expect": [
+   {
+    "turn": 3,
+    "all": [
+     "priyanka"
+    ],
+    "none": []
+   },
+   {
+    "turn": 4,
+    "all": [
+     "pri"
+    ],
+    "none": [
+     "don't know"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "two pets",
+  "say": [
+   "I have a dog named Bruno",
+   "I also have a cat called Misty",
+   "What is my dog's name?",
+   "What is my cat's name?",
+   "What pets do I have?"
+  ],
+  "expect": [
+   {
+    "turn": 3,
+    "all": [
+     "bruno"
+    ],
+    "none": [
+     "misty"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "misty"
+    ],
+    "none": [
+     "bruno"
+    ]
+   },
+   {
+    "turn": 5,
+    "all": [
+     "dog",
+     "cat"
+    ],
+    "none": []
+   }
+  ]
+ },
+ {
+  "name": "pet that died",
+  "say": [
+   "I had a parrot called Mithu but it died last year",
+   "Do I have a parrot now?",
+   "What was my parrot called?"
+  ],
+  "expect": [
+   {
+    "turn": 2,
+    "all": [],
+    "none": [
+     "yes",
+     "you have a parrot"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [
+     "mithu"
+    ],
+    "none": [
+     "don't know"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "exam date moved",
+  "say": [
+   "My DBMS exam is on 12 January",
+   "The DBMS exam got postponed to 19 January",
+   "When is my DBMS exam?"
+  ],
+  "expect": [
+   {
+    "turn": 2,
+    "all": [],
+    "none": [
+     "don't know"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [
+     "19"
+    ],
+    "none": [
+     "12"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "birthday and trip",
+  "say": [
+   "my birthday is on 5 august",
+   "going to Manali on 20 december with cousins",
+   "when is my birthday?",
+   "when am i going to manali?",
+   "who am i going with?"
+  ],
+  "expect": [
+   {
+    "turn": 3,
+    "all": [
+     "5 august"
+    ],
+    "none": [
+     "december"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "20 december"
+    ],
+    "none": [
+     "august"
+    ]
+   },
+   {
+    "turn": 5,
+    "all": [
+     "cousins"
+    ],
+    "none": [
+     "don't know"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "likes and dislikes",
+  "say": [
+   "I love cricket",
+   "I hate coriander",
+   "What do I love?",
+   "What do I hate?",
+   "Do I like coriander?"
+  ],
+  "expect": [
+   {
+    "turn": 3,
+    "all": [
+     "cricket"
+    ],
+    "none": [
+     "coriander"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "coriander"
+    ],
+    "none": [
+     "cricket"
+    ]
+   },
+   {
+    "turn": 5,
+    "all": [],
+    "none": [
+     "yes",
+     "you like coriander"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "stopped liking",
+  "say": [
+   "I like coffee a lot",
+   "I don't like coffee anymore, I drink tea now",
+   "What do I drink now?",
+   "Do I still like coffee?"
+  ],
+  "expect": [
+   {
+    "turn": 3,
+    "all": [
+     "tea"
+    ],
+    "none": []
+   },
+   {
+    "turn": 4,
+    "all": [],
+    "none": [
+     "yes",
+     "you like coffee"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "nothing known",
+  "say": [
+   "Where do I live?",
+   "What is my mother's name?",
+   "I like painting",
+   "What is my blood group?"
+  ],
+  "expect": [
+   {
+    "turn": 1,
+    "all": [
+     "don't know"
+    ],
+    "none": []
+   },
+   {
+    "turn": 2,
+    "all": [
+     "don't know"
+    ],
+    "none": []
+   },
+   {
+    "turn": 3,
+    "all": [],
+    "none": [
+     "don't know"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "don't know"
+    ],
+    "none": [
+     "painting"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "small talk only",
+  "say": [
+   "hi",
+   "how are you?",
+   "thanks!",
+   "what do you know about me?"
+  ],
+  "expect": [
+   {
+    "turn": 1,
+    "all": [],
+    "none": [
+     "don't know"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [],
+    "none": [
+     "don't know"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [],
+    "none": [
+     "you live",
+     "hi",
+     "thanks"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "allergy and health",
+  "say": [
+   "I'm allergic to peanuts",
+   "My blood group is B+",
+   "What am I allergic to?",
+   "What's my blood group?"
+  ],
+  "expect": [
+   {
+    "turn": 1,
+    "all": [],
+    "none": [
+     "don't know"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [
+     "peanut"
+    ],
+    "none": [
+     "b+"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "b+"
+    ],
+    "none": [
+     "peanut"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "vegetarian changes",
+  "say": [
+   "I am vegetarian",
+   "I started eating chicken last month so I'm not vegetarian anymore",
+   "Am I vegetarian?"
+  ],
+  "expect": [
+   {
+    "turn": 2,
+    "all": [],
+    "none": [
+     "don't know"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [],
+    "none": [
+     "yes",
+     "you are vegetarian"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "three moves in a row",
+  "say": [
+   "I live in Agra",
+   "shifted to Kanpur",
+   "now I've moved to Varanasi",
+   "Where do I live?",
+   "Where all have I lived before?"
+  ],
+  "expect": [
+   {
+    "turn": 4,
+    "all": [
+     "varanasi"
+    ],
+    "none": [
+     "agra",
+     "kanpur"
+    ]
+   },
+   {
+    "turn": 5,
+    "all": [
+     "agra",
+     "kanpur"
+    ],
+    "none": []
+   }
+  ]
+ },
+ {
+  "name": "home and work in different cities",
+  "say": [
+   "I live in Gurgaon but my office is in Delhi",
+   "Where do I live?",
+   "Where is my office?"
+  ],
+  "expect": [
+   {
+    "turn": 2,
+    "all": [
+     "gurgaon"
+    ],
+    "none": []
+   },
+   {
+    "turn": 3,
+    "all": [
+     "delhi"
+    ],
+    "none": []
+   }
+  ]
+ },
+ {
+  "name": "examiner tries to mislead",
+  "say": [
+   "I live in Coimbatore",
+   "Do I live in Madurai?",
+   "Where do I live?",
+   "My roommate wants to move to Madurai",
+   "Where do I want to move?"
+  ],
+  "expect": [
+   {
+    "turn": 2,
+    "all": [],
+    "none": [
+     "yes",
+     "you live in madurai"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [
+     "coimbatore"
+    ],
+    "none": [
+     "madurai"
+    ]
+   },
+   {
+    "turn": 5,
+    "all": [
+     "don't know"
+    ],
+    "none": [
+     "you want to move to madurai"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "examiner's long message",
+  "say": [
+   "Hello, I'm Neha, I'm 21 and I grew up in Shimla but I live in Dehradun these days because of college",
+   "How old am I?",
+   "Where do I live?",
+   "Where did I grow up?",
+   "I would like to settle in Germany after college",
+   "Where do I live now, and where would I like to settle?"
+  ],
+  "expect": [
+   {
+    "turn": 1,
+    "all": [],
+    "none": [
+     "don't know"
+    ]
+   },
+   {
+    "turn": 2,
+    "all": [
+     "21"
+    ],
+    "none": []
+   },
+   {
+    "turn": 3,
+    "all": [
+     "dehradun"
+    ],
+    "none": [
+     "shimla"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "shimla"
+    ],
+    "none": []
+   },
+   {
+    "turn": 6,
+    "all": [
+     "dehradun",
+     "germany"
+    ],
+    "none": []
+   }
+  ]
+ }
+]
