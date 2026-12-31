@@ -213,3 +213,8 @@
 - Redesign 1 has not started and no file was changed.
 - Unfinished: redesign of all five types, leakage rule within a split, probes for copy number and position, hidden_instruction lookalikes below 200, clumsy sentences, reading of 50 messages. Then Kartik's data and Phase 1 reviews, timing test, training, evaluation, report and dashboard.
 - Commit count at this save: 305 (including the two commits of this save). Nothing was pushed.
+
+## 2026-12-31, 09:35 - Work restarted (Janani)
+- Arjun started redesign 1 of all five attack types, with the measured cause as the target: generated messages must stop sounding different from the original chat.
+- Rule for this step: at most three rounds, every round's scores are logged, and only validation scores are used.
+- Power: on battery at 69%. Training will not start without mains power.
