@@ -136,3 +136,12 @@ def test_gaps_must_be_after_the_limitations_heading(project, monkeypatch):
     report("G2 is only mentioned early", "Limitations", "G1 templates")
     with pytest.raises(Failed, match="G2"):
         verify_all.check_gaps()
+
+
+def test_names_with_a_slash_are_found_and_wrong_paths_are_not():
+    results = {"models": {"teacher/seed0": {"f1": 0.5}}, "list": [1, 2]}
+    assert verify_all.dig(results, "models/teacher/seed0/f1") == 0.5
+    assert verify_all.dig(results, "list/1") == 2
+    for wrong in ("models/teacher/f1", "models/teacher/seed0/f2", "list/2", "models/seed0/f1"):
+        with pytest.raises(Failed, match="no value"):
+            verify_all.dig(results, wrong)

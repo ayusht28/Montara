@@ -109,11 +109,18 @@ def documents() -> dict[str, str]:
 
 
 def dig(node: object, dotted: str) -> object:
-    for key in dotted.split("/"):
+    """The value at a path such as models/teacher/seed0/test/f1. A name may itself contain a slash."""
+    parts, start = dotted.split("/"), 0
+    while start < len(parts):
+        key = parts[start]
         if isinstance(node, list) and key.isdigit() and int(key) < len(node):
-            node = node[int(key)]
-        elif isinstance(node, dict) and key in node:
-            node = node[key]
+            node, start = node[int(key)], start + 1
+            continue
+        for end in range(len(parts), start, -1):  # the longest name first
+            name = "/".join(parts[start:end])
+            if isinstance(node, dict) and name in node:
+                node, start = node[name], end
+                break
         else:
             raise Failed(f"the results have no value at {dotted}")
     return node
