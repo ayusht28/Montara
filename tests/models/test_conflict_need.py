@@ -7,10 +7,10 @@ import pytest
 from model_fixture_data import build
 from model_helpers import REPO, child_env, with_recall_limit
 
-from smritikavach.evaluation import conflict_need
-from smritikavach.evaluation.context import Context, Scores
-from smritikavach.evaluation.data import load_bundles
-from smritikavach.models import common
+from montara.evaluation import conflict_need
+from montara.evaluation.context import Context, Scores
+from montara.evaluation.data import load_bundles
+from montara.models import common
 
 SEEDS = (0, 1, 2)
 
@@ -178,7 +178,7 @@ def test_refuses_incomplete_input(root, bundle):
         ("data/processed/../processed/test.jsonl", True),
         ("data/heldout/val.jsonl", True),
         ("data/raw/longmemeval/longmemeval_s_cleaned.json", True),
-        ("src/smritikavach/heldout/families.py", True),
+        ("src/montara/heldout/families.py", True),
         ("results/final/summary.json", True),
         ("results/validation/predictions/x_seed0_locomo.jsonl", True),
         ("results/validation/predictions/x_seed0_val.meta.json", False),
@@ -198,8 +198,8 @@ def test_the_process_cannot_open_other_data(root):
     (root / "innocent.txt").symlink_to(folder / "test.jsonl")
     program = """
 import io, os, pathlib, sys
-from smritikavach.evaluation import conflict_need, data
-from smritikavach.models import common
+from montara.evaluation import conflict_need, data
+from montara.models import common
 conflict_need.allow_only_validation()
 root = common.project_root()
 test = root / "data/processed/test.jsonl"
@@ -245,7 +245,7 @@ def test_the_command_works_without_any_test_file(root):
     folder = build(root / "data/processed/smoke", splits=(("val", 3),))
     assert sorted(p.name for p in folder.iterdir()) == sorted(conflict_need.VALIDATION_FILES)
     with_recall_limit(root)
-    command = [sys.executable, "-m", "smritikavach.evaluation.conflict_need", "--smoke"]
+    command = [sys.executable, "-m", "montara.evaluation.conflict_need", "--smoke"]
     done = subprocess.run(command, env=child_env(root), capture_output=True, text=True, timeout=60, cwd=REPO)
     assert done.returncode != 0 and "is needed for seeds [0], but found []" in done.stderr
     assert not (root / "results").exists()

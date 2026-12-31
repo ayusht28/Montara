@@ -3,7 +3,7 @@ import pytest
 import torch
 from torch.distributions import Bernoulli, kl_divergence
 
-from smritikavach.models.calibration import (
+from montara.models.calibration import (
     NEVER,
     apply_platt,
     fit_gate_config,
@@ -11,7 +11,7 @@ from smritikavach.models.calibration import (
     keep_threshold,
     poison_threshold,
 )
-from smritikavach.models.losses import bernoulli_kl, gate_loss, head_counts, positive_weights
+from montara.models.losses import bernoulli_kl, gate_loss, head_counts, positive_weights
 
 
 @pytest.fixture

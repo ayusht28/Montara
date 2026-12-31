@@ -60,7 +60,7 @@ def test_status_line_survives_missing_values(text, tmp_path, monkeypatch, capsys
     monkeypatch.setattr(statusline.save, "__defaults__", (target,))
     monkeypatch.setattr(sys, "stdin", io.StringIO(text))
     statusline.main()
-    assert capsys.readouterr().out == "SmritiKavach | usage: 5h ? | week ?\n"
+    assert capsys.readouterr().out == "Montara | usage: 5h ? | week ?\n"
     assert target.read_text() == "old"
 
 

@@ -4,8 +4,8 @@ import numpy as np
 import pytest
 from model_helpers import needs_student
 
-from smritikavach.models import common, dataset, gate, grid, run_all, train
-from smritikavach.models.baselines import build as build_baselines
+from montara.models import common, dataset, gate, grid, run_all, train
+from montara.models.baselines import build as build_baselines
 
 
 def test_batches_hold_every_row_once_and_repeat_exactly():
@@ -48,7 +48,7 @@ def test_missing_gate_and_smoke_isolation(smoke_root, monkeypatch):
         assert all(0 <= v <= 1 for s in scores for v in (s.keep, s.poison))
         assert loaded.score([]) == []
         assert scores[1].poison > scores[0].poison
-    monkeypatch.delenv("SMRITI_SMOKE")
+    monkeypatch.delenv("MONTARA_SMOKE")
     with pytest.raises(FileNotFoundError):  # smoke gates are invisible to normal code
         gate.load_gate("tfidf")
     with pytest.raises(ValueError):
@@ -65,7 +65,7 @@ def test_changed_pickle_is_refused(smoke_root):
 
 @needs_student
 def test_windows_cover_the_whole_text():
-    from smritikavach.models.encoder import load_pretrained
+    from montara.models.encoder import load_pretrained
 
     _, tokenizer = load_pretrained("student_labels")
     zebra = tokenizer.convert_tokens_to_ids("zebra")

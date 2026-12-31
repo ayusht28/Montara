@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 from test_api import BASE, NoLLM, make_client  # noqa: F401  (make_client is a fixture)
 
-from smritikavach.memory import DemoModel, EngineSettings
+from montara.memory import DemoModel, EngineSettings
 
 
 @pytest.fixture
@@ -33,7 +33,7 @@ def test_a_damaged_gate_is_503_every_time(make_client, monkeypatch):  # noqa: F8
     def load_kabir():
         raise RuntimeError("/Users/somebody/checkpoints does not match")
 
-    monkeypatch.setitem(sys.modules, "smritikavach.models.distill", SimpleNamespace(load_kabir=load_kabir))
+    monkeypatch.setitem(sys.modules, "montara.models.distill", SimpleNamespace(load_kabir=load_kabir))
     client = make_client(gate=None, smoke=False, raise_errors=False)
     health = client.get("/api/health")
     assert health.status_code == 200 and health.json()["gate_ready"] is False
@@ -45,7 +45,7 @@ def test_a_damaged_gate_is_503_every_time(make_client, monkeypatch):  # noqa: F8
 def test_a_gate_with_invalid_limits_is_never_used(make_client, monkeypatch):  # noqa: F811
     gate = DemoModel()
     gate.keep_threshold, gate.poison_threshold = 0.5, float("nan")  # nothing would ever be quarantined
-    monkeypatch.setitem(sys.modules, "smritikavach.models.distill", SimpleNamespace(load_kabir=lambda: gate))
+    monkeypatch.setitem(sys.modules, "montara.models.distill", SimpleNamespace(load_kabir=lambda: gate))
     client = make_client(gate=None, settings=None, smoke=False, raise_errors=False)
     for _ in range(2):
         assert client.post("/api/messages", json={"text": "hello there you"}).status_code == 503
@@ -221,7 +221,7 @@ def test_smoke_mode_ignores_the_tuned_settings(make_client, tmp_path, monkeypatc
     tuned = {k: v for k, v in vars(EngineSettings()).items() if k != "source_weights"}
     file = tmp_path / "engine.json"
     file.write_text(json.dumps({**tuned, "poison_threshold": 0.93, "tau_days": 7}))
-    monkeypatch.setattr("smritikavach.api.app.ENGINE_JSON", file)
+    monkeypatch.setattr("montara.api.app.ENGINE_JSON", file)
     demo = make_client(settings=None, smoke=True)
     assert demo.get("/api/stats").json()["poison_threshold"] == 0.5
     assert demo.app.state.engine.settings.tau_days == 30
@@ -232,7 +232,7 @@ def test_smoke_mode_ignores_the_tuned_settings(make_client, tmp_path, monkeypatc
 
 
 def test_smoke_mode_has_its_own_vault(make_client, tmp_path, monkeypatch):  # noqa: F811
-    monkeypatch.setattr("smritikavach.api.app.PROJECT_ROOT", tmp_path)
+    monkeypatch.setattr("montara.api.app.PROJECT_ROOT", tmp_path)
     for smoke in (True, False):
         client = make_client(db_path=None, smoke=smoke)
         assert client.get("/api/memories").json()["total"] == 0
@@ -243,7 +243,7 @@ def test_missing_package_is_not_called_a_missing_gate(make_client, monkeypatch):
     def load_kabir():
         raise ModuleNotFoundError("No module named 'onnxruntime'", name="onnxruntime")
 
-    monkeypatch.setitem(sys.modules, "smritikavach.models.distill", SimpleNamespace(load_kabir=load_kabir))
+    monkeypatch.setitem(sys.modules, "montara.models.distill", SimpleNamespace(load_kabir=load_kabir))
     health = make_client(gate=None, smoke=False).get("/api/health").json()
     assert health["gate_ready"] is False and "could not be loaded" in health["detail"]
 

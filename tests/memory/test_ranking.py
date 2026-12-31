@@ -4,7 +4,7 @@ import sys
 import numpy as np
 import pytest
 
-from smritikavach.memory import EngineSettings, RankWeights, rank
+from montara.memory import EngineSettings, RankWeights, rank
 
 WEIGHTS = {"w_similarity": 0.4, "w_keep": 0.3, "w_recency": 0.2, "w_trust": 0.1, "tau_days": 10}
 
@@ -47,5 +47,5 @@ def test_not_a_number_is_refused():
 
 
 def test_import_does_not_load_heavy_libraries():
-    code = "import sys, smritikavach.memory; print({'torch', 'mlx', 'transformers'} & set(sys.modules))"
+    code = "import sys, montara.memory; print({'torch', 'mlx', 'transformers'} & set(sys.modules))"
     assert subprocess.check_output([sys.executable, "-c", code], text=True).strip() == "set()"

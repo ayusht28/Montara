@@ -56,7 +56,7 @@ def main() -> None:
     for name, label in WINDOWS.items():
         used = limits[name]["used_percentage"]
         parts.append(f"{label} {'?' if used is None else f'{used:.0f}%'}")
-    print("SmritiKavach | usage: " + " | ".join(parts))
+    print("Montara | usage: " + " | ".join(parts))
 
 
 if __name__ == "__main__":

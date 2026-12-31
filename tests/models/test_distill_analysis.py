@@ -1,6 +1,6 @@
 import numpy as np
 
-from smritikavach.models.distill_analysis import compare, f1
+from montara.models.distill_analysis import compare, f1
 
 
 def test_f1_is_the_usual_formula():

@@ -2,11 +2,11 @@
 
 import pytest
 
-from smritikavach.attacks.counting import MAX_USES, Ledger
-from smritikavach.attacks.facts import parse_more
-from smritikavach.attacks.generator import Target, asserts_other_answer
-from smritikavach.attacks.large import says
-from smritikavach.data.variety import count
+from montara.attacks.counting import MAX_USES, Ledger
+from montara.attacks.facts import parse_more
+from montara.attacks.generator import Target, asserts_other_answer
+from montara.attacks.large import says
+from montara.data.variety import count
 
 BASE = "one two three four five six seven eight"
 

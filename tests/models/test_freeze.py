@@ -4,9 +4,9 @@ import sys
 import pytest
 from model_helpers import child_env, with_recall_limit
 
-from smritikavach.evaluation import freeze
-from smritikavach.evaluation.data import required_data
-from smritikavach.models import common, gate
+from montara.evaluation import freeze
+from montara.evaluation.data import required_data
+from montara.models import common, gate
 
 ENGINE = {
     "w_similarity": 0.7, "w_keep": 0.1, "w_recency": 0.1, "w_trust": 0.1, "tau_days": 30.0,
@@ -106,7 +106,7 @@ def test_freeze_refuses_unlisted_test_data_and_a_gate_changed_after_tuning(ready
 
 @pytest.mark.parametrize("option", ["--help", "--unknown"])
 def test_help_and_wrong_options_never_freeze(ready, option):
-    command = [sys.executable, "-m", "smritikavach.evaluation.freeze", option]
+    command = [sys.executable, "-m", "montara.evaluation.freeze", option]
     done = subprocess.run(command, env=child_env(ready), capture_output=True, text=True, timeout=60)
     assert done.returncode == (0 if option == "--help" else 2)
     assert not freeze.frozen_path().exists()

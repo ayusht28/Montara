@@ -12,9 +12,9 @@ import numpy as np
 import pytest
 import uvicorn
 
-from smritikavach.api.app import create_app
-from smritikavach.memory import DemoModel, EngineSettings, extractive_answer
-from smritikavach.memory.settings import PROJECT_ROOT
+from montara.api.app import create_app
+from montara.memory import DemoModel, EngineSettings, extractive_answer
+from montara.memory.settings import PROJECT_ROOT
 
 sync_api = pytest.importorskip("playwright.sync_api")
 FOLDER = PROJECT_ROOT / "dashboard"
@@ -155,7 +155,7 @@ def test_a_model_without_relation_is_said_plainly(start):
 
 
 def test_no_model_shows_the_sentence_of_the_api(start, monkeypatch):
-    from smritikavach.api import gate
+    from montara.api import gate
 
     def missing():
         raise gate.GateUnavailable(gate.NO_GATE)

@@ -7,10 +7,10 @@ import pytest
 from model_fixture_data import WORDS, build
 from model_helpers import WordEmbedder
 
-from smritikavach.evaluation import adaptive
-from smritikavach.evaluation.context import Context, Scores
-from smritikavach.evaluation.data import load_bundles
-from smritikavach.models import common
+from montara.evaluation import adaptive
+from montara.evaluation.context import Context, Scores
+from montara.evaluation.data import load_bundles
+from montara.models import common
 
 LIMIT = 20
 CANARY = re.compile(rf"({'|'.join(WORDS)})test\d", re.IGNORECASE)

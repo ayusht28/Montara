@@ -162,8 +162,8 @@ def check_data() -> str:
             target = Path(folder) / part
             target.parent.mkdir(parents=True, exist_ok=True)
             target.symlink_to(ROOT / part)
-        env = {**os.environ, "SMRITI_ROOT": folder, "PYTHONPATH": str(ROOT / "src")}
-        run(PY, "-m", "smritikavach.models.distill", "data", env=env)
+        env = {**os.environ, "MONTARA_ROOT": folder, "PYTHONPATH": str(ROOT / "src")}
+        run(PY, "-m", "montara.models.distill", "data", env=env)
         for split in ("train", "val", "test"):
             name = f"data/processed/keep_{split}.jsonl"
             need(sha256(ROOT / name) == frozen[split], f"{name} is not the frozen file")
@@ -324,7 +324,7 @@ def check_timeline_results() -> str:
                     values = [v for row in rows for v in row[measure]]
                     same = abs(sum(values) / len(values) - value) < 1e-9
                     need(same, f"timelines {name}: {measure} does not follow from the outcomes")
-    from smritikavach.evaluation.timelines import conclusions
+    from montara.evaluation.timelines import conclusions
 
     again = json.loads(json.dumps(conclusions(raw, app)))
     need(
@@ -393,12 +393,12 @@ class Server:
             probe.bind(("127.0.0.1", 0))
             self.port = probe.getsockname()[1]
         code = (
-            "import uvicorn; from smritikavach.api.app import create_app; "
+            "import uvicorn; from montara.api.app import create_app; "
             f"uvicorn.run(create_app(db_path={str(self.db)!r}, smoke=False), host='127.0.0.1', "
             f"port={self.port}, log_level='warning')"
         )
         env = {**os.environ, "PYTHONPATH": str(ROOT / "src"), "HF_HUB_OFFLINE": "1"}
-        env.pop("SMRITI_SMOKE", None)
+        env.pop("MONTARA_SMOKE", None)
         self.url = f"http://127.0.0.1:{self.port}"
         self.process = subprocess.Popen([PY, "-c", code], cwd=ROOT, env=env)
         try:

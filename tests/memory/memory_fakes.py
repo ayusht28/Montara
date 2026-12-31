@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from smritikavach.memory import EngineSettings, MemoryEngine
+from montara.memory import EngineSettings, MemoryEngine
 
 
 class WordGate:

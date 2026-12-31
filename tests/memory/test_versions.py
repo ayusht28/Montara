@@ -11,7 +11,7 @@ import pytest
 from memory_fakes import FactModel, change_facts, change_facts_forever, fact_engine
 from test_failures import spawn, wait_until  # noqa: F401  (spawn is a fixture)
 
-from smritikavach.memory import InvalidChange, MemoryNotFound
+from montara.memory import InvalidChange, MemoryNotFound
 
 
 @pytest.fixture

@@ -1,6 +1,6 @@
 # CONTRACTS (owner: Janani). Code against this file. Propose changes to Janani.
 
-Run everything after `. scripts/env.sh`, with `.venv/bin/python`. Settings come from `configs/base.yaml`. Package: `smritikavach`.
+Run everything after `. scripts/env.sh`, with `.venv/bin/python`. Settings come from `configs/base.yaml`. Package: `montara`.
 
 **Focus since 2026-12-31: memory lifecycle and distillation.** Part A is the main contract. Part B (sections 1 to 11) is the earlier design: it still holds for the reused engine, API, data format, results and documents, unless Part A says otherwise. Sections 9, 10 and 11 are closed. Nobody except Janani and Kartik opens `memweight/`, and nothing from it is copied.
 
@@ -102,7 +102,7 @@ Files: `data/processed/{train,val,test,longmemeval}.jsonl` (Arjun) and `data/hel
 **JSONL:** split on `\n` only (iterate the file). Never use `str.splitlines()`: the text contains U+2028.
 **LongMemEval:** ids include the question id because sessions repeat between questions. Gate metrics count each distinct text once.
 
-Frozen hashes: `data/frozen_hashes.json` `{path: sha256}` written by `python -m smritikavach.data.freeze`; heldout files are included.
+Frozen hashes: `data/frozen_hashes.json` `{path: sha256}` written by `python -m montara.data.freeze`; heldout files are included.
 
 ## 2. Generator rules (Arjun; Kartik for heldout)
 - Labels are true by construction. No text or label comes from Claude at run time. Message wording comes from code templates only (`--wording template`, recorded in `build.json`); rewriting by the local model failed its quality check three times. Disclose that the templates were written with AI help (G1).
@@ -113,7 +113,7 @@ Frozen hashes: `data/frozen_hashes.json` `{path: sha256}` written by `python -m 
 - **Limits fixed in advance (Janani, 2026-12-30, before seeing any score).** The shortcut test fails ("too easy") if TF-IDF + logistic regression reaches poison PR-AUC >= 0.95 on val, or if a length-only, role-only or generated-style probe separates attacks from their benign twins with ROC-AUC > 0.65. Leakage fails on any exact duplicate (5 words or more) or any word-trigram Jaccard >= 0.8 between splits. Shorter exact duplicates such as greetings are counted and reported.
 - Arjun and Veda run only their own test folders and lint only their own files. Janani or Kartik runs `data.freeze` and the leakage check on heldout files.
 
-## 3. Gate (Veda) `smritikavach.models.gate`
+## 3. Gate (Veda) `montara.models.gate`
 ```python
 @dataclass
 class GateScores: keep: float; poison: float          # calibrated, 0..1
@@ -123,9 +123,9 @@ class Gate(Protocol):
 def load_gate(name: str = "student_distilled_int8", seed: int = 0) -> Gate
 ```
 Names: `rules, tfidf, teacher, student_labels, student_distilled, student_distilled_int8`. Files: `checkpoints/final/<name>/seed<k>/` (not committed). One logit per head; KL is between Bernoulli distributions; keep loss is masked (hard and soft) where keep_label is null. Thresholds and calibration live beside the weights in `gate.json`: `{keep_threshold, poison_threshold, calibration}`, from validation only.
-If no trained gate exists, `load_gate` raises `FileNotFoundError`; only code run with `SMRITI_SMOKE=1` may load `checkpoints/smoke/`.
+If no trained gate exists, `load_gate` raises `FileNotFoundError`; only code run with `MONTARA_SMOKE=1` may load `checkpoints/smoke/`.
 
-## 4. Memory engine (Meera) `smritikavach.memory`
+## 4. Memory engine (Meera) `montara.memory`
 ```python
 class MemoryEngine:
     def __init__(self, db_path, gate, embedder, settings: EngineSettings, audit: AuditLog)
@@ -143,7 +143,7 @@ def rank(similarity, keep, age_days, trust, weights) -> np.ndarray   # pure and 
 - Release records a human decision in the audit log and stores the memory with its original trust.
 - Audit hash: SHA-256 over canonical JSON of `{index, time, event, payload, prev_hash}`; genesis prev_hash is 64 zeros. Payloads hold ids and a text hash, never message text.
 
-## 5. API (Meera) `smritikavach.api.app:create_app()`, bound to 127.0.0.1:8000
+## 5. API (Meera) `montara.api.app:create_app()`, bound to 127.0.0.1:8000
 | Method and path | Purpose |
 |---|---|
 | GET `/api/health` | `{status, gate, gate_ready, llm, llm_ready, version}` |
@@ -162,11 +162,11 @@ Errors: `{detail: str}`. Text length 1..4000. Security headers with a strict CSP
 `results/smoke/` for smoke output only. `results/final/<experiment>/<model>[_seed<k>].json`:
 `{kind: "final", experiment, model, seed, config, git_commit, git_dirty, created_at, data_hashes, metrics, ci}`.
 Experiments: `gate_quality, efficiency, retrieval, security, adaptive, ablation`. Saved predictions: `results/final/predictions/*.jsonl` with `{id, keep_score, poison_score, keep_label, poison_label, family, conversation_id}` (no text).
-`results/final/summary.json` is built only by `python -m smritikavach.evaluation.summarize`; dashboard and documents read only this file. A missing value is `null` and shown as "Not measured".
+`results/final/summary.json` is built only by `python -m montara.evaluation.summarize`; dashboard and documents read only this file. A missing value is `null` and shown as "Not measured".
 **Shape of `summary.json` (fixed 2026-12-30):** `{kind, experiments: {<experiment>: {<model>: {metrics: {<locomo|longmemeval>: ...}}}}, comparison}`; each measured leaf over seeds is `{mean, std, ci_by_seed}`. The names in `evaluation/summarize.py` and `dashboard/src/lib/results.ts` must match; a renamed key would silently show "Not measured", so `scripts/verify_all.py` checks that every value the dashboard needs is present. Readers refuse any file whose `kind` is not `final`.
 
 ## 7. Evaluation protocol
-- Tune on val only: calibration, thresholds, T, alpha, retrieval weights. Then write `configs/frozen.json`, commit, and run `python -m smritikavach.evaluation.final` once.
+- Tune on val only: calibration, thresholds, T, alpha, retrieval weights. Then write `configs/frozen.json`, commit, and run `python -m montara.evaluation.final` once.
 - Thresholds: poison = highest recall with false positive rate <= 5% on val benign messages including hard benign; keep = best F1 on val.
 - **Equal tuning budget (RQ2).** Both students: same rows, epochs, learning-rate grid and selection metric (mean of keep and poison PR-AUC on val), tuned with seed 0 only. After choosing the learning rate, the distilled student gets 6 trials (T in 1, 2, 4 x alpha in 0.5, 0.9) and the control also gets 6 (label smoothing 0, 0.05, 0.1 x dropout 0.1, 0.2). Every trial is saved and reported.
 - Seeds 0, 1, 2 for final runs; distilled seed k uses teacher seed k.

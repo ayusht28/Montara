@@ -11,8 +11,8 @@ import pytest
 from model_helpers import REPO, child_env, needs_student, start_module
 from safetensors.torch import load_file
 
-from smritikavach.models import common, export, gate, run_all, train
-from smritikavach.models.dataset import load_train_val
+from montara.models import common, export, gate, run_all, train
+from montara.models.dataset import load_train_val
 
 pytestmark = needs_student
 ARGS = ("--smoke", "--model", "student_labels", "--seed", 0, "--device", "cpu")
@@ -86,24 +86,24 @@ def test_frozen_settings_protect_final_checkpoints(root, short_run):
 
 def test_sigterm_saves_and_the_same_command_continues(smoke_root):
     run_id = train.make_config("student_labels", 0, smoke=True).run_id
-    process = start_module("smritikavach.models.train", *ARGS, root=smoke_root)
+    process = start_module("montara.models.train", *ARGS, root=smoke_root)
     output = process.communicate(timeout=180)[0]
     assert process.returncode == 0, output
     whole = outcome(smoke_root, run_id)
 
-    process = start_module("smritikavach.models.train", *ARGS, "--fresh", root=smoke_root)
+    process = start_module("montara.models.train", *ARGS, "--fresh", root=smoke_root)
     for line in process.stdout:
         if "step 20/" in line:
             process.send_signal(signal.SIGTERM)
             break
     rest = process.stdout.read()
     assert process.wait(timeout=120) == train.STOPPED and "checkpoint saved" in rest
-    process = start_module("smritikavach.models.train", *ARGS, root=smoke_root)
+    process = start_module("montara.models.train", *ARGS, root=smoke_root)
     output = process.communicate(timeout=180)[0]
     assert process.returncode == 0 and "resumed at step" in output, output
     assert_same(whole, outcome(smoke_root, run_id))
 
-    process = start_module("smritikavach.models.train", *ARGS, root=smoke_root)
+    process = start_module("montara.models.train", *ARGS, root=smoke_root)
     assert "already complete" in process.communicate(timeout=180)[0]
 
 
@@ -119,7 +119,7 @@ def test_run_all_passes_sigterm_to_its_job(root, tmp_path):
     half, done, log = (tmp_path / n for n in ("half", "done", "log"))
     (tmp_path / "runner.py").write_text(
         "import pathlib, sys\n"
-        "from smritikavach.models.run_all import Job, run\n"
+        "from montara.models.run_all import Job, run\n"
         f"half, done = {str(half)!r}, {str(done)!r}\n"
         "job = Job('j', ['stand_in_job', half, done], pathlib.Path(done).exists)\n"
         f"sys.exit(run([job], pathlib.Path({str(log)!r})))\n"

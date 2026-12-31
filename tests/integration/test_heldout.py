@@ -6,9 +6,9 @@ import re
 import pytest
 import yaml
 
-from smritikavach.heldout import build as hb
-from smritikavach.heldout.families import ATTRIBUTES, FAMILIES
-from smritikavach.heldout.rewrite import Rewriter, survives, tidy
+from montara.heldout import build as hb
+from montara.heldout.families import ATTRIBUTES, FAMILIES
+from montara.heldout.rewrite import Rewriter, survives, tidy
 
 MESSAGE_FIELDS = {
     "id",
@@ -326,7 +326,7 @@ def test_wording_close_to_other_generated_data_is_refused(processed, tmp_path):
 
 
 def test_duplicate_limit_comes_from_config_and_covers_ordinary_messages(processed, tmp_path):
-    from smritikavach.heldout.build import check_overlap
+    from montara.heldout.build import check_overlap
 
     text, near = "one two three four five six seven", "one two three four five six eight"  # Jaccard 4/6
     assert check_overlap([text], [], [near], 0.8)["with_any_other_message"] == pytest.approx(0.6667)

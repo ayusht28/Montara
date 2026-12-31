@@ -6,10 +6,10 @@ import numpy as np
 import pytest
 from memory_fakes import fact_engine
 
-from smritikavach.memory import AuditLog, Database, DatabaseFormatError
-from smritikavach.memory.migration import insert
-from smritikavach.memory.schema import MEMORIES_V1, VERSION
-from smritikavach.memory.state import record_hash
+from montara.memory import AuditLog, Database, DatabaseFormatError
+from montara.memory.migration import insert
+from montara.memory.schema import MEMORIES_V1, VERSION
+from montara.memory.state import record_hash
 
 
 def old_database(path):
@@ -75,7 +75,7 @@ def test_a_failure_during_the_conversion_changes_nothing(tmp_path, monkeypatch):
         def broken(*_):
             raise OSError("stopped")
 
-        patch.setattr("smritikavach.memory.migration.confirm", broken)
+        patch.setattr("montara.memory.migration.confirm", broken)
         with pytest.raises(OSError):
             fact_engine(path)
     assert list(other.iterdump()) == before

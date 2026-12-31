@@ -5,8 +5,8 @@ import sqlite3
 
 import pytest
 
-from smritikavach.memory import AuditLog, DatabaseTampered
-from smritikavach.memory.audit import GENESIS, canonical_json, entry_hash
+from montara.memory import AuditLog, DatabaseTampered
+from montara.memory.audit import GENESIS, canonical_json, entry_hash
 
 
 @pytest.fixture

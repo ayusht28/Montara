@@ -5,9 +5,9 @@ from datetime import datetime
 
 import pytest
 
-from smritikavach.data import relation_checks as rc
-from smritikavach.data.common import RAW_FILES, read_jsonl
-from smritikavach.data.relations import (
+from montara.data import relation_checks as rc
+from montara.data.common import RAW_FILES, read_jsonl
+from montara.data.relations import (
     HARD_CASES,
     LABELS,
     SIZES,

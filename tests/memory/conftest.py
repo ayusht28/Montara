@@ -1,7 +1,7 @@
 import pytest
 from memory_fakes import WordEmbedder, WordGate
 
-from smritikavach.memory import EngineSettings, MemoryEngine
+from montara.memory import EngineSettings, MemoryEngine
 
 
 @pytest.fixture

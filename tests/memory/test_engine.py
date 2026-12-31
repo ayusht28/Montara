@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from smritikavach.memory import AuditLog, Database, EngineSettings, MemoryEngine, MemoryNotFound
+from montara.memory import AuditLog, Database, EngineSettings, MemoryEngine, MemoryNotFound
 
 NASTY = [
     "'; DROP TABLE memories; --",

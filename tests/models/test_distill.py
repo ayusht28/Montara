@@ -11,8 +11,8 @@ import yaml
 from model_fixture_data import CHAT, CITIES, FACTS, PEOPLE, THINGS
 from model_helpers import REPO, needs_student
 
-from smritikavach.models import common, distill
-from smritikavach.models.encoder import TwoHeadEncoder
+from montara.models import common, distill
+from montara.models.encoder import TwoHeadEncoder
 
 pytestmark = needs_student  # the tests use the student's real tokenizer
 

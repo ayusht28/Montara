@@ -5,8 +5,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from smritikavach.evaluation import timelines
-from smritikavach.evaluation.timelines import (
+from montara.evaluation import timelines
+from montara.evaluation.timelines import (
     Gate,
     SimilarityRule,
     keep_all,

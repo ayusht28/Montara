@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 from test_api import make_client  # noqa: F401  (a fixture)
 
-from smritikavach.memory import DemoModel, EngineSettings
+from montara.memory import DemoModel, EngineSettings
 
 SHA = "0123456789abcdef" * 4
 
@@ -41,9 +41,9 @@ class TinyRelation:
 @pytest.fixture
 def student_client(make_client, monkeypatch):  # noqa: F811
     def make(load=TinyStudent, **options):
-        monkeypatch.setitem(sys.modules, "smritikavach.models.distill", SimpleNamespace(load_kabir=load))
+        monkeypatch.setitem(sys.modules, "montara.models.distill", SimpleNamespace(load_kabir=load))
         module = SimpleNamespace(load_relation=options.pop("relation", no_relation))
-        monkeypatch.setitem(sys.modules, "smritikavach.models.distill_relation", module)
+        monkeypatch.setitem(sys.modules, "montara.models.distill_relation", module)
         return make_client(**{"gate": None, "smoke": False, "safety": False, "settings": None, **options})
 
     return make
@@ -129,7 +129,7 @@ def test_a_rule_based_poison_score_is_called_a_rule(student_client):
 
 
 def test_the_real_student(make_client):  # noqa: F811
-    from smritikavach.models.distill import load_kabir
+    from montara.models.distill import load_kabir
 
     try:
         model = load_kabir()

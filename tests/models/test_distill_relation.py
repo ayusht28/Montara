@@ -11,8 +11,8 @@ import yaml
 from model_helpers import REPO, needs_student
 from test_distill import same, tiny
 
-from smritikavach.memory.relation import resolve
-from smritikavach.models import common, distill_relation
+from montara.memory.relation import resolve
+from montara.models import common, distill_relation
 
 LABELS = distill_relation.LABELS
 

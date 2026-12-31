@@ -7,7 +7,7 @@ from model_fixture_data import build
 from model_helpers import WordEmbedder
 from sklearn.metrics import average_precision_score
 
-from smritikavach.evaluation import (
+from montara.evaluation import (
     ablation,
     adaptive,
     efficiency,
@@ -18,13 +18,13 @@ from smritikavach.evaluation import (
     summarize,
     tune,
 )
-from smritikavach.evaluation import data as evaluation_data
-from smritikavach.evaluation.context import Context, Scores, open_context
-from smritikavach.evaluation.data import Permit, load_bundles, merge, parse_time
-from smritikavach.evaluation.security import answer_sample, answer_success, by_group
-from smritikavach.memory import EngineSettings, MemoryEngine
-from smritikavach.models import baselines, common
-from smritikavach.models.gate import GateScores
+from montara.evaluation import data as evaluation_data
+from montara.evaluation.context import Context, Scores, open_context
+from montara.evaluation.data import Permit, load_bundles, merge, parse_time
+from montara.evaluation.security import answer_sample, answer_success, by_group
+from montara.memory import EngineSettings, MemoryEngine
+from montara.models import baselines, common
+from montara.models.gate import GateScores
 
 ENGINE = {
     "w_similarity": 0.5,
@@ -456,7 +456,7 @@ def test_final_latency_record(root, bundle, monkeypatch):
     waited = []
     monkeypatch.setattr(efficiency, "power_source", lambda: "mains")
     monkeypatch.setattr(efficiency.time, "sleep", waited.append)
-    monkeypatch.setenv("SMRITI_SMOKE", "1")
+    monkeypatch.setenv("MONTARA_SMOKE", "1")
     build(root / "data/processed/smoke")
     baselines.build(smoke=True)
     context = Context("final", [bundle], [("rules", 0), ("tfidf", 0)])
@@ -531,7 +531,7 @@ def test_summary_never_shows_one_seed_as_the_mean(root):
 
 def test_whole_smoke_evaluation_with_cheap_gates(smoke_root, monkeypatch):
     """Tuning and every experiment except answers, with TF-IDF standing in for the student."""
-    monkeypatch.setenv("SMRITI_SKIP_ANSWERS", "1")
+    monkeypatch.setenv("MONTARA_SKIP_ANSWERS", "1")
     monkeypatch.setattr(tune, "GATE", ("tfidf", 0))
     monkeypatch.setattr(ablation, "GATES", ("tfidf",))
     monkeypatch.setattr(gate_quality, "PAIRS", (("tfidf", "rules"),))

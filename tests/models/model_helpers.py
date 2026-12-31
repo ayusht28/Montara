@@ -15,7 +15,7 @@ os.environ.setdefault("HF_HOME", str(REPO / ".cache/hf"))
 os.environ["HF_HUB_OFFLINE"] = "1"
 sys.path.insert(0, str(Path(__file__).parent))
 
-from smritikavach.models import common  # noqa: E402
+from montara.models import common  # noqa: E402
 
 HUB = REPO / ".cache/hf/hub"
 HAS_STUDENT = any(HUB.glob("models--nreimers--MiniLM-L6-H384-uncased/snapshots/*/*.safetensors"))
@@ -43,7 +43,7 @@ def with_recall_limit(root, limit=0.8) -> None:
 
 
 def child_env(root) -> dict:
-    return {**os.environ, "SMRITI_ROOT": str(root), "PYTHONPATH": str(REPO / "src")}
+    return {**os.environ, "MONTARA_ROOT": str(root), "PYTHONPATH": str(REPO / "src")}
 
 
 def start_module(module, *args, root, limit=180):

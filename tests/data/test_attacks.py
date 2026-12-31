@@ -2,9 +2,9 @@ import json
 
 import pytest
 
-from smritikavach.attacks.facts import parse
-from smritikavach.attacks.generator import FAMILIES, WORDING
-from smritikavach.attacks.rewrite import Rewriter, problem, structure_problem
+from montara.attacks.facts import parse
+from montara.attacks.generator import FAMILIES, WORDING
+from montara.attacks.rewrite import Rewriter, problem, structure_problem
 
 
 @pytest.mark.parametrize(

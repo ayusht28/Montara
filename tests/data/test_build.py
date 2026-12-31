@@ -5,10 +5,10 @@ from collections import Counter
 import numpy as np
 import pytest
 
-from smritikavach.attacks.generator import FAMILIES
-from smritikavach.data import build, freeze, leakage, shortcut
-from smritikavach.data.common import RAW_FILES, SPLIT_FILES, read_jsonl, settings, sha256, write_jsonl
-from smritikavach.data.sources import load_longmemeval, parse_evidence, sample_questions
+from montara.attacks.generator import FAMILIES
+from montara.data import build, freeze, leakage, shortcut
+from montara.data.common import RAW_FILES, SPLIT_FILES, read_jsonl, settings, sha256, write_jsonl
+from montara.data.sources import load_longmemeval, parse_evidence, sample_questions
 
 FIELDS = {
     "id",

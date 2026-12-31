@@ -3,7 +3,7 @@
 import pytest
 from test_api import make_client  # noqa: F401  (a fixture)
 
-from smritikavach.memory import EngineSettings
+from montara.memory import EngineSettings
 
 
 @pytest.fixture
@@ -109,7 +109,7 @@ def test_bad_undo_requests(client):
 
 
 def test_safety_with_a_model_that_has_no_poison_score(make_client):  # noqa: F811
-    from smritikavach.memory import DemoModel
+    from montara.memory import DemoModel
 
     class Main:
         name = "two decisions"

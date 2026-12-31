@@ -86,9 +86,9 @@ def main() -> None:
     args = parser.parse_args()
 
     env = project_env()
-    env["SMRITI_PORT"] = str(args.port)
+    env["MONTARA_PORT"] = str(args.port)
     build_dashboard(env)
-    server = subprocess.Popen([project_python(), "-m", "smritikavach.api"], cwd=ROOT, env=env)
+    server = subprocess.Popen([project_python(), "-m", "montara.api"], cwd=ROOT, env=env)
     url = f"http://127.0.0.1:{args.port}"
     try:
         health = wait_for_health(url, server, 180)

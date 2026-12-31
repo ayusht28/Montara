@@ -8,12 +8,12 @@ from model_helpers import WordEmbedder
 from scipy.special import expit
 from sklearn.metrics import average_precision_score, f1_score, precision_score
 
-from smritikavach.evaluation import efficiency, gate_quality, security, simulate, stats
-from smritikavach.evaluation.context import Scores
-from smritikavach.evaluation.data import Bundle, load_bundles
-from smritikavach.evaluation.retrieval import measure, question_resampler, recall_by_role
-from smritikavach.models import calibration, common
-from smritikavach.models.dataset import to_messages
+from montara.evaluation import efficiency, gate_quality, security, simulate, stats
+from montara.evaluation.context import Scores
+from montara.evaluation.data import Bundle, load_bundles
+from montara.evaluation.retrieval import measure, question_resampler, recall_by_role
+from montara.models import calibration, common
+from montara.models.dataset import to_messages
 
 ENGINE = {"w_similarity": 0.6, "w_keep": 0.1, "w_recency": 0.1, "w_trust": 0.2, "tau_days": 30.0}
 

@@ -8,12 +8,12 @@ import pytest
 import torch
 from sklearn.metrics import average_precision_score, cohen_kappa_score, precision_recall_fscore_support
 
-from smritikavach.memory.audit import GENESIS, entry_hash, text_hash
-from smritikavach.memory.ranking import RankWeights, rank, recency
-from smritikavach.memory.settings import EngineSettings
-from smritikavach.models.calibration import apply_platt
-from smritikavach.models.distill import distillation_loss
-from smritikavach.models.losses import bernoulli_kl
+from montara.memory.audit import GENESIS, entry_hash, text_hash
+from montara.memory.ranking import RankWeights, rank, recency
+from montara.memory.settings import EngineSettings
+from montara.models.calibration import apply_platt
+from montara.models.distill import distillation_loss
+from montara.models.losses import bernoulli_kl
 
 GUIDE = (Path(__file__).resolve().parents[2] / "docs/VIVA_GUIDE.md").read_text(encoding="utf-8")
 

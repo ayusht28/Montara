@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run one long, resumable job, and pause it when power is unsafe (macOS).
 
-    python scripts/run_long.py --name training -- .venv/bin/python -m smritikavach.models.run_all
+    python scripts/run_long.py --name training -- .venv/bin/python -m montara.models.run_all
 
 Safe power means mains power and a battery of at least 30%. When that stops being true, the job
 gets SIGTERM, which must make it save a checkpoint and exit. The same command is started again when

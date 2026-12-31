@@ -14,7 +14,7 @@ import numpy as np
 import pytest
 from memory_fakes import write_forever, write_some
 
-from smritikavach.memory import AuditLog, Database, EngineSettings, LocalLLM, build_messages, rank
+from montara.memory import AuditLog, Database, EngineSettings, LocalLLM, build_messages, rank
 
 
 def dump(engine):

@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from smritikavach.memory import RELATIONS, DemoModel, EngineSettings, choose_forgotten, resolve
+from montara.memory import RELATIONS, DemoModel, EngineSettings, choose_forgotten, resolve
 
 NEW, SAME, DETAIL, REPLACES = np.eye(4) * 0.8 + 0.05
 LIMIT = {"replace_threshold": 0.7}
