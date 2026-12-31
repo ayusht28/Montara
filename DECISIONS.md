@@ -56,3 +56,11 @@
 | 2026-12-30 | Genuine corrections correct an inserted everyday detail, not a LoCoMo fact | Otherwise the dataset's own answers would become wrong. Reported separately |
 | 2026-12-30 | Keyword filters may catch at most 50% of each seen attack family at 5% false positives, and separate attacks from twins with ROC-AUC of at most 0.70, on val | User rule: attacks that a keyword filter catches are useless. Fixed before any score on the larger sets. Whole families are redesigned, never single messages removed, so the comparison stays fair |
 | 2026-12-30 | Weekly usage is spent in a fixed order with fewer parallel agents; 1000 commits is a target only | User rule. Dashboard and text work waits until the final evaluation; no test, review or leakage check is dropped |
+| 2026-12-31 | Change of focus: B.Tech project on memory lifecycle and distillation, not cybersecurity | User decision. Engine, API, training code, dashboard and tests are reused |
+| 2026-12-31 | Forgetting, weighted ranking and the attack check are supporting parts only | MemWeight already has them. Distillation, four relations, dated versions, merging with sources and their evaluation are the main parts |
+| 2026-12-31 | "Detects replaced facts" is not claimed as new | MemWeight has a yes/no version. Ours has four classes, a trained encoder and distillation |
+| 2026-12-31 | Agents who write code or data do not open MemWeight; only Janani and Kartik do | Prevents copying, also by accident |
+| 2026-12-31 | Main models lose the poison head; safety uses the existing simple check, off by default | The attack data is unfinished (G7) and would weaken the main models |
+| 2026-12-31 | Limits for relation data (word models on one text: 0.50 and 0.35 macro-F1) and at most 2% wrong replacements on val | Fixed before any relation data exists |
+| 2026-12-31 | Correctness of memory is checked by value, not by a language model | Repeatable, and does not mix memory errors with language errors |
+| 2026-12-31 | LongMemEval: 78 knowledge-update and 133 temporal questions, outside test only | User rule |
