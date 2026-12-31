@@ -38,7 +38,7 @@ from .facts import (
     split,
     unreal,
 )  # fmt: skip
-from .reader import rewrite
+from .reader import may_change, rewrite
 from .records import IngestResult, Memory, RetrievedMemory
 from .rule import compare, same_subject
 
@@ -824,6 +824,7 @@ def quote(memories: Sequence[Memory]) -> str:
 class Conversation:
     def __init__(self, engine: Any, llm: Any) -> None:
         self.engine, self.llm = engine, llm
+        self._asked: dict[tuple[str, str], bool] = {}  # so that the model is asked only once for each pair
         self._refused: list[tuple[datetime, str]] = []  # statements that were neither understood nor saved
         self._last: list[str] = []  # the memories of the answer before, for "who am I going with?"
 
@@ -877,13 +878,18 @@ class Conversation:
         clear = [_when(m.created_at) for m in rows if m.id not in ids and _known_kind(m.text)]
         unclear = [(_when(m.created_at), m.text) for m in rows if m.id not in ids and not _known_kind(m.text)]
         about = _content(question).union(*(_content(m.text) for m in used))
-        for when, text in [*unclear, *self._refused]:
-            if when <= old or unreal(text):
-                continue
+        later = sorted((w, t) for w, t in [*unclear, *self._refused] if w > old and not unreal(t))
+        for when, text in later:
             next_one = not any(old < c < when for c in clear)  # "it" can only mean what was said just before
             if _content(text) & about or (next_one and re.search(r"\b(?:it|that|them|those)\b", text, re.I)):
                 return True
-        return False
+        facts = [_yours(SAID.sub("", m.text)) for m in rows if m.id in ids][:2]
+        return any(self._may_change(f, t) for _, t in reversed(later[-6:]) for f in facts)
+
+    def _may_change(self, fact: str, text: str) -> bool:
+        if (fact, text) not in self._asked:
+            self._asked[fact, text] = may_change(self.llm, fact, text)
+        return self._asked[fact, text]
 
     def _facts(self, as_of: str | None = None) -> tuple[list[Known], list[Memory]]:
         memories = self.engine.all_memories()

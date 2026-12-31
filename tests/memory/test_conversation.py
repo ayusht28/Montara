@@ -267,3 +267,21 @@ def test_an_unclear_message_about_something_else_leaves_no_doubt(chat):
     chat.say("I live in Oslo")
     chat.say("the interview got shifted by a week")
     assert chat.say("Where do I live?") == "You live in Oslo."
+
+
+def test_the_model_can_only_add_doubt(tmp_path):
+    class Judge(Reader):
+        def complete(self, messages):
+            if "check a memory" not in messages[0]["content"]:
+                return "NONE"
+            return "YES" if "let me go" in messages[-1]["content"] else "NO"
+
+    engine = MemoryEngine(tmp_path / "m.db", Gate(), Words())
+    chat = Conversation(engine, Judge())
+    chat.reply("I am a waiter")
+    chat.reply("what lovely weather")
+    assert chat.reply("What is my job?").text == "You are a waiter."
+    chat.reply("they let me go yesterday")
+    assert chat.reply("What is my job?").text == "I'm not sure, please confirm: You are a waiter."
+    assert [m.status for m in engine.all_memories() if "waiter" in m.text] == ["active"]
+    engine.close()
