@@ -498,10 +498,12 @@ def on_validation(numbers: Numbers, file: str) -> str | None:
 
 
 def validation_short(numbers: Numbers, file: str) -> str | None:
+    listed = len(numbers.entries)
     whole = on_validation(numbers, file)
     if whole is None:
         return None
     if "almost the same" in whole:
+        del numbers.entries[listed:]  # the short sentence shows no number, so none may be listed for it
         return "On the validation conversations, the two students were almost equal."
     return whole
 
