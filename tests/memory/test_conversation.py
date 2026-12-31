@@ -287,3 +287,15 @@ def test_the_model_can_only_add_doubt(tmp_path):
     assert chat.reply("What is my job?").text == "I'm not sure, please confirm: You are a waiter."
     assert [m.status for m in engine.all_memories() if "waiter" in m.text] == ["active"]
     engine.close()
+
+
+def test_a_quote_after_a_change_shows_both_messages_and_a_warning(chat):
+    chat.engine.ingest("The corner desk belongs to Farida", must_keep=True)
+    question = "Who has the corner desk?"
+    assert chat.say(question) == 'You told me: "The corner desk belongs to Farida"'
+    chat.engine.ingest("Gopi got the corner desk now", must_keep=True)
+    answer = chat.say(question)
+    assert "Gopi" in answer
+    chat.say("nope, the corner desk went to somebody else")
+    answer = chat.say(question)
+    assert answer.startswith("I'm not sure, please confirm") and "somebody else" in answer

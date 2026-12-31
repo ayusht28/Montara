@@ -831,11 +831,14 @@ def _closest(question: str, memories: Sequence[RetrievedMemory]) -> list[Retriev
     return sorted((m for m in best if len(asked & _content(m.text)) == top), key=lambda m: m.timestamp)
 
 
+def _own_words(text: str) -> str:
+    said = SAID.search(text)
+    return said[0].strip()[len("[said: ") : -1] if said else text
+
+
 def quote(memories: Sequence[Memory]) -> str:
     """What the user said, in the user's own words."""
-    said = [SAID.search(m.text) for m in memories]
-    own = [s[0].strip()[len("[said: ") : -1] if s else m.text for s, m in zip(said, memories, strict=True)]
-    texts = [f'"{t}"' for t in dict.fromkeys(own)]
+    texts = [f'"{t}"' for t in dict.fromkeys(_own_words(m.text) for m in memories)]
     return f"You told me: {_join(texts)}"
 
 
@@ -857,7 +860,10 @@ class Conversation:
                 text, mode, memories = self._answer(part.text, as_of, include_past, k)
                 quoted = text.startswith("You told me")
                 read_by_model = mode != "rule" or any(SAID.search(m.text) for m in memories)
-                if not quoted and (read_by_model or self._doubted(memories, part.text)):
+                newer = self._doubted(memories, part.text, quoted)
+                if quoted and newer:  # the quoted words may be out of date: show both
+                    text = unsure(f'{text}. Later you said: "{newer}"')
+                elif not quoted and (read_by_model or newer):
                     text = unsure(text)
                 self._last = [m.id for m in memories]
                 seen = {m.id for m in out.memories}
@@ -883,25 +889,31 @@ class Conversation:
         out.text, out.mode = " ".join(said), mode
         return out
 
-    def _doubted(self, used: list, question: str) -> bool:
-        """True if something newer was said about the same thing that no pattern could read. The old fact may
-        then be out of date, for example after "the interview got shifted by a week"."""
+    def _doubted(self, used: list, question: str, quoted: bool = False) -> str:
+        """Something newer about the same thing that no pattern could read, or "". The old fact may then be
+        out of date, for example after "the interview got shifted by a week". The rule compares only facts
+        that it can read, so for a quote every newer message counts."""
         ids = {m.id for m in used}
         rows = [m for m in self.engine.all_memories() if m.status == "active"]
         times = [_when(m.created_at) for m in rows if m.id in ids]
         if not times:
-            return False
+            return ""
         old = max(times)
         clear = [_when(m.created_at) for m in rows if m.id not in ids and _known_kind(m.text)]
-        unclear = [(_when(m.created_at), m.text) for m in rows if m.id not in ids and not _known_kind(m.text)]
+        unclear = [
+            (_when(m.created_at), m.text)
+            for m in rows
+            if m.id not in ids and (quoted or not _known_kind(m.text))
+        ]
         about = _content(question).union(*(_content(m.text) for m in used))
         later = sorted((w, t) for w, t in [*unclear, *self._refused] if w > old and not unreal(t))
-        for when, text in later:
+        for when, text in reversed(later):
             next_one = not any(old < c < when for c in clear)  # "it" can only mean what was said just before
             if _content(text) & about or (next_one and re.search(r"\b(?:it|that|them|those)\b", text, re.I)):
-                return True
+                return _own_words(text)
         facts = [_yours(SAID.sub("", m.text)) for m in rows if m.id in ids][:2]
-        return any(self._may_change(f, t) for _, t in reversed(later[-6:]) for f in facts)
+        changes = (t for _, t in reversed(later[-6:]) if any(self._may_change(f, t) for f in facts))
+        return _own_words(next(changes, ""))
 
     def _may_change(self, fact: str, text: str) -> bool:
         if (fact, text) not in self._asked:
@@ -1070,7 +1082,8 @@ class Conversation:
         ):  # a wish of others, a joke, a story: only what was said, no yes or no
             return quote(memories[:1]), "extractive", memories
         if _DIRECT.match(clean(question)):  # the user's own words are never invented; a written answer can be
-            return quote(_closest(question, memories)), "extractive", memories
+            memories = _closest(question, memories)
+            return quote(memories), "extractive", memories
         memories = self._with_news(question, memories, k, as_of, past)
         answer = self.llm.answer(question, [*memories, *(x for m in memories for x in m.linked)])
         if answer.mode == "llm" and not grounded(answer.text, question, memories):
