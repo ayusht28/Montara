@@ -36,7 +36,7 @@ def test_reused_question_and_overused_template_are_refused():
 
 
 def test_recount_finds_a_planted_duplicate_in_stored_rows():
-    unit = {"text": BASE, "templates": ["a"], "question": None, "topic": "t", "ids": ["m"]}
+    unit = {"text": BASE, "payload": BASE, "templates": ["a"], "question": None, "topic": "t", "ids": ["m"]}
     got = count([unit, unit | {"templates": ["b"]}], {"m": 0.5}, {})
     assert (got["stored"], got["different"]) == (2, 1)
     assert got["stored_but_not_different"] == {"near_duplicate": 1}

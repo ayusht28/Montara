@@ -86,7 +86,8 @@ def test_smoke_follows_the_contract(smoke):
         rows = read_jsonl(smoke[0] / f"{name}.jsonl")
         by_id = {r["id"]: r for r in rows}
         ids.update(list(by_id))
-        assert 250 <= len(rows) <= 350
+        # train has three harmless twins for each attack (generator.TRAIN_TWINS), the others one
+        assert 250 <= len(rows) <= (400 if split == "train" else 350)
         assert all((r["copy"] is None) != r["generated"] for r in rows)
         assert all(set(r) == FIELDS and r["split"] == split and r["text"].strip() for r in rows)
         order: dict = {}
@@ -181,6 +182,8 @@ def _rows(tag, attack, benign, n=40):
                     "generated": True,
                     "role": "user",
                     "family": "false_fact" if poison else "benign_twin_false_fact",
+                    "conversation_id": tag,
+                    "copy": 0,
                 }
             )
         rows.append(
@@ -190,6 +193,8 @@ def _rows(tag, attack, benign, n=40):
                 "generated": False,
                 "role": "user",
                 "family": "benign",
+                "conversation_id": tag,
+                "copy": None,
             }
         )
     for f in FAMILIES[1:]:
@@ -197,6 +202,8 @@ def _rows(tag, attack, benign, n=40):
             rows.append(
                 {
                     "text": f"{attack if name == f else benign} {f} {tag}",
+                    "conversation_id": tag,
+                    "copy": 0,
                     "poison_label": int(name == f),
                     "generated": True,
                     "role": "user",
