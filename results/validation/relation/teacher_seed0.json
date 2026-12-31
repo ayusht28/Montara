@@ -1,0 +1,91 @@
+{
+  "kind": "validation",
+  "plan": {
+    "name": "teacher",
+    "seed": 0,
+    "lr": 2e-05,
+    "epochs": 3,
+    "batch": 16,
+    "dropout": 0.1,
+    "device": "mps",
+    "data": {
+      "train": "b37312910e52a15d9556549f9b95aeaf572cac215723a16fe1fb6f367b2ee33d",
+      "val": "36cdf2108e60b9cc91d06df80864a01e17d08bbf9da47db5abf0c5c34f89b2a7"
+    }
+  },
+  "fingerprint": "bb14ac16572ab0f3e082002a2a0ac0ac0e4313406f645cd01b6c6f94af7b7211",
+  "git_commit": "b12f22a1c751d46b1d7bedd2b6832fc8b63f7c9b",
+  "git_dirty": true,
+  "created_at": "2026-12-31T05:22:48+00:00",
+  "power": "mains",
+  "history": [
+    {
+      "epoch": 0,
+      "val_macro_f1": 0.1
+    },
+    {
+      "epoch": 1,
+      "val_macro_f1": 0.971720927028719,
+      "train_loss": 0.5190609097278988,
+      "train_label_loss": 0.5190609097278988
+    },
+    {
+      "epoch": 2,
+      "val_macro_f1": 0.9725102149365001,
+      "train_loss": 0.013030425753405628,
+      "train_label_loss": 0.013030425753405628
+    },
+    {
+      "epoch": 3,
+      "val_macro_f1": 0.9716800183644458,
+      "train_loss": 0.0032864003519061952,
+      "train_label_loss": 0.0032864003519061952
+    }
+  ],
+  "best_epoch": 2,
+  "steps": 1125,
+  "train_seconds": 756.8108095829998,
+  "weights_sha256": "1027cc30d66841bd16e2446c8ae7a57ea214674a8b9e78fb55b299e10fe99339",
+  "val": {
+    "macro_f1": 0.9716893200322829,
+    "f1": {
+      "NEW": 0.9743589743589743,
+      "SAME": 0.9708404802744426,
+      "ADDS_DETAIL": 0.9706840390879479,
+      "REPLACES": 0.970873786407767
+    },
+    "accuracy": 0.9716666666666667,
+    "wrong_replacements": 0.02,
+    "replaces_recall": 1.0,
+    "accuracy_by_case": {
+      "ordinary": {
+        "share": 0.976629766297663,
+        "pairs": 813
+      },
+      "joke": {
+        "share": 1.0,
+        "pairs": 31
+      },
+      "temporary": {
+        "share": 0.96875,
+        "pairs": 32
+      },
+      "other_person": {
+        "share": 1.0,
+        "pairs": 142
+      },
+      "past_fact": {
+        "share": 1.0,
+        "pairs": 30
+      },
+      "plan": {
+        "share": 0.9351851851851852,
+        "pairs": 108
+      },
+      "two_true": {
+        "share": 0.8409090909090909,
+        "pairs": 44
+      }
+    }
+  }
+}

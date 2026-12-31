@@ -1,0 +1,50 @@
+{
+  "kind": "validation",
+  "created_at": "2026-12-31T05:09:36+00:00",
+  "pairs": {
+    "train": 6000,
+    "val": 1200
+  },
+  "val": {
+    "macro_f1": 0.497636796022776,
+    "f1": {
+      "NEW": 0.4537313432835821,
+      "SAME": 0.44357976653696496,
+      "ADDS_DETAIL": 0.5086206896551724,
+      "REPLACES": 0.5846153846153846
+    },
+    "accuracy": 0.49583333333333335,
+    "wrong_replacements": 0.07555555555555556,
+    "replaces_recall": 0.5066666666666667,
+    "accuracy_by_case": {
+      "ordinary": {
+        "share": 0.46863468634686345,
+        "pairs": 813
+      },
+      "joke": {
+        "share": 1.0,
+        "pairs": 31
+      },
+      "temporary": {
+        "share": 0.75,
+        "pairs": 32
+      },
+      "other_person": {
+        "share": 0.49295774647887325,
+        "pairs": 142
+      },
+      "past_fact": {
+        "share": 1.0,
+        "pairs": 30
+      },
+      "plan": {
+        "share": 0.4722222222222222,
+        "pairs": 108
+      },
+      "two_true": {
+        "share": 0.18181818181818182,
+        "pairs": 44
+      }
+    }
+  }
+}
