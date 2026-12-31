@@ -231,3 +231,9 @@
 - All 27 references now use initials, in the reference list, the related-work table, the report and the paper. More than six authors are shortened to "et al.".
 - The Word and PowerPoint files carried default author names of the libraries; they now hold the marked blank for the student.
 - Proof: `pytest tests/docs`; a search of all current project files. Raw datasets and model vocabulary files were not edited.
+
+## 2026-12-31, 10:21 - Real distillation started (Janani)
+- Data for the keep decision: 3,433 training, 1,370 validation and 1,077 test messages of 6, 2 and 2 LoCoMo conversations. Two training messages were removed because the same text is in validation or test.
+- The teacher started at 10:13. Tests of the distillation: with alpha 0 the weights equal labels-only training, the teacher files do not change, the loss is finite and falls.
+- Meera's versioned memory and Arjun's relation pilot are committed. Report and dashboard are being rewritten.
+- The user is away and removed all clock limits; the order of work is in STATE.md.
