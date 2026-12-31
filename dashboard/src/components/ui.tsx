@@ -19,7 +19,7 @@ const cx = (...parts: (string | false | undefined)[]) => parts.filter(Boolean).j
 
 export function PageHeader({ title, lead, action }: { title: string; lead: string; action?: ReactNode }) {
   return (
-    <header className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+    <header className="mb-10 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
       <div className="max-w-2xl">
         <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight lg:text-[2rem]">{title}</h1>
         <p className="mt-2 text-soft">{lead}</p>

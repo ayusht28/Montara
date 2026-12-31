@@ -25,11 +25,11 @@ const PAGES: Record<Route, { label: string; icon: LucideIcon; view: ComponentTyp
   safety: { label: "Safety", icon: ShieldCheck, view: lazy(() => import("./pages/Safety")) },
 };
 
-function Brand() {
+function Brand({ tagline }: { tagline?: boolean }) {
   return (
-    <a href={href("chat")} className="flex items-center gap-2.5 rounded-lg text-[1.0625rem] font-semibold tracking-tight">
-      <img src="/favicon.svg" alt="" width={30} height={30} />
-      SmritiKavach
+    <a href={href("chat")} className="block rounded-lg">
+      <span className="block text-[1.375rem] leading-tight font-semibold tracking-[-0.03em]">Montara</span>
+      {tagline && <span className="mt-1 block text-[0.8125rem] text-soft">Memory that moves with you</span>}
     </a>
   );
 }
@@ -154,7 +154,7 @@ export default function App() {
   const { label, view: View } = PAGES[route];
 
   useEffect(() => {
-    document.title = `${label} | SmritiKavach`;
+    document.title = `${label} | Montara`;
     // On navigation, move focus to the new page so keyboard and screen reader users follow.
     if (first.current) first.current = false;
     else {
@@ -173,9 +173,9 @@ export default function App() {
         Skip to content
       </button>
 
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-8 overflow-y-auto border-r border-line bg-side p-4 pt-6 lg:flex">
-        <div className="px-2">
-          <Brand />
+      <aside className="sticky top-0 hidden h-dvh flex-col gap-10 overflow-y-auto border-r border-line bg-side p-4 pt-8 lg:flex">
+        <div className="px-3">
+          <Brand tagline />
         </div>
         <Nav current={route} />
         <div className="mt-auto space-y-3 border-t border-line pt-4">
@@ -209,10 +209,10 @@ export default function App() {
         )}
         </div>
 
-        <main ref={main} tabIndex={-1} className="mx-auto max-w-[76rem] px-4 pt-8 pb-16 outline-none lg:px-10 lg:pt-10">
+        <main ref={main} tabIndex={-1} className="mx-auto max-w-[76rem] px-4 pt-8 pb-20 outline-none lg:px-12 lg:pt-14">
           {health.error && (
             <div className="mb-8">
-              <ErrorNote title="The SmritiKavach API is not answering" message={health.error} onRetry={health.reload} />
+              <ErrorNote title="The Montara API is not answering" message={health.error} onRetry={health.reload} />
             </div>
           )}
           {health.data && !health.data.gate_ready && !health.error && (
