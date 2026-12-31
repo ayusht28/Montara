@@ -1,0 +1,237 @@
+{
+  "kind": "final",
+  "git_commit": "92f077c2aea081ded4bd169bbb759da578b4e9b9",
+  "git_dirty": false,
+  "created_at": "2026-12-31T05:00:26+00:00",
+  "test_messages": 1077,
+  "test_share_worth_remembering": 0.29619312286376953,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "app_seed": 2,
+  "frozen_sha256": "7ab2b2bd6da081a2378cfbd79d38641ced41f0ca9d75235c12570312949356e2",
+  "models": {
+    "word_model": {
+      "test": {
+        "precision": 0.6114457831325302,
+        "recall": 0.6363636363636364,
+        "f1": 0.6236559139784946,
+        "pr_auc": 0.667442651224442,
+        "share_called_worth_remembering": 0.308263695450325
+      }
+    },
+    "teacher/seed0": {
+      "display_name": "deberta-v3-base",
+      "test": {
+        "precision": 0.6937269372693727,
+        "recall": 0.5893416927899686,
+        "f1": 0.6372881355932203,
+        "pr_auc": 0.7247753328063407,
+        "share_called_worth_remembering": 0.25162488393686167
+      },
+      "keep_threshold": 0.3372675595408967,
+      "parameters": 183832321,
+      "weight_bytes": 735353828,
+      "weights_sha256": "0e299a007e6dd2b5954940357dc55c33c1d118624e21362a381c2cef738e17d4",
+      "cpu": {
+        "p50_ms": 27.20574999989367,
+        "p95_ms": 39.61736490018666,
+        "threads": 4,
+        "messages": 1000,
+        "power": "mains"
+      }
+    },
+    "kabir/seed0": {
+      "display_name": "Kabir (distilled)",
+      "test": {
+        "precision": 0.6476510067114094,
+        "recall": 0.6050156739811913,
+        "f1": 0.6256077795786061,
+        "pr_auc": 0.7106632446631409,
+        "share_called_worth_remembering": 0.27669452181987003
+      },
+      "keep_threshold": 0.26039757905719063,
+      "parameters": 22565761,
+      "weight_bytes": 90275228,
+      "weights_sha256": "b2346d103c9df59321192e30f828771f0ae68fd76e9a1c178a14435cdf660390",
+      "agreement_with_teacher": {
+        "same_decision": 0.9155060352831941,
+        "kappa": 0.7828325913976827,
+        "score_rank_correlation": 0.8838061392303499
+      }
+    },
+    "kabir_base/seed0": {
+      "display_name": "Kabir-Base (no distillation)",
+      "test": {
+        "precision": 0.662962962962963,
+        "recall": 0.5611285266457681,
+        "f1": 0.6078098471986417,
+        "pr_auc": 0.6920002155344884,
+        "share_called_worth_remembering": 0.25069637883008355
+      },
+      "keep_threshold": 0.34508985241719786,
+      "parameters": 22565761,
+      "weight_bytes": 90275228,
+      "weights_sha256": "4475178b643d0a0629e64177ad6e3103dde7d7a62667335ad8932044fb5d6aee",
+      "agreement_with_teacher": {
+        "same_decision": 0.904363974001857,
+        "kappa": 0.7457559526674413,
+        "score_rank_correlation": 0.8549487530385377
+      }
+    },
+    "kabir/seed1": {
+      "display_name": "Kabir (distilled)",
+      "test": {
+        "precision": 0.65527950310559,
+        "recall": 0.6614420062695925,
+        "f1": 0.6583463338533542,
+        "pr_auc": 0.7260953876545088,
+        "share_called_worth_remembering": 0.2989786443825441
+      },
+      "keep_threshold": 0.2757591673540694,
+      "parameters": 22565761,
+      "weight_bytes": 90275228,
+      "weights_sha256": "0017dd92e148434f0c63981006f17f32396e8f0398470dcf55e6d2709f7b3772",
+      "agreement_with_teacher": {
+        "same_decision": 0.9136490250696379,
+        "kappa": 0.7841994928221624,
+        "score_rank_correlation": 0.8978837779749619
+      }
+    },
+    "kabir_base/seed1": {
+      "display_name": "Kabir-Base (no distillation)",
+      "test": {
+        "precision": 0.6377708978328174,
+        "recall": 0.64576802507837,
+        "f1": 0.6417445482866043,
+        "pr_auc": 0.7110627077873376,
+        "share_called_worth_remembering": 0.2999071494893222
+      },
+      "keep_threshold": 0.282695997408488,
+      "parameters": 22565761,
+      "weight_bytes": 90275228,
+      "weights_sha256": "5a40e0bd3f1f03fccf973e930883055769845906d2f4444e49fa80513fb43f5c",
+      "agreement_with_teacher": {
+        "same_decision": 0.903435468895079,
+        "kappa": 0.758952551477171,
+        "score_rank_correlation": 0.8735481881509157
+      }
+    },
+    "kabir/seed2": {
+      "display_name": "Kabir (distilled)",
+      "test": {
+        "precision": 0.6306818181818182,
+        "recall": 0.6959247648902821,
+        "f1": 0.6616989567809239,
+        "pr_auc": 0.7050532774984882,
+        "share_called_worth_remembering": 0.3268337975858867
+      },
+      "keep_threshold": 0.21932920136629078,
+      "parameters": 22565761,
+      "weight_bytes": 90275228,
+      "weights_sha256": "1f7a639d39d0f4d54ebe70b3b704fd9f56e6efb53a84f28d94374955249f6e50",
+      "cpu": {
+        "p50_ms": 4.5916040000975045,
+        "p95_ms": 6.377370499808421,
+        "threads": 4,
+        "messages": 1000,
+        "power": "mains"
+      },
+      "agreement_with_teacher": {
+        "same_decision": 0.8913649025069638,
+        "kappa": 0.7375834831013751,
+        "score_rank_correlation": 0.897740766504977
+      }
+    },
+    "kabir_base/seed2": {
+      "display_name": "Kabir-Base (no distillation)",
+      "test": {
+        "precision": 0.6149870801033591,
+        "recall": 0.7460815047021944,
+        "f1": 0.6742209631728046,
+        "pr_auc": 0.7058980778174956,
+        "share_called_worth_remembering": 0.3593314763231198
+      },
+      "keep_threshold": 0.1419419703016215,
+      "parameters": 22565761,
+      "weight_bytes": 90275228,
+      "weights_sha256": "0d89988e940ec7a902e46843572919cf515f1b6815408e462585e7b2912cad0a",
+      "cpu": {
+        "p50_ms": 4.55202050011394,
+        "p95_ms": 6.374922299914942,
+        "threads": 4,
+        "messages": 1000,
+        "power": "mains"
+      },
+      "agreement_with_teacher": {
+        "same_decision": 0.8662952646239555,
+        "kappa": 0.6891475851452762,
+        "score_rank_correlation": 0.8863193583295892
+      }
+    }
+  },
+  "summary": {
+    "kabir": {
+      "precision": {
+        "mean": 0.6445374426662726,
+        "std": 0.012590958529820683
+      },
+      "recall": {
+        "mean": 0.6541274817136885,
+        "std": 0.045893816626954506
+      },
+      "f1": {
+        "mean": 0.6485510234042947,
+        "std": 0.01994001875769844
+      },
+      "pr_auc": {
+        "mean": 0.7139373032720459,
+        "std": 0.010896430368952697
+      },
+      "same_decision": {
+        "mean": 0.9068399876199319,
+        "std": 0.01343394268908123
+      },
+      "kappa": {
+        "mean": 0.7682051891070735,
+        "std": 0.026527980773150165
+      },
+      "score_rank_correlation": {
+        "mean": 0.893143561236763,
+        "std": 0.008086760807920665
+      }
+    },
+    "kabir_base": {
+      "precision": {
+        "mean": 0.6385736469663797,
+        "std": 0.02399801322335214
+      },
+      "recall": {
+        "mean": 0.6509926854754441,
+        "std": 0.09258711481725626
+      },
+      "f1": {
+        "mean": 0.6412584528860169,
+        "std": 0.0332082263571435
+      },
+      "pr_auc": {
+        "mean": 0.7029870003797738,
+        "std": 0.009859027924130908
+      },
+      "same_decision": {
+        "mean": 0.8913649025069638,
+        "std": 0.021715906338953567
+      },
+      "kappa": {
+        "mean": 0.7312853630966295,
+        "std": 0.03708411793536969
+      },
+      "score_rank_correlation": {
+        "mean": 0.8716054331730142,
+        "std": 0.01577527945108606
+      }
+    }
+  }
+}
