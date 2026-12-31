@@ -237,3 +237,11 @@
 - The teacher started at 10:13. Tests of the distillation: with alpha 0 the weights equal labels-only training, the teacher files do not change, the loss is finite and falls.
 - Meera's versioned memory and Arjun's relation pilot are committed. Report and dashboard are being rewritten.
 - The user is away and removed all clock limits; the order of work is in STATE.md.
+
+## 2026-12-31, 11:15 - Distillation finished, documents built, first review (Janani)
+- Final test of the keep decision, run once: teacher PR-AUC 0.725, Kabir 0.714 ± 0.011, Kabir-Base 0.703 ± 0.010, word model 0.667. The gain of Kabir over Kabir-Base is small and not proven. On validation there was none.
+- The app uses the evaluated Kabir file. The report, slides, paper, guides and dashboard describe the new focus with numbers from the result files.
+- Kartik's review: PASS WITH GAPS, 11 findings, no change to any model result. Fixed: wrong words about the relation data, a claim about the time of the settings that git does not support, a failing test, and the loader, which now accepts only the frozen files. Named as a limit: G11.
+- Relation data is complete (6,000, 1,200 and 1,200 pairs), and Kartik wrote 400 hidden pairs. The relation teacher reaches a macro-F1 of 0.972 on validation, the word model 0.498.
+- The charger was unplugged at about 10:53. The relation runs are paused and continue by themselves when power is back.
+- `verify_all.py`: 10 of 11 checks passed. The reference check could not reach arXiv (error 429, then a timeout).

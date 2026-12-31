@@ -4,8 +4,10 @@
 - Order: (a) complete report and working demo, (b) distillation of the keep decision (`models/distill.py`: teacher, soft, students, freeze, test), (c) real results in report, slides and dashboard, (d) Kartik's full check and fixes, (e) 3 seeds, (f) distilled relation decision, (g) more tests and polish
 - Always keep a ready version in `submission/`, replaced only by a version that Kartik passed, and keep READ_ME_FIRST.md up to date
 - Something that fails 3 times: simplest correct option, into GAPS.md, move on
-- Running: Tara twice (documents; dashboard), distillation in the background (`logs/distill.log`)
-- Documents still describe the old focus until step 7. Related work confirmed on arXiv: 2504.19413, 2508.19828, 2512.04763, 2606.27472, 2604.20006, 2601.18642, 2612.44150. Zep (2501.13956) also keeps dated facts and must be checked and cited
+- Done: a, b, c and e for the keep decision. Kartik's first review passed with gaps; his re-check of the fixes is running
+- Running: relation teacher check, then soft scores and students (paused without mains power; log `logs/relation.log`, `logs/long_jobs.log`)
+- Next: relation `freeze` (includes Kartik's hidden pairs) and commit; `evaluation.timelines tune` and commit; relation `test` once; `evaluation.timelines test` once; then report, app, dashboard, G8, G9; full `verify_all.py`; Kartik's final review; new `submission/`
+- Nobody who writes training data may open `src/smritikavach/heldout/`
 - If the weekly limit reaches 85%: relation model, distillation comparison, main results, report; the rest goes into GAPS.md
 - Usage: run `python scripts/usage.py` before each agent and after each task. At 90% of the 5-hour limit save, commit and wait
 - Git: local commits only, by Janani; no push, no history rewriting, no attribution lines; `memweight/` is never committed
