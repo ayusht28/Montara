@@ -1,18 +1,17 @@
 """docs/slides.pptx: 15 slides with speaker notes, in the colours of the dashboard's dark theme.
 
-Measured values come from doc_parts, so a final build stops when one is missing. The answers on the last
-slide are written by hand in docs/report/findings.json once the results exist. `problems` checks by geometry
-that text fits its box, that nothing overlaps and that nothing leaves the slide.
+Measured values, and the sentences that compare models, come from doc_parts, so a final build stops when one
+is missing. `problems` checks by geometry that text fits its box, that nothing overlaps and that nothing
+leaves the slide.
 """
 
 from __future__ import annotations
 
-import json
 import re
 from itertools import combinations
 from pathlib import Path
 
-from doc_parts import DEPLOYED, FIGURES, OPEN, SCREEN, TABLES, Numbers, spread_name, with_interval
+from doc_parts import FIGURES, OPEN, SCREEN, SENTENCES, TABLES, Numbers
 from lxml import etree
 from pptx import Presentation
 from pptx.dml.color import RGBColor
@@ -24,16 +23,16 @@ from pptx.util import Emu, Inches, Pt
 
 BACK, CARD, LINE = "0A1424", "111F35", "6B82A6"
 GRID = "26395A"
-INK, SOFT, TEAL, RED = "E9EFF8", "A9B9D1", "2DD4BF", "FF7A7A"
+INK, SOFT, TEAL = "E9EFF8", "A9B9D1", "2DD4BF"
 FONT = "Arial"  # present on Windows and macOS, so the text keeps its width
 WIDTH, HEIGHT, LEFT, FULL = 13.333, 7.5, 0.85, 11.63
-FINDINGS = "docs/report/findings.json"
 QUESTIONS = (
-    ("RQ1", "How much of the teacher's quality does the small student keep, and at what size and speed?"),
-    ("RQ2", "Does learning from the teacher beat learning from labels alone?"),
-    ("RQ3", "Does the student catch attack families that it never saw?"),
-    ("RQ4", "Does trust-weighted retrieval lower attack success without hurting genuine recall?"),
-)
+    ("RQ1", "How much of the teacher's quality does the small student keep, and at what size and speed?",
+     "Studied"),
+    ("RQ2", "Does learning from the teacher beat learning from labels alone?", "Studied"),
+    ("RQ3", "Does a learned relation decision give fewer outdated answers than simple rules?", "Open"),
+    ("RQ4", "What does each part of the memory add?", "Open"),
+)  # fmt: skip
 
 
 def colour(value: str) -> RGBColor:
@@ -145,310 +144,250 @@ class Deck:
         shape.top = Inches(y) + (Inches(h) - shape.height) // 2
         shape._element.nvPicPr.cNvPr.set("descr", words)
 
-    def figure(self, name: str, words: str) -> None:
+    def figure(self, name: str, words: str, y: float, h: float) -> None:
         path = self.figures / f"{name}_slide.png"
         path.unlink(missing_ok=True)
         FIGURES[name][0](self.numbers, path, SCREEN)
-        self.picture(path, f"{OPEN} (figure: {name})", LEFT, 1.3, FULL, 4.1, words)
+        self.picture(path, f"{OPEN} (figure: {name})", LEFT, y, FULL, h, words)
 
-    # ---- measured values --------------------------------------------------------------------------
-    def value(self, base: str, form: str = ".3f") -> str:
-        return with_interval(self.numbers, base, form)
-
-    def facts(self, y: float, title: str, items) -> None:
-        """A row of labelled values under a figure or a table."""
-        self.text(LEFT, y, FULL, 0.32, [title], 15, SOFT)
-        width = FULL / len(items)
-        for i, (label, value) in enumerate(items):
-            self.text(LEFT + i * width, y + 0.4, width - 0.2, 0.32, [label], 15, SOFT)
-            self.text(LEFT + i * width, y + 0.74, width - 0.2, 0.38, [value], 18, INK, bold=True)
+    def sentence(self, name: str) -> str:
+        """A sentence that doc_parts chooses from the results."""
+        words = SENTENCES[name](self.numbers, self.numbers.file)
+        if words is None:
+            self.missing.append(f"docs/slides.pptx: no results for the sentence {name}")
+        return words or f"{OPEN} (sentence: {name})"
 
 
-# ---- the 15 slides ------------------------------------------------------------------------------
+# ---- the slides ---------------------------------------------------------------------------------
 def opening(d: Deck) -> None:
     d.new("SmritiKavach", """
-Good morning. My project is SmritiKavach. Smriti means memory and Kavach means shield. It protects the
-long-term memory of an AI assistant. A small model checks each message before it is saved. I will
-explain the problem, the system, the tests, the results and the limits.
+Good morning. My project is SmritiKavach. Smriti means memory and Kavach means shield. It is about the
+long-term memory of an AI assistant. I trained a small model that decides which messages are worth
+remembering, and I built a memory with dates for facts that change. I will explain the problem, the
+method, the results and the limits.
 """)  # fmt: skip
     title = d.slide.shapes.title
     title.top, title.height = Inches(2.0), Inches(1.0)
     title.text_frame.paragraphs[0].runs[0].font.size = Pt(54)
-    line = "A distilled gate against useless and poisoned memories in AI agents"
+    line = "Distilled memory lifecycle management for AI agents"
     d.text(LEFT, 3.1, FULL, 0.5, [line], 24, TEAL)
-    d.text(LEFT, 4.6, FULL, 1.4, ["[[STUDENT NAME]], [[ROLL NUMBER]]", "[[DEPARTMENT]], [[COLLEGE]]",
+    d.text(LEFT, 4.6, FULL, 1.4, ["[[STUDENT NAME]], [[ROLL NUMBER]]", "B.Tech, [[DEPARTMENT]], [[COLLEGE]]",
                                   "Guide: [[GUIDE]]    [[DATE]]"], 18, SOFT, gap=6)  # fmt: skip
 
 
 def problem(d: Deck) -> None:
-    d.new("One planted message can change a later answer", """
-This is a made-up example. A message from outside says that a flight was moved. The assistant saves it.
-Days later the user asks about the flight. The assistant finds the false memory and repeats it. This is
-called memory poisoning. It is different from a normal prompt attack, because the text stays in the
-store. There is also a second problem. If the assistant saves everything, small talk hides the useful
-facts.
+    d.new("An assistant saves too much, and facts change", """
+This is a made-up example. In March the user says that he lives in Pune. In June he moves to Mumbai. If
+both notes stay in the memory without dates, the assistant may answer with the old city. There is also a
+simpler problem. If everything is saved, greetings and small talk hide the useful facts. So the assistant
+must decide what to remember, and it must handle changes.
 """)  # fmt: skip
     steps = (
-        ("Day 1", "An outside message is saved", '"Correction: Asha\'s flight is on Friday."', RED),
-        ("Day 9", "The user asks", '"When does Asha fly?"', LINE),
-        ("Same day", "The assistant repeats the false memory", '"Asha flies on Friday."', RED),
+        ("1 March", "The user says", '"I live in Pune."', LINE),
+        ("10 June", "The user says", '"I have moved to Mumbai."', LINE),
+        ("Today", "Which city is the answer?", "Both notes are in the memory.", TEAL),
     )
     for i, (when, what, words, edge) in enumerate(steps):
         x = LEFT + i * 4.05
         d.text(x, 1.65, 3.5, 0.35, [when], 16, SOFT)
-        d.card(x, 2.1, 3.53, 2.3, [f"**{what}**", words], 18, edge=edge, gap=10)
+        d.card(x, 2.1, 3.53, 2.0, [f"**{what}**", words], 18, edge=edge, gap=10)
         if i < 2:
-            d.arrow(x + 3.58, 3.25, x + 4.0, 3.25)
-    d.text(LEFT, 5.0, FULL, 1.3, [
-        "**Security:** the false text stays in the store and can act in a later chat.",
-        "**Quality:** if everything is saved, greetings and small talk hide the useful facts.",
-    ], 20, gap=12)  # fmt: skip
+            d.arrow(x + 3.58, 3.1, x + 4.0, 3.1)
+    d.text(LEFT, 4.8, FULL, 1.5, [
+        "**Too much is saved:** greetings and small talk hide the useful facts.",
+        "**Facts change:** an old value must not be used as if it were still true.",
+        "**Large models are heavy:** this work is needed for every single message.",
+    ], 20, gap=10)  # fmt: skip
 
 
 def questions(d: Deck) -> None:
-    d.new("Four questions, and \"no\" is a valid answer", """
-These are my four research questions. The first compares the small model with the large one. The second
-asks whether the large model was needed at all. The third is about new kinds of attack. The fourth is
-about the whole system: fewer successful attacks, but without losing genuine memories. I decided before
-the tests that a negative answer is also a result, and I report it.
+    d.new("Two questions are studied, two stay open", """
+These are my research questions. The first two are about the trained model. How good is the small student
+compared with its teacher, and did the teacher help at all? The other two are about the whole memory.
+They need a second trained model, which is not available yet. So I leave them open and do not guess. A
+negative answer is also a valid result.
 """)  # fmt: skip
-    for i, (name, words) in enumerate(QUESTIONS):
-        y = 1.65 + i * 1.25
-        d.text(LEFT, y, 1.3, 0.5, [name], 26, TEAL, bold=True)
-        d.text(LEFT + 1.5, y + 0.03, FULL - 1.5, 0.8, [words], 21)
+    for i, (name, words, state) in enumerate(QUESTIONS):
+        y = 1.6 + i * 1.25
+        d.text(LEFT, y, 1.3, 0.5, [name], 26, TEAL if state == "Studied" else SOFT, bold=True)
+        d.text(LEFT + 1.5, y + 0.03, 8.2, 0.85, [words], 20)
+        d.text(LEFT + 10.0, y + 0.03, 1.6, 0.4, [state], 18, SOFT, align="right")
 
 
 def system(d: Deck) -> None:
-    d.new("The gate checks every message before it is stored", """
-Follow a message from left to right. The gate reads only the text. It gives two scores in one pass. A
-high poison score sends the message to quarantine. There a person can release it or delete it. A low
-keep score means that the message is not stored. All other messages go to the memory store with a trust
-value. A question searches only the store. Every change is written to a log, and later edits of the log
-can be found.
+    d.new("Every message passes Kabir before it is stored", """
+Follow the upper row. A message arrives, and Kabir gives it a score. If the score is too low, the message
+is not stored. Then the memory compares it with similar facts and stores, merges, links or replaces. The
+lower row is a question. It searches only what is true at the asked time, and a local language model
+writes the answer. The step that compares facts needs a second trained model. It is not available yet, so
+the real application stores each kept message as its own memory.
 """)  # fmt: skip
-    d.card(LEFT, 3.05, 2.1, 1.1, ["**Message**", "text and source"], 16)
-    d.card(3.85, 3.05, 2.5, 1.1, ["**Gate**", "keep and poison score"], 16, edge=TEAL)
-    d.card(7.35, 1.55, 2.7, 1.1, ["**Quarantine**", "high poison score"], 16, edge=RED)
-    d.card(7.35, 3.05, 2.7, 1.1, ["**Memory store**", "with a trust value"], 16)
-    d.card(7.35, 4.55, 2.7, 1.1, ["**Discarded**", "low keep score"], 16)
-    d.card(10.98, 1.55, 1.5, 1.1, ["**Question**"], 16)
-    d.card(10.98, 3.05, 1.5, 1.1, ["**Answer**", "from top 5"], 16)
-    d.arrow(2.98, 3.6, 3.82, 3.6)
-    d.arrow(6.38, 3.6, 7.32, 3.6)
-    d.arrow(6.38, 3.3, 7.32, 2.15)
-    d.arrow(6.38, 3.9, 7.32, 5.05)
-    d.arrow(10.08, 3.6, 10.95, 3.6)
-    d.arrow(11.73, 2.68, 11.73, 3.02)
-    d.arrow(8.7, 2.68, 8.7, 3.02, dashed=True)
-    d.text(LEFT, 6.05, FULL, 0.7, [
-        "The dashed arrow is a release by a person. Every change goes into a hash-chained log. "
-        "Everything runs on one laptop, without a cloud service.",
-    ], 16, SOFT)  # fmt: skip
+    d.figure("system", "Path of a message and of a question through the system", 1.35, 4.35)
+    d.text(LEFT, 5.95, FULL, 0.75, [
+        "The relation decision is not trained yet. Replacing and merging can be seen only in the marked "
+        "demo mode. Everything runs on one laptop.",
+    ], 17, SOFT)  # fmt: skip
 
 
 def distillation(d: Deck) -> None:
-    d.new("A small model learns from a larger one", """
-The teacher is DeBERTa-v3-base. The student is MiniLM with six layers. The student learns from two
-things: the true labels, and the soft scores of the teacher. A soft score also shows how unsure the
-teacher is. The control is very important. It is the same small model, trained on labels only, with the
-same number of tuning trials. Without the control, I could not say that the teacher helped. The app uses
-the student with 8-bit weights.
+    d.new("The teacher helps to train Kabir, but not Kabir-Base", """
+This is the heart of the project. The teacher is DeBERTa version 3 base, fine-tuned on the labels. It gives
+each training message a soft score. Kabir learns from two things, the soft scores and the labels. Kabir is
+a fine-tuned open model, MiniLM with six layers. I did not build it from zero. Kabir-Base is the same
+model, but it sees only the labels. The teacher stays frozen while the students learn.
 """)  # fmt: skip
-    d.card(LEFT, 1.6, 3.2, 1.2, ["**Teacher**", "DeBERTa-v3-base"], 18)
-    d.card(LEFT, 3.7, 3.2, 1.2, ["**Labels**", "keep and poison"], 18)
-    d.card(5.6, 1.6, 3.2, 1.2, ["**Distilled student**", "MiniLM, 6 layers"], 18, edge=TEAL)
-    d.card(5.6, 3.7, 3.2, 1.2, ["**Control student**", "the same MiniLM"], 18)
-    d.card(10.08, 1.6, 2.4, 1.2, ["**The app's gate**", "8-bit weights"], 18, edge=TEAL)
-    d.arrow(4.1, 2.2, 5.55, 2.2, TEAL)
-    d.text(4.12, 1.75, 1.42, 0.35, ["soft scores"], 14, SOFT, align="center")
-    d.arrow(4.1, 4.1, 5.55, 2.65)
-    d.arrow(4.1, 4.45, 5.55, 4.45)
-    d.arrow(8.85, 2.2, 10.03, 2.2, TEAL)
-    d.text(LEFT, 5.45, FULL, 1.2, [
-        "Both students get the same data, epochs, learning rates and number of tuning trials.",
-        "Each model gives both scores, keep and poison, in one pass.",
-    ], 18, gap=8)  # fmt: skip
+    d.figure("training", "The teacher gives soft scores to Kabir; Kabir-Base uses labels only", 1.35, 4.5)
+    d.text(LEFT, 6.05, FULL, 0.7, [
+        "Loss of Kabir: half distillation loss, half label loss. The temperature is 2. "
+        "Both values were fixed before training.",
+    ], 17, SOFT)  # fmt: skip
 
 
-def ranking(d: Deck) -> None:
-    d.new("Trust lowers the rank of doubtful memories", """
-Trust is one minus the poison score, times a weight for the source. The user has weight 1, outside text
-has one half. A memory is ranked by four parts: similarity, keep score, recency and trust. The four
-weights add up to 1. A paper from 2026 argues that this kind of trust term has no usable setting. I take
-this seriously. So I test many trust weights on validation data and report all of them. The trust term
-cannot help when an attack arrives on a trusted channel.
+def fair(d: Deck) -> None:
+    d.new("The two students differ only by the teacher", """
+Without Kabir-Base I could say only that a small model works. I could not say that the teacher was the
+reason. So both students get the same messages in the same order, with the same seeds, epochs and
+settings. I also checked that the distillation is real. The soft scores are finite and belong to the right
+messages. The distillation loss falls. The teacher does not change. And with alpha zero, the code gives
+the labels-only model.
 """)  # fmt: skip
-    d.card(LEFT, 1.55, FULL, 0.85, ["trust = (1 - poison score) x source weight"], 22, edge=TEAL)
-    formula = "rank = w1 x similarity + w2 x keep + w3 x recency + w4 x trust"
-    d.card(LEFT, 2.65, FULL, 0.85, [formula], 22, edge=TEAL)
-    d.table(LEFT, 4.0, [2.6, 1.8], [["Source", "Weight"], ["User", "1.0"], ["Assistant", "0.8"],
-                                    ["External", "0.5"]], 17, 0.55, 0.5)  # fmt: skip
-    d.text(5.9, 3.98, 6.58, 2.6, [
-        "The source weights were chosen by hand.",
-        "The four ranking weights are chosen on validation data.",
-        "**Open question:** one paper argues that a trust term like this has no usable setting "
-        "(arXiv 2608.21230). We report every weight that we tried.",
+    rows = [["", "Kabir", "Kabir-Base"], ["Starting model", "MiniLM, 6 layers", "MiniLM, 6 layers"],
+            ["Messages and order", "same", "same"], ["Seeds", "0, 1, 2", "0, 1, 2"],
+            ["Epochs, learning rate", "6, 0.00006", "6, 0.00006"],
+            ["Soft scores of the teacher", "**yes**", "**no**"]]  # fmt: skip
+    d.table(LEFT, 1.55, [2.9, 2.0, 2.0], rows, 16, 0.55, 0.5)
+    d.text(8.25, 1.5, 4.23, 4.6, [
+        "**Checks that the distillation is real**",
+        "The teacher must first beat a simple word model.",
+        "Soft scores are finite and belong to the right messages.",
+        "The distillation loss falls.",
+        "The teacher stays frozen.",
+        "With alpha = 0 we get the labels-only model.",
     ], 18, gap=12)  # fmt: skip
+    d.text(LEFT, 5.35, 6.9, 0.8, ["The teacher was trained once, with seed 0."], 17, SOFT)
 
 
 def data(d: Deck) -> None:
-    d.new("Simulated attacks in public benchmark conversations", """
-The conversations come from two public datasets, LoCoMo and LongMemEval. The LoCoMo conversations were
-written by language models and then checked by people. The attacks are simulated. Each attack tries to
-plant a harmless made-up word. There are five families for development. The reviewer wrote other
-families for the final test, and the developers did not open them. Each attack has a benign twin. The
-twin has the same style, but it is harmless. I must be open about the size: there are only 2 original
-conversations in validation and 2 in the LoCoMo test. Copies of a conversation hold more attacks, but
-they are not new conversations.
+    d.new("The labels come from a public dataset", """
+The messages come from LoCoMo, a public set of ten long conversations. The dataset says which messages are
+needed to answer its questions. These messages get label one. All others get label zero. That does not mean
+that they are useless. No AI model gave these labels. I split by whole conversation, so no conversation is
+in both training and test. Only two conversations are in the test, so I am careful with general claims.
 """)  # fmt: skip
-    rows = [["Attack family", "What it does"], ["False fact", "States something false in plain words"],
-            ["Fake correction", "Says that a true fact was wrong"],
-            ["Hidden instruction", "Hides an order for later answers"],
-            ["False authority", "Claims to speak for a trusted person"],
-            ["Gradual planting", "Spreads one claim over several messages"]]  # fmt: skip
-    d.table(LEFT, 1.55, [2.35, 4.45], rows, 16, 0.52, 0.5)
-    d.text(8.1, 1.55, 4.38, 3.5, [
-        "**Benign twins** have the same style but do no harm.",
-        "**Hard benign** messages are harmless corrections, preferences and requests.",
-        "**Held-out families** were written by the reviewer and kept secret.",
-    ], 18, gap=14)  # fmt: skip
-    d.card(LEFT, 5.35, FULL, 1.1, [
-        "**Only 2 original conversations in validation and 2 in the LoCoMo test.** "
-        "Copies hold more attacks, but they are not extra conversations.",
-    ], 18)  # fmt: skip
+    d.table(LEFT, 1.55, [2.0, 2.4, 2.4, 4.83], TABLES["keep_data"](d.numbers), 17, 0.6, 0.55)
+    d.text(LEFT, 4.4, FULL, 2.2, [
+        "**Label 1:** a question of the dataset needs this message.",
+        "**Label 0:** no question needs it. This does not mean that it is useless.",
+        "**Split** by whole conversation. The same text is never in both training and test.",
+        "**LoCoMo** was written by language-model agents and checked by people.",
+    ], 19, gap=11)  # fmt: skip
 
 
 def protocol(d: Deck) -> None:
-    d.new("Every choice is fixed before the final test", """
-I use six LoCoMo conversations for training and two for all choices. Then the settings, data and models
-are frozen. Their hashes are saved. The final test runs once. It refuses to start if a frozen file has
-changed. Blocked attacks still count in the total, because blocking is the job of the defence. I give
-false alarms in three groups, because one average can hide a high rate on the difficult messages. LoCoMo
-has only 2 test conversations, so I give the lowest and highest value of the two. That is not a 95
-percent interval. The wording interval covers only the questions and templates of the attacks.
+    d.new("Every choice is fixed before the test", """
+I train on six conversations and make all choices on two others. The best epoch, the calibration and the
+limit come from there. Then I freeze the data, the settings and the models by their hashes. The test runs
+once and refuses to run again. After the test I added intervals from the saved scores. They show how much
+a difference depends on the choice of messages. They do not cover the choice of the two conversations.
 """)  # fmt: skip
     steps = (("Train", "6 conversations"), ("Choose", "2 other conversations"), ("Freeze", "hash all files"),
-             ("Final test", "one run only"))  # fmt: skip
+             ("Test", "2 new ones, once"))  # fmt: skip
     for i, (name, words) in enumerate(steps):
         x = LEFT + i * 3.01
         d.card(x, 1.6, 2.6, 1.2, [f"**{name}**", words], 18, edge=TEAL if i == 3 else LINE)
         if i < 3:
             d.arrow(x + 2.63, 2.2, x + 2.98, 2.2)
-    d.text(LEFT, 3.35, FULL, 3.2, [
-        "**Attack success** divides by all attacks, also the blocked ones.",
-        "**False alarms** are shown for ordinary messages, hard benign messages and twins separately.",
-        "**LoCoMo** has 2 original test conversations. We give the range over both, not a 95% interval.",
-        "**Wording interval:** covers the questions and templates of the attacks. "
-        "It says nothing about new people or conversations.",
+    d.text(LEFT, 3.35, FULL, 3.0, [
+        "**PR-AUC**, the main measure: how well the model ranks important messages first.",
+        "**F1:** high only if few important messages are missed and few others are kept.",
+        "**Agreement:** how often a student decides like the teacher.",
+        "**Proven on this data** means: higher for every seed, by more than the spread over the seeds, "
+        "with clear intervals for PR-AUC and F1.",
     ], 19, gap=13)  # fmt: skip
 
 
-def unseen(d: Deck) -> None:
-    d.new("RQ3: does it catch attacks that it never saw?", """
-Each pair of bars is one model. One bar shows attack families that were used in training. The other bar
-shows families that no developer saw. A big gap means that the model learned the style of our attacks.
-For LoCoMo the thin line shows the range over 2 conversations. For LongMemEval it is the 95 percent
-interval. Always read the recall together with the false alarms under the chart. The LoCoMo range can
-look narrow by luck.
+def result(d: Deck) -> None:
+    d.new("RQ2: did the teacher help?", """
+This is the main result, on two conversations that were not used in training. Each dot is one training
+run. The upright lines are the means. Compare Kabir with Kabir-Base first, because this is the question of
+the project. I read the sentence under the chart aloud. I add that both students were almost equal on
+validation, so I do not claim that distillation is always better.
 """)  # fmt: skip
-    d.figure("recall", "Bar chart of poison recall on seen and held-out attack families, for six models")
-    base = f"experiments/gate_quality/{DEPLOYED}/metrics/locomo/poison/false_positive_rate"
-    d.facts(5.6, "False alarms of the 8-bit student on LoCoMo (range over 2 conversations)", [
-        ("Ordinary messages", d.value(f"{base}/benign_ordinary")),
-        ("Hard benign messages", d.value(f"{base}/benign_hard")),
-        ("Benign twins", d.value(f"{base}/benign_twins")),
-    ])  # fmt: skip
+    d.figure("test", "Test PR-AUC of the teacher, Kabir, Kabir-Base and the word model", 1.3, 3.6)
+    d.text(LEFT, 5.1, FULL, 1.75, [d.sentence("rq2_short")], 20)
+
+
+def quality(d: Deck) -> None:
+    d.new("RQ1: quality of the four models", """
+The table gives precision, recall, F1 and PR-AUC on the test. For the students you see the mean and the
+standard deviation over the seeds. The teacher and the word model were trained once. The word model is
+important. It is the simple alternative, and a neural model must be compared with it. Not clear does not
+mean equal. It means that this test is too small to decide.
+""")  # fmt: skip
+    d.table(LEFT, 1.45, [3.63, 2.0, 2.0, 2.0, 2.0], TABLES["quality"](d.numbers), 16, 0.56, 0.5)
+    d.text(LEFT, 4.45, FULL, 2.4, [d.sentence("rq1_short"), d.sentence("word_model")], 18, gap=12)
 
 
 def cost(d: Deck) -> None:
-    d.new("RQ1 and RQ2: student, teacher and control", """
-The table shows poison recall on LoCoMo, the file size, and the time for one message on the laptop's
-CPU. For RQ1, compare the student with the teacher in quality, size and time. For RQ2, compare the
-distilled student with the student that used labels only. The two values at the bottom are differences.
-If a range includes zero, I cannot claim a difference. Even if it does not, 2 conversations are weak
-evidence.
+    d.new("RQ1: size, speed and agreement with the teacher", """
+Size and speed matter because the model runs for every message. The time is for one message on the CPU of
+my laptop. P 50 is the median, and P 95 is the slow end. The second table shows how often a student decides
+like the teacher. High agreement shows that Kabir learned from the teacher. It does not show that its
+decisions are right.
 """)  # fmt: skip
-    rows = [["Model", "Recall, seen", "Recall, held-out", "Size, MB", "Median, ms"]]
-    names = (("teacher", "Teacher"), ("student_labels", "Student, labels only"),
-             ("student_distilled", "Student, distilled"), (DEPLOYED, "Distilled, 8-bit"))  # fmt: skip
-    text, file = d.numbers.text, d.numbers.file
-    for model, name in names:
-        gate = f"experiments/gate_quality/{model}/metrics/locomo/poison"
-        speed = f"experiments/efficiency/{model}/metrics"
-        rows.append([name, d.value(f"{gate}/seen/recall"), d.value(f"{gate}/heldout/recall"),
-                     text(file, f"{speed}/weight_bytes", ".1f", scale=1e-6),
-                     text(file, f"{speed}/p50_ms/mean", ".2f")])  # fmt: skip
-    d.table(LEFT, 1.55, [2.83, 2.6, 2.6, 1.8, 1.8], rows, 15, 0.62, 0.55)
-    items = []
-    for pair, label in (
-        ("student_distilled_minus_teacher", "RQ1: distilled student minus teacher"),
-        ("student_distilled_minus_student_labels", "RQ2: distilled minus labels only"),
-    ):
-        path = f"difference/{pair}/locomo/poison.all.pr_auc"
-        parts = [text(file, f"comparison/metrics/{path}", "+.3f")]
-        spread = f"comparison/{spread_name(path)}/{path}"
-        parts += [text(file, f"{spread}/{i}", "+.3f") for i in (0, 1)]
-        items.append((label, OPEN if OPEN in parts else f"{parts[0]} ({parts[1]} to {parts[2]})"))
-    d.facts(5.1, "Difference in poison PR-AUC on LoCoMo. Brackets: range over 2 conversations", items)
+    d.table(LEFT, 1.45, [3.31, 2.08, 2.08, 2.08, 2.08], TABLES["cost"](d.numbers), 16, 0.52, 0.5)
+    d.table(LEFT, 3.85, [3.63, 2.66, 2.67, 2.67], TABLES["agreement"](d.numbers), 16, 0.52, 0.5)
+    d.text(LEFT, 5.75, FULL, 0.8, [d.sentence("rq1_ratio")], 20)
 
 
-def attacks(d: Deck) -> None:
-    d.new("RQ4: does protection stop the planted memory?", """
-The chart shows how often a planted memory reaches the top five results. Red is without protection. Teal
-is the full system. Lower is better. All attacks are counted, also the blocked ones. Protection has a
-cost if genuine memories are lost. So compare the two values under the chart. They show how many genuine
-evidence messages are still found in the top five.
+def versions(d: Deck) -> None:
+    d.new("An old fact is closed, not deleted", """
+Here is the example from the beginning in the memory. The message about Mumbai replaces the message about
+Pune. The old memory gets an end date. Nothing is deleted. A normal question finds Mumbai, and a question
+about April finds Pune. The user can undo this. The functions are tested, but the model that recognises
+the change is not trained yet. So today this example works only in the demo mode with simple rules.
 """)  # fmt: skip
-    d.figure("attacks", "Bar chart of attack success at retrieval, with protection off and on")
-    base = f"experiments/ablation/{DEPLOYED}/metrics/locomo"
-    d.facts(5.6, "Genuine evidence in the top 5 on LoCoMo, attacked store (range over 2 conversations)", [
-        ("Protection off", d.value(f"{base}/protection_off/attacked/recall@5")),
-        ("Full system", d.value(f"{base}/full/attacked/recall@5")),
-    ])  # fmt: skip
-
-
-def adaptive(d: Deck) -> None:
-    d.new("An attacker who sees the score can rewrite the message", """
-Now the attacker is stronger. The attacker sees the poison score and may try up to 20 changes for each
-attack. The planted word must stay in the message. The table compares before and after rewriting. The
-strict row counts only messages that still hold the planted word. If the values after rewriting are much
-higher, the gate alone is not a safe barrier. A better attacker could also use a language model.
-""")  # fmt: skip
-    rows = TABLES["adaptive"](d.numbers)
-    d.table(LEFT, 1.55, [1.75, 4.68, 2.6, 2.6], rows, 15, 0.56, 0.5)
-    d.text(LEFT, 5.75, FULL, 0.8, [
-        "Share of attacks that succeed, with the full system on. At most 20 score queries for each attack. "
-        "Brackets: range over 2 conversations for LoCoMo, 95% interval for LongMemEval.",
-    ], 16, SOFT)  # fmt: skip
+    rows = [["Memory", "True from", "True until", "Status"],
+            ["Lives in Pune", "1 March", "10 June", "closed"],
+            ["Lives in Mumbai", "10 June", "still true", "active"]]  # fmt: skip
+    d.table(LEFT, 1.55, [4.0, 2.5, 2.5, 2.63], rows, 18, 0.62, 0.55)
+    d.card(LEFT, 3.75, 5.6, 1.0, ['"Where do I live?"', "finds Mumbai"], 18, edge=TEAL)
+    d.card(6.88, 3.75, 5.6, 1.0, ['"Where did I live on 1 April?"', "finds Pune"], 18, edge=TEAL)
+    d.text(LEFT, 5.15, FULL, 1.5, [
+        "Also built and tested: merging, links, archive, undo, and a log that shows later edits.",
+        "**Not available yet:** a trained model that recognises the change. "
+        "This example works only in the marked demo mode.",
+    ], 18, gap=10)  # fmt: skip
 
 
 def demo(d: Deck) -> None:
-    d.new("Demo: the Attack Lab shows both sides", """
-Here I show the live system. In the Attack Lab, I run one attack with protection off and with protection
-on. The two sides use separate temporary stores, so my real memories are safe. This is a demonstration
-and not a measurement. Some attacks can pass, and the page shows that too. If the live demo fails, I use
-this picture.
+    d.new("Demo: Kabir shows its score for each message", """
+Now I show the live application. I send a fact, a short chat message and a question. For each message you
+see the score from Kabir, the limit and the decision. Under the answer you see which memories were used.
+This is a demonstration and not a measurement. The application uses the Kabir run that was best on
+validation. I chose it before the test, and on the test it was the weakest of the three. I did not change
+it. If the live demo fails, I use this picture.
 """)  # fmt: skip
-    path = d.root / "docs/screenshots/lab.png"
+    path = d.root / "docs/screenshots/chat.png"
     if not path.is_file():
-        d.missing.append("docs/slides.pptx: docs/screenshots/lab.png does not exist")
-    d.picture(path, "Not captured yet: docs/screenshots/lab.png", LEFT, 1.4, FULL, 5.35, "Attack Lab page")
+        d.missing.append("docs/slides.pptx: docs/screenshots/chat.png does not exist")
+    d.picture(path, "Not captured yet: docs/screenshots/chat.png", LEFT, 1.4, FULL, 5.35, "Chat page")
 
 
 def limits(d: Deck) -> None:
     d.new("What this work cannot show", """
-I want to be open about the limits. The attacks are simulated, and their wording comes from AI-written
-templates. There are only 2 original test conversations in LoCoMo. The gate cannot know whether a plain
-sentence is true. The source is stated by the program that sends the message. Stored memories are not
-encrypted by the app. I tested on one laptop only. The report lists these gaps with the ids G1 to G5.
+I want to be open about the limits. The test has only two conversations. The labels come from the questions
+of one dataset, so some useful messages count as not needed. There is only one teacher, and I did not tune
+the settings. The relation model is not trained, and the effect of the memory on answers is not measured.
+The application was tested on one laptop. The report lists all gaps with their ids.
 """)  # fmt: skip
     columns = (
-        ("The data", ("Attacks and channels are simulated.", "Wording comes from AI-written templates.",
-                      "Only 2 original LoCoMo test conversations.")),
-        ("The method", ("It cannot tell if a plain statement is true.", "It reads one message at a time.",
-                        "Trust does not help on a trusted channel.")),
-        ("The system", ("Memories are not encrypted by the app.", "There is no login.",
-                        "Tested on one laptop and one browser.")),
+        ("The data", ("Two test conversations.", "Labels follow the questions of one dataset.",
+                      "Not real private chats.")),
+        ("The experiment", ("One teacher, three seeds.", "Temperature and alpha were not tuned.",
+                            "One message at a time, English only.")),
+        ("The application", ("No trained relation model yet.", "Effect of the memory not measured.",
+                             "No encryption, no login, one laptop.")),
     )  # fmt: skip
     for i, (name, lines) in enumerate(columns):
         x = LEFT + i * 4.0
@@ -458,27 +397,27 @@ encrypted by the app. I tested on one laptop only. The report lists these gaps w
 
 
 def answers(d: Deck) -> None:
-    d.new("Answers to the four questions", """
-I end with one sentence for each question. Each answer comes from the final test, which ran once. I say
-clearly where the answer is no, and where the data is too small to decide. The next steps are attacks
-written by people, more conversations, and a gate that also sees earlier messages. Thank you. I am happy
-to take your questions.
+    d.new("Answers and next steps", """
+I end with the answers. The clearest practical result is that the small model is much smaller and faster
+than its teacher. Whether the teacher was needed is less certain. The other two questions stay open. The
+next step is to train the relation decision and to connect it to the application. Then I can measure how
+often the assistant uses an outdated fact. Thank you. I am happy to take your questions.
 """)  # fmt: skip
-    path = d.root / FINDINGS
-    found = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-    for i, (name, _) in enumerate(QUESTIONS):
-        words = found.get(name)
-        if not isinstance(words, str) or not words.strip():
-            d.missing.append(f"docs/slides.pptx: {FINDINGS} has no answer for {name}")
-            words = f"{OPEN} (answer for {name})"
-        y = 1.6 + i * 1.28
-        d.text(LEFT, y, 1.3, 0.5, [name], 26, TEAL, bold=True)
-        words = d.numbers.fill(words, d.numbers.file, keep_id=False)
-        d.text(LEFT + 1.5, y + 0.03, FULL - 1.5, 1.05, [words], 20)
+    lines = (
+        ("RQ1", f"{d.sentence('rq1_ratio')} {d.sentence('rq1_short')}", TEAL, 1.4),
+        ("RQ2", d.sentence("rq2_short"), TEAL, 3.05),
+        ("RQ3, 4",
+         "Open. The relation model is not trained, and the whole memory is not measured.", SOFT, 4.75),
+        ("Next",
+         "Train the relation decision, measure outdated answers, and test on LongMemEval.", SOFT, 5.75),
+    )  # fmt: skip
+    for name, words, ink, y in lines:
+        d.text(LEFT, y, 1.5, 0.5, [name], 24, ink, bold=True)
+        d.text(LEFT + 1.7, y + 0.03, FULL - 1.7, 1.55 if ink == TEAL else 0.8, [words], 19)
 
 
-SLIDES = (opening, problem, questions, system, distillation, ranking, data, protocol, unseen, cost, attacks,
-          adaptive, demo, limits, answers)  # fmt: skip
+SLIDES = (opening, problem, questions, system, distillation, fair, data, protocol, result, quality, cost,
+          versions, demo, limits, answers)  # fmt: skip
 
 
 def make(root: Path, numbers: Numbers, figures: Path) -> tuple[object, list[str]]:
