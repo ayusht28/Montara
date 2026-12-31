@@ -206,9 +206,21 @@ class KeepModel:
         )
 
 
+def check_frozen(model, frozen: dict):
+    """Only the very files that were frozen and tested may be used by the app."""
+    key = f"{model.name}/seed{model.seed}"
+    if (
+        model.weights_sha256 != frozen["weights"][key]
+        or sha256_file(model.folder / "gate.json") != frozen["gates"][key]
+    ):
+        raise RuntimeError(f"{model.folder}: this is not the model that was frozen and evaluated")
+    return model
+
+
 def load_kabir(device: str = "cpu") -> KeepModel:
     """The student that the app uses: the seed that was frozen before the test."""
-    return KeepModel("kabir", read_json(frozen_path())["app_seed"], device)
+    frozen = read_json(frozen_path())
+    return check_frozen(KeepModel("kabir", frozen["app_seed"], device), frozen)
 
 
 # ---- training -------------------------------------------------------------------------------------
@@ -334,6 +346,7 @@ def fit(
 
 def train_model(name: str, seed: int, deadline: float | None = None) -> dict:
     """Trains one model, fits its calibration and threshold on val, and only then publishes its folder."""
+    code = git_state()  # the code that trains, read before the run
     settings = load_settings()["distill"]
     block = settings["teacher" if name == "teacher" else "student"]
     device = best_device()
@@ -405,7 +418,7 @@ def train_model(name: str, seed: int, deadline: float | None = None) -> dict:
         "kind": "validation",
         "plan": plan,
         "fingerprint": fingerprint,
-        **git_state(),
+        **code,
         "created_at": now_iso(),
         "power": power_source(),
         **result,
@@ -588,6 +601,7 @@ def cpu_speed(model: KeepModel, texts: list[str]) -> dict:
 
 def final_test() -> dict:
     """Every frozen model on the test conversations, once."""
+    code = git_state()
     if test_path().exists():
         raise PermissionError(f"the final test has already run: {test_path()}")
     frozen, test = read_json(frozen_path()), Rows("test")
@@ -647,7 +661,7 @@ def final_test() -> dict:
             handle.write(json.dumps(row | {k: float(v[i]) for k, v in scores.items()}) + "\n")
     report = {
         "kind": "final",
-        **git_state(),
+        **code,
         "created_at": now_iso(),
         "test_messages": len(test),
         "test_share_worth_remembering": float(test.labels.mean()),

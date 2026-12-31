@@ -40,7 +40,7 @@ from .common import (
     write_json,
 )
 from .dataset import epoch_batches, pad
-from .distill import best_device, display_name
+from .distill import best_device, check_frozen, display_name
 from .encoder import load_model, load_pretrained, save_model
 
 log = logging.getLogger("relation")
@@ -171,7 +171,8 @@ class RelationModel:
 
 def load_relation(device: str = "cpu") -> RelationModel:
     """The student that the app uses: the seed that was frozen before the test."""
-    return RelationModel("kabir", read_json(report_path("frozen"))["app_seed"], device)
+    frozen = read_json(report_path("frozen"))
+    return check_frozen(RelationModel("kabir", frozen["app_seed"], device), frozen)
 
 
 # ---- training -------------------------------------------------------------------------------------
@@ -273,6 +274,7 @@ def fit(
 
 def train_model(name: str, seed: int) -> dict:
     """Trains one model, fits its temperature and limit on val, and only then publishes its folder."""
+    code = git_state()  # the code that trains, read before the run
     settings = load_settings()["relation"]
     block, device = settings["teacher" if name == "teacher" else "student"], best_device()
     train, val = Pairs("train"), Pairs("val")
@@ -331,7 +333,7 @@ def train_model(name: str, seed: int) -> dict:
         "kind": "validation",
         "plan": plan,
         "fingerprint": fingerprint,
-        **git_state(),
+        **code,
         "created_at": now_iso(),
         "power": power_source(),
         **result,
@@ -489,6 +491,7 @@ def cpu_speed(model: RelationModel, pairs: list) -> dict:
 
 def final_test() -> dict:
     """Every frozen model on the test topics and on the hidden set, once."""
+    code = git_state()
     if test_path().exists():
         raise PermissionError(f"the final test has already run: {test_path()}")
     frozen = read_json(report_path("frozen"))
@@ -552,7 +555,7 @@ def final_test() -> dict:
         path.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
     report = {
         "kind": "final",
-        **git_state(),
+        **code,
         "created_at": now_iso(),
         "pairs": {s: len(d) for s, d in sets.items()},
         "seeds": frozen["seeds"],

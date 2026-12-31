@@ -2,6 +2,7 @@
 
 import json
 import random
+import shutil
 
 import numpy as np
 import pytest
@@ -171,6 +172,13 @@ def test_test_runs_once_on_frozen_models_and_the_app_loads_an_evaluated_file(tau
     )
     with pytest.raises(PermissionError, match="already run"):
         distill.final_test()
+    kept = app.folder.with_name("kept")
+    app.folder.rename(kept)  # another finished model in the same place
+    shutil.copytree(distill.model_folder("kabir_base", app.seed), app.folder)
+    with pytest.raises(RuntimeError, match="not the model that was frozen"):
+        distill.load_kabir()
+    shutil.rmtree(app.folder)
+    kept.rename(app.folder)
     weights = app.folder / "model.safetensors"
     weights.write_bytes(weights.read_bytes() + b"x")
     with pytest.raises(RuntimeError, match="not the ones that were evaluated"):

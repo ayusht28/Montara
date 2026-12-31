@@ -2,6 +2,7 @@
 
 import json
 import random
+import shutil
 
 import numpy as np
 import pytest
@@ -116,6 +117,10 @@ def test_whole_run_tests_once_and_the_app_loads_the_tested_file(project):
     np.testing.assert_allclose(table, [r["kabir/seed0"] for r in saved], atol=1e-6)
     with pytest.raises(PermissionError, match="already run"):
         distill_relation.final_test()
+    shutil.rmtree(app.folder)  # another finished model in the same place
+    shutil.copytree(distill_relation.model_folder("kabir_base", 0), app.folder)
+    with pytest.raises(RuntimeError, match="not the model that was frozen"):
+        distill_relation.load_relation()
 
 
 @needs_student
