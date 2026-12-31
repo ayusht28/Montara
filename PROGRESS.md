@@ -238,7 +238,7 @@
 - Meera's versioned memory and Arjun's relation pilot are committed. Report and dashboard are being rewritten.
 - The user is away and removed all clock limits; the order of work is in STATE.md.
 
-## 2026-12-31, 11:15 - Distillation finished, documents built, first review (Janani)
+## 2026-12-31, 11:12 - Distillation finished, documents built, first review (Janani)
 - Final test of the keep decision, run once: teacher PR-AUC 0.725, Kabir 0.714 ± 0.011, Kabir-Base 0.703 ± 0.010, word model 0.667. The gain of Kabir over Kabir-Base is small and not proven. On validation there was none.
 - The app uses the evaluated Kabir file. The report, slides, paper, guides and dashboard describe the new focus with numbers from the result files.
 - Kartik's review: PASS WITH GAPS, 11 findings, no change to any model result. Fixed: wrong words about the relation data, a claim about the time of the settings that git does not support, a failing test, and the loader, which now accepts only the frozen files. Named as a limit: G11.
@@ -246,7 +246,7 @@
 - The charger was unplugged at about 10:53. The relation runs are paused and continue by themselves when power is back.
 - `verify_all.py`: 10 of 11 checks passed. The reference check could not reach arXiv (error 429, then a timeout).
 
-## 2026-12-31, 11:50 - First reviewed submission (Janani)
+## 2026-12-31, 11:25 - First reviewed submission (Janani)
 - Kartik's re-check of the fixes: PASS WITH GAPS (`reviews/recheck_report.md`). The small wording points he still found are corrected.
 - `scripts/verify_all.py`: 11 of 11 checks passed, exit code 0, 889 tests. The gaps G1 to G11 are all in the report's limitations.
 - `submission/` holds this version. It contains no relation model and no timeline result, and the report says so.
