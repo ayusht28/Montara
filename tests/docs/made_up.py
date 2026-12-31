@@ -69,6 +69,31 @@ def report(value):
     return {"best_epoch": 1, "val": dict.fromkeys(QUALITY, value), "history": history}
 
 
+STUDENTS = ("kabir", "kabir_base")
+
+
+def relation():
+    one = {"macro_f1": 0.8, "replaces_recall": 0.7, "wrong_replacements": 0.02}
+    mean = {k: {"mean": v, "std": 0.01} for k, v in one.items()}
+    return {
+        "kind": "final",
+        "models": {k: {"test": one, "hidden": one} for k in ("teacher/seed0", "word_model", "rule")},
+        "summary": {k: {"test": mean, "hidden": mean} for k in STUDENTS},
+    }
+
+
+def timelines():
+    measures = ("current_right", "past_right", "outdated_first", "true_facts_lost", "other_messages_lost")
+    names = ("always_add", "threshold", "newest_wins", "rule", "teacher/seed0", "no_versions",
+             "no_merging_or_linking", "true_relation")  # fmt: skip
+    view, mean = {m: 0.4 for m in measures}, {m: {"mean": 0.4, "std": 0.01} for m in measures}
+    return {
+        "kind": "final",
+        "systems": {k: {"all_facts_stored": view} for k in names},
+        "summary": {k: {"all_facts_stored": mean} for k in STUDENTS},
+    }
+
+
 def write(root, width=0.005, **values):
     result = final(**values)
     folder = "results/validation/distill"
@@ -92,6 +117,8 @@ def write(root, width=0.005, **values):
             "word_model": {v: {"val_macro_f1": 0.3} for v in ("new_only", "old_only", "both_texts")},
             "limits": {"new_only_macro_f1": 0.5, "old_only_macro_f1": 0.35}},
     }  # fmt: skip
+    files["results/final/relation.json"] = relation()
+    files["results/final/timelines.json"] = timelines()
     for seed in result["seeds"]:
         for name in ("kabir", "kabir_base"):
             files[f"{folder}/{name}_seed{seed}.json"] = report(0.6)

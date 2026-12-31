@@ -1,0 +1,61 @@
+{
+  "kind": "validation",
+  "plan": {
+    "name": "teacher_c1",
+    "seed": 0,
+    "lr": 2e-05,
+    "batch": 16,
+    "epochs": 4,
+    "rows": "9336ae380919fd6cf73cbf5f64f651e977b1c5a5d130b20162c4983b8f4d43f6",
+    "val": "ed96f02433f63e2b08daa349aa8d8c5f9712b1f505bc7a2a9b6d264a8e2e5bf2",
+    "soft": null,
+    "context": 1
+  },
+  "fingerprint": "530cdfa8a3f690b1518047cc3f5304865c99a3bf85b9d8f2f7529664bd474674",
+  "git_commit": "5699bf028023da3fd0ac55b0a0aeb374726c34bc",
+  "git_dirty": false,
+  "created_at": "2026-12-31T10:48:55+00:00",
+  "power": "mains",
+  "history": [
+    {
+      "epoch": 0,
+      "val_pr_auc": 0.22851050706911152
+    },
+    {
+      "epoch": 1,
+      "val_pr_auc": 0.5630909305822311,
+      "train_loss": 0.9866738437220107,
+      "train_label_loss": 0.9866738437220107
+    },
+    {
+      "epoch": 2,
+      "val_pr_auc": 0.6295021107105205,
+      "train_loss": 0.6939782176946485,
+      "train_label_loss": 0.6939782176946485
+    },
+    {
+      "epoch": 3,
+      "val_pr_auc": 0.6787858198278771,
+      "train_loss": 0.543982808291912,
+      "train_label_loss": 0.543982808291912
+    },
+    {
+      "epoch": 4,
+      "val_pr_auc": 0.6676558976202285,
+      "train_loss": 0.41094534186603027,
+      "train_label_loss": 0.41094534186603027
+    }
+  ],
+  "best_epoch": 3,
+  "steps": 860,
+  "train_seconds": 2276.4560244999993,
+  "pos_weight": 3.2330455780029297,
+  "weights_sha256": "7359d2615550e3bdd8613f023b9771c5769133aea7a8d1d3f04ed48d41fd746d",
+  "val": {
+    "precision": 0.610705596107056,
+    "recall": 0.8366666666666667,
+    "f1": 0.7060478199718706,
+    "pr_auc": 0.6787858198278771,
+    "share_called_worth_remembering": 0.3
+  }
+}
