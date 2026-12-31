@@ -1,4 +1,4 @@
-# SmritiKavach: Distilled Memory Lifecycle Management for AI Agents
+# Montara: Distilled Memory Lifecycle Management for AI Agents
 
 B.Tech final-year project report
 

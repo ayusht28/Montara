@@ -17,7 +17,7 @@ All versions are pinned in `requirements.txt`, `requirements-mlx.txt` and `dashb
 
 ## Code structure
 
-| Folder in `src/smritikavach/` | Contents |
+| Folder in `src/montara/` | Contents |
 |---|---|
 | `data/` | Reading LoCoMo and LongMemEval, building and checking the relation pairs |
 | `models/` | Training, distillation, calibration and testing |

@@ -2,7 +2,7 @@
 
 ## Overview
 
-SmritiKavach is one local application. A Python service holds Kabir, the memory engine, the log and the API. A web dashboard, served by the same process, is the user interface.
+Montara is one local application. A Python service holds Kabir, the memory engine, the log and the API. A web dashboard, served by the same process, is the user interface.
 
 <!-- figure: system -->
 

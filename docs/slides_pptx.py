@@ -57,7 +57,7 @@ class Deck:
         self.slide.notes_slide.notes_text_frame.text = " ".join(notes.split())
         number = len(self.deck.slides)
         if number > 1:
-            self.text(LEFT, 6.98, 6, 0.26, ["SmritiKavach"], 11, SOFT)
+            self.text(LEFT, 6.98, 6, 0.26, ["Montara"], 11, SOFT)
             self.text(LEFT + FULL - 1, 6.98, 1, 0.26, [str(number)], 11, SOFT, align="right")
 
     def write(self, frame, lines, size, ink, bold=False, align="left", gap=0, middle=False, margin=0) -> None:
@@ -160,8 +160,8 @@ class Deck:
 
 # ---- the slides ---------------------------------------------------------------------------------
 def opening(d: Deck) -> None:
-    d.new("SmritiKavach", """
-Good morning. My project is SmritiKavach. Smriti means memory and Kavach means shield. It is about the
+    d.new("Montara", """
+Good morning. My project is Montara. Its idea in one line: facts change, and Montara keeps up. It is about the
 long-term memory of an AI assistant. I trained a small model that decides which messages are worth
 remembering, and I built a memory with dates for facts that change. I will explain the problem, the
 method, the results and the limits.
@@ -426,7 +426,7 @@ def make(root: Path, numbers: Numbers, figures: Path) -> tuple[object, list[str]
     deck = Deck(root, numbers, figures)
     for one in SLIDES:
         one(deck)
-    deck.deck.core_properties.title = "SmritiKavach"
+    deck.deck.core_properties.title = "Montara"
     deck.deck.core_properties.author = "[[STUDENT NAME]]"
     deck.deck.core_properties.last_modified_by = "[[STUDENT NAME]]"
     return deck.deck, deck.missing

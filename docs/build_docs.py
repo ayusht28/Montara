@@ -398,7 +398,7 @@ def _build(root: Path, out: Path, draft: bool) -> dict:
     report_file, slides_file = out / "report.docx", out / "slides.pptx"
     out.mkdir(parents=True, exist_ok=True)
     properties = report.doc.core_properties
-    properties.title, properties.comments = "SmritiKavach", ""
+    properties.title, properties.comments = "Montara", ""
     properties.author = properties.last_modified_by = "[[STUDENT NAME]]"
     report.doc.save(report_file)
     slides.save(slides_file)
