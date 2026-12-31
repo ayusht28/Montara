@@ -1,4 +1,37 @@
-VERDICT: REJECT
+VERDICT: PASS WITH GAPS
+
+HEAD 54d040a. The one reason for the last REJECT is repaired. The other parts were not checked again.
+
+## Recheck of quotes after a change
+
+Typed into the real app:
+
+| | Count |
+|---|---|
+| The 6 failing answers of the last review | 6 of 6 now have the warning and show the newer message |
+| 4 new changes (cycle place, thesis guide, yoga, returned tripod) | 4 of 4 show or use the newer message; no outdated fact alone |
+| 3 conversations without a change | 0 needless warnings |
+
+- One of the 4 has no warning by design: You told me: "Mr Bose checks my thesis" and "Bose sir retired, Ms Lobo took over". Both messages are there, so it does not mislead.
+- The other: "Do I wake up at 5 for yoga?" -> "No. You used to wake up at 5 for yoga." Right.
+- This is a small probe with my own wording, not a rate. The answer still leaves the conclusion to the user.
+- Small faults in confirmations: "Your notes is stored.", "Your lunch is ordered."
+
+## The other points
+
+- **G12 and `10_limitations.md`:** the sentence about newer messages is true now, and the strict count 14 is there. The figure "11 of 15 new changes" was measured by the team on its own examples, and I found no stored result file for it in the repository. The project rule wants every number to come from `results/`: store the examples and the result, or remove the number.
+- **The new test** fails on the old code (no warning, no newer message), so it protects the repair. It could be stronger: the step with Gopi only checks the name, and no step checks that the old message is still quoted, although the test name says "both".
+- **verify_all.py:** the coordinator's run ended at 17:46:59, after the commit (17:45:00): 11 of 11 passed, 970 tests. I did not repeat it.
+
+## Gaps
+
+1. The Chat target was missed in all four rounds: 22, 22, 20 and 18 of 40; the goal was 36. Stricter counts of rounds 3 and 4: 15 and 14. The change to quotes has not been measured with a new list.
+2. Wrong answers that sound certain are rarer, but not proven gone.
+3. Version 2 of the keep model is not finished. Version 1 stays.
+4. The relation model and the whole memory were tested only on generated data, with templates written with Claude's help. Disclosed; the model is not used in the app.
+5. No LongMemEval result.
+
+# Third verdict (history): REJECT, HEAD 0f8be15
 
 HEAD 0f8be15. One reason: quotes are given without the warning, also when the fact in them is out of date. The Chat now breaks the user's most important rule more often than the version of round 4. With that repaired I expect PASS WITH GAPS again.
 

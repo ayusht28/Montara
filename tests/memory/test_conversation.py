@@ -295,7 +295,8 @@ def test_a_quote_after_a_change_shows_both_messages_and_a_warning(chat):
     assert chat.say(question) == 'You told me: "The corner desk belongs to Farida"'
     chat.engine.ingest("Gopi got the corner desk now", must_keep=True)
     answer = chat.say(question)
-    assert "Gopi" in answer
+    assert "Farida" in answer and '"Gopi got the corner desk now"' in answer
     chat.say("nope, the corner desk went to somebody else")
     answer = chat.say(question)
     assert answer.startswith("I'm not sure, please confirm") and "somebody else" in answer
+    assert "You told me: " in answer and "Later you said: " in answer

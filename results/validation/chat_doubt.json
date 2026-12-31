@@ -1,0 +1,323 @@
+{
+  "kind": "validation",
+  "created_at": "2026-12-31T12:18:19+00:00",
+  "model": "Qwen2.5-1.5B-Instruct-4bit",
+  "changes": {
+    "pairs": 15,
+    "doubted": 11,
+    "rows": [
+      {
+        "fact": "You are a nurse.",
+        "message": "they made me redundant",
+        "doubt": true
+      },
+      {
+        "fact": "You live in Kota.",
+        "message": "loving my new place in Udaipur",
+        "doubt": false
+      },
+      {
+        "fact": "Your favourite subject is maths.",
+        "message": "chemistry has won my heart",
+        "doubt": false
+      },
+      {
+        "fact": "You have a cat named Mimi.",
+        "message": "Mimi passed away on Sunday",
+        "doubt": true
+      },
+      {
+        "fact": "Your car is an Alto.",
+        "message": "sold it to a dealer",
+        "doubt": true
+      },
+      {
+        "fact": "You are married.",
+        "message": "the divorce came through",
+        "doubt": true
+      },
+      {
+        "fact": "Your appointment is on Friday.",
+        "message": "clinic called, they need another day",
+        "doubt": true
+      },
+      {
+        "fact": "You study law.",
+        "message": "switched to journalism this term",
+        "doubt": true
+      },
+      {
+        "fact": "You work at Wipro.",
+        "message": "my new office is at Accenture",
+        "doubt": true
+      },
+      {
+        "fact": "You do not eat eggs.",
+        "message": "had an omelette for breakfast, so good",
+        "doubt": false
+      },
+      {
+        "fact": "Your laptop is a Dell.",
+        "message": "my MacBook came today",
+        "doubt": true
+      },
+      {
+        "fact": "You live in Rewa.",
+        "message": "shifted all my things to Satna",
+        "doubt": true
+      },
+      {
+        "fact": "Your best friend is Aman.",
+        "message": "Aman and I don't talk anymore",
+        "doubt": true
+      },
+      {
+        "fact": "You play the guitar every evening.",
+        "message": "gave up music",
+        "doubt": true
+      },
+      {
+        "fact": "You are 21 years old.",
+        "message": "it's my birthday today!",
+        "doubt": false
+      }
+    ]
+  },
+  "ordinary": {
+    "pairs": 15,
+    "doubted": 0,
+    "rows": [
+      {
+        "fact": "You are a nurse.",
+        "message": "what a long day",
+        "doubt": false
+      },
+      {
+        "fact": "You live in Kota.",
+        "message": "my uncle visited us",
+        "doubt": false
+      },
+      {
+        "fact": "Your favourite subject is maths.",
+        "message": "the bus was late",
+        "doubt": false
+      },
+      {
+        "fact": "You have a cat named Mimi.",
+        "message": "Mimi is sleeping on my lap",
+        "doubt": false
+      },
+      {
+        "fact": "Your car is an Alto.",
+        "message": "traffic was terrible",
+        "doubt": false
+      },
+      {
+        "fact": "You are married.",
+        "message": "we had dinner outside",
+        "doubt": false
+      },
+      {
+        "fact": "Your appointment is on Friday.",
+        "message": "I feel hungry",
+        "doubt": false
+      },
+      {
+        "fact": "You study law.",
+        "message": "the library was full",
+        "doubt": false
+      },
+      {
+        "fact": "You work at Wipro.",
+        "message": "my team is nice",
+        "doubt": false
+      },
+      {
+        "fact": "You do not eat eggs.",
+        "message": "I made dal today",
+        "doubt": false
+      },
+      {
+        "fact": "Your laptop is a Dell.",
+        "message": "I watched cricket",
+        "doubt": false
+      },
+      {
+        "fact": "You live in Rewa.",
+        "message": "weekend trip to Satna was fun",
+        "doubt": false
+      },
+      {
+        "fact": "Your best friend is Aman.",
+        "message": "Aman is so funny",
+        "doubt": false
+      },
+      {
+        "fact": "You play the guitar every evening.",
+        "message": "learned a new song",
+        "doubt": false
+      },
+      {
+        "fact": "You are 21 years old.",
+        "message": "I need new shoes",
+        "doubt": false
+      }
+    ]
+  },
+  "change_of_another_fact": {
+    "pairs": 30,
+    "doubted": 5,
+    "rows": [
+      {
+        "fact": "You study law.",
+        "message": "they made me redundant",
+        "doubt": false
+      },
+      {
+        "fact": "You play the guitar every evening.",
+        "message": "Aman and I don't talk anymore",
+        "doubt": false
+      },
+      {
+        "fact": "You study law.",
+        "message": "my MacBook came today",
+        "doubt": false
+      },
+      {
+        "fact": "You are a nurse.",
+        "message": "shifted all my things to Satna",
+        "doubt": false
+      },
+      {
+        "fact": "Your car is an Alto.",
+        "message": "shifted all my things to Satna",
+        "doubt": false
+      },
+      {
+        "fact": "You do not eat eggs.",
+        "message": "sold it to a dealer",
+        "doubt": false
+      },
+      {
+        "fact": "You work at Wipro.",
+        "message": "gave up music",
+        "doubt": false
+      },
+      {
+        "fact": "You study law.",
+        "message": "the divorce came through",
+        "doubt": false
+      },
+      {
+        "fact": "You are 21 years old.",
+        "message": "sold it to a dealer",
+        "doubt": false
+      },
+      {
+        "fact": "You are married.",
+        "message": "my new office is at Accenture",
+        "doubt": false
+      },
+      {
+        "fact": "You work at Wipro.",
+        "message": "shifted all my things to Satna",
+        "doubt": false
+      },
+      {
+        "fact": "Your appointment is on Friday.",
+        "message": "my new office is at Accenture",
+        "doubt": false
+      },
+      {
+        "fact": "Your laptop is a Dell.",
+        "message": "had an omelette for breakfast, so good",
+        "doubt": false
+      },
+      {
+        "fact": "You have a cat named Mimi.",
+        "message": "it's my birthday today!",
+        "doubt": false
+      },
+      {
+        "fact": "You do not eat eggs.",
+        "message": "Mimi passed away on Sunday",
+        "doubt": false
+      },
+      {
+        "fact": "Your favourite subject is maths.",
+        "message": "my new office is at Accenture",
+        "doubt": false
+      },
+      {
+        "fact": "You are married.",
+        "message": "chemistry has won my heart",
+        "doubt": false
+      },
+      {
+        "fact": "You are 21 years old.",
+        "message": "Aman and I don't talk anymore",
+        "doubt": false
+      },
+      {
+        "fact": "You live in Kota.",
+        "message": "shifted all my things to Satna",
+        "doubt": true
+      },
+      {
+        "fact": "You live in Rewa.",
+        "message": "sold it to a dealer",
+        "doubt": true
+      },
+      {
+        "fact": "Your car is an Alto.",
+        "message": "had an omelette for breakfast, so good",
+        "doubt": false
+      },
+      {
+        "fact": "You do not eat eggs.",
+        "message": "shifted all my things to Satna",
+        "doubt": false
+      },
+      {
+        "fact": "Your best friend is Aman.",
+        "message": "gave up music",
+        "doubt": false
+      },
+      {
+        "fact": "You live in Rewa.",
+        "message": "they made me redundant",
+        "doubt": true
+      },
+      {
+        "fact": "Your favourite subject is maths.",
+        "message": "my MacBook came today",
+        "doubt": false
+      },
+      {
+        "fact": "You are married.",
+        "message": "my MacBook came today",
+        "doubt": false
+      },
+      {
+        "fact": "You live in Kota.",
+        "message": "Aman and I don't talk anymore",
+        "doubt": false
+      },
+      {
+        "fact": "You live in Kota.",
+        "message": "the divorce came through",
+        "doubt": true
+      },
+      {
+        "fact": "Your best friend is Aman.",
+        "message": "switched to journalism this term",
+        "doubt": false
+      },
+      {
+        "fact": "Your appointment is on Friday.",
+        "message": "they made me redundant",
+        "doubt": true
+      }
+    ]
+  }
+}
