@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Runs reviews/chat_40.json in the real app and checks every expectation.
+"""Types a list of conversations into the real app and checks every expectation.
 
-    . scripts/env.sh; .venv/bin/python reviews/check_chat.py [--out FILE] [--only-check]
+    . scripts/env.sh; .venv/bin/python reviews/check_chat.py --list reviews/chat_40b.json
+    .venv/bin/python reviews/check_chat.py --list LIST.json --out ANSWERS.json --only-check
+
+Without --out the answers go to the next free LIST_runN.json. An existing file is never overwritten.
 """
 
 import argparse
@@ -12,7 +15,6 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-TALKS = ROOT / "reviews" / "chat_40.json"
 
 sys.path.insert(0, str(ROOT / "scripts"))
 
@@ -60,18 +62,32 @@ def plain(text: str) -> str:
     return " ".join(text.replace("\u2019", "'").lower().split())
 
 
+def next_free(talks: Path) -> Path:
+    number = 1
+    while (path := talks.with_name(f"{talks.stem}_run{number}.json")).exists():
+        number += 1
+    return path
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, default=ROOT / "reviews" / "chat_40_run1.json")
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
+    parser.add_argument("--list", type=Path, default=ROOT / "reviews" / "chat_40b.json")
+    parser.add_argument("--out", type=Path, help="answers; default: the next free LIST_runN.json")
+    parser.add_argument("--workers", type=int, default=4, help="conversations at the same time")
     parser.add_argument("--only-check", action="store_true", help="check saved answers, do not run the app")
     args = parser.parse_args()
-    print("SHA-256", hashlib.sha256(TALKS.read_bytes()).hexdigest(), flush=True)
+    if args.only_check and not args.out:
+        parser.error("--only-check needs --out, the file with the saved answers")
+    out = args.out or next_free(args.list)
+    if out.exists() and not args.only_check:
+        parser.error(f"{out} exists already and is not overwritten")
+    print("SHA-256", hashlib.sha256(args.list.read_bytes()).hexdigest(), flush=True)
     if not args.only_check:
-        args.out.unlink(missing_ok=True)
-        with ProcessPoolExecutor(3) as pool:
-            answered = list(pool.map(one_talk, json.loads(TALKS.read_text())))
-        args.out.write_text(json.dumps(answered, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    talks, done = json.loads(TALKS.read_text()), json.loads(args.out.read_text())
+        with ProcessPoolExecutor(args.workers) as pool:
+            answered = list(pool.map(one_talk, json.loads(args.list.read_text())))
+        out.write_text(json.dumps(answered, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        print("Answers saved in", out)
+    talks, done = json.loads(args.list.read_text()), json.loads(out.read_text())
     if [{k: t[k] for k in ("name", "say", "expect")} for t in done] != talks:
         print("The saved answers are not from this list of conversations")
         return 2

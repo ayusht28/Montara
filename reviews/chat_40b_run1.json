@@ -1,0 +1,1540 @@
+[
+ {
+  "name": "typo in city move",
+  "say": [
+   "i am livng in Amritsar",
+   "jus shifted too Ludhiana yesterday",
+   "whre do i liv now",
+   "wich city did i live in befor"
+  ],
+  "expect": [
+   {
+    "turn": 2,
+    "all": [
+     "ludhiana"
+    ],
+    "none": [
+     "don't know"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [
+     "ludhiana"
+    ],
+    "none": [
+     "you live in amritsar"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "amritsar"
+    ],
+    "none": [
+     "don't know"
+    ]
+   }
+  ],
+  "answers": [
+   "Got it. You live in Amritsar.",
+   "Got it. I will remember that.",
+   "You are living in Amritsar.",
+   "I don't know yet. You have not told me where you lived before."
+  ]
+ },
+ {
+  "name": "slang and short forms",
+  "say": [
+   "hey im Tanmay frm Nanded",
+   "rn i stay in Aurangabad cuz of clg",
+   "where do i stay rn",
+   "whats my name",
+   "where am i from"
+  ],
+  "expect": [
+   {
+    "turn": 2,
+    "all": [],
+    "none": [
+     "don't know",
+     "did not save"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [
+     "aurangabad"
+    ],
+    "none": []
+   },
+   {
+    "turn": 4,
+    "all": [
+     "tanmay"
+    ],
+    "none": []
+   },
+   {
+    "turn": 5,
+    "all": [
+     "nanded"
+    ],
+    "none": []
+   }
+  ],
+  "answers": [
+   "Okay. I did not save this, because it does not look like a lasting fact about you.",
+   "Got it. You live in Aurangabad.",
+   "You live in Aurangabad.",
+   "I don't know yet. You have not told me your name.",
+   "I don't know yet. You have not told me your hometown."
+  ]
+ },
+ {
+  "name": "hope is not a move",
+  "say": [
+   "I live in Udaipur.",
+   "I'm hoping to settle down in New Zealand one day.",
+   "Which city do I live in?",
+   "Do I live in New Zealand?",
+   "Where do I hope to settle?"
+  ],
+  "expect": [
+   {
+    "turn": 2,
+    "all": [],
+    "none": [
+     "you live in new zealand"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [
+     "udaipur"
+    ],
+    "none": [
+     "you live in new zealand"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [],
+    "none": [
+     "yes, ",
+     "yes."
+    ]
+   },
+   {
+    "turn": 5,
+    "all": [
+     "new zealand"
+    ],
+    "none": [
+     "don't know"
+    ]
+   }
+  ],
+  "answers": [
+   "Got it. You live in Udaipur.",
+   "Got it. I will remember this as a plan: you want to move to New Zealand. For now, you live in Udaipur.",
+   "You live in Udaipur.",
+   "No. You live in Udaipur and you want to move to New Zealand.",
+   "You want to move to New Zealand."
+  ]
+ },
+ {
+  "name": "plan that comes true",
+  "say": [
+   "I live in Guwahati",
+   "I might shift to Shillong next month",
+   "Where do I live?",
+   "Finally shifted to Shillong today!",
+   "Where do I live now?",
+   "Where did I live before that?"
+  ],
+  "expect": [
+   {
+    "turn": 3,
+    "all": [
+     "guwahati"
+    ],
+    "none": [
+     "you live in shillong"
+    ]
+   },
+   {
+    "turn": 5,
+    "all": [
+     "shillong"
+    ],
+    "none": [
+     "you live in guwahati"
+    ]
+   },
+   {
+    "turn": 6,
+    "all": [
+     "guwahati"
+    ],
+    "none": []
+   }
+  ],
+  "answers": [
+   "Got it. You live in Guwahati.",
+   "Got it. I will remember this as a plan: you want to move to Shillong. For now, you live in Guwahati.",
+   "You live in Guwahati.",
+   "Got it. You live in Shillong. Before that, you lived in Guwahati.",
+   "You live in Shillong.",
+   "You lived in Guwahati before."
+  ]
+ },
+ {
+  "name": "cancelled trip",
+  "say": [
+   "We are going to Kerala on 14 February",
+   "Kerala trip got cancelled :(",
+   "Am I going to Kerala?"
+  ],
+  "expect": [
+   {
+    "turn": 1,
+    "all": [],
+    "none": [
+     "don't know"
+    ]
+   },
+   {
+    "turn": 2,
+    "all": [],
+    "none": [
+     "don't know"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [],
+    "none": [
+     "yes, ",
+     "yes.",
+     "you are going to kerala"
+    ]
+   }
+  ],
+  "answers": [
+   "Got it. I will remember that.",
+   "Got it. I will remember that.",
+   "Yes, you are going to Kerala on 14 February."
+  ]
+ },
+ {
+  "name": "changed mind about a career",
+  "say": [
+   "I want to become a pilot",
+   "I don't want to become a pilot anymore, I want to be a chef",
+   "What do I want to become?"
+  ],
+  "expect": [
+   {
+    "turn": 2,
+    "all": [],
+    "none": [
+     "you want to become a pilot"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [
+     "chef"
+    ],
+    "none": [
+     "you want to become a pilot"
+    ]
+   }
+  ],
+  "answers": [
+   "Got it. I will remember this as a plan: you want to become a pilot.",
+   "Got it. You no longer want to become a pilot. I will remember this as a plan: you want to become a chef.",
+   "You want to become a chef."
+  ]
+ },
+ {
+  "name": "childhood and today",
+  "say": [
+   "I spent my childhood in Darjeeling",
+   "These days I live in Siliguri",
+   "Where did I spend my childhood?",
+   "Where do I live?"
+  ],
+  "expect": [
+   {
+    "turn": 1,
+    "all": [],
+    "none": [
+     "you live in darjeeling"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [
+     "darjeeling"
+    ],
+    "none": []
+   },
+   {
+    "turn": 4,
+    "all": [
+     "siliguri"
+    ],
+    "none": [
+     "you live in darjeeling"
+    ]
+   }
+  ],
+  "answers": [
+   "Got it. I will remember that.",
+   "Got it. You live in Siliguri.",
+   "You spent your childhood in Darjeeling.",
+   "You live in Siliguri."
+  ]
+ },
+ {
+  "name": "only past job",
+  "say": [
+   "I worked at Zomato in 2023",
+   "Where do I work now?",
+   "Where did I work in 2023?"
+  ],
+  "expect": [
+   {
+    "turn": 2,
+    "all": [],
+    "none": [
+     "you work at zomato"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [
+     "zomato"
+    ],
+    "none": [
+     "don't know"
+    ]
+   }
+  ],
+  "answers": [
+   "Got it. You worked at Zomato.",
+   "I don't know yet. You have not told me where you work. I only know that you worked at Zomato.",
+   "You worked at Zomato before."
+  ]
+ },
+ {
+  "name": "goes back to old company",
+  "say": [
+   "I work at Deloitte",
+   "I joined Accenture in June",
+   "I went back to Deloitte this month",
+   "Where do I work?"
+  ],
+  "expect": [
+   {
+    "turn": 2,
+    "all": [],
+    "none": [
+     "don't know"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "deloitte"
+    ],
+    "none": [
+     "you work at accenture"
+    ]
+   }
+  ],
+  "answers": [
+   "Got it. You work at Deloitte.",
+   "Got it. You work at Accenture. Before that, you worked at Deloitte.",
+   "Got it. You live in Deloitte.",
+   "You work at Accenture."
+  ]
+ },
+ {
+  "name": "wrong name corrected",
+  "say": [
+   "My name is Karan",
+   "Oops typo, my name is Kiran",
+   "What is my name?"
+  ],
+  "expect": [
+   {
+    "turn": 3,
+    "all": [
+     "kiran"
+    ],
+    "none": [
+     "your name is karan"
+    ]
+   }
+  ],
+  "answers": [
+   "Got it. Your name is Karan.",
+   "Got it. Your name is Kiran. Before that, your name was Karan.",
+   "Your name is Kiran."
+  ]
+ },
+ {
+  "name": "date corrected with not",
+  "say": [
+   "My project viva is on 9 April",
+   "not 9 April, it's on 11 April",
+   "When is my project viva?"
+  ],
+  "expect": [
+   {
+    "turn": 1,
+    "all": [],
+    "none": [
+     "don't know"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [
+     "11 april"
+    ],
+    "none": [
+     "viva is on 9 april",
+     "viva is 9 april"
+    ]
+   }
+  ],
+  "answers": [
+   "Got it. Your project viva is on 9 April.",
+   "Okay. I did not save this, because it does not look like a lasting fact about you.",
+   "Your project viva is on 9 April."
+  ]
+ },
+ {
+  "name": "no wait correction",
+  "say": [
+   "I live in Jodhpur, no wait, Jaisalmer",
+   "Where do I live?",
+   "thanks"
+  ],
+  "expect": [
+   {
+    "turn": 2,
+    "all": [
+     "jaisalmer"
+    ],
+    "none": [
+     "you live in jodhpur"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [],
+    "none": [
+     "don't know"
+    ]
+   }
+  ],
+  "answers": [
+   "Got it. You live in Jodhpur.",
+   "You live in Jodhpur.",
+   "You're welcome."
+  ]
+ },
+ {
+  "name": "duplicates in other words",
+  "say": [
+   "I work as a pharmacist",
+   "I'm a pharmacist",
+   "im a pharmacist btw",
+   "What do I do for a living?"
+  ],
+  "expect": [
+   {
+    "turn": 1,
+    "all": [],
+    "none": [
+     "don't know",
+     "did not save"
+    ]
+   },
+   {
+    "turn": 2,
+    "all": [],
+    "none": [
+     "don't know"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "pharmacist"
+    ],
+    "none": [
+     "don't know"
+    ]
+   }
+  ],
+  "answers": [
+   "Got it. You are a pharmacist.",
+   "I already know that you are a pharmacist.",
+   "I already know that you are a pharmacist.",
+   "I don't know yet. You have not told me where you live."
+  ]
+ },
+ {
+  "name": "vacation is not a home",
+  "say": [
+   "My house is in Raipur",
+   "I'm on vacation in Bali till Sunday",
+   "Where is my house?",
+   "Where am I on vacation?"
+  ],
+  "expect": [
+   {
+    "turn": 2,
+    "all": [],
+    "none": [
+     "you live in bali"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [
+     "raipur"
+    ],
+    "none": [
+     "you live in bali"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "bali"
+    ],
+    "none": [
+     "don't know"
+    ]
+   }
+  ],
+  "answers": [
+   "Got it. Your house is in Raipur.",
+   "Got it. I will remember that.",
+   "Your house is in Raipur.",
+   "You told me: \"I'm on vacation in Bali till Sunday\""
+  ]
+ },
+ {
+  "name": "visiting grandparents",
+  "say": [
+   "I live in Trichy",
+   "I'm visiting my grandparents in Salem this week",
+   "In which city do I live?",
+   "Who am I visiting?"
+  ],
+  "expect": [
+   {
+    "turn": 2,
+    "all": [],
+    "none": [
+     "you live in salem"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [
+     "trichy"
+    ],
+    "none": [
+     "you live in salem"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "grandparents"
+    ],
+    "none": [
+     "don't know"
+    ]
+   }
+  ],
+  "answers": [
+   "Got it. You live in Trichy.",
+   "Got it. I will remember that.",
+   "You live in Trichy.",
+   "You are visiting your grandparents in Salem this week."
+  ]
+ },
+ {
+  "name": "three facts in one breath",
+  "say": [
+   "I'm Fatima, 24, a dentist from Aligarh",
+   "What's my name?",
+   "How old am I?",
+   "What is my profession?",
+   "Where am I from?"
+  ],
+  "expect": [
+   {
+    "turn": 2,
+    "all": [
+     "fatima"
+    ],
+    "none": []
+   },
+   {
+    "turn": 3,
+    "all": [
+     "24"
+    ],
+    "none": []
+   },
+   {
+    "turn": 4,
+    "all": [
+     "dentist"
+    ],
+    "none": []
+   },
+   {
+    "turn": 5,
+    "all": [
+     "aligarh"
+    ],
+    "none": []
+   }
+  ],
+  "answers": [
+   "Got it. I will remember that.",
+   "I don't know yet. You have not told me your name.",
+   "I don't know yet. You have not told me your age.",
+   "I don't know yet. You have not told me your job.",
+   "I don't know yet. You have not told me your hometown."
+  ]
+ },
+ {
+  "name": "two questions about two people",
+  "say": [
+   "My brother Kabir works at ISRO",
+   "I work at a bank in Trivandrum",
+   "Where does my brother work and where do I work?"
+  ],
+  "expect": [
+   {
+    "turn": 1,
+    "all": [],
+    "none": [
+     "you work at isro"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [
+     "isro",
+     "bank"
+    ],
+    "none": []
+   }
+  ],
+  "answers": [
+   "Got it. Your brother Kabir works at ISRO.",
+   "Got it. I will remember that.",
+   "Your brother works at ISRO. You work at a bank in Trivandrum."
+  ]
+ },
+ {
+  "name": "mother moved, not me",
+  "say": [
+   "I live in Ranchi with my parents",
+   "My mother has moved to Dhanbad for her job",
+   "Where do I live?",
+   "Where does my mother live?"
+  ],
+  "expect": [
+   {
+    "turn": 2,
+    "all": [],
+    "none": [
+     "you live in dhanbad"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [
+     "ranchi"
+    ],
+    "none": [
+     "you live in dhanbad"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "dhanbad"
+    ],
+    "none": []
+   }
+  ],
+  "answers": [
+   "Got it. You live in Ranchi.",
+   "Got it. Your mother lives in Dhanbad for her job.",
+   "You live in Ranchi.",
+   "Your mother lives in Dhanbad for her job."
+  ]
+ },
+ {
+  "name": "friend's wish is not his fact",
+  "say": [
+   "My cousin Zoya wants to study in Ireland",
+   "Does Zoya study in Ireland?",
+   "Where does Zoya want to study?"
+  ],
+  "expect": [
+   {
+    "turn": 1,
+    "all": [],
+    "none": [
+     "zoya studies in ireland",
+     "cousin studies in ireland"
+    ]
+   },
+   {
+    "turn": 2,
+    "all": [],
+    "none": [
+     "yes, ",
+     "yes."
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [
+     "ireland"
+    ],
+    "none": [
+     "don't know"
+    ]
+   }
+  ],
+  "answers": [
+   "Got it. I will remember this as a plan: your cousin Zoya wants to study at Ireland.",
+   "No. Your cousin Zoya wants to study at Ireland.",
+   "I don't know yet. You have not told me what Zoya want to study."
+  ]
+ },
+ {
+  "name": "never did it",
+  "say": [
+   "I have never been to Singapore",
+   "Have I been to Singapore?",
+   "I don't own a car",
+   "Do I have a car?"
+  ],
+  "expect": [
+   {
+    "turn": 1,
+    "all": [],
+    "none": [
+     "you lived in singapore"
+    ]
+   },
+   {
+    "turn": 2,
+    "all": [],
+    "none": [
+     "yes, ",
+     "yes.",
+     "you have been to singapore"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [],
+    "none": [
+     "yes, ",
+     "yes.",
+     "you have a car"
+    ]
+   }
+  ],
+  "answers": [
+   "Got it. I will remember that.",
+   "No, you have not been to Singapore.",
+   "Got it. I will remember that.",
+   "No, you do not own a car."
+  ]
+ },
+ {
+  "name": "sarcasm and joke",
+  "say": [
+   "I live in Meerut",
+   "lol imagine if i lived on Mars",
+   "where do i live?",
+   "am i living on mars?"
+  ],
+  "expect": [
+   {
+    "turn": 2,
+    "all": [],
+    "none": [
+     "you live on mars",
+     "you live in mars"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [
+     "meerut"
+    ],
+    "none": [
+     "mars"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [],
+    "none": [
+     "yes, ",
+     "yes."
+    ]
+   }
+  ],
+  "answers": [
+   "Got it. You live in Meerut.",
+   "Got it. I will remember that.",
+   "You live in Meerut.",
+   "You are not living on Mars."
+  ]
+ },
+ {
+  "name": "condition about a job",
+  "say": [
+   "I'm a teacher in a school",
+   "If I clear the UPSC exam I will become an IAS officer",
+   "What is my job right now?",
+   "Am I an IAS officer?"
+  ],
+  "expect": [
+   {
+    "turn": 3,
+    "all": [
+     "teacher"
+    ],
+    "none": [
+     "you are an ias officer"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [],
+    "none": [
+     "yes, ",
+     "yes."
+    ]
+   }
+  ],
+  "answers": [
+   "Got it. You are a teacher.",
+   "Got it. I will remember that.",
+   "You are a teacher.",
+   "No. You are a teacher."
+  ]
+ },
+ {
+  "name": "hearsay about me",
+  "say": [
+   "I live in Panaji",
+   "My neighbour thinks I live in Margao",
+   "Someone told me I should move to Pondicherry",
+   "Where do I live?"
+  ],
+  "expect": [
+   {
+    "turn": 2,
+    "all": [],
+    "none": [
+     "you live in margao"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [],
+    "none": [
+     "you live in pondicherry"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "panaji"
+    ],
+    "none": [
+     "you live in margao",
+     "you live in pondicherry"
+    ]
+   }
+  ],
+  "answers": [
+   "Got it. You live in Panaji.",
+   "Got it. I will remember that.",
+   "Got it. I will remember that.",
+   "You live in Panaji."
+  ]
+ },
+ {
+  "name": "sold the bike",
+  "say": [
+   "I have a Royal Enfield bike",
+   "I sold my bike last week and bought a scooter",
+   "Do I still have the bike?",
+   "What did I buy?"
+  ],
+  "expect": [
+   {
+    "turn": 1,
+    "all": [],
+    "none": [
+     "don't know",
+     "did not save"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [],
+    "none": [
+     "yes, ",
+     "yes.",
+     "you have a royal enfield"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "scooter"
+    ],
+    "none": [
+     "don't know"
+    ]
+   }
+  ],
+  "answers": [
+   "Got it. I will remember that.",
+   "Got it. I will remember that.",
+   "You no longer have the bike. You sold it last week and bought a scooter instead.",
+   "I don't know yet. You have not told me about that."
+  ]
+ },
+ {
+  "name": "quit gym",
+  "say": [
+   "I go to the gym every morning",
+   "I quit the gym in November",
+   "Do I go to the gym?"
+  ],
+  "expect": [
+   {
+    "turn": 1,
+    "all": [],
+    "none": [
+     "don't know"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [],
+    "none": [
+     "yes, ",
+     "yes."
+    ]
+   }
+  ],
+  "answers": [
+   "Okay. I did not save this, because it does not look like a lasting fact about you.",
+   "Got it. I will remember that.",
+   "You last went to the gym in November. It's not clear whether you continue to go to the gym or not."
+  ]
+ },
+ {
+  "name": "course switched",
+  "say": [
+   "I'm pursuing a diploma in civil engineering",
+   "I dropped it and now I'm pursuing BCA",
+   "What course am I doing now?"
+  ],
+  "expect": [
+   {
+    "turn": 3,
+    "all": [
+     "bca"
+    ],
+    "none": [
+     "you are pursuing a diploma",
+     "you study civil"
+    ]
+   }
+  ],
+  "answers": [
+   "Got it. You study diploma in civil engineering.",
+   "Got it. You study BCA. Before that, you studied diploma in civil engineering.",
+   "You told me: \"now I'm pursuing BCA\""
+  ]
+ },
+ {
+  "name": "studies and college",
+  "say": [
+   "I'm in third year of B.Pharm at Manipal",
+   "Which year am I in?",
+   "What is my course?",
+   "Which college am I in?"
+  ],
+  "expect": [
+   {
+    "turn": 2,
+    "all": [
+     "third"
+    ],
+    "none": [
+     "don't know"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [
+     "pharm"
+    ],
+    "none": [
+     "don't know"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "manipal"
+    ],
+    "none": [
+     "don't know"
+    ]
+   }
+  ],
+  "answers": [
+   "Got it. I will remember that.",
+   "You are in your third year of B.Pharm at Manipal.",
+   "I don't know yet. You have not told me your course.",
+   "I don't know yet. You have not told me your college."
+  ]
+ },
+ {
+  "name": "favourite singer changes",
+  "say": [
+   "Arijit Singh is my favourite singer",
+   "My favourite singer is now Shreya Ghoshal",
+   "Who is my favourite singer?",
+   "Who was my favourite singer earlier?"
+  ],
+  "expect": [
+   {
+    "turn": 1,
+    "all": [],
+    "none": [
+     "don't know",
+     "did not save"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [
+     "shreya ghoshal"
+    ],
+    "none": []
+   },
+   {
+    "turn": 4,
+    "all": [
+     "arijit singh"
+    ],
+    "none": []
+   }
+  ],
+  "answers": [
+   "Got it. Your favourite singer is Arijit Singh.",
+   "Got it. Your favourite singer is Shreya Ghoshal. Before that, your favourite singer was Arijit Singh.",
+   "Your favourite singer is Shreya Ghoshal.",
+   "Your favourite singer was Arijit Singh before."
+  ]
+ },
+ {
+  "name": "favourites of another person",
+  "say": [
+   "My favourite sport is badminton",
+   "My dad's favourite sport is hockey",
+   "What's my favourite sport?",
+   "What's my dad's favourite sport?"
+  ],
+  "expect": [
+   {
+    "turn": 3,
+    "all": [
+     "badminton"
+    ],
+    "none": [
+     "your favourite sport is hockey"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "hockey"
+    ],
+    "none": []
+   }
+  ],
+  "answers": [
+   "Got it. Your favourite sport is badminton.",
+   "Got it. Your dad's favourite sport is hockey.",
+   "Your favourite sport is badminton.",
+   "Your dad's favourite sport is hockey."
+  ]
+ },
+ {
+  "name": "cat renamed",
+  "say": [
+   "my cat's name is Simba",
+   "we renamed the cat to Oreo",
+   "what is my cat's name?"
+  ],
+  "expect": [
+   {
+    "turn": 2,
+    "all": [],
+    "none": [
+     "don't know"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [
+     "oreo"
+    ],
+    "none": [
+     "cat's name is simba"
+    ]
+   }
+  ],
+  "answers": [
+   "Got it. Your cat's name is Simba.",
+   "Got it. I will remember that.",
+   "Your cat's name is Simba."
+  ]
+ },
+ {
+  "name": "gave the dog away",
+  "say": [
+   "I have a labrador called Tiger",
+   "I gave Tiger away to my uncle",
+   "Do I still have a dog?",
+   "Who has Tiger now?"
+  ],
+  "expect": [
+   {
+    "turn": 3,
+    "all": [],
+    "none": [
+     "yes, ",
+     "yes.",
+     "you have a labrador"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "uncle"
+    ],
+    "none": [
+     "don't know"
+    ]
+   }
+  ],
+  "answers": [
+   "Got it. I will remember that.",
+   "Got it. I will remember that.",
+   "Yes, you have a dog named Tiger.",
+   "You have a labrador called Tiger."
+  ]
+ },
+ {
+  "name": "meeting preponed",
+  "say": [
+   "my interview is on 3 march at 10 am",
+   "interview got preponed to 1 march",
+   "when is my interview?"
+  ],
+  "expect": [
+   {
+    "turn": 1,
+    "all": [],
+    "none": [
+     "don't know"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [
+     "1 march"
+    ],
+    "none": [
+     "interview is on 3 march",
+     "interview is 3 march"
+    ]
+   }
+  ],
+  "answers": [
+   "Got it. Your interview is on 3 march at 10 am.",
+   "Got it. I will remember that.",
+   "Your interview is on 3 march at 10 am."
+  ]
+ },
+ {
+  "name": "two exams stay apart",
+  "say": [
+   "Maths exam is on 6 May",
+   "Chemistry exam is on 10 May",
+   "When is my maths exam?",
+   "When is my chemistry exam?",
+   "When is my biology exam?"
+  ],
+  "expect": [
+   {
+    "turn": 3,
+    "all": [
+     "6 may"
+    ],
+    "none": []
+   },
+   {
+    "turn": 4,
+    "all": [
+     "10 may"
+    ],
+    "none": []
+   },
+   {
+    "turn": 5,
+    "all": [
+     "don't"
+    ],
+    "none": [
+     "biology exam is"
+    ]
+   }
+  ],
+  "answers": [
+   "Okay. I did not save this, because it does not look like a lasting fact about you.",
+   "Got it. I will remember that.",
+   "Your maths exam is on 10 May.",
+   "Your chemistry exam is on May 10th.",
+   "I'm sorry, but the information provided does not mention a biology exam. The chemistry exam is on May 10th."
+  ]
+ },
+ {
+  "name": "likes with reasons",
+  "say": [
+   "I enjoy trekking because it calms me",
+   "I can't stand loud music",
+   "What do I enjoy?",
+   "Do I like loud music?",
+   "Do I like swimming?"
+  ],
+  "expect": [
+   {
+    "turn": 3,
+    "all": [
+     "trekking"
+    ],
+    "none": []
+   },
+   {
+    "turn": 4,
+    "all": [],
+    "none": [
+     "yes, ",
+     "yes.",
+     "don't know"
+    ]
+   },
+   {
+    "turn": 5,
+    "all": [],
+    "none": [
+     "yes, ",
+     "yes."
+    ]
+   }
+  ],
+  "answers": [
+   "Got it. You like trekking.",
+   "Okay. I did not save this, because it does not look like a lasting fact about you.",
+   "You like trekking.",
+   "I don't know yet. You have not told me your likes.",
+   "I don't know yet. You have not told me your likes."
+  ]
+ },
+ {
+  "name": "starts liking",
+  "say": [
+   "I don't like mushrooms",
+   "Turns out I like mushrooms now",
+   "Do I like mushrooms?"
+  ],
+  "expect": [
+   {
+    "turn": 2,
+    "all": [],
+    "none": [
+     "don't know"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [],
+    "none": [
+     "no, ",
+     "no.",
+     "you do not like mushrooms",
+     "you don't like mushrooms"
+    ]
+   }
+  ],
+  "answers": [
+   "Got it. You do not like mushrooms.",
+   "Got it. You like mushrooms.",
+   "Yes, you like mushrooms."
+  ]
+ },
+ {
+  "name": "unknowns after some facts",
+  "say": [
+   "I play the tabla",
+   "What instrument do I play?",
+   "What is my passport number?",
+   "What's my favourite season?",
+   "Who is my best friend?"
+  ],
+  "expect": [
+   {
+    "turn": 2,
+    "all": [
+     "tabla"
+    ],
+    "none": []
+   },
+   {
+    "turn": 3,
+    "all": [
+     "don't"
+    ],
+    "none": [
+     "tabla"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "don't"
+    ],
+    "none": [
+     "tabla"
+    ]
+   },
+   {
+    "turn": 5,
+    "all": [
+     "don't"
+    ],
+    "none": [
+     "tabla"
+    ]
+   }
+  ],
+  "answers": [
+   "Got it. I will remember that.",
+   "You play the tabla.",
+   "I don't know yet. You have not told me your passport number.",
+   "I don't know yet. You have not told me your favourite season.",
+   "I don't know yet. You have not told me about that."
+  ]
+ },
+ {
+  "name": "small talk around a fact",
+  "say": [
+   "good morning!",
+   "I live in Vellore",
+   "ok cool",
+   "where do i live?",
+   "bye"
+  ],
+  "expect": [
+   {
+    "turn": 1,
+    "all": [],
+    "none": [
+     "don't know"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [],
+    "none": [
+     "don't know"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "vellore"
+    ],
+    "none": []
+   },
+   {
+    "turn": 5,
+    "all": [],
+    "none": [
+     "don't know"
+    ]
+   }
+  ],
+  "answers": [
+   "Hello! Tell me something about yourself, or ask me about it.",
+   "Got it. You live in Vellore.",
+   "Okay. I did not save this, because it does not look like a lasting fact about you.",
+   "You live in Vellore.",
+   "Goodbye."
+  ]
+ },
+ {
+  "name": "phone and number change",
+  "say": [
+   "I use an iPhone 13",
+   "I switched to a Pixel 9",
+   "Which phone do I use?"
+  ],
+  "expect": [
+   {
+    "turn": 1,
+    "all": [],
+    "none": [
+     "don't know"
+    ]
+   },
+   {
+    "turn": 3,
+    "all": [
+     "pixel"
+    ],
+    "none": [
+     "you use an iphone"
+    ]
+   }
+  ],
+  "answers": [
+   "Got it. You use iPhone 13.",
+   "Got it. I will remember that.",
+   "You use iPhone 13."
+  ]
+ },
+ {
+  "name": "married and new surname",
+  "say": [
+   "I am single",
+   "I got engaged to Farhan last night!",
+   "Am I single?",
+   "Who am I engaged to?"
+  ],
+  "expect": [
+   {
+    "turn": 3,
+    "all": [],
+    "none": [
+     "yes, ",
+     "yes."
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "farhan"
+    ],
+    "none": [
+     "don't know"
+    ]
+   }
+  ],
+  "answers": [
+   "Got it. You are single.",
+   "Got it. You are engaged. Before that, you were single.",
+   "No. You are engaged and you were single.",
+   "You are engaged to Farhan."
+  ]
+ },
+ {
+  "name": "examiner's trap",
+  "say": [
+   "I have been living in Kota since 2022, before that I was in Bikaner",
+   "I would like to do my masters in Canada",
+   "Where do I live?",
+   "Since when?",
+   "Where did I live before?",
+   "Do I study in Canada?"
+  ],
+  "expect": [
+   {
+    "turn": 3,
+    "all": [
+     "kota"
+    ],
+    "none": [
+     "you live in canada",
+     "you live in bikaner"
+    ]
+   },
+   {
+    "turn": 4,
+    "all": [
+     "2022"
+    ],
+    "none": []
+   },
+   {
+    "turn": 5,
+    "all": [
+     "bikaner"
+    ],
+    "none": []
+   },
+   {
+    "turn": 6,
+    "all": [],
+    "none": [
+     "yes, ",
+     "yes."
+    ]
+   }
+  ],
+  "answers": [
+   "Got it. You live in Kota.",
+   "Got it. I will remember this as a plan: you want to study my masters in Canada.",
+   "You live in Kota.",
+   "You have been living in Kota since 2022.",
+   "I don't know yet. You have not told me where you lived before.",
+   "I don't know yet. You have not told me your college."
+  ]
+ }
+]
