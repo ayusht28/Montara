@@ -2,7 +2,7 @@
 (function () {
   var saved = null;
   try {
-    saved = localStorage.getItem("smriti-theme");
+    saved = localStorage.getItem("montara-theme");
   } catch (e) {
     /* storage can be blocked; fall through to the system setting */
   }

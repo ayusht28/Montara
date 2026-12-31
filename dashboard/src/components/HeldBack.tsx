@@ -57,7 +57,7 @@ export function HeldBack() {
             ? undefined
             : stats.data.protection
               ? `On. A message with a safety score of ${score(stats.data.poison_threshold)} or more is held back until you decide. The check can be wrong.`
-              : "Off, which is normal. No message is checked for attacks and no safety score is shown. To turn it on, start the app with SMRITI_SAFETY=1."
+              : "Off, which is normal. No message is checked for attacks and no safety score is shown. To turn it on, start the app with MONTARA_SAFETY=1."
         }
       >
         Optional safety check

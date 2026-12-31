@@ -1,4 +1,4 @@
-/** The only file that talks to the API. Types follow src/smritikavach/api/app.py. */
+/** The only file that talks to the API. Types follow src/montara/api/app.py. */
 
 export type Source = "user" | "assistant" | "external";
 export type Decision = "stored" | "quarantined" | "discarded";

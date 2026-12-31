@@ -29,7 +29,7 @@ function Brand({ tagline }: { tagline?: boolean }) {
   return (
     <a href={href("chat")} className="block rounded-lg">
       <span className="block text-[1.375rem] leading-tight font-semibold tracking-[-0.03em]">Montara</span>
-      {tagline && <span className="mt-1 block text-[0.8125rem] text-soft">Memory that moves with you</span>}
+      {tagline && <span className="mt-1 block text-[0.8125rem] text-soft">Facts change. Montara keeps up.</span>}
     </a>
   );
 }

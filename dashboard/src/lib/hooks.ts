@@ -59,7 +59,7 @@ export function useTheme(): [Theme, () => void] {
     const next: Theme = theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
     try {
-      localStorage.setItem("smriti-theme", next);
+      localStorage.setItem("montara-theme", next);
     } catch {
       // Storage can be blocked. The choice then lasts until the page is reloaded.
     }

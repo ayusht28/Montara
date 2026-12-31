@@ -1,5 +1,5 @@
 /**
- * Reads results/final/distillation.json, written by smritikavach.models.distill and served by
+ * Reads results/final/distillation.json, written by montara.models.distill and served by
  * /api/results/distillation. Every number and every name comes from that file. Nothing is filled in here.
  */
 import { isNumber } from "./format";
