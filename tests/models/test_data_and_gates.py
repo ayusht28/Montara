@@ -164,8 +164,9 @@ def test_finished_runs_go_out_of_date_with_settings_and_data(root):
     assert not run_all.Checks(False, {**hashes, "val.jsonl": "c"}).run("teacher", cell)
     (root / "configs").mkdir()
     text = (common.Path(__file__).parents[2] / "configs/base.yaml").read_text()
-    assert text.count("epochs: 4") == 1
-    (root / "configs/base.yaml").write_text(text.replace("epochs: 4", "epochs: 5"))
+    old = "epochs: 4, micro_batch: 8"
+    assert text.count(old) == 1
+    (root / "configs/base.yaml").write_text(text.replace(old, "epochs: 5, micro_batch: 8"))
     assert not run_all.Checks(False, hashes).run("teacher", cell)
 
 
