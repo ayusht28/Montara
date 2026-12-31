@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -35,29 +36,37 @@ def talk(page, url: str, messages: list[str]) -> list[str]:
     return answers
 
 
+def one_talk(item: dict, picture: Path | None = None) -> dict:
+    """One conversation with its own server, browser and empty vault."""
+    with sync_playwright() as play, Server() as api:
+        browser = play.chromium.launch()
+        page = browser.new_page(viewport={"width": 1360, "height": 1100}, device_scale_factor=2)
+        answers = talk(page, api.url, item["say"])
+        if picture:
+            page.screenshot(path=picture, full_page=True)
+        browser.close()
+    return {**item, "answers": answers}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     parser.add_argument("messages", nargs="*")
     parser.add_argument("--file", type=Path)
     parser.add_argument("--out", type=Path)
-    parser.add_argument("--picture", type=Path)
+    parser.add_argument("--picture", type=Path, help="only for one conversation")
+    parser.add_argument("--workers", type=int, default=3, help="conversations at the same time")
     args = parser.parse_args()
     talks = json.loads(args.file.read_text()) if args.file else [{"name": "talk", "say": args.messages}]
+    if args.picture and len(talks) > 1:
+        parser.error("--picture needs exactly one conversation")
     done = []
-    with sync_playwright() as play:
-        browser = play.chromium.launch()
-        for item in talks:
-            with Server() as api:
-                page = browser.new_page(viewport={"width": 1360, "height": 1100}, device_scale_factor=2)
-                answers = talk(page, api.url, item["say"])
-                print(f"== {item['name']}", flush=True)
-                for said, answer in zip(item["say"], answers, strict=True):
-                    print(f"  > {said}\n    {answer}", flush=True)
-                done.append({**item, "answers": answers})
-                if args.picture:
-                    page.screenshot(path=args.picture, full_page=True)
-                page.close()
-        browser.close()
+    # Separate processes: they share nothing, so the order and the number of workers change no answer.
+    with ProcessPoolExecutor(max(1, min(args.workers, len(talks)))) as pool:
+        for item in pool.map(one_talk, talks, [args.picture] * len(talks)):
+            print(f"== {item['name']}", flush=True)
+            for said, answer in zip(item["say"], item["answers"], strict=True):
+                print(f"  > {said}\n    {answer}", flush=True)
+            done.append(item)
     if args.out:
         args.out.write_text(json.dumps(done, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return 0
