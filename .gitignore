@@ -49,3 +49,8 @@ token.json
 *.sqlite3
 env/
 results/smoke/
+
+# built by scripts/make_submission.py; holds model weights
+submission/
+submission.new/
+submission.old/
