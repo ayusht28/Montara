@@ -1,6 +1,6 @@
 # Montara
 
-**Facts change. Montara keeps up.**
+Facts change. Montara keeps up
 
 Distilled memory lifecycle management for AI agents.
 
